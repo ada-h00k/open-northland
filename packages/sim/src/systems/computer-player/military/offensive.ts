@@ -84,9 +84,9 @@ function noMuster(commands: readonly PlayerCommand[]): CampaignDecision {
 }
 
 /**
- * One strategic decision for the campaign: the marching wave takes its next step, the rest of `army` gathers at home on a
- * stand picked on `ground`, and once an objective is worth its cost to enough of them they set out as a wave.
- * `armourWaiting` holds the men waiting for armour this decision (`fit.ts`).
+ * One strategic decision for the campaign: the marching wave takes its next step, the rest of `army` gathers
+ * at home on a stand picked on `ground`, and once an objective is worth its cost to enough of them they set
+ * out. `armourWaiting` holds the men waiting for armour this decision (`fit.ts`).
  */
 export function runOffensive(
   world: World,
@@ -204,7 +204,7 @@ export function runOffensive(
   const setsOut = (men: readonly Entity[]): boolean => newWave(men.filter(onDoorSide)) !== null;
   const kept = homeGuardOf(world, ctx, terrain, player, goal.owner, gathering, ground.enemyGround);
   const others = kept.men.size === 0 ? gathering : gathering.filter((e) => !kept.men.has(e));
-  // The archers a wave cannot set out without go with it (owner ruling).
+  // The archers a wave cannot set out without go with it.
   const needed = kept.men.size > 0 && !marchOn.active && !setsOut(others) && setsOut(gathering);
   const guard = needed ? NO_HOME_GUARD : kept;
   const muster = needed ? gathering : others;
@@ -336,9 +336,9 @@ export function recallStands(
 }
 
 /**
- * Where the armed men at home gather apart from the door `home` of `barracks`, or null for the door: first under the
- * tower line of a seat awaiting a scripted attack ({@link towerStandOf}), unless `underTowers` is off, as while its wave
- * is out; else at the barracks' rally flag; else inside a temple's reach ({@link templeStationToward}).
+ * Where the armed men at home gather apart from the door `home` of `barracks`, or null for the door: under
+ * the tower line of a seat awaiting a scripted attack ({@link towerStandOf}), unless `underTowers` is off;
+ * else at the barracks' rally flag; else inside a temple's reach ({@link templeStationToward}).
  */
 function armedStandOf(
   world: World,
@@ -352,7 +352,7 @@ function armedStandOf(
 ): NodeId | null {
   const stand = underTowers ? towerStandOf(world, ctx, terrain, player, home, ground) : null;
   if (stand !== null) return stand;
-  // Owner ruling: an outmatched seat survives at any cost, so its army stands at its base, where a wave meets it last.
+  // An outmatched seat's army stands at its base, where a wave meets it last.
   const base = seatOutmatched(world, player) ? seatBaseOf(world, ctx, player) : null;
   const flag = base === null ? flagStandOf(world, terrain, barracks) : null;
   if (flag !== null) return flag === home ? null : flag;

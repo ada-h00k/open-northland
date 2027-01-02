@@ -125,16 +125,11 @@ export interface GatedSlotSources {
 }
 
 /**
- * Staff each built workplace and storage toward its plan's tier ({@link buildingStaffing}), where an
- * operator is a non-carrier, non-gatherer slot. Each post goes to the spare man whose experience it uses
- * best ({@link postingRank}) among those who qualify for it (`settlerMeetsNeed`). A slot no spare man
- * qualifies for takes a pupil of the trade's school lesson ({@link Schooling}), counted as filling it until
- * he graduates (our rule: once the school stands, a new man learns the trade and the miller of many
- * hours stays at his mill), or with no school teaching the trade a promotion ({@link Promotions}). Gatherer
- * slots stay open (our rule: a gatherer always works a flag in the field, where every building takes
- * from his pile), and a carrier-only workplace (the well, the hive) fills itself, so it needs no staff.
- * Workplaces fill before training buildings and those before storage within a tier, and all tiers advance
- * one shared {@link StaffingTally} because the commands apply only next tick.
+ * Staffs each built workplace and store toward its plan's tier ({@link buildingStaffing}), a post to the
+ * spare man whose experience it uses best ({@link postingRank}); without one a pupil ({@link Schooling}),
+ * counted as filling it until he graduates, or a promotion ({@link Promotions}). Gatherer posts stay open,
+ * and a house that fills itself needs nobody (our rule). All tiers advance one {@link StaffingTally}, because
+ * the commands apply only next tick.
  */
 export function staffBuildings(
   world: World,

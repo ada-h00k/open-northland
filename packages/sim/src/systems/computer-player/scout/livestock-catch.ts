@@ -27,24 +27,20 @@ import { scoutLostZones } from './lost-zones.js';
 
 /**
  * How far (half-cell node Manhattan) from the nearest of the seat's standing buildings an animal, or a herd's
- * start spot, is still the settlement's to round up. It bounds the WALK, not the catch's worth: claimed stock
- * herds itself home from anywhere (`livestock/assignment.ts`). Authored, owner ruling that the seat knows
- * the herds near its settlement: on battle_for_the_four_hills_multiplayer the nearest cattle and sheep start
- * 114-160 nodes from every headquarters, and across the mod map corpus's 193 authored headquarters the
- * nearest stock is a median 26 nodes out. Measuring from every standing building lets the reach grow with
- * the settlement (owner ruling).
+ * start spot, is still the settlement's to round up. Authored: nearly every start of the map corpus has stock
+ * within it. It bounds the walk, not the catch's worth: claimed stock herds itself home from anywhere
+ * (`livestock/assignment.ts`).
  *
- * A base-employed hunter's ground is a circle around this same anchor (`HUNTER_WORK_FLAG_RADIUS`), and
- * an unclaimed animal of a warrantable type is nobody's property, so it is ordinary game (`isHuntTarget`).
- * The round-up is intentionally not gated behind the hunt: the seat races its own hunter for a stray
- * until the hunt ends (`workforce/hunter.ts`).
+ * An unclaimed animal is ordinary game (`isHuntTarget`), and the round-up is intentionally not gated behind
+ * the hunt: the seat races its own hunter for a stray until the hunt ends (`workforce/hunter.ts`).
  */
 export const SCOUT_CATCH_RADIUS_NODES = 160;
 
-/** How much nearer an animal, or a herd's start spot, of a species the seat keeps no breeding pair of ranks
- *  (authored, owner ruling that Saracens breed all their species at once): one sight radius of the
- *  scout, so of the animals about him he takes the species the seat lacks first, and never crosses the map
- *  for it. */
+/**
+ * How much nearer an animal, or a herd's start spot, of a species the seat keeps no breeding pair of ranks
+ * (authored): one sight radius of the scout, so of the animals about him he takes the species the seat lacks
+ * first, and never crosses the map for it.
+ */
 export const LACKED_SPECIES_PULL_NODES = 30;
 
 /** The scout's next round-up errand: go after an animal the seat sees, or walk to a herd's start spot
@@ -93,7 +89,7 @@ export function nextLivestockCatch(
   };
   const paired = pairedSpecies(world, ctx, player);
   const lacks = (species: number | null): boolean => species !== null && !paired.has(species);
-  // Owner ruling: the scout picks the animal close to him rather than crossing the settlement between two.
+  // The scout picks the animal close to him rather than crossing the settlement between two.
   const nearOf = (node: HalfCellNode, settlement: number, lacked: boolean): number =>
     (scoutAt === null ? settlement : hexDistanceBetween(scoutAt.hx, scoutAt.hy, node.hx, node.hy)) -
     (lacked ? LACKED_SPECIES_PULL_NODES : 0);

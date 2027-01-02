@@ -445,7 +445,7 @@ describe('build-order placement - affinity and ground rules', () => {
 
   it('keeps the acceptor off an iron deposit the engine would not refuse, not off clay or a mushroom', () => {
     // A walk-free deposit as the real records stamp clay: walkable, no walk or build block, dug from its own
-    // node. Iron is scarce and stays uncovered; clay builds over (owner ruling: build wherever there is room).
+    // node. Iron is scarce and stays uncovered; clay builds over.
     const PIT_HOUSE = 34;
     const pitFootprint = {
       blocked: [{ dx: 0, dy: 0 }],

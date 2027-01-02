@@ -240,11 +240,10 @@ function armsStockOf(world: World, ctx: SystemContext, player: number): Reachabl
 }
 
 /**
- * Per armed class, the weapons the seat's recruits can fetch ({@link armsStockOf}) that its arming would hand
- * out ({@link armingGoodPreference} past the `vetoed` goods), less {@link SHOP_INPUT_RESERVE} of a mixed
- * class's weapon among `shopInputs` and less the class's recruits already booked and waiting for one. The
- * draft takes no more men into a class than this: a recruit drilled past the arms in stock waits unarmed at
- * the barracks and fights bare when the settlement is raided.
+ * Per armed class, the weapons the recruits can fetch ({@link armsStockOf}) that the arming would hand out
+ * ({@link armingGoodPreference} past the `vetoed` goods), less {@link SHOP_INPUT_RESERVE} of a mixed class's
+ * `shopInputs` weapon and the recruits already waiting for one. The draft takes no more men into a class: one
+ * drilled past the arms in stock would fight bare.
  */
 function weaponRoom(
   world: World,
@@ -300,19 +299,12 @@ export interface ArmyFloorClaim {
 const NO_CLAIM: ArmyFloorClaim = { men: [], commands: [] };
 
 /**
- * The army floor: once the seat's military deadline (`military/deadline.ts`) is within {@link
- * ARMY_FLOOR_LEAD_TICKS}, or a raid is on its settlement ({@link floorWaits}), the seat keeps its profile's
- * share of the fighters its strongest enemy fields ({@link enemyInOwnMen}), scaled by its military plan and
- * posture (`strategy/military.ts`), never fewer than {@link ARMY_FLOOR_MIN} and never past a cap it drafts
- * to. Its fighters and the recruits already in drill count toward it, the men of the {@link claimArmyCore}
- * (`core`) among them.
- * The missing men are claimed out of `force` after the target-tier posts and ahead of the surplus ones. While
- * the draft can arm a class, the floor also reclaims the called gatherers and the builder reserve past its
- * core (`reserve`, {@link upperReserve}), the least experienced first, since the reserve takes every spare
- * man of a small seat. The claim is capped by the {@link bachelorSurplus}, by the draftable men and, for the
- * armed classes, by the weapons in stock past the bare soldiers ({@link armsToSpare}); nobody is claimed
- * while the draft has no class to put him in.
- * Returns the claimed men for {@link trainGarrison} to publish and the reclaimed builders' retrades.
+ * The army floor: once the seat's military deadline is within {@link ARMY_FLOOR_LEAD_TICKS}, or a raid is on
+ * ({@link floorWaits}), the seat keeps its profile's share of the fighters its strongest enemy fields ({@link
+ * enemyInOwnMen}), scaled by plan and posture, never fewer than {@link ARMY_FLOOR_MIN}. The missing men come
+ * out of `force`, then out of the called gatherers and the builder `reserve` past its core ({@link
+ * upperReserve}), capped by the {@link bachelorSurplus} and the weapons to spare ({@link armsToSpare}).
+ * Returns the men for {@link trainGarrison} to publish and the reclaimed builders' retrades.
  */
 export function claimArmyFloor(
   world: World,
@@ -338,8 +330,8 @@ export function claimArmyFloor(
 /**
  * The first soldiers of the army floor, one per {@link CIVILIANS_PER_CORE_SOLDIER} of the seat's `civilians`
  * up to {@link ARMY_FLOOR_MIN}, and the {@link calledArmy} once its peace runs out. Called ahead of the
- * target-tier posts, which take every man of a seat that grows slowly, so the army is there when the peace
- * ends (our rule: ready by the deadline). It opens with the floor and claims under the same limits.
+ * target-tier posts, which take every man of a slowly growing seat, so the army is there when the peace ends
+ * (our rule).
  */
 export function claimArmyCore(
   world: World,
@@ -414,14 +406,11 @@ function claimSoldiers(
 }
 
 /**
- * The gatherers the army floor may call to arms while the seat prepares against a forecast attack within its
- * lead (`callsGatherers`, {@link militaryOrdersOf}), or once it calls up its {@link calledArmy} (our rule: a
- * seat whose every man holds a post still raises an army). They hold a good whose stock lies at or above its
- * comfort line ({@link SeatSupply.lines}), the least practised first; never an apprentice, a building good's
- * last gatherer ({@link collectedGoods}) or a holder of a good the seat feeds ahead ({@link fedAhead}), whose
- * stock is mostly its smithies' shelves. A soldier never turns back, so the posts are refilled by the seat's
- * next civilians.
- * `collectorsByGood` lists each good's holders most practised first, as the workforce classifies them.
+ * The gatherers the army floor may call to arms while the seat prepares against a forecast attack
+ * (`callsGatherers`, {@link militaryOrdersOf}) or calls up its {@link calledArmy} (our rule). They hold a
+ * good at or above its comfort line, the least practised first; never an apprentice, a building good's last
+ * gatherer or a holder of a good the seat feeds ahead ({@link fedAhead}), whose stock is mostly its smithies'
+ * shelves. `collectorsByGood` lists each good's holders most practised first.
  */
 export function calledGatherers(
   world: World,
@@ -608,10 +597,9 @@ function standingOrder(
 }
 
 /**
- * How many archers the seat lacks to put one on each standing tower an enemy is likely to come by
- * ({@link towersOnTheWay}), drafted ahead of the field army. Our rule: until the army floor opens the seat
- * defends through its towers, hunters and the defensive mode, so the few men it drafts meanwhile man the walls
- * first.
+ * How many archers the seat lacks to put one on each standing tower an enemy is likely to come by ({@link
+ * towersOnTheWay}), drafted ahead of the field army. Our rule: until the army floor opens, the few men it
+ * drafts man the walls first.
  */
 function emptyTowers(world: World, ctx: SystemContext, player: number): number {
   const towers = builtTowers(world, ctx, homeBuildings(world, ctx, player));

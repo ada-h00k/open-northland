@@ -34,11 +34,10 @@ export function roadCrewTarget(pending: number, held: number): number {
 }
 
 /**
- * Keep the seat's road crew at {@link roadCrewTarget}: put the free spare builder nearest one of its
- * unclaimed road sites on a road run there, or with no builder in the pool at all train a spare man as one,
- * whom a later decision posts. A roadster stays off the pool until the builder drive ends his run with no
- * site left, so no other rung takes him; one over the target is called off. Returns the commands and the crew
- * the seat counts on, which the builder reserve leaves out past its {@link ROAD_CREW_EXTRA_BUILDERS}.
+ * Keeps the seat's road crew at {@link roadCrewTarget}: the free spare builder nearest an unclaimed road site
+ * starts a road run there, or with no builder in the pool a spare man is trained as one. A roadster stays off
+ * the pool until his run ends with no site left. Returns the commands and the crew, which the builder reserve
+ * leaves out past its {@link ROAD_CREW_EXTRA_BUILDERS}.
  */
 export function allocateRoadCrew(
   world: World,

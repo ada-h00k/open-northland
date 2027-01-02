@@ -67,12 +67,10 @@ import { enter, type OperationEnv, type OperationHandler } from './lifecycle.js'
 import { endPassiveStance } from './raid-band.js';
 import { visibleEnemyFighters } from './raid-target.js';
 
-// The hold: on a map won by standing in an area a band sets out for it once the seat's military deadline has passed,
-// camps short of it until it is strong enough for the men who guard it, goes in together, keeps its men inside,
-// fortifies the ground, is topped up from home in bodies of men, and comes home when clearly outmatched, to go
-// again once it is strong enough.
-// Owner rulings: such a map is about taking the middle and keeping it, not about razing a rival; nobody may
-// stand there for free; a rival close to winning is worth the whole army. Every figure below is authored.
+// The hold, on a map won by standing in an area: a band sets out once the seat's military deadline has
+// passed, goes in together when strong enough, fortifies the ground, is topped up from home and comes home
+// when clearly outmatched. Our rules: such a map is about taking the middle, nobody may stand there for free,
+// and a rival close to winning is worth the whole army. Every figure below is authored.
 
 /** The fewest men a hold sets out with, and the fewest while it knows nothing of the men who guard the area,
  *  or of the rival who was paid for it: such a band is a few dozen men, and one this strong can break off
@@ -139,11 +137,12 @@ interface StageFrom extends HoldStage {
 /** The edge of a band that weighs nothing: any band has it. */
 const ANY_ODDS: Share = { num: 0, den: 1 };
 
-/** Owner ruling: the closer a rival is to winning the harder the seat goes for him, and a near win is the
- *  one thing worth the whole army, home floor included. Early a band goes in only where it clearly wins:
- *  with seven rivals striking at even odds nobody held the area for the five minutes a reward takes. The last
- *  stage that applies counts, and past them all {@link LAST_CALL}: there waiting for better odds loses the
- *  match, so the army goes in whatever stands there. */
+/**
+ * The closer a rival is to winning the harder the seat goes for him, and a near win is the one thing worth
+ * the whole army, home floor included. Early a band goes in only where it clearly wins, as rivals striking at
+ * even odds let nobody hold the area. The last stage that applies counts; past them all comes
+ * {@link LAST_CALL}, where waiting for better odds loses the match.
+ */
 const HOLD_STAGES: readonly [StageFrom, ...StageFrom[]] = [
   {
     fromPct: 0,
@@ -224,11 +223,12 @@ function bodyOf({ world, ctx, seat }: OperationEnv, pct: number, least: number):
   return Math.max(least, Math.floor((field.length * pct) / PERCENT));
 }
 
-/** The free men on the door's land who may join a band ({@link joinsBand}), strongest first, then by id, less
- *  what the stage's floor, or the part of the army its level keeps at home, still wants once the seat's other
- *  soldiers at home are counted: the archers on the town's towers, the men out for gear and those answering a raid guard
- *  it as well. No level keeps a part back at a stage that sends `everyone`, and one that strikes as one `body`
- *  calls the men out for gear along. */
+/**
+ * The free men on the door's land who may join a band ({@link joinsBand}), strongest first, then by id, less
+ * what must stay home: the stage's floor or the part the level keeps back, minus the seat's other soldiers
+ * there. A stage that sends `everyone` keeps none back, and one that strikes as one `body` calls the men out
+ * for gear along.
+ */
 function spareMen(
   env: OperationEnv,
   free: readonly Entity[],
@@ -265,12 +265,9 @@ interface BandJudgement {
 }
 
 /**
- * Reinforce, then judge. The men sent after the band go as a body, {@link REINFORCE_MEN} or as few as tip the
- * scales: as many as the band wants to outweigh the defence believed at the area by its stage's edge, and all
- * the spare men once it does, so nobody idles at home on a map won out there. It turns back when its
- * posture no longer holds, the area is no longer its objective, or the enemy it faces reaches its stage's
- * `outmatched` of it: the defence of the area for a band in it, the enemies about it for one that waits short
- * of it.
+ * Reinforce, then judge. Men go after the band as a body, {@link REINFORCE_MEN} or as few as tip the scales,
+ * and all the spare men once it outweighs the defence by its stage's edge. It turns back when its posture or
+ * objective no longer holds, or the enemy it faces reaches its stage's `outmatched` of it.
  */
 function reinforceAndJudge(env: OperationEnv, op: HoldOperation, free: Entity[]): BandJudgement {
   const ends = (reason: OperationEndReason): BandJudgement => ({
@@ -466,10 +463,9 @@ function goIn(env: OperationEnv, op: HoldOperation, men: readonly Entity[]): Pla
 }
 
 /**
- * One decision of a band that keeps its area: a man inside guards the place he stands on, so he fights what
- * comes and walks back to it, and one outside walks in. A man fighting, on his way in, or gone for a meal or
- * gear is left to it while {@link HOLD_CORE_MEN} others stand inside. While it sees no enemy near, the band
- * raises a tower and mans its towers there.
+ * One decision of a band that keeps its area: a man inside guards the place he stands on, so he walks back to
+ * it after a fight, and one outside walks in. A man gone for a meal or gear is left to it while
+ * {@link HOLD_CORE_MEN} others stand inside. With no enemy near, the band raises and mans its towers there.
  */
 function standGround(env: OperationEnv, op: HoldOperation): PlayerCommand[] {
   const { world, ctx, seat } = env;
@@ -527,9 +523,9 @@ function seesEnemyAt({ world, ctx, seat }: OperationEnv, area: IntentArea): bool
 }
 
 /**
- * A new hold when the posture allows one and the map rewards the seat for an area it can walk to: the plan's share of its
- * spare men ({@link spareMen}), and more until the band reaches its stage's edge over the defence believed there.
- * Looked for on every {@link HOLD_LOOK_EVERY_DECISIONS}th decision.
+ * A new hold when the posture allows one and the map rewards an area the seat can walk to, looked for every
+ * {@link HOLD_LOOK_EVERY_DECISIONS}th decision: the plan's share of its spare men ({@link spareMen}), and
+ * more until the band reaches its stage's edge over the defence believed there.
  */
 function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const { world, ctx, terrain, seat, home, orders } = env;

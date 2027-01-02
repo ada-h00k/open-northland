@@ -31,12 +31,12 @@ import { keepsStorePriority, stockCapacity } from '../../stores/index.js';
 import { seatBarracksOf } from '../base.js';
 import { underAttack } from '../strategy/military.js';
 
-/** The misc goods the seat grants its soldiers through the assistant, one slot each as a store holds a
- *  unit. Owner ruling: food, the healing goods, every amulet, the battle draughts, the poison and the thrown
- *  goods go to the soldiers alone, the food always, since with mead or spices it forms a soldier's
- *  provisions. A good the seat's nation never makes only waits for a chest or a captured store. The small
- *  potion is granted with the big one, as the player's healing switch does, so a watched seat's window reads
- *  the switch as on. */
+/**
+ * The misc goods the seat grants its soldiers through the assistant, one slot each (authored). The food
+ * always, since with mead or spices it forms a soldier's provisions. A good the seat's nation never makes
+ * only waits for a chest or a captured store. The small potion is granted with the big one, so a watched
+ * seat's window reads the healing switch as on.
+ */
 export const SOLDIER_OUTFIT_GOOD_IDS: readonly string[] = [
   'food_simple',
   'potion_heal_big',
@@ -212,14 +212,16 @@ const isAmulet = (id: string): boolean => id.startsWith('amulet_');
 const BARRACKS_AMULET_GOOD_IDS: readonly string[] = SOLDIER_OUTFIT_GOOD_IDS.filter(isAmulet);
 const BARRACKS_BATTLE_GOOD_IDS: readonly string[] = SOLDIER_OUTFIT_GOOD_IDS.filter((id) => !isAmulet(id));
 
-/** What the barracks leaves off its priority: the low-tier gear (owner ruling), the wooden spear and leather
- *  armour, and food, which its porters would carry off from the stores the homes draw on (authored). */
+/**
+ * What the barracks leaves off its priority (authored): the low-tier gear, and food, which its porters would
+ * carry off from the stores the homes draw on.
+ */
 const BARRACKS_UNMARKED_GOOD_IDS: readonly string[] = ['spear_wooden', 'armor_leather', 'food_simple'];
 
 /**
- * The goods a barracks of `tribe` marks as priority, in the owner's ranking: weapons arming a trade of
- * that tribe, every armour, the potions and battle goods, mead, the amulets, less {@link
- * BARRACKS_UNMARKED_GOOD_IDS}. Owner ruling; the store marks a set, so the ranking orders only the commands.
+ * The goods a barracks of `tribe` marks as priority (authored): weapons arming a trade of that tribe, every
+ * armour, the potions and battle goods, mead, the amulets, less {@link BARRACKS_UNMARKED_GOOD_IDS}. The store
+ * marks a set, so the ranking orders only the commands.
  */
 function barracksPriorityGoods(ctx: SystemContext, tribe: number | undefined): number[] {
   const goods: number[] = [];

@@ -164,12 +164,10 @@ export interface TowerPlan {
 const FRONT_ENTRY_PCT = 50;
 
 /**
- * The seat's defence against `wants` ({@link seatDefenceWants}): the front's band wants `front`, every other
- * building without a circle of its own `village`, and a spot its people keep falling on
- * ({@link attackedSpots}) a tower more. The band is where the enemies' roads come in ({@link waysIn}), else
- * the seat's straight front line ({@link seatFrontLine}), and the buildings beyond it. `short` lists the
- * attacked spots first, then the front (our rule), then the lowest covered share. A seat with as many towers
- * as it wants now ({@link scheduledTowers}, else {@link towerWish}) is short of nothing.
+ * The seat's defence against `wants` ({@link seatDefenceWants}), each target's tower shortfall: attacked
+ * spots first ({@link attackedSpots}), then the front (our rule), then the lowest covered share. The front is
+ * where the enemies' roads come in ({@link waysIn}), else the seat's straight front line ({@link
+ * seatFrontLine}). No more towers than {@link scheduledTowers} or {@link towerWish} want.
  */
 export function towerPlan(
   world: World,

@@ -40,8 +40,11 @@ export function ownArmyPoints(
   return armyPointsOf(world, ctx, player, { counts: (e) => isFitSoldier(world, ctx, e, waiting) });
 }
 
-/** The points the seat expects to meet at `owner`'s settlement, each man holding a tower post weighed
- *  {@link TOWER_POST_STRENGTH} times: with nothing hidden the live army. Null for an enemy the seat knows nothing of. */
+/**
+ * The points the seat expects to meet at `owner`'s settlement, each man holding a tower post weighed
+ * {@link TOWER_POST_STRENGTH} times. With nothing hidden the live army. Null for an enemy it knows nothing
+ * of.
+ */
 export function knownDefendingPoints(
   world: World,
   ctx: SystemContext,
@@ -56,11 +59,10 @@ export function knownDefendingPoints(
 }
 
 /**
- * `owner`'s army as `seat` reckons with it, his tower posts counted once: what it knows of him ({@link knownArmy}),
- * and a part of what that falls short of an army of that age ({@link armyOfAge}) less the men it killed lately, the
- * larger the less of his town it has looked at lately ({@link unseenPct}): a seat sees a few of an army at a time.
- * Measured under the fog, the men it knows of are half of those he has, and this comes to all of them. Null for an enemy it knows nothing of
- * where no army of that age is reckoned. With nothing hidden the live army. Costs his fighters and the seat's.
+ * `owner`'s army as `seat` reckons with it, his tower posts counted once: what it knows of him ({@link
+ * knownArmy}), and a part of what that falls short of an army of that age ({@link armyOfAge}), the larger the
+ * less of his town it has looked at lately ({@link unseenPct}), since a seat sees only part of an army at a
+ * time. Null for an enemy it knows nothing of where no army of that age is reckoned.
  */
 export function reckonedArmy(
   world: World,
@@ -160,9 +162,8 @@ export interface BelievedArmy {
 
 /**
  * The strongest enemy the seat reckons with ({@link reckonedArmy}), by points; none with no live enemy. Where
- * that is null for every one of them, they count as the opening band of a wave sent at the seat's own phase of
- * the game, points unknown, so a blind seat still arms while its enemies' peace lasts. Seats in `skip` are left out. Costs the enemies'
- * fighters and the seat's.
+ * that is null for every one of them, they count as the opening band of a wave, points unknown, so a blind
+ * seat still arms while its enemies' peace lasts. Seats in `skip` are left out.
  */
 export function strongestBelievedEnemy(
   world: World,

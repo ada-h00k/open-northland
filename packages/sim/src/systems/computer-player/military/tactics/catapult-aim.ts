@@ -44,11 +44,10 @@ interface Aim {
 }
 
 /**
- * The clicks that put the catapults of `player`'s seat on the thick of the enemy's archers: each one with a crew, at
- * no house or tower now and sent at none by `commands`, on the archer in its band whose stone is worth most, a
- * group another catapult is on counting half. Measured with five catapults: the 40 men beside them hold 2 to 5
- * percent more rivals of whom three quarters or more are archers, and 1 percent more of an army half of archers.
- * Costs the enemies' fighters, and only while the seat has a catapult out.
+ * The clicks that put the catapults of `player`'s seat on the thick of the enemy's archers: each one with a
+ * crew, at no house or tower now and sent at none by `commands`, on the archer in its band whose stone is
+ * worth most. A group another catapult is on counts half. Worth it against an army mostly of archers
+ * (measured).
  */
 export function catapultAimOrders(
   world: World,

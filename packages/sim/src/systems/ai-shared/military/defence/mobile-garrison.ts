@@ -88,12 +88,10 @@ interface Post {
 }
 
 /**
- * The posts of `player`'s towers among `owned` as the attack in sight asks for. Archers go to the towers
- * each body of the `raiders` meets on its road to the base, the first met first, {@link CREW_THAT_HURTS}
- * each and then as many as those hold, or against a mere raid one for every {@link RAIDERS_PER_ARCHER}, as
- * long as they get inside ahead of the enemy. Against more than a raid, men on an errand of the seat's and
- * the archers `inAction` are called in too, then crews of towers no body meets. Once no enemy is about, all
- * but a watch come out.
+ * The tower posts the attack in sight asks for: archers go to the towers each enemy body meets on its road,
+ * first met first, {@link CREW_THAT_HURTS} each or one for every {@link RAIDERS_PER_ARCHER} against a mere
+ * raid, as long as they arrive ahead of it. Against more than a raid, men on errands and the archers
+ * `inAction` are called in too. With no enemy about, all but a watch come out.
  */
 export function mobileGarrisonOrders(
   world: World,

@@ -200,15 +200,11 @@ function anyWithin(points: readonly HalfCellNode[], tx: number, ty: number, radi
 }
 
 /**
- * The next erectable lattice target for the seat: a spot that is wanted (ring within {@link BASE_RING},
- * an owned building within one lattice spacing, or a {@link corridorGoals} corridor passing within
- * {@link CORRIDOR_HALF_WIDTH_NODES}), has no own post within the tolerance, lies outside the zones the
- * seat lost a scout in ({@link scoutLostZones}), and offers a legal node to erect on. With the scout's
- * node `from`, the targets beside a standing post ({@link LATTICE_LINK_NODES}) and the centre come first,
- * nearest to him first, so he carries one corridor outward instead of crossing the settlement for each
- * ring (owner ruling: the scout picks the points close to him); the rest follow rings inside-out, the
- * whole order without `from`. Null when the wanted lattice stands complete or every remaining target is
- * unbuildable.
+ * The next erectable lattice target for the seat: a wanted spot (within {@link BASE_RING}, near an owned
+ * building, or along a {@link corridorGoals} corridor) without an own post, outside the zones it lost a scout
+ * in ({@link scoutLostZones}), with a legal node to erect on. With the scout's node `from`, targets beside a
+ * standing post come first, nearest to him first, so he carries one corridor outward; the rest follow the
+ * rings inside-out. Null when none is left.
  */
 export function nextSignpostTarget(
   world: World,

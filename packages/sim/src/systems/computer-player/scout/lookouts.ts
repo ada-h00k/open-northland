@@ -24,10 +24,9 @@ import { minutesToTicks } from '../game-phase.js';
 import { enemyHouseNodes } from '../military/march/route.js';
 import { type ScoutDanger, scoutDanger } from './danger.js';
 
-// Scouts who stand watch (owner ruling: one or a few of a large seat stand at key places of the map and give
-// sight, so its towers, its army and its waves answer an attack while it is still on its way). Each stands beside
-// one of the roads its enemies come by, out where a wave gathers before it goes in, and off the road by more
-// than a fighter sees. Everything follows from the map, the town and where the men stand now.
+// Scouts who stand watch: one or a few of a large seat give sight at key places, so its towers and its army
+// answer an attack still on its way. Each stands beside a road its enemies come by, off it by more than a
+// fighter sees. Everything follows from the map, the town and where the men stand now.
 
 /** The people of a seat that posts its first lookout, and how many more each further one takes (authored): one
  *  man in forty is not missed. */
@@ -53,7 +52,10 @@ const MOST_OF_ROAD_PCT = 50;
 /** How far off the road he stands, in hex nodes, the first the ground allows (authored): an army walks some ten
  *  nodes either side of it, and a fighter sees 18. */
 const OFF_ROAD_NODES: readonly number[] = [32, 27, 22];
-/** How far from him the road runs at most, in world-metric nodes (authored): just inside his sight, `SCOUT_VISION_NODES`. */
+/**
+ * How far from him the road runs at most, in world-metric nodes (authored): just inside his sight,
+ * `SCOUT_VISION_NODES`.
+ */
 const SEES_ROAD_NODES = 24;
 /** How much of the road either side of his place counts as passing him, in nodes of it (authored). */
 const ROAD_BESIDE_NODES = 60;
@@ -88,8 +90,10 @@ interface Lookout {
 /** The posts worked out so far, by the road's two ends and the depth: a pure function of the terrain. */
 const postsByTerrain = new WeakMap<TerrainGraph, Map<string, Lookout | null>>();
 
-/** Where a lookout stands who watches `road` at `depth` march from the base: the open node nearest that place of
- *  it clear of the road by {@link OFF_ROAD_NODES}, or the place itself where the ground is too narrow to stand aside. */
+/**
+ * Where a lookout stands who watches `road` at `depth` march from the base: the open node nearest that place
+ * clear of the road by {@link OFF_ROAD_NODES}, or the place itself where the ground is too narrow.
+ */
 function postBeside(terrain: TerrainGraph, road: EnemyRoad, depth: number): Lookout | null {
   let held = postsByTerrain.get(terrain);
   if (held === undefined) {
@@ -133,10 +137,10 @@ function lookoutsFor(world: World, player: number, people: number): number {
 }
 
 /**
- * The places `player`'s lookouts stand at, the nearest enemy's road first: one beside each road its living enemies
- * come by, {@link AHEAD_OF_HOUSES} past the outermost house, or nearer where an enemy's houses or bows, or a scout
- * who fell there lately, forbid it. A road a house sees there already, or somebody else of the seat's side with none
- * of the `scouts` near, needs no man. Costs the seat's houses and the enemies' it knows.
+ * The places `player`'s lookouts stand at, the nearest enemy's road first: one beside each road,
+ * {@link AHEAD_OF_HOUSES} past the outermost house, or nearer where an enemy's houses or bows, or a scout who
+ * fell there lately, forbid it. A road the seat's side sees there already without `scouts` needs no man.
+ * Costs the seat's houses and the enemies' it knows.
  */
 export function lookoutPosts(
   world: World,
@@ -233,10 +237,10 @@ export interface Watch {
 }
 
 /**
- * The watch `player`'s `scouts` keep. One always runs the errands ({@link errandsMan}). Each of the others goes to the
- * place nearest him ({@link lookoutPosts}), unless an enemy in sight stands on the way, and stands there with no further
- * order; he steps aside before a fighter who comes near and turns back once he sees none. One without a place goes
- * `home`. Those not `free` are left to what they do. Nobody takes the place of one who eats or stepped aside.
+ * The watch `player`'s `scouts` keep. One always runs the errands ({@link errandsMan}); each other goes to
+ * the nearest place ({@link lookoutPosts}) no enemy in sight bars, steps aside before a fighter who comes
+ * near and turns back once he sees none. One without a place goes `home`; those not `free` are left alone.
+ * Nobody takes the place of one who eats or stepped aside.
  */
 export function keepWatch(
   world: World,

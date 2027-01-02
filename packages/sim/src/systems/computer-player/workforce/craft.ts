@@ -308,11 +308,10 @@ interface SeatCrews {
 }
 
 /**
- * The operators of each plan and type across the seat, gathered first because a seat's share depends on how
+ * The operators of each plan and type across the seat, colonies included, since a seat's share depends on how
  * many men the plan employs. A plan shared by tiers splits per tier, since a command naming a good the tier
- * does not make is ignored. Insertion follows the canonical settler walk, so the seats and the emitted
- * command order are both deterministic. A colony's workshop crews work the seat's plans with home's, which
- * no other reader of the home roster sees: the army they arm is home's.
+ * does not make is ignored. Insertion follows the canonical settler walk, so the command order is
+ * deterministic.
  */
 function seatCrews(
   world: World,
@@ -532,10 +531,9 @@ function surplusGoods(
 }
 
 /**
- * What the operator at `seat`, `own` by his seat, works: a seat whose goods the seat may not make yet hands
- * over to the next seat in the plan that has some, and one whose goods all lack their inputs to the next
- * with a good that has them, then to the plan's `unfed`; a stock plan's operator hands over to its wants by
- * rank and then its overflow.
+ * What the operator at `seat`, `own` by his seat, works. A seat whose goods may not be made yet hands over to
+ * the next that has some, one whose goods all lack inputs to the next with a good that has them, then to the
+ * plan's `unfed`; a stock plan's operator hands over to its wants by rank, then its overflow.
  */
 function workedGoods(
   decision: CraftDecision,

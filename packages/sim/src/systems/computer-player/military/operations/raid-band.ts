@@ -32,7 +32,7 @@ export const RAID_MIN_MEN = 3;
 /** Every how many of the seat's decisions it looks for a raid to open: a raid is never urgent, and the
  *  target scan reads the enemies' people. */
 export const RAID_LOOK_EVERY_DECISIONS = 3;
-/** The kills a raid goes home on (authored; owner ruling: a raid teases, kills a few people and runs). */
+/** The kills a raid goes home on (authored): it teases, kills a few people and runs. */
 export const RAID_KILLS_ENOUGH = 3;
 /** How near a gathering place the whole band stands before it goes on. */
 export const RAID_GATHER_RADIUS_NODES = 10;

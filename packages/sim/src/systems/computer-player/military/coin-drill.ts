@@ -31,9 +31,9 @@ import { entityNode } from '../../spatial/nodes.js';
 import { keepsStorePriority, stockCapacity } from '../../stores/index.js';
 import { seatBarracksOf } from '../base.js';
 
-// Owner ruling: a seat keeps coins at its barracks while it has soldiers who may still coin-drill, its
-// porters fetching them as a priority good, and drills the idle soldiers standing near a barracks that
-// holds a free coin. The counts and the reach are authored.
+// A seat keeps coins at its barracks while it has soldiers who may still coin-drill, its porters fetching
+// them as a priority good, and drills the idle soldiers near a barracks that holds a free coin. The counts
+// and the reach are authored.
 
 /** The coins that take a fresh soldier to the usual drill limit, the course the porter counts below are
  *  authored for: two terms of 25 points to 50. */

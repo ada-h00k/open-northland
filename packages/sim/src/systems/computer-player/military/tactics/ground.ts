@@ -29,11 +29,10 @@ const HOLD_FROM = 1000;
 const PERCENT = 100;
 
 /**
- * Where the men gather: near the ground most of them hold already while they stand even with the enemy there, for
- * men walked to the far end of their town leave him the houses in between; else, the weaker, wherever they stand
- * best, which is under the towers of their base. A ground's worth counts who comes there ahead of the enemy and the
- * houses' help; the stand under the towers on his way is favoured ({@link FRONT_FAVOUR_PCT}), and more so the ground
- * held already ({@link HELD_FAVOUR_PCT}), which keeps men from being walked from stand to stand.
+ * Where the men gather: near the ground most of them hold while they stand even with the enemy, since men
+ * walked to the far end of their town leave him the houses in between; else wherever they stand best, under
+ * the towers of their base. {@link FRONT_FAVOUR_PCT} favours the stand on his way and {@link HELD_FAVOUR_PCT}
+ * the ground held already, which keeps men from being walked from stand to stand.
  */
 export function groundFor(
   world: World,

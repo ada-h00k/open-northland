@@ -66,9 +66,9 @@ export function insideArea(area: IntentArea, at: HalfCellNode): boolean {
 const HOLD_MEMORY_TICKS = minutesToTicks(10);
 
 /**
- * The points of the strongest side `seat` believes at `area`, allies counted together: sides at war there wear each other
- * down. An enemy whose start lies in the area counts with his whole believed army, wherever it stands (approximation),
- * or once `guardBroken` with the men seen there. Costs the enemies' fighters and the seat's memory.
+ * The points of the strongest side `seat` believes at `area`, allies together; sides at war there wear each
+ * other down. An enemy whose start lies in the area counts with his whole believed army, wherever it stands
+ * (approximation), or once `guardBroken` with the men seen there.
  */
 export function believedAreaDefence(
   world: World,

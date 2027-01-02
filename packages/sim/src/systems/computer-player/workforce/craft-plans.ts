@@ -200,12 +200,11 @@ const IRON_ARMS_SMITHY: StockCraftPlan = {
 /** Our rule: a seat with little iron forges weapons alone and dresses its army in tunics. */
 const IRON_WEAPONS_SMITHY: StockCraftPlan = { wants: WEAPON_WANTS, overflow: SMITH_OVERFLOW };
 
-/** Our rule: long and short bows for the archers, the short ones for the nation's share of them and for
- *  all until the long bow is earned, and long bows as the precision amulet's input; wooden spears as the
- *  iron spear's input and, until the iron spear is earned or where no smith forges one, for the spearmen.
- *  Past every want an armourer makes both earners while the long bow is still to earn, and from then on the
- *  wanted goods for stock. The smiths' input has a man of its own, as the archers' two bows would keep both
- *  armourers of the one armoury most seats raise. */
+/**
+ * The short bows arm the nation's share of the archers, and all until the long bow is earned. The spears for
+ * the smiths have a man of their own, or the two bows would take both armourers of the one armoury most seats
+ * raise. Past every want an armourer makes both earners while the long bow is still to earn. Our rule.
+ */
 const ARMORY: StockCraftPlan = {
   wants: [
     { goods: ['bow_long'], target: ARMY_LONG_BOW },
@@ -426,11 +425,10 @@ function druidHut(oil: StockWant, brews: readonly Pick<StockWant, 'goods' | 'one
 }
 
 /**
- * The product plans per workplace type (authored). Smithies, armouries, tailors, mints and druids pick from
- * stock each decision (our rule, {@link StockCraftPlan}); the rest keep fixed seats whose lists
- * interleave so a partly staffed type already runs its main lines. Whatever the lists say, a product the
- * build order runs short of comes first (`tuneCraftCounters`); over the lists, a type's sink takes the whole
- * crew while its stocked products lie at glut (`sinkHolds`). The reason for each row stands beside it.
+ * The product plans per workplace type (authored). Types with a {@link StockCraftPlan} pick from stock each
+ * decision; the rest keep fixed seats whose lists interleave, so a partly staffed type already runs its main
+ * lines. A product the build order runs short of comes first (`tuneCraftCounters`), and a type's sink takes
+ * the whole crew while its stocked products lie at glut (`sinkHolds`).
  */
 export const CRAFT_PLANS_BY_BUILDING_ID: Readonly<Record<string, CraftPlan>> = {
   // The lower joinery makes wooden tools alone, so its joiner rests once the iron tool is earned.

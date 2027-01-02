@@ -41,9 +41,9 @@ import {
 import { type AlarmHouse, alarmHousesOf, showSpots, underFire } from './raid-houses.js';
 import { type Cover, type FlankSide, onSide, raidRoute } from './raid-route.js';
 
-// Where a raid strikes and how it gets there: what the seat sees or remembers of the enemy's economy,
-// scored against what it believes defends it. Every figure is authored; the source basis is the owner's
-// ruling that a raid hits people at work at the edge of a base, from the side, away from bows and armies.
+// Where a raid strikes and how it gets there: what the seat sees or remembers of the enemy's economy, scored
+// against what it believes defends it. Every figure is authored. Our rule: a raid hits people at work at the
+// edge of a base, from the side, away from bows and armies.
 
 /** What one of the enemy's people out in the open is worth to a raid (authored): a trip of
  *  {@link RAID_NODES_PER_POINT} times as many nodes. */
@@ -424,13 +424,10 @@ export interface RaidHunt {
 }
 
 /**
- * The best target for the `seat`'s band and the way to it: of an enemy player still in the match (no map-scripted one), a
- * person it sees out in the open or an enemy economy building it believes stands, on the band's land, on
- * {@link fairGround}, or a spot to show itself at ({@link showSpots}), with a way clear of every
- * {@link raidCovers}. Scored by value, more where more people work, less by trip length, at the heart of a
- * base and near the seat's men fallen of late; the highest positive score, ties to the lower entity id.
- * Costs the enemies' people, fighters and believed buildings, the show spots of their alarm houses, and at
- * most {@link RAID_ROUTE_TRIES} route searches.
+ * The best target for the `seat`'s band and the way to it: a person in the open, an enemy economy building it
+ * believes stands on {@link fairGround}, or a spot to show itself at ({@link showSpots}), reached clear of
+ * every {@link raidCovers}. The highest positive score wins, ties to the lower id. Costs the enemies' people,
+ * fighters and believed buildings, and at most {@link RAID_ROUTE_TRIES} route searches.
  */
 export function pickRaidTarget(
   world: World,
@@ -445,7 +442,7 @@ export function pickRaidTarget(
   if (land === NO_COMPONENT) return null;
   const candidates: { entity: Entity; owner: number; at: HalfCellNode; value: number; show: boolean }[] = [];
   for (const owner of enemiesOf(world, seat)) {
-    // Owner ruling: a raid hurts a player's production, never a map-scripted seat's camps.
+    // A raid hurts a player's production, never a map-scripted seat's camps.
     if (isScriptedEconomySeat(world, owner) || isPlayerDead(world, owner)) continue;
     const pinned = owner === hunt.pinned ? RAID_PINNED_BONUS : 0;
     const crowds = new Map<number, number>();

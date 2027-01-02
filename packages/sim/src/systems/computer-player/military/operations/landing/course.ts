@@ -162,11 +162,10 @@ const SHORES_TRIED = 2;
 
 /**
  * A shore of `open` for each crew, by the course its dock order would sail there ({@link dockRoute}), which
- * may pass `closed` nowhere: the shore nearest its ship that no crew holds, of those nearest the landing's
- * goal, so courses cross little. Only shores whose straight way there is clear are tried, since a ship sails
- * open water straight, and where there is none the first shore alone. A crew left without one when the
- * {@link COURSE_CHECKS} are spent shares the shore of a crew whose course was clear, the least shared one it
- * has a clear straight way to. Null when no checked course is clear.
+ * may pass `closed` nowhere: the one nearest its ship that no crew holds. Only shores whose straight way is
+ * clear are tried, or the first alone where there is none. A crew left without one when the
+ * {@link COURSE_CHECKS} are spent shares the least shared shore it has a clear way to. Null when no checked
+ * course is clear.
  */
 function clearCourses(
   env: OperationEnv,

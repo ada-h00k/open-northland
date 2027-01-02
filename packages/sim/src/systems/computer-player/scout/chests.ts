@@ -29,11 +29,10 @@ import { type ScoutDanger, scoutDanger } from './danger.js';
 import { scoutLostZones } from './lost-zones.js';
 
 /**
- * Owner ruling: a seat opens the closed chests inside its signpost reach, the wooden ones by its scout and
- * the magical ones by a druid when it has one, never a hero. The reach is the goods search from the base
- * door with the signpost groups it catches, the area the seat's gatherers work in, so a chest across water
- * a long walk round lies outside it. With signpost navigation off there is no reach and no chest is opened.
- * A chest the script watches to boost whole seats is no such errand (`boost-chests.ts`).
+ * A seat opens the closed chests inside its signpost reach, the wooden ones by its scout and the magical ones
+ * by a druid when it has one, never a hero. The reach is the goods search from the base door, so a chest
+ * across water a long walk round lies outside it. With signpost navigation off no chest is opened. Boost
+ * chests are another errand (`boost-chests.ts`).
  */
 
 /** A chest the seat may open; lists of them run in ascending entity id. */

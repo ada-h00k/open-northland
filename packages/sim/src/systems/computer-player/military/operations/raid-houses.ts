@@ -19,9 +19,9 @@ import {
 import { believedBuildings } from '../../knowledge/intel/index.js';
 
 // The houses of an enemy town that shoot at a raid and take its people in on alarm: the ground a raid keeps
-// off, and where it shows itself instead (owner ruling: a town on alarm does not work, so a raid that only
-// sets the alarm off has done its job). A house rings a step before its bow reaches, so a band on that step
-// keeps the people indoors and stands unhurt. Every figure is authored.
+// off, and where it shows itself instead, since a town on alarm does not work. A house rings a step before
+// its bow reaches, so a band on that step keeps the people indoors and stands unhurt. Every figure is
+// authored.
 
 /** The step to spare a band keeps past a house's bow, in map points. */
 const FIRE_MARGIN_NODES = 1;

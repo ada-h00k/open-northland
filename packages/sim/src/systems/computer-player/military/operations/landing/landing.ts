@@ -49,13 +49,10 @@ import { type CourseJudge, crewShores, noWayTo } from './course.js';
 import { isRescue, ownPointsOnLand, rescueAim, rescueObjective, threatenedColonies } from './rescue.js';
 import { believedLand, believedLands, type FireSource, landingObjective, underFire } from './target.js';
 
-// A naval landing (owner ruling): a seat fills its moored ships with soldiers at home and sails them
-// together to the shore of the land it aims at (`aim.ts`), outside the reach of the towers and shelters it
-// believes stand there where it can (`course.ts`), sets every man but each ship's commander ashore once the
-// fleet lies there and marches the landed men on their objective: a rival's buildings. A rescue
-// (`rescue.ts`) sails the same way to the enemy band on one of the seat's colonies. The ships lie at the
-// shore meanwhile and take the survivors home once the landing is losing or has nothing left to strike.
-// Every figure below is authored unless it says otherwise.
+// A naval landing: a seat's ships carry soldiers together to the land it aims at (`aim.ts`), outside the
+// reach of the towers it believes stand there where it can (`course.ts`), and the landed men march on a
+// rival's buildings. Each ship's commander stays aboard, and the ships take the survivors home. A rescue
+// (`rescue.ts`) sails the same way. Every figure below is authored unless it says otherwise.
 
 /** How long after a landing ends before the next one forms, for an army its landing fleet seats. */
 const LANDING_COOLDOWN_TICKS = minutesToTicks(5);

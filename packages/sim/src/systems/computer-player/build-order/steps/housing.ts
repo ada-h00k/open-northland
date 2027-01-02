@@ -418,12 +418,10 @@ function upgradeLeavesRoom(
 }
 
 /**
- * The family slot the seat builds next, or null: an upgrade of a built home ({@link upgradeLeavesRoom}) or,
- * while the slots fall short, a new one. In the `opening` and `herding` stages the one cheapest per slot
+ * The family slot the seat builds next, or null. In the `opening` and `herding` stages the cheapest per slot
  * wins, in bill units (authored approximation: every good weighs one), a tie going to the upgrade; from
- * `feeding` on any upgrade wins over a new home, the lowest tier first. A new home with no spot yields to
- * the best upgrade. The homes are capped by `entry.count`, the ground plan ({@link seatHomesCap}) and the
- * room left ({@link roomHomesCap}).
+ * `feeding` on any upgrade wins over a new home, the lowest tier first. The homes are capped by
+ * `entry.count`, the ground plan ({@link seatHomesCap}) and the room left ({@link roomHomesCap}).
  */
 export function housingPick(decision: BuildDecision, entry: HousingEntry): HousingPick | null {
   const { world, ctx, player, owned } = decision;

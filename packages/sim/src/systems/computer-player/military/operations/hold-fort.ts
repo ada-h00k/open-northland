@@ -34,10 +34,9 @@ import { homeStockOf } from '../../home-stock.js';
 import { seatBillsOf } from '../../seat-bills.js';
 import type { OperationEnv } from './lifecycle.js';
 
-// The towers a hold raises on the ground it keeps (owner ruling: defensive buildings in the centre are
-// welcome): from a paper that lets the seat put any building down finished while it has one, else an
-// ordinary site its builders walk out to (`../../workforce/fort-builders.ts`). The hold's own archers man
-// them.
+// The towers a hold raises on the ground it keeps: from a paper that lets the seat put any building down
+// finished while it has one, else an ordinary site its builders walk out to
+// (`../../workforce/fort-builders.ts`). The hold's own archers man them.
 
 /** The most towers a seat raises on the ground it holds (authored): the three together cover the area from
  *  every side. */

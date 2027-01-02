@@ -29,9 +29,9 @@ import { manhattan } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 
 /**
- * The home army's men whom a chase drew off its own ground ({@link homeGroundOf}) or onto `enemyGround`, where they meet
- * the enemy a man at a time. `owned` holds the seat's standing buildings; with `keepsStand` its men at home wait in
- * IGNORE (`muster.ts`). Costs the seat's fighters.
+ * The home army's men whom a chase drew off its own ground ({@link homeGroundOf}) or onto `enemyGround`,
+ * where they meet the enemy a man at a time. `owned` holds the seat's standing buildings; with `keepsStand`
+ * its men at home wait in IGNORE (`muster.ts`). Costs the seat's fighters.
  */
 export function straysOf(
   world: World,

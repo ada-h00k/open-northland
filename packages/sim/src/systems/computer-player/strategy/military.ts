@@ -207,12 +207,8 @@ export interface PostureInputs {
 }
 
 /**
- * The posture the inputs argue for, the first that fires: defend under a raid; prepare inside a forecast
- * attack's lead time, or with an area to hold (our rule: such a map is about taking the middle); defend
- * against a clearly stronger enemy; prepare while a nation of the late game bides its time; attack (the
- * harasser harasses) at the plan's edge over the target's owner, or at parity with a full army; harass a
- * known raid target; prepare. `held` is the current posture, which widens its own thresholds. Pure;
- * `evidence` lists every rule that fired.
+ * The posture the inputs argue for; `held` widens its own thresholds so it does not flip. Our rule: a map
+ * with an area to hold is about taking the middle. Pure; `evidence` lists every rule that fired.
  */
 export function selectPosture(
   plan: MilitaryPlan,

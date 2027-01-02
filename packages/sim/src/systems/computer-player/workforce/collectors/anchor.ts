@@ -104,10 +104,8 @@ export function collectorAnchors(
 }
 
 /**
- * The work flag nearest `from` of the seat's gatherers of `goodType`, or null while none holds a flag of it.
- * A flag stands beside a deposit its holder walks to, and the piles its yard gathers are what porters and
- * craftsmen fetch from, so a workshop pulled here stands by its goods rather than by a nearer deposit no
- * one works, across a river perhaps.
+ * The work flag nearest `from` of the seat's gatherers of `goodType`, or null. A workshop pulled here stands
+ * by the piles its porters fetch from, rather than by a nearer deposit no one works, across a river perhaps.
  */
 export function workedYard(
   world: World,

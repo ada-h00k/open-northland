@@ -9,12 +9,16 @@ import {
 import type { SystemContext } from '../../context.js';
 import { minutesToTicks } from '../game-phase.js';
 
-/** The peace a seat outside a lobby peace plans for (owner ruling): an hour of game time, economy first,
- *  as under the lobby's usual peace. Being attacked still brings the defence forward at once. */
+/**
+ * The peace a seat outside a lobby peace plans for (authored): an hour of game time, economy first, as under
+ * the lobby's usual peace. Being attacked still brings the defence forward at once.
+ */
 export const ASSUMED_PEACE_TICKS = minutesToTicks(60);
 
-/** How long before its deadline the seat's barracks stands (owner ruling): about 15 game minutes, so a
- *  peace of 60 minutes sees it by minute 45, the army drilling in it before the peace ends. */
+/**
+ * How long before its deadline the seat's barracks stands (authored), so the army drills in it before the
+ * peace ends.
+ */
 export const BARRACKS_STANDS_BEFORE_TICKS = minutesToTicks(15);
 
 /** How long a barracks site takes to rise (measured): 2.5-20 game minutes from placement to standing on
@@ -27,10 +31,10 @@ const BARRACKS_SITE_TICKS = minutesToTicks(7);
  *  (`build-order/order/military-line.ts`). */
 export const BARRACKS_LEAD_TICKS = BARRACKS_STANDS_BEFORE_TICKS + BARRACKS_SITE_TICKS;
 
-/** How long before its deadline the seat raises its first tower ring (measured, owner ruling: towers
- *  finish just before the deadline, never much earlier, since an early tower wastes builders and goods):
- *  on krwawa_rzeka under a 60-minute peace a lower tower placed at minute 45 stood at minutes 54-64, so a
- *  ring opening at this lead stands about as the peace ends. */
+/**
+ * How long before its deadline the seat raises its first tower ring (measured): the towers stand about as the
+ * peace ends, since an early tower wastes builders and goods.
+ */
 export const TOWER_LEAD_TICKS = minutesToTicks(20);
 
 /** {@link TOWER_LEAD_TICKS} for a ring that rises at the upper tier, a seat whose attacks come late
@@ -66,9 +70,9 @@ export function earliestDeadline(peaceEnd: number, attacks: readonly Trigger[]):
 }
 
 /**
- * The tick by which `seat` must stand ready to fight (owner ruling: economy first, the military shortly
- * before this): the end of its peace ({@link peaceDeadlineTick}) or the first forecast scripted attack on
- * it ({@link firstForecastAttackTick}), whichever comes first. Nothing is saved.
+ * The tick by which `seat` must stand ready to fight: the end of its peace ({@link peaceDeadlineTick}) or the
+ * first forecast scripted attack on it ({@link firstForecastAttackTick}), whichever comes first. Nothing is
+ * saved.
  */
 export function militaryDeadlineTick(world: World, ctx: SystemContext, seat: number): number {
   const peaceEnd = peaceDeadlineTick(world, seat);
@@ -98,9 +102,9 @@ export function forecastAttackTicks(world: World, ctx: SystemContext, seat: numb
 
 /**
  * Where `seat`'s forecast scripted attacks set out from: the mean over every forecast attack naming any
- * origin of the rounded mean of the points its scripts name ({@link SeatThreat.from}), or null when none does.
- * Owner ruling: the towers stand as a line on the side the attacks come from, so the line faces all the
- * waves, not only the first.
+ * origin of the rounded mean of the points its scripts name ({@link SeatThreat.from}), or null when none
+ * does. The towers stand as a line on the side the attacks come from, so the line faces all the waves, not
+ * only the first.
  */
 export function forecastAttackOrigin(world: World, ctx: SystemContext, seat: number): IntentPoint | null {
   let hx = 0;

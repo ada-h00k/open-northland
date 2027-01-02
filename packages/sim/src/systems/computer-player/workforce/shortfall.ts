@@ -14,9 +14,9 @@ const STOCK_READ_MINUTES = 5;
 
 /**
  * Whether the houses of a food or drink chain's `type` make too little on a seat whose food runs short
- * (`foodRunsShort`, `food.ts`): one of their products the seat may make runs short, and nothing another house makes
- * for it does, or more hands here would only share that out. A food is short at once, a good other houses work up once
- * their shelves stand under half full, and one for the bag while more men go without than lie in store.
+ * (`foodRunsShort`): a product of theirs runs short, and more hands here would not only share out what
+ * another house makes for it. A food is short at once, a good other houses work up under half-full shelves,
+ * one for the bag while more men go without than lie in store.
  */
 export function makesTooLittle(
   world: World,

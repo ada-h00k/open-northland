@@ -28,11 +28,9 @@ export const STORM_MOST_ODDS = 2;
 const CENTRES_WEIGHED = 8;
 
 /**
- * The storm `player`'s seat calls this decision out of a charged house, on the fight where it covers the most
- * enemies in sight. Owner ruling: the computer calls it in a battle, as its strong late game. It comes
- * down on a man of its own engaged with an enemy, so the caller's fighter always stands near enough, and never
- * over one still blowing there, since storms do not add up. Costs the map's fighters, and only while a charge is
- * ready.
+ * The storm `player`'s seat calls this decision out of a charged house (our rule), on the fight where it
+ * covers the most enemies in sight. It comes down on a man of its own engaged with an enemy, so the caller's
+ * fighter always stands near enough, and never over one still blowing there, since storms do not add up.
  */
 export function stormCallOrders(
   world: World,

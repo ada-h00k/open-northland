@@ -19,9 +19,8 @@ const LIGHT_RAID_DIVISOR = 4;
 
 /**
  * Whether the seat's wave goes on, or its army goes on gathering for one, although a raid put the seat on the
- * defence: while the men not marching, tower garrisons included, outweigh the raiders about the town, or the raiders
- * are few beside the whole army ({@link LIGHT_RAID_DIVISOR}). Not when the raid is heavier, nor when a stronger
- * enemy, a forecast attack, an area to hold or its nation's wait past the peace keeps the army home anyway.
+ * defence: while the men not marching outweigh the raiders about the town, or the raiders are few beside the
+ * whole army ({@link LIGHT_RAID_DIVISOR}). Not when something else keeps the army home anyway.
  */
 export function marchesWhileRaided(
   world: World,

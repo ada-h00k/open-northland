@@ -31,7 +31,10 @@ import { ctxOf } from '../../../fixtures/context.js';
 import { settlerAt } from '../../../fixtures/settler.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
 
-/** When a computer seat calls its rites and who gathers the grace: Divine Care in a battle, a golden age from grace no battle needs. */
+/**
+ * When a computer seat calls its rites and who gathers the grace: Divine Care in a battle, a golden age from
+ * grace no battle needs.
+ */
 
 const VIKING = 1;
 const SEAT = 0;

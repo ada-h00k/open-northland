@@ -15,14 +15,11 @@ import { ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
 type AttackPlayer = Extract<MapAiTask, { kind: 'attackPlayer' }>;
 
 /**
- * Keep each active `attackPlayer` task on a target: the one it holds while that still stands as a building or
- * person of the target seat, else the target seat's building nearest the rally point, else its person nearest
- * it, the lower id on a tie. Only what stands on the rally point's land is a target, so the band can walk to
- * it; a seat across water is a `landing`'s to strike, and a rally point on no walkable land limits nothing.
- * An {@link isIndestructible} building or a person hidden from the seat is no target, held or not, as the
- * band could never bring it down. A task whose condition does not hold, whose seat does not stand as an enemy
- * to the target seat, or whose target seat has nothing on that land holds none. A held target costs one read
- * a turn; a pick costs the target seat's buildings, or its people.
+ * Keep each active `attackPlayer` task on a target: the one it holds while that still stands, else the target
+ * seat's building nearest the rally point, else its person nearest it, the lower id on a tie. Only what
+ * stands on the rally point's land is a target, so the band can walk to it; an {@link isIndestructible}
+ * building or a person hidden from the seat is none. A task whose condition fails, or whose target is no
+ * enemy or has nothing there, holds none.
  */
 export function aimAtSeats(
   world: World,

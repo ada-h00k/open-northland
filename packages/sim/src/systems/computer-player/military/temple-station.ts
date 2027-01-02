@@ -11,10 +11,10 @@ import { dynamicBlockOverlay } from '../../footprint/index.js';
 import { BLESSING_SEARCH_RANGE } from '../../lifecycle/temple/index.js';
 import { isFinishedPrayerSite } from '../../readviews/index.js';
 
-// Owner ruling: a seat that owns a temple stations its waiting army inside the temple's reach, where the
-// blessing lifts its soldiers' hitpoints past their max. A seat keeping a rally flag plants it inside the
-// reach too (`rally-stand.ts`); only the stand awaiting a scripted attack stays under its towers when the
-// temple lies out of their range (`tower-stand.ts`).
+// A seat that owns a temple stations its waiting army inside the temple's reach, where the blessing lifts its
+// soldiers' hitpoints past their max, and plants a rally flag there too (`rally-stand.ts`). Only the stand
+// awaiting a scripted attack stays under its towers when the temple lies out of their range
+// (`tower-stand.ts`).
 
 /** How far inside the reach's rim the station lies, in hex nodes (authored): a band at the army cap of 150
  *  spreads over one standing place per visual cell to about 17 nodes round its rally, so the whole band
@@ -40,11 +40,10 @@ export function seatTempleAnchors(world: World, ctx: SystemContext, player: numb
 }
 
 /**
- * The station inside a temple's reach nearest `toward`: `toward` itself when it lies within
- * {@link STATION_REACH} of a temple, else the first open, unblocked node on `toward`'s land and off the
- * enemy's ground walking from the reach's rim straight toward the temple. Of several temples the spot nearest
- * `toward`, the earlier temple on a tie. Null with no temple, or no such node within any temple's reach.
- * Approximation: a straight step over the half-cell lattice.
+ * The station inside a temple's reach nearest `toward`: `toward` itself within {@link STATION_REACH} of a
+ * temple, else the first open, unblocked node on its land and off the enemy's ground from the reach's rim
+ * toward the temple. The earlier temple wins a tie; null when there is no such node. Approximation: a
+ * straight step over the half-cell lattice.
  */
 export function templeStationToward(
   terrain: TerrainGraph,

@@ -54,9 +54,9 @@ interface Candidate {
 }
 
 /**
- * What the seat's army marches on: the nearest enemy headquarters to `rally` it believes stands (authored), then the lower
- * {@link SIEGE_TIERS} so a wave never stalls for want of one, then the enemy people it sees. Distance is Manhattan to the
- * approach node, the lowest id on a tie. Ask within the decision.
+ * What the seat's army marches on: the nearest enemy headquarters to `rally` it believes stands (authored),
+ * then the lower {@link SIEGE_TIERS} so a wave never stalls for want of one, then the enemy people it sees.
+ * Manhattan distance to the approach node, the lowest id on a tie. Ask within the decision.
  */
 export function campaignOf(
   world: World,

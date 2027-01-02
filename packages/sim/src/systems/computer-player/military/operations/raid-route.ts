@@ -64,8 +64,7 @@ export interface RaidWay {
 /**
  * The way from `from` to `to` over the land `from` stands on: the cheapest over squares of
  * {@link ROUTE_CELL_NODES}, dear in the reach of `covers`, round `base` and off the `side` it keeps to. Null
- * when the squares do not join them or `from` is no land. Costs the land's squares, and per cover the squares
- * round its reach.
+ * when the squares do not join them. Costs the land's squares, and per cover the squares round its reach.
  */
 export function raidRoute(
   terrain: TerrainGraph,

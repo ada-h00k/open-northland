@@ -48,16 +48,10 @@ import {
   weaponDamageVsMaterial,
 } from '../../readviews/index.js';
 
-// A fighter's combat value in points, derived from content (owner ruling: strength counts each visible
-// unit by its weapon and its armour; armour none < leather < tunic < chain = plate). Attack: the weapon's
-// damage a minute at its trade's attack clip and pace, averaged over the armour columns a soldier can wear;
-// a bow's is raised so the best bow stands level with the best hand weapon, which stands in for its reach.
-// Survival: his hitpoints over the damage a minute every soldier's weapon lands on him in his
-// armour, after his shield and his nation's traits. Points are attack times survival, the duel value a square
-// law weighs. Approximation: blind to the hit direction, so a shield guards from every side. His fight
-// experience scales his dealt and taken shares as it scales his blows, and so do the match's damage rule
-// and, through his hitpoints, its hitpoint rule. Each battle good he carries counts at its expected share of
-// a fight, whatever is left of it.
+// A fighter's combat value: his weapon's damage a minute, averaged over the armours, times how long he lasts
+// against every soldier's weapon. A bow is raised so the best stands level with the best hand weapon, in
+// place of its reach. Experience, the match's rules and the carried battle goods scale it, each good at its
+// expected share of a fight. Approximation: blind to the hit direction.
 
 /** The armour columns a weapon's attack is averaged over, equally: bare and the four base armours. */
 const REFERENCE_ARMOUR_MATERIALS: readonly number[] = [

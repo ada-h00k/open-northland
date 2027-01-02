@@ -18,9 +18,9 @@ const ARMOURED_SIDES: readonly EconomicSide[] = ['ironArms', 'ironWeapons', 'nat
 export const NO_ARMOUR_WAIT: ReadonlySet<Entity> = new Set();
 
 /**
- * The men of `player`'s who wait for armour before the seat counts or sends them (owner ruling: a soldier without armour
- * while his seat has some to give is no army): the lowest ids first, as many as there are pieces each can fetch
- * ({@link armourHandOut}). Costs the men while the seat has armour to give.
+ * The men of `player`'s who wait for armour before the seat counts or sends them: the lowest ids first, as
+ * many as there are pieces each can fetch ({@link armourHandOut}). Costs the men while the seat has armour to
+ * give.
  */
 export function armourWaiters(world: World, ctx: SystemContext, player: number): ReadonlySet<Entity> {
   if (!seatDressesArmy(world, ctx, player)) return NO_ARMOUR_WAIT;
@@ -75,9 +75,8 @@ function seatDressesArmy(world: World, ctx: SystemContext, player: number): bool
 }
 
 /**
- * Whether the fighter `e` counts in the seat's army. Owner ruling: a soldier without a weapon is no army at
- * all, nor one of `waiting`, the men waiting for armour ({@link armourWaiters}); he is armed and dressed at
- * home before the seat counts or sends him.
+ * Whether the fighter `e` counts in the seat's army. One without a weapon, or of `waiting`, the men waiting
+ * for armour ({@link armourWaiters}), is armed and dressed at home before the seat counts or sends him.
  */
 export function isFitSoldier(
   world: World,

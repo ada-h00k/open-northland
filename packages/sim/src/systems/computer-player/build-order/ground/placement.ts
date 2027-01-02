@@ -299,10 +299,8 @@ export function footprintOnGrass(
 /**
  * The legal node inside the seat's {@link BuildReach} nearest over the ground to {@link searchCentre} plus
  * the pull toward `anchor`, a fair walk from the base door ({@link baseWalkTest}), or null to stall the
- * entry. The searches widen in turn: from the pulled centre, from `anchor`, then over
- * {@link overflowBuildReachNodes} on the base's own land. Each first keeps off reserved grass and a kept
- * bakery ground ({@link keptBakeryGround}), and behind the tower line of a seat with forecast attacks
- * ({@link scriptedFrontLine}, our rule).
+ * entry. Each search first keeps off reserved grass and a kept bakery ground ({@link keptBakeryGround}), and
+ * behind the tower line of a seat with forecast attacks ({@link scriptedFrontLine}, our rule).
  */
 export function placementSpot(
   search: SiteSearch,
@@ -467,8 +465,7 @@ const lastBakeryGround = new WeakMap<World, Map<number, SearchedGround>>();
 /**
  * The ground a seat keeping it (`keepsBakeryGround`) leaves its first bakery while it owns a farm and no
  * bakery: what {@link FIRST_BAKERY} would take now, or the same beside the farm before a mill is placed. Null
- * for any other seat, for the bakery itself, while no spot takes it, where the seat's ground plan plots
- * the bakery already, and for a seat that can never raise it or has handed it to its colony.
+ * for any other seat, and where the bakery has a plot or can never come.
  */
 function keptBakeryGround(search: SiteSearch, type: BuildingType): KeptGround | null {
   const { world, ctx, terrain, player, owned, tribe } = search;

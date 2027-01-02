@@ -31,10 +31,9 @@ export {
 } from './route.js';
 export { SIEGE_TIMEOUT_TICKS } from './siege.js';
 
-// A launched wave walks to a gathering point short of the enemy base, waits there until most of it has
-// arrived, then goes in on its objective as one group attack-move. Owner ruling: attacks must not crawl;
-// gathering once and then attacking replaces a march in closed-up legs. Every distance, share and timeout
-// here is an approximation. Distances are Manhattan half-cell nodes unless named hex.
+// A launched wave gathers short of the enemy base and then goes in as one group attack-move, since a march in
+// closed-up legs crawls. Every distance, share and timeout here is an approximation. Distances are Manhattan
+// half-cell nodes unless named hex.
 
 /** The fewest crewed catapults that make a wave a siege march: fewer stay parked at home, and a gathering
  *  wave whose catapults fall below it sends the rest home and goes on without them. */
@@ -155,15 +154,11 @@ export function reinforceWave(
 }
 
 /**
- * One decision for the marching wave: while it gathers, the men not yet there walk to the gathering point on an
- * attack-move, so they fight what they meet; once {@link GATHER_QUORUM_PERCENT} of its men stand there, or it has
- * waited {@link GATHER_WAIT_TICKS} since the first arrived, or {@link GATHER_MARCH_TIMEOUT_TICKS} since it set out,
- * everybody goes in on `objective` as one group attack-move, the catapults at its towers first (`siege.ts`). It waits
- * for at least {@link GATHER_CORE_PERCENT}, and the archers go in {@link ARCHERS_FOLLOW_TICKS} after the rest.
- * `field` holds the wave's men this decision may count on; a man in a fight still belongs to it, anyone else has left
- * it. A new `target` finds a new gathering point for a wave still gathering and sends a wave already in at the new
- * objective; a wave no longer {@link waveWorthy} is spent: its men fall back to the muster. The cost is the wave's
- * size.
+ * One decision of the marching wave: it gathers short of the objective, then goes in as one attack-move, the
+ * catapults at its towers first (`siege.ts`) and the archers {@link ARCHERS_FOLLOW_TICKS} later. The
+ * gathering ends at {@link GATHER_QUORUM_PERCENT} or on a timeout, never below {@link GATHER_CORE_PERCENT}. A
+ * man of `field` in a fight still belongs to the wave. One no longer {@link waveWorthy} falls back to the
+ * muster.
  */
 export function advanceWave(
   world: World,

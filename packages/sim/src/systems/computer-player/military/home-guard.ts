@@ -19,8 +19,8 @@ import { armyOfAge, reckonedArmy } from './enemy-strength.js';
 import { RAID_BAND_MEN } from './operations/raid-band.js';
 import { waveBandAt } from './plan.js';
 
-// The archers a seat keeps by its towers (owner ruling: archers go into the towers as an attack comes unless
-// an attack of their own needs them; a wave that marches leaves the home what the threat there asks for).
+// The archers a seat keeps by its towers: they go in as an attack comes unless an attack of their own needs
+// them, and a wave that marches leaves the home what the threat there asks for.
 
 /** How many attackers one archer on a tower answers (authored): he is worth two on the ground. */
 const ATTACKERS_PER_ARCHER = 2;
@@ -47,9 +47,9 @@ export interface HomeGuard {
 export const NO_HOME_GUARD: HomeGuard = { men: new Set(), stand: null };
 
 /**
- * The archers among `men` a seat keeps by the tower likeliest to be attacked: while its wave goes against player `target`,
- * enough with those posted to answer an attack by its other enemies, up to its plan's {@link MOST_LEFT}; with no
- * `target`, as many as the towers of that line hold.
+ * The archers among `men` a seat keeps by the tower likeliest to be attacked: while its wave goes against
+ * player `target`, enough with those posted to answer its other enemies, up to its plan's {@link MOST_LEFT};
+ * with no `target`, as many as the towers of that line hold.
  */
 export function homeGuardOf(
   world: World,

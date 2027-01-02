@@ -3,8 +3,10 @@ import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { World } from '../../../ecs/world.js';
 import { scoutLossZones, scoutTurnBackZones } from '../knowledge/intel/index.js';
 
-/** How long the seat sends no scout into a zone where it lost one (owner ruling: a scout sent after scout
- *  into a wolf den feeds the wolves; authored length): thirty game minutes, then one more look. */
+/**
+ * How long the seat sends no scout into a zone where it lost one (authored), since scout after scout sent
+ * into a wolf den feeds the wolves.
+ */
 export const SCOUT_LOSS_MEMORY_TICKS = 30 * 60 * TICKS_PER_SECOND;
 
 /** How long the scout aims no look at a zone whose goal turned him back (authored, untuned): ten game

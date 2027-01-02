@@ -112,11 +112,10 @@ export class Schooling {
   }
 
   /**
-   * Good lessons for the seat's workshop operators whose every listed product still waits on their own
-   * experience: the rotation would put such a man on an earned product off his list instead. He learns the
-   * listed product he lacks the most repeats for (lowest id on a tie), one the seat has discovered and his
-   * own trade makes, as a lesson costs less time than earning it. One suffices: crafting it credits the
-   * trade's track toward the rest. Seats come after this decision's job lessons.
+   * Good lessons for the workshop operators whose every listed product still waits on their own experience:
+   * the rotation would put such a man on an earned product off his list instead. He learns the listed product
+   * he lacks the most repeats for (lowest id on a tie), as a lesson costs less time than earning it; crafting
+   * it credits the trade's track toward the rest. Seats come after this decision's job lessons.
    */
   teachMethods(): PlayerCommand[] {
     const { world, ctx, player } = this;

@@ -134,14 +134,10 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
   work_bakery_00: { carrierMin: 1, carrierTarget: 1 },
   // Our rule: an upgraded bakery runs its full crew before the seat raises another.
   work_bakery_01: { operatorMin: 2, operatorTarget: 2, carrierMin: 1, carrierTarget: 1 },
-  // The tools joinery runs two joiners and a carrier. Our rule: the handcarts' joinery runs its carrier as a
-  // minimum post, since a joiner fetches a cart's bill from his own shelves first and the carts speed every
-  // haul, and fills its third joiner slot, since iron tools and handcarts are always short.
-  // Our rule: on the island plan one joiner, kept and fed by a porter, earns the small ship first. A seat
-  // raising its own catapults early earns the top tier the same way, since the small ship opens it and the
-  // catapult takes as many repeats of the same man.
-  // A porter feeds the lower joinery's joiner until the iron tool is earned, which ends his wooden tools
-  // there.
+  // The handcarts' joinery runs its carrier as a minimum post, since the carts speed every haul, and fills
+  // its third joiner slot, since iron tools and handcarts are always short. On the island plan one joiner fed
+  // by a porter earns the small ship first, and a seat raising its own catapults earns the top tier the same
+  // way. Our rule.
   work_joinery_00: { porterUntil: IRON_TOOL, islandMasterUntil: SMALL_SHIP },
   work_joinery_01: {
     operatorTarget: 2,
@@ -163,15 +159,10 @@ export const STAFFING_BY_BUILDING_ID: Readonly<Record<string, StaffingRow>> = {
     carrierTarget: 1,
     islandSeat: { operatorMin: 3, operatorTarget: 3, carrierMin: 1 },
   },
-  // The first potter and mason work alone, so a carrier hauls for them once the builder reserve is full. The
-  // middle pottery and the upper mason hut keep one only while their goods run short
-  // (SUPPLY_CARRIER_GOODS_BY_BUILDING_ID), and from the late game the middle pottery whenever clay is not
-  // short (rawGoodShort), since bricks bottleneck the late bills. Its second potter is a minimum post while a
-  // building material runs short.
-  // Our rule: the top pottery keeps three potters, its crockery potter and its first brick potter as minimum
-  // posts, and a carrier while clay is not short. The potter and the mason stay at work until they earn the
-  // tiles and the ornaments, since the upper tiers' bills wait on them, and the middle pottery's until the
-  // crockery, which opens the top pottery and goes into most druids' brews.
+  // The first potter and mason work alone, so a carrier hauls for them. They stay until they earn the tiles
+  // and the ornaments, since the upper tiers' bills wait on them, and the middle pottery's potter until the
+  // crockery, which opens the top pottery. The top pottery keeps its crockery potter and its first brick
+  // potter as minimum posts. Our rule.
   work_pottery_00: { carrierTarget: 1, keptUntil: TILE, islandMasterUntil: TILE },
   work_mason_hut_00: { carrierTarget: 1, keptUntil: ORNAMENT },
   work_pottery_01: {

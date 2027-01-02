@@ -17,10 +17,9 @@ export interface YardHand {
 }
 
 /**
- * Tear down each vehicle yard whose vehicle none of the `hands` in its reach works any more (authored). A
- * crew that launches a seat's last wanted vehicle opens the next yard at once, before this decision takes
- * the vehicle off its list, and the empty yard would keep its ground or shore for good. A yard no hand in
- * reach could work waits for its next crew. The delivered material is left on the ground.
+ * Tear down each vehicle yard whose vehicle none of the `hands` in its reach works any more (authored): a
+ * crew that launches a seat's last wanted vehicle opens the next yard at once, and the empty yard would keep
+ * its ground or shore for good. A yard no hand in reach could work waits for its next crew.
  */
 export function abandonedYardOrders(
   world: World,

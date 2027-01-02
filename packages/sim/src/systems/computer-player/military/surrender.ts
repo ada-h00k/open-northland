@@ -18,15 +18,16 @@ import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { believedEnemyArmy } from '../knowledge/intel/read.js';
 import { underAttack } from '../strategy/military.js';
 
-// When a computer seat gives the match up (owner ruling: with no chance left and its town being razed, so nobody
-// has to hunt its last settlers).
+// When a computer seat gives the match up: with no chance left and its town being razed, so nobody has to
+// hunt its last settlers.
 
 /** Every how many of its decisions a seat asks itself whether its cause is lost (authored): once a minute. */
 export const SURRENDER_LOOK_EVERY_DECISIONS = 12;
-/** The most soldiers of a lost cause, the part of the houses it ever had standing, in percent, that enemies razed,
- *  and the fewest houses that may be: half of a hamlet is soon gone, and soon built again. Owner ruling: rather
- *  too late than too early. Of the recorded matches none of the 108 seats down to a few soldiers and half its
- *  houses came back to a dozen soldiers (measured). */
+/**
+ * The most soldiers of a lost cause, the part of the houses it ever had standing, in percent, that enemies
+ * razed, and the fewest houses that may be: half of a hamlet is soon gone, and soon built again. Set rather
+ * too late than too early; no recorded seat came back from such a loss (measured).
+ */
 export const LOST_CAUSE_SOLDIERS = 5;
 const LOST_CAUSE_RAZED_PCT = 50;
 export const LOST_CAUSE_RAZED = 10;
@@ -38,10 +39,10 @@ const LOST_CAUSE_ODDS = 3;
 const PERCENT = 100;
 
 /**
- * Whether `seat` gives up now: its town is under attack, and it and every ally still in the match have lost their
- * cause ({@link lostCause}). An ally who fights on may win for both, and a person at his side is never left alone.
- * Never in a match whose victory the map script alone decides, nor for a seat whose economy the script runs: the
- * script may wait for its people.
+ * Whether `seat` gives up now: its town is under attack, and it and every ally still in the match have lost
+ * their cause ({@link lostCause}); a person at his side is never left alone. Never in a match whose victory
+ * the map script alone decides, nor for a seat whose economy the script runs: the script may wait for its
+ * people.
  */
 export function givesUp(world: World, ctx: SystemContext, seat: number): boolean {
   if (scriptedMatchVictory(world) || !underAttack(world, seat)) return false;

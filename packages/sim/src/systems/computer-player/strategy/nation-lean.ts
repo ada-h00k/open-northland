@@ -9,10 +9,9 @@ import { minutesToTicks } from '../game-phase.js';
 export type FieldClass = 'trainSword' | 'trainBow' | 'trainSpear';
 
 /**
- * What a nation makes its computer seat lean on in war (our rule: clear differences between the
- * nations). Targets, not promises: a class the seat cannot arm gives its part to the others, so the map's
- * resources and the workshops standing bend the mix. What a nation makes and nobody else does (its battle
- * draughts, thrown weapons and the like) is read off the content where it is made, never listed here.
+ * What a nation makes its computer seat lean on in war (our rule: clear differences between the nations).
+ * Targets, not promises: a class the seat cannot arm gives its part to the others. What only one nation makes
+ * is read off the content, never listed here.
  */
 export interface NationLean {
   /** How often a match draws each military plan for the seat, against the others. */

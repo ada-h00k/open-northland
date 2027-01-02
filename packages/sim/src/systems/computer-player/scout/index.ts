@@ -62,24 +62,28 @@ const SCOUT_OPENING_TICKS = 6 * 60 * TICKS_PER_SECOND;
 /** After the opening the scout's duties take turns in rounds of this length (authored, untuned): two game
  *  minutes. */
 export const SCOUTING_ROUND_TICKS = 2 * 60 * TICKS_PER_SECOND;
-/** How long before the seat's military deadline its scout starts scouting (owner ruling: scout once the
- *  peace ends, a trip before it is wasted; authored lead): five game minutes, about one walk out to a near
- *  enemy start, so the first look lands as the deadline comes. */
+/**
+ * How long before the seat's military deadline its scout starts scouting (authored): about one walk out to a
+ * near enemy start, so the first look lands as the deadline comes.
+ */
 export const SCOUTING_DEADLINE_LEAD_TICKS = 5 * 60 * TICKS_PER_SECOND;
 
-/** Owner ruling: on a map of few start men the scout starts at game minute 15; before it the man is
- *  worth more as a builder. */
+/**
+ * On a map of few start men the scout starts at game minute 15; before it the man is worth more as a builder.
+ */
 const SMALL_START_SCOUT_FROM_TICKS = minutesToTicks(15);
 
-/** Owner ruling: a seat starts small under this many adult men, heroes not counted (soldiers are, since
- *  the seat turns its start soldiers into civilians). battle_for_the_four_hills_multiplayer seats start
- *  with 7, ciezka_wspolpraca's with 9, specjalna_forteca's and its Ragnarök mode's with 10, the other
- *  measured maps' with 11-13. */
+/**
+ * A seat starts small under this many adult men (authored). Heroes are not counted; soldiers are, since the
+ * seat turns its start soldiers into civilians.
+ */
 const SMALL_START_MEN = 10;
 
-/** Whether `player`'s seat holds off its scout at `ctx.tick` (owner ruling): before
- *  {@link SMALL_START_SCOUT_FROM_TICKS} while fewer than {@link SMALL_START_MEN} of the men who stood at the
- *  map brief's scan (an entity below the brief's ceiling) still live, so start men lost count too. */
+/**
+ * Whether `player`'s seat holds off its scout at `ctx.tick`: before {@link SMALL_START_SCOUT_FROM_TICKS}
+ * while fewer than {@link SMALL_START_MEN} of the men who stood at the map brief's scan (an entity below the
+ * brief's ceiling) still live, so start men lost count too.
+ */
 export function scoutHeldForBuilders(world: World, ctx: SystemContext, player: number): boolean {
   if (ctx.tick >= SMALL_START_SCOUT_FROM_TICKS) return false;
   const brief = mapBriefOf(world);
@@ -93,10 +97,11 @@ export function scoutHeldForBuilders(world: World, ctx: SystemContext, player: n
   return true;
 }
 
-/** Whether `player`'s scout scouts at all at `ctx.tick`: from {@link SCOUTING_DEADLINE_LEAD_TICKS} before
- *  its {@link militaryDeadlineTick}, once the seat holds a soldier (owner ruling: a look at the enemy
- *  serves nothing before the seat can fight, peace over or not). Signposts and the round-up run from the
- *  start regardless. */
+/**
+ * Whether `player`'s scout scouts at all at `ctx.tick`: from {@link SCOUTING_DEADLINE_LEAD_TICKS} before its
+ * {@link militaryDeadlineTick}, once the seat holds a soldier, since a look at the enemy serves nothing
+ * before it can fight. Signposts and the round-up run from the start regardless.
+ */
 export function scoutingOpen(world: World, ctx: SystemContext, player: number): boolean {
   return scoutingLeadReached(world, ctx, player) && seatHasSoldier(world, ctx, player);
 }
@@ -219,11 +224,9 @@ function walkHome(scout: Entity, home: HalfCellNode): PlayerCommand {
 }
 
 /**
- * The walk home for a scout on a move whose goal lies in the {@link scoutDanger} reach, who stands in
- * it, or who sees an enemy fighter near him (owner ruling: a scout looks from nearby and turns back, he
- * does not die): a tower first seen on the way, or an army, ends the trip, and the goal's zone is
- * recorded so the next look goes elsewhere ({@link nextStaleZoneTarget}). None while he already walks
- * home.
+ * The walk home for a scout whose goal lies in the {@link scoutDanger} reach, who stands in it, or who sees
+ * an enemy fighter near him: he looks from nearby and turns back. The goal's zone is recorded so the next
+ * look goes elsewhere ({@link nextStaleZoneTarget}). None while he already walks home.
  */
 function retreat(
   world: World,
@@ -251,10 +254,9 @@ function retreat(
 }
 
 /**
- * Whether `scout` is busy and takes no order: on an order, at a course, mid-action, or answering a need. CurrentAtomic
- * counts because the order markers are shed the moment a need drive starts an atomic. A hungry or tired
- * scout, on a meal break or with orders queued behind one, is left to the needs drive, which a fresh order
- * would hold up.
+ * Whether `scout` is busy and takes no order. CurrentAtomic counts because the order markers are shed the
+ * moment a need drive starts an atomic. A hungry or tired scout is left to the needs drive, which a fresh
+ * order would hold up.
  */
 export function scoutBusy(world: World, ctx: SystemContext, scout: Entity): boolean {
   return (

@@ -115,9 +115,8 @@ export function recipeAt(
 
 /**
  * Whether the seat's stock (stores, shelves, hands, heaps in reach) holds the whole inputs of one cycle of
- * `good` at `type`: each input's recipe amount, or while the worker already has the good `selected`, a
- * unit of each, so a cycle half fed keeps its man through the band. True for a good without a recipe or
- * inputs, as a vehicle built on its yard.
+ * `good` at `type`, or while the worker already has the good `selected` a unit of each, so a cycle half fed
+ * keeps its man. True for a good without a recipe, as a vehicle built on its yard.
  */
 export function inputsInStock(
   stock: InputStock,

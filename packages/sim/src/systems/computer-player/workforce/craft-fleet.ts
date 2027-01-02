@@ -48,11 +48,9 @@ export function plannedFleetShips(world: World, player: number, profile: Compute
 }
 
 /**
- * The ships a seat's landing takes, and its joinery builds toward: its {@link plannedFleetShips}, and once
- * the seat may land (its peace over and its difficulty's first wave due) at least the fighters it holds now,
- * in {@link SOLDIERS_PER_SHIP}, within the fleet's bounds. So an army grown past its plan gets the ships to
- * land as a whole, and no seat builds for it while it may not land. Costs the seat's fighters once it may
- * land.
+ * The ships a seat's landing takes, and its joinery builds toward: its {@link plannedFleetShips}, and once it
+ * may land at least the fighters it holds now, in {@link SOLDIERS_PER_SHIP}, within the fleet's bounds. So an
+ * army grown past its plan lands as a whole, and no seat builds for it while it may not land.
  */
 export function landingFleetShips(
   world: World,
@@ -179,10 +177,9 @@ function fleetOfType(
 }
 
 /**
- * The units of each good the seat's crafts leave in stock for the ships its landing fleet and its colonies'
- * trade ships still lack, while its ship joinery stands (authored): the missing ships' share of every line of
- * their bills that no collector gathers. Otherwise the tailors would sew the leather the ship yard waits on.
- * The wood and the like come through the supply lines and their gatherers.
+ * The units of each good the crafts leave in stock for the ships its landing fleet and its colonies' trade
+ * ships still lack (authored): the missing ships' share of every bill line no collector gathers. Otherwise
+ * the tailors would sew the leather the ship yard waits on.
  */
 export function fleetReserve(
   world: World,

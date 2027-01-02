@@ -67,10 +67,10 @@ import {
   raidSight,
 } from './raid-target.js';
 
-// The raid (owner ruling): it puts an enemy town under pressure, and a kill is a bonus. A small band of quick men
-// swings out to the side of the base clear of its bows, shows itself where the alarm stops the most people or
-// falls on one worker or lone soldier together, and runs before the answer reaches it, towards the seat's own
-// men. A band that is still whole comes back at the town from elsewhere. Every figure below is authored.
+// The raid: it puts an enemy town under pressure, and a kill is a bonus. A small band swings out to the side
+// of the base clear of its bows, shows itself where the alarm stops the most people or falls on a lone man,
+// and runs before the answer reaches it. A band that is still whole comes back from elsewhere. Every figure
+// below is authored.
 
 /** The fewest that stay out once the hurt went home. */
 const RAID_STAY_MEN = 2;
@@ -502,11 +502,10 @@ function step(env: OperationEnv, op: RaidOperation): readonly PlayerCommand[] {
 }
 
 /**
- * A new raid when the seat may send one ({@link mayRaid}) and its peace is over: up to {@link RAID_BAND_MEN} men
- * ({@link bandOf}), at the best target with a clear way to it ({@link pickRaidTarget}), looked for on every
- * {@link RAID_LOOK_EVERY_DECISIONS}th decision. It sets out with the seat's wave when one marches soon enough. It
- * gathers where its middle man stands. None with fewer than {@link RAID_MIN_MEN} to spare, nothing worth striking or
- * no way to it.
+ * A new raid when the seat may send one ({@link mayRaid}), looked for every
+ * {@link RAID_LOOK_EVERY_DECISIONS}th decision: up to {@link RAID_BAND_MEN} men ({@link bandOf}), never under
+ * {@link RAID_MIN_MEN}, at the best target with a clear way ({@link pickRaidTarget}). It gathers where its
+ * middle man stands, and sets out with the seat's wave when one marches soon enough.
  */
 function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const { world, ctx, terrain, seat } = env;
@@ -549,8 +548,10 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
   };
 }
 
-/** Whether the seat may send a raid out: its orders allow one, or its nation raids on while lightly raided
- *  itself (owner ruling). */
+/**
+ * Whether the seat may send a raid out: its orders allow one, or its nation raids on while lightly raided
+ * itself (authored).
+ */
 function mayRaid({ world, ctx, terrain, seat, orders }: OperationEnv): boolean {
   if (orders.raidsAllowed) return true;
   if (orders.raidsRecalled || !seatNationLean(world, ctx, seat).raidsWhileRaided) return false;

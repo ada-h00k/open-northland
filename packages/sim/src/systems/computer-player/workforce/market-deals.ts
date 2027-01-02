@@ -181,10 +181,9 @@ export interface MarketCrew {
 }
 
 /**
- * The crew `house`, a market of `seat`'s, has work for as its orders stand: a merchant for each
- * {@link DEALS_PER_POST} deals open to it, units the seat has to spare of the goods on sale or units its trade
- * value pays for, and a carrier for each as many on sale. A crew `held` beyond that keeps one man over it, so a
- * unit more or less neither hires nor releases. While it has a purchase to make it keeps at least the merchants
+ * The crew `house`, a market of `seat`'s, has work for: a merchant for each {@link DEALS_PER_POST} deals open
+ * to it, and a carrier for each as many on sale. A crew `held` beyond that keeps one man over it, so a unit
+ * more or less neither hires nor releases. While it has a purchase to make it keeps at least the merchants
  * the town has gossip for, and with no order to buy {@link RESTING_MERCHANTS} alone.
  */
 export function marketCrew(
@@ -245,10 +244,9 @@ function mayLeaveTrading(world: World, ctx: SystemContext, player: number, e: En
 }
 
 /**
- * The seat's men of the merchant's trade with no stall and no route, as a razed market leaves them, sent back to
- * the builders: the allocator counts every trader as spoken for, since a colony's plies its route without a
- * workplace. A man whose trade a script fixes, one of a seat that could make no other merchant, or of a nation
- * without markets, whom his map gave the trade, keeps it.
+ * The seat's merchants with no stall and no route, as a razed market leaves them, sent back to the builders,
+ * since the allocator counts every trader as spoken for. A man whose trade a script fixes, or one of a seat
+ * or nation that could make no other merchant, keeps it.
  */
 export function releasedMerchants(
   world: World,

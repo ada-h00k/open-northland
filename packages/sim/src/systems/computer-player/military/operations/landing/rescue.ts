@@ -35,10 +35,9 @@ import {
 } from './aim.js';
 import { believedLand } from './target.js';
 
-// A rescue (owner ruling): an enemy band on one of the seat's colonies sends men from home over the sea to
-// fight it, sized to outweigh what the seat sees there beside the colony's own fighters; an enemy ship
-// moored at the colony adds the load it may still carry. The landed men go for the enemy fighters they see
-// on the colony and sail home once none is left. Every figure is authored.
+// A rescue: men from home sail to one of the seat's colonies to fight an enemy band there, sized to outweigh
+// what the seat sees beside the colony's own fighters; an enemy ship moored there adds the load it may still
+// carry. They sail home once no enemy fighter is left. Every figure is authored.
 
 /** The fewest men a rescue sails with. */
 const RESCUE_LEAST_MEN = 5;

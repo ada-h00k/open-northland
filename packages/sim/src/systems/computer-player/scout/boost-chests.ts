@@ -27,9 +27,9 @@ import { playerSawNode } from '../../vision/gates.js';
 import { militaryDeadlineTick } from '../military/deadline.js';
 import { scoutDanger } from './danger.js';
 
-// The chests a map's script watches to boost whole seats once, for a few minutes (owner ruling: used at the
-// right moment, not at once). A speed boost is for the band setting out to take the area the map rewards
-// holding, a needs boost for the band fighting there. A seat no map rewards so opens one like any other chest.
+// The chests a map's script watches to boost whole seats once, for a few minutes, used at the right moment
+// rather than at once. A speed boost is for the band setting out to take the area the map rewards holding, a
+// needs boost for the band fighting there. A seat no map rewards so opens one like any other chest.
 
 /** The fewest men of a band a boost is spent on, and the fewest once the seat stops waiting for the best use
  *  (authored): the area's guards stop a smaller one, boost or not. */
@@ -156,10 +156,10 @@ function serves(
 }
 
 /**
- * How near the moment of `boost` is: `soon` while a band sent to hold the area is out or, for a boost used as a
- * band sets out, a seat is strong enough to send one. The holds of every seat of `side` count alike, since the
- * boost is theirs too. The moment waits for the best use until the race is due: the time a rival who went in as
- * the peace ended needs to win. From then on the next band gets it (owner ruling: a boost is never left unused).
+ * How near the moment of `boost` is: `soon` while a band sent to hold the area is out or, for a boost used as
+ * a band sets out, a seat of `side` is strong enough to send one. It waits for the best use until the time a
+ * rival who went in as the peace ended needs to win; from then on the next band gets it, so none is left
+ * unused.
  */
 function momentOf(
   world: World,
@@ -186,10 +186,10 @@ function momentOf(
 }
 
 /**
- * The boost chest `player`'s scout attends to, null for none: the map ties none to its people, a nearer friend
- * opens it ({@link openerOf}), it is open, its moment is far, or it lies in {@link scoutDanger}. The moment waits
- * for the script to watch the chest: before that an opening would start the boost whenever the script next looks.
- * A map without such a chest pays one lookup.
+ * The boost chest `player`'s scout attends to, null for none: a nearer friend opens it ({@link openerOf}), it
+ * is open, its moment is far, or it lies in {@link scoutDanger}. The moment waits for the script to watch the
+ * chest: an earlier opening would start the boost whenever the script next looks. A map without such a chest
+ * pays one lookup.
  */
 export function boostErrandOf(world: World, ctx: SystemContext, player: number): BoostErrand | null {
   const { terrain } = ctx;

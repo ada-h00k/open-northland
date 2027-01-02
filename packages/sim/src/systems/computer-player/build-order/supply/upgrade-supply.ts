@@ -13,12 +13,10 @@ import { constructionBillOf, upgradeBillOf } from '../../../stores/index.js';
 import { homeStockOf } from '../../home-stock.js';
 
 /**
- * The highest of `tiers` the seat can start upgrading `candidate` to, judged against the merged bill of the
- * jump; undefined when none can. An upgrade sends the crew out, so a bill good only the candidate or another
- * site could make must lie in stock, beyond what the seat's sites hold or still lack of it, and the last
- * working maker of a good stays while another is still a site. A gathered good never holds it back. With
- * `aheadOfSites` what the sites still lack is not set aside, the free stock {@link starvedUpgrade} reads, so
- * the upgrade is not called off once begun.
+ * The highest of `tiers` the seat can start upgrading `candidate` to, against the merged bill of the jump;
+ * undefined when none can. An upgrade sends the crew out, so a bill good only the candidate or another site
+ * could make must lie in stock beyond what the sites need, and the last working maker of a good stays. With
+ * `aheadOfSites` the sites' needs are not set aside, so an upgrade is not called off once begun.
  */
 export function suppliedUpgrade(
   world: World,

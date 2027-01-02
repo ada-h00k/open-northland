@@ -90,9 +90,9 @@ export function launchRatioReached(own: number, opposing: number, ratio: Share):
 export type WaveCall = 'march' | 'gather' | 'wait';
 
 /**
- * Whether the army at home marches this decision. One that affords an objective is called in, and leaves whole once as
- * many men as its wave was drawn to and {@link MUSTER_SHARE} of it stand at the door, or after {@link WAVE_GATHER_TICKS};
- * one at its `armyCap` waits only for the men walking in, and no longer than that.
+ * Whether the army at home marches this decision. One that affords an objective is called in and leaves whole
+ * once as many men as its wave was drawn to, and {@link MUSTER_SHARE} of it, stand at the door, or after
+ * {@link WAVE_GATHER_TICKS}; one at its `armyCap` waits only for the men walking in, and no longer than that.
  */
 export function decideWave(
   world: World,

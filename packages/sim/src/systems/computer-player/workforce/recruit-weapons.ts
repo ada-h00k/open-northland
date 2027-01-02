@@ -62,14 +62,11 @@ export const WEAPON_VETO_STOCK_MARGIN = 3;
 const WEAPON_VETO_LIFT_STOCK = 1;
 
 /**
- * The AI arms a class it does not mix ({@link SHORT_SHARE_PCT}) only with its best weapon (authored): a
- * wooden spear would field a weak man, and it is the iron spear's input. A weaker good ({@link
- * weakerWeaponGoods}) is vetoed once the seat's recruits can fetch enough of a best weapon it ranks below
- * (`stock`) to arm that class's `waiting` recruits and {@link WEAPON_VETO_STOCK_MARGIN} more, and
- * the veto is lifted only when no best weapon above it is left ({@link WEAPON_VETO_LIFT_STOCK}), so the veto
- * does not flip with every weapon forged and taken. A seat whose smiths have yet to forge the iron spear arms
- * with the wooden one meanwhile. A mixed class's weapons are never vetoed. The changes from the seat's
- * `vetoed` goods; none while the military module is off.
+ * Arms a class the seat does not mix ({@link SHORT_SHARE_PCT}) with its best weapon only (authored): a wooden
+ * spear would field a weak man, and it is the iron spear's input. A weaker good is vetoed once the recruits
+ * can fetch enough of the best for the `waiting` and {@link WEAPON_VETO_STOCK_MARGIN} more, and freed only at
+ * {@link WEAPON_VETO_LIFT_STOCK}, so the veto does not flip. Returns the changes from the seat's `vetoed`
+ * goods; none while the military module is off.
  */
 export function weaponVetoChanges(
   world: World,
@@ -149,10 +146,10 @@ interface WeaponKind {
 }
 
 /**
- * The weapon orders that keep each mixed class near the share of short weapons its nation leans to (our
- * rule, `strategy/nation-lean.ts`): the recruits shop first for the kind the men in the `field` are short
- * of ({@link shortKindFirst}). Without its own order a class shops the strongest first, which is the long
- * weapon. The changes from the seat's standing orders; none while the military module is off.
+ * The weapon orders that keep each mixed class near the share of short weapons its nation leans to (our rule,
+ * `strategy/nation-lean.ts`): the recruits shop first for the kind the men in the `field` are short of
+ * ({@link shortKindFirst}). Returns the changes from the seat's standing orders; none while the military
+ * module is off.
  */
 export function weaponOrderChanges(
   world: World,

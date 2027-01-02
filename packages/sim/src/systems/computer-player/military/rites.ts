@@ -38,9 +38,8 @@ export const AGE_REGAIN_TICKS = minutesToTicks(20);
 
 /**
  * The rites `player` calls this decision. Divine Care as a battle joins, since a man's care answers only the
- * blow that would kill him while it lasts. Owner ruling: the grace is kept for it, so a golden age comes only deep in
- * the peace ({@link AGE_REGAIN_TICKS}), and otherwise once the grace covers both, or the pool is full. An age called
- * between two battles, however quiet the minutes before, left the next one without the care (observed).
+ * blow that would kill him while it lasts. The grace is kept for it, so a golden age comes only deep in the
+ * peace ({@link AGE_REGAIN_TICKS}), or once the grace covers both or the pool is full.
  */
 export function riteOrders(world: World, ctx: SystemContext, player: number): readonly PlayerCommand[] {
   const grace = seatGraceOf(world, player);

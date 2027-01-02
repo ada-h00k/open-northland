@@ -18,13 +18,13 @@ import {
   scoutingOpen,
 } from './index.js';
 
-/** The scout hire and retire: one scout exists while any of his duties has work (`./index.ts`), and beside
- *  him the lookouts a large seat posts ({@link lookoutsWanted}), a man a decision; an
- *  idle one turns back into a builder, as does every free one while the seat holds its scout
- *  ({@link scoutHeldForBuilders}), and one mid-action is left alone because `setJob` cancels the running
- *  atomic. Only an unwed man is hired, not one walking to his wedding either (authored: a scout is away on a mission and his wife would
- *  wait forever). The hire ignores the seat's `guideBuild` toggle, which gates only the module that
- *  orders him, so a seat with GuideBuild off still pays for a scout. */
+/**
+ * The scout hire and retire: one scout while any of his duties has work (`./index.ts`), and the lookouts a
+ * large seat posts ({@link lookoutsWanted}), a man a decision. An idle one turns back into a builder; one
+ * mid-action is left alone because `setJob` cancels the running atomic. Only an unwed man is hired (authored:
+ * a scout's wife would wait forever). The hire ignores the seat's `guideBuild` toggle, which gates only the
+ * module that orders him.
+ */
 export function allocateScout(
   world: World,
   ctx: SystemContext,

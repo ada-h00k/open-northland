@@ -13,10 +13,9 @@ import { standsOnHoldGround } from '../military/operations/hold-fort.js';
 export const FORT_SITE_BUILDERS = 3;
 
 /**
- * Keep {@link FORT_SITE_BUILDERS} builders pinned to the seat's unfinished tower on the ground its army
- * holds, by the order a player sends a builder to one site with: such a site lies past the signposts, so no
- * builder turns to it of his own accord. Claims them out of `force`, so no other rung posts them, and lets
- * them go once the army stands there no more.
+ * Keeps {@link FORT_SITE_BUILDERS} builders pinned to the seat's unfinished tower on the ground its army
+ * holds: such a site lies past the signposts, so no builder turns to it of his own accord. Claims them out of
+ * `force`, so no other rung posts them, and lets them go once the army stands there no more.
  */
 export function allocateFortBuilders(
   world: World,

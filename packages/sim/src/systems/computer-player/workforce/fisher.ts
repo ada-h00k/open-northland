@@ -41,10 +41,9 @@ const FISH_PER_FISHER = 50;
 const FISH_WORTH_A_POST = 5;
 
 /**
- * How many fishers the seat hires up to (`cap` at most), the far fisher among them (our rule: the homes
- * go up first, so the women start children before the men go fishing, and one fisher comes before more):
- * none until its first wave of homes stands (`homesStand`), then one, and one more for each
- * {@link HOUSING_WOMEN_PER_FOOD_SOURCE} women and booked daughters past the first.
+ * How many fishers the seat hires up to (`cap` at most), the far fisher among them (our rule: the homes go up
+ * before the men go fishing): none until its first wave of homes stands (`homesStand`), then one, and one
+ * more for each {@link HOUSING_WOMEN_PER_FOOD_SOURCE} women and booked daughters past the first.
  */
 export function fisherTarget(
   world: World,
@@ -276,12 +275,11 @@ function keepFlagsOnWater(
 }
 
 /**
- * The seat's one far fisher (our rule: a fisher needs no store by the water): while the plan names far water,
- * a man employed at the store nearest fished water within {@link FAR_FISHING_RADIUS_NODES} fishes from a flag
- * beside it and walks every catch home, hired only while the plan's target is above none. He is employed
- * rather than flag-bound, as a flag fisher drops his catch at the flag, where the store's carriers do not
- * reach it. The others are handed back as builders, as is he once the plan names none or his water runs dry;
- * a man mid-action is left alone. False when the spare force ran out, which ends the phase's hiring.
+ * The seat's one far fisher (our rule: a fisher needs no store by the water): a man employed at the store
+ * nearest fished water within {@link FAR_FISHING_RADIUS_NODES} fishes from a flag beside it and walks every
+ * catch home. Employed rather than flag-bound, as the store's carriers do not reach a flag fisher's catch.
+ * Everyone else is handed back as a builder. False when the spare force ran out, which ends the phase's
+ * hiring.
  */
 function keepFarFisher(
   world: World,

@@ -39,20 +39,15 @@ interface StaleZone {
 }
 
 /**
- * Where the seat's scout should walk to look at the most valuable stale zone, or null when none is due.
- * Candidates on the seat's own static land component: the other seats' start zones (enemies, then
- * neutrals, relations read live, friends left out), the zones the straight walk to them crosses, and
- * zones never seen that hold a deposit the seat gathers. Score = importance x staleness (capped; a zone
- * never seen counts the cap), best first, ties to the lower zone index; a zone seen within
- * {@link SCOUT_REVISIT_TICKS} is not due, and neither is a zone the seat lost a scout in
- * ({@link scoutLostZones}) or one whose straight walk crosses such a zone, nor a zone whose goal lately
- * turned the scout back ({@link scoutTurnedBackZones}), or one whose goal lies in such a zone, so a route
- * past a tower is not walked again at once. The goal is the zone's centre
- * when clear of the {@link scoutDanger} reach, else the farthest point of the straight walk toward it
- * before the walk enters that reach (owner ruling: a scout comes near, looks and turns back, never into a
- * tower's reach); either way a node on the seat's land, clear of the reach, searched around that point.
- * Approximation: the walk there is the pathfinder's, which may still pass a reach; the scout module turns
- * him back when it does (`./index.ts`). With nothing hidden by the fog nothing is stale: null.
+ * Where the seat's scout should walk to look at the most valuable stale zone, or null. Candidates on its
+ * land: the other seats' start zones, those the straight walk there crosses, and zones never seen that hold a
+ * deposit it gathers; score = importance x staleness. Not due: one seen within {@link SCOUT_REVISIT_TICKS},
+ * or in or across a zone that cost or turned back a scout ({@link scoutLostZones},
+ * {@link scoutTurnedBackZones}). The goal is the zone's centre or the last point of the walk clear of
+ * {@link scoutDanger}.
+ *
+ * Approximation: the pathfinder's walk may still pass a reach; the scout module turns him back then
+ * (`./index.ts`).
  */
 export function nextStaleZoneTarget(
   world: World,

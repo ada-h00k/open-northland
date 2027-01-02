@@ -841,12 +841,9 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
       steps: [GOLD_GATHERER, FIRST_MINT, ...LATER_MINTS, RICH_MINT],
     },
   ],
-  // Our rule: the economy first. The opening takes the first sites; then food, the materials for the
-  // pottery's crockery ({@link EARLY_CROCKERY}), drink, the tools, clothing (ahead of the tools on a seat
-  // dressing its army in tunics, `./seat-order.ts`) and the first smithy steps; then the army the garrison
-  // waits on, the mint and the druids, whose first steps also wait for the food and arms to stand
-  // ({@link AFTER_FOOD_AND_ARMS}, {@link AFTER_FIRST_FOOD_AND_ARMS}). The homes line holds only the warehouse
-  // lane.
+  // The economy first: opening, food, crockery materials, drink, tools, clothing and the first smithy, then
+  // the army, the mint and the druids, which also wait for the food and arms to stand ({@link
+  // AFTER_FOOD_AND_ARMS}, {@link AFTER_FIRST_FOOD_AND_ARMS}). Our rule.
   priority: [
     'opening',
     'moreFood',

@@ -12,10 +12,9 @@ import { standsOf } from './stands.js';
 export type { HomeBattle } from './home-battle.js';
 
 /**
- * How the men of `player`'s seat at home meet the `armies` that come at its town and outmatch it, null with none.
- * `home` is where its men come home to; the archers called `toTowers` this decision are not its to order. All of it
- * follows from where the men stand now, so nothing is remembered between decisions: what the men are about already is
- * what holds a decision (`home-battle.ts`).
+ * How the men of `player`'s seat at home meet the `armies` that come at its town and outmatch it, null with
+ * none. The archers called `toTowers` this decision are not its to order. All of it follows from where the
+ * men stand now, so nothing is remembered between decisions (`home-battle.ts`).
  */
 export function fallBack(
   world: World,

@@ -29,10 +29,9 @@ import { LANDING_FORM_TIMEOUT_TICKS } from './landing/landing.js';
 import { enter, type Opened, type OperationEnv, type OperationHandler } from './lifecycle.js';
 import { believedTowers, towerInReach } from './raid-target.js';
 
-// Sea scouting (owner ruling): a seat whose rival lies over the sea cannot see him from home, so once its
-// peace is over it takes one free moored ship, puts one soldier aboard and sails it round the rival's
-// island outside his believed towers' reach, then home. The seat learns only what that ship sees, and its
-// posture and landings read that belief. Every figure below is authored.
+// Sea scouting: a seat cannot see a rival over the sea from home, so once its peace is over one free moored
+// ship with one soldier aboard sails round his island outside his believed towers' reach, then home. The seat
+// learns only what that ship sees. Every figure below is authored.
 
 /** How long after one scouting trip ends before the next sets out (authored): a remembered army's peak
  *  halves every two game minutes (`knowledge/intel`), so after eight it reads a sixteenth and the seat

@@ -67,16 +67,12 @@ export {
 } from './plan.js';
 export { crewedCatapults, PARK_RING_MAX_NODES } from './siege-crew.js';
 
-/** Autonomous campaign and siege crews consume only the force left after authored assignments and
- * settlement defence. The shared defence system owns the home orders. Owner's ruling: the assistant arms
- * and dresses the army through the counters and grants the seat publishes, where the original's computer
- * player drafts and outfits its soldiers itself, matching its weapons and armour to its enemies' gear and
- * dressing armed men later. The seat still sends its armed men at home for the armour made after their
- * weapon ({@link armourFetchOrders}), which the assistant's arming never revisits, keeps every man not yet
- * fit to fight ({@link isFitSoldier}) out of its raids and waves, and marks its barracks'
- * gear as store priority ({@link barracksPriorityOrders}) so the barracks porters fetch it. The men left
- * at home drill for the barracks' coins (`coin-drill.ts`). The rites of its temples are called here too, since
- * a battle and a golden age draw on one store of grace (`rites.ts`). */
+/**
+ * Campaigns and siege crews take only the force left after authored assignments and settlement defence. Our
+ * rule: the assistant arms and dresses the army through the counters and grants the seat publishes, where the
+ * original's computer player outfits its soldiers itself. The rites are called here too, since a battle and a
+ * golden age draw on one store of grace (`rites.ts`).
+ */
 function runMilitary(world: World, ctx: SystemContext, player: number): readonly PlayerCommand[] {
   const terrain = ctx.terrain;
   if (terrain === undefined) return []; // mapless sim: no ground to march over

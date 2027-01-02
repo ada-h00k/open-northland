@@ -26,10 +26,10 @@ import {
   towersReaching,
 } from './target.js';
 
-// Where a landing sails and whom it takes (owner ruling): every land the seat believes holds an enemy
-// building is a candidate, the lands of a rival's headquarters first, where the whole wave goes, then his
-// colonies, raided by a band sized to the defence the seat has seen there. A landing that clearly outweighs
-// what defends a settlement storms it even where towers cover every building. Every figure is authored.
+// Where a landing sails and whom it takes. Every land the seat believes holds an enemy building is a
+// candidate, those of a rival's headquarters first, then his colonies, raided by a band sized to the defence
+// seen there. A landing that clearly outweighs the defence storms a settlement even where towers cover every
+// building. Every figure is authored.
 
 /** The least a landing outweighs what the seat believes defends its target when no building there lies
  *  clear of the towers and shelters ({@link stormDefence}). Authored: twice, so a wave that loses half its

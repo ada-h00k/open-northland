@@ -420,10 +420,9 @@ function openLatticeNodesWithin(cost: Fixed): number {
 const certainBelowByBudget = new Map<number, Fixed>();
 
 /**
- * The walk cost under which a node always ranks within the first `budget` a {@link WalkFlood} settles:
- * the least cost within which an open, unbounded lattice holds more than `budget` nodes. A walk never
- * undercuts the open lattice's, so every node settled before one cheaper than this is one of those
- * `budget`.
+ * The walk cost under which a node always ranks within the first `budget` a {@link WalkFlood} settles: the
+ * least cost within which an open, unbounded lattice holds more than `budget` nodes. A walk never undercuts
+ * the open lattice's, so this bound is safe.
  */
 function budgetCertainBelow(budget: number): Fixed {
   const known = certainBelowByBudget.get(budget);

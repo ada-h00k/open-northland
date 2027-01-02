@@ -31,7 +31,10 @@ import {
 
 const content = technologyContent();
 
-/** The same with the mill waiting on a good the farmer discovers, not on the miller, and opened by the farm as well where `opened`. */
+/**
+ * The same with the mill waiting on a good the farmer discovers, not on the miller, and opened by the farm as
+ * well where `opened`.
+ */
 function toolGatedMill(opened: boolean): ContentSet {
   return {
     ...content,

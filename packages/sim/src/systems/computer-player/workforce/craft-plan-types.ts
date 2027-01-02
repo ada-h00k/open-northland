@@ -46,14 +46,12 @@ interface GlutSeat {
 }
 
 /**
- * A seat on a vehicle good (`fleet`, the seat's own of it by `seatVehicleGood`) with a cap on the
- * seat's fleet of it, counting the vehicles standing (`seatFleet`): the seat works `otherwise` from
- * `cap` on, or where the content has no such good, the seat has yet to earn it or cannot get its yard's
- * bill (`yardBillSupplied`), and takes the vehicle back once the fleet has fallen to
- * `resume`. In between it keeps its current selection, so no state beyond the live selection is kept.
- * A {@link LANDING_FLEET} cap is the seat's landing fleet (`landingFleetShips`), raised for a seat
- * whose rival lies over the sea to room for its sea scout (`SEA_SCOUT_SHIPS`), taken back as soon as
- * the fleet falls under it. While it builds the vehicle it works the goods `beside` it in rotation.
+ * A seat on a vehicle good (`fleet`, the seat's own of it by `seatVehicleGood`) up to `cap` vehicles
+ * standing: from there, or where it cannot build one, it works `otherwise`, and takes the vehicle back once
+ * the fleet has fallen to `resume`. In between it keeps its current selection, so no other state is kept. A
+ * {@link LANDING_FLEET} cap is the seat's landing fleet (`landingFleetShips`) and room for its sea scout,
+ * taken back as soon as the fleet falls under it. `beside` lists the goods worked in rotation with the
+ * vehicle.
  */
 export type FleetSeat = {
   readonly fleet: string;

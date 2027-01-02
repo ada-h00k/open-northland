@@ -14,11 +14,11 @@ import { seatBaseOf } from '../base.js';
 import { forecastAttackOrigin } from './deadline.js';
 import { type StandGround, templeStationToward } from './temple-station.js';
 
-/** How far behind its tower line, toward its base, a seat awaiting a scripted attack stands its army, in
- *  hex nodes (owner ruling: the army stands under the towers on the attack side, between them and the
- *  buildings behind, and meets the big attacks there together). Authored inside the house bow's 29-node
- *  reach: a band of 20 spreads up to about 8 nodes round its stand, so the whole band stays 2 to 18
- *  nodes behind the towers, and a wave stopping to fight it stands under their fire. */
+/**
+ * How far behind its tower line, toward its base, a seat awaiting a scripted attack stands its army, in hex
+ * nodes. Authored inside the house bow's 29-node reach: a band of 20 spreads up to about 8 nodes round its
+ * stand, so the whole band, and a wave stopping to fight it, stays under the towers' fire.
+ */
 export const STAND_BEHIND_TOWERS_NODES = 10;
 
 /**

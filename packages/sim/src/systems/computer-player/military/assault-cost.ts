@@ -245,12 +245,10 @@ export function shelterRate(content: ContentSet, nation: number | undefined, peo
 }
 
 /**
- * How dearly `force` takes what stands at `target` from a town of `fieldPoints` and `strongholds`, in
- * permille: 1000 is a force spent to the last man as the last defender falls, and a force charged `c` keeps
- * about `sqrt(1 - c / 1000)` of its men.
- * The strongholds whose bows reach the target or the way there are what it storms once the field is won, the one
- * that shoots most first, and each shoots until it falls.
- * Infinite for a force of nobody.
+ * How dearly `force` takes what stands at `target`, in permille: 1000 is a force spent to the last man as the
+ * last defender falls, and a force charged `c` keeps about `sqrt(1 - c / 1000)` of its men. The strongholds
+ * whose bows reach the target or the way there are stormed after the field is won. Infinite for a force of
+ * nobody.
  */
 export function assaultCost(
   force: AssaultForce,

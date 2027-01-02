@@ -83,10 +83,9 @@ const HANDS_SLACK = 1;
 type Post = 'builder' | 'carrier' | DugGood | 'hunter' | 'fisher' | 'scout';
 
 /**
- * The men's posts, filled in this order as the party's size allows (authored). Our rule: fishers first, as
- * they may meet the hunger at the start. They make more than the largest party, so the tail is what a small
- * party goes without. The builder posts place the first builders; their number follows the sites ({@link
- * colonyBuilderWant}). Three of each food hand, as two and two fed a colony too little.
+ * The men's posts, filled in this order as the party's size allows (authored). Fishers first, as they may
+ * meet the hunger at the start. They make more than the largest party, so the tail is what a small party goes
+ * without. The builders' number follows the sites ({@link colonyBuilderWant}).
  */
 const POSTS: readonly Post[] = [
   'builder',

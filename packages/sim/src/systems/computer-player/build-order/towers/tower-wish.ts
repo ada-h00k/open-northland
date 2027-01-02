@@ -62,12 +62,10 @@ const HURT_DEAD = 3;
 const HURT_MEMORY_TICKS = minutesToTicks(60);
 
 /**
- * How many towers `player`'s seat wants by now, its sites included; null for no limit, before its plan is
- * drawn and while a scripted attack is still to come. On each of `entries`, the ways its enemies come in by,
- * as many as make up for the men by whom the expected attack outnumbers the seat's at home
- * ({@link HomeDefence}), a less likely way counting less; at least one, and no more than its archers can man
- * nor than {@link MOST_TOWERS}. A plan that lives by attacking wants none until the seat was hurt at home
- * (`near`) or is outmatched.
+ * How many towers `player`'s seat wants by now, its sites included; null for no limit. On each of `entries`,
+ * the ways its enemies come in by, as many as make up for the men the expected attack has over the seat's at
+ * home, at least one, at most what its archers can man and {@link MOST_TOWERS}. A plan that lives by
+ * attacking wants none until the seat was hurt at home (`near`) or is outmatched.
  */
 export function towerWish(
   world: World,

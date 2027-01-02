@@ -26,9 +26,9 @@ import { towerStandToward } from './tower-stand.js';
 const RALLY_MOVE_SLACK_NODES = 16;
 
 /**
- * Where `player`'s seat keeps its barracks' rally flag (owner ruling: the army gathers on the side the attacks come from,
- * under the towers), or null for no flag: without a base or a stand, while enemies surround a seat with no area to play
- * for, and while the stand is {@link overrun}.
+ * Where `player`'s seat keeps its barracks' rally flag: on the side the attacks come from, under the towers.
+ * Null for no flag: without a base or a stand, while enemies surround a seat with no area to play for, and
+ * while the stand is {@link overrun}.
  */
 function rallyStandOf(
   world: World,
@@ -52,7 +52,7 @@ function rallyStandOf(
   if (side === null) return null;
   const stand = frontStandOf(world, ctx, terrain, owned, baseAt, side, door, ground);
   if (stand === null || (held !== null && underEnemyBows(terrain, ground, stand))) return null;
-  // Owner ruling: the waiting army stands blessed, even past its towers' reach.
+  // The waiting army stands blessed, even past its towers' reach.
   const at = templeStationToward(terrain, ground, stand) ?? stand;
   return overrun(world, ctx, terrain, player, at) ? null : at;
 }
@@ -69,10 +69,8 @@ const FALLEN_MEMORY_TICKS = minutesToTicks(6);
 
 /**
  * Whether the enemies the seat sees at `stand` outweigh its own men there, or its soldiers have been falling
- * there of late: two towns grown together may gather their armies within sight of each other. The barracks sends
- * each man it arms to the flag by himself, so a flag left there feeds the enemy the army one at a time; gathered
- * at the door it meets him whole. Costs the seat's death records, the enemies it sees and, with enough of them
- * there, its own fighters.
+ * there of late. The barracks sends each man it arms to the flag by himself, so a flag left there feeds the
+ * enemy the army one at a time; gathered at the door it meets him whole.
  */
 function overrun(
   world: World,
