@@ -1297,7 +1297,7 @@ export const plGame = {
       lightning: 'Za każde 10% Zdrowia, które zabiera cios, {chance}% szans na piorun',
       bolt: 'Piorun dodaje {pct}% obrażeń, a przeciw kolczudze i płycie {metal}%',
       boltHold: 'Piorun poraża trafionego na {seconds} s',
-      burning: 'Płonące strzały: +{body}% obrażeń, budynkom i pojazdom +{structure}%',
+      burning: 'Trafienie płonącą strzałą: +{body}% obrażeń, budynkom, palisadom i pojazdom +{structure}%',
       rage: 'Szał {seconds} s: prędkość ataku +{attack}%, marsz +{walk}%, otrzymywane obrażenia -{taken}%',
       rageSpent: 'Potem {seconds} s osłabienia',
       rageMelee: 'Tylko dla walczących wręcz',

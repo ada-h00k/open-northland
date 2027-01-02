@@ -1255,7 +1255,7 @@ export const chtGame = {
       lightning: '攻擊每奪去 10% 生命值，就有 {chance}% 機率召來閃電',
       bolt: '閃電使傷害再 +{pct}%，對鎖子甲和板甲 +{metal}%',
       boltHold: '閃電使目標麻痺 {seconds} 秒',
-      burning: '燃燒的箭：傷害 +{body}%，對建築和載具 +{structure}%',
+      burning: '燃燒的箭命中時：傷害 +{body}%，對建築、柵欄和載具 +{structure}%',
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行軍 +{walk}%，承受傷害 -{taken}%',
       rageSpent: '之後虛弱 {seconds} 秒',
       rageMelee: '僅限近戰者',

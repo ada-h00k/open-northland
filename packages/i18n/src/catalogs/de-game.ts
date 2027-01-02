@@ -1403,7 +1403,8 @@ export const deGame = {
       lightning: '{chance}% Chance auf einen Blitz je 10% der Gesundheit, die der Hieb nimmt',
       bolt: 'Der Blitz gibt {pct}% mehr Schaden, gegen Kette und Platte {metal}%',
       boltHold: 'Der Blitz lähmt den Getroffenen für {seconds} s',
-      burning: 'Brennende Pfeile: +{body}% Schaden, +{structure}% an Gebäuden und Fahrzeugen',
+      burning:
+        'Brennende Pfeile: +{body}% Schaden je Treffer, +{structure}% an Gebäuden, Palisaden und Fahrzeugen',
       rage: 'Raserei {seconds} s: Angriffstempo +{attack}%, Marsch +{walk}%, erlittener Schaden -{taken}%',
       rageSpent: 'Danach {seconds} s geschwächt',
       rageMelee: 'Nur für Nahkämpfer',

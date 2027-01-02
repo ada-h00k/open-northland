@@ -366,7 +366,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:ablaze|Brennt leicht oder heftig]]',
-                'Kleines Feuer nimmt ihm {{fire.small}} Gesundheit in {{fire.seconds}} s, großes {{fire.big}}. Mehr: [[article:draughts|In Brand setzen]].',
+                'Kleines Feuer nimmt ihm {{fire.small}} Gesundheit in {{fire.smallSeconds}} s, großes {{fire.big}} in {{fire.bigSeconds}} s. Mehr: [[article:draughts|In Brand setzen]].',
                 '[[good:amulet_fire|Feueramulett]], [[good:greek_fire|Griechisches Feuer]], [[building:catapult_byzantine|Byzantinisches Katapult]]',
               ],
               [
@@ -1053,7 +1053,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Ein Bogen- oder Armbrustschütze, der es trägt, schießt brennende Pfeile. Sie richten an Menschen {{greekFire.bodyPct}}% mehr Schaden an, an Gebäuden und Fahrzeugen {{greekFire.structurePct}}% mehr.',
+            'Ein Bogen- oder Armbrustschütze, der es trägt, schießt brennende Pfeile. Sie richten an Menschen {{greekFire.bodyPct}}% mehr Schaden an, an Gebäuden, Palisaden und Fahrzeugen {{greekFire.structurePct}}% mehr.',
             'Sie können ihr Ziel auch in Brand setzen.',
             'Stirbt das Ziel, bevor der Pfeil losfliegt, zählt der Schuss nicht.',
             'Die Byzantiner bauen statt des gewöhnlichen Katapults das [[building:catapult_byzantine|Byzantinische Katapult]]. Es kostet {{catapultByzantine.greekFire}} Griechisches Feuer mehr, schießt brennende Steine und fährt schneller.',
@@ -1093,18 +1093,18 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               [
                 'Mensch und Tier',
-                '{{fire.small}} in {{fire.seconds}} s',
-                '{{fire.big}} in {{fire.seconds}} s',
+                '{{fire.small}} in {{fire.smallSeconds}} s',
+                '{{fire.big}} in {{fire.bigSeconds}} s',
               ],
               [
                 'Fahrzeug',
-                '{{fire.vehicleSmall}} in {{fire.vehicleSeconds}} s',
-                '{{fire.vehicleBig}} in {{fire.vehicleSeconds}} s',
+                '{{fire.vehicleSmall}} in {{fire.vehicleSmallSeconds}} s',
+                '{{fire.vehicleBig}} in {{fire.vehicleBigSeconds}} s',
               ],
               [
                 'Gebäude',
-                '{{fire.houseSmall}} in {{fire.houseSeconds}} s',
-                '{{fire.houseBig}} in {{fire.houseSeconds}} s',
+                '{{fire.houseSmall}} in {{fire.houseSmallSeconds}} s',
+                '{{fire.houseBig}} in {{fire.houseBigSeconds}} s',
               ],
             ],
           },

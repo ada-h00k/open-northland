@@ -1254,7 +1254,7 @@ export const chsGame = {
       lightning: '攻击每夺去 10% 生命值，就有 {chance}% 几率召来闪电',
       bolt: '闪电使伤害再 +{pct}%，对锁子甲和板甲 +{metal}%',
       boltHold: '闪电使目标麻痹 {seconds} 秒',
-      burning: '燃烧的箭：伤害 +{body}%，对建筑和载具 +{structure}%',
+      burning: '燃烧的箭命中时：伤害 +{body}%，对建筑、栅栏和载具 +{structure}%',
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行军 +{walk}%，所受伤害 -{taken}%',
       rageSpent: '之后虚弱 {seconds} 秒',
       rageMelee: '仅限近战者',

@@ -1319,7 +1319,7 @@ export const enGame = {
       lightning: '{chance}% chance of lightning for every 10% of Health the blow takes',
       bolt: 'Lightning adds {pct}% damage, {metal}% against mail and plate',
       boltHold: 'Lightning shocks the one it hits for {seconds} s',
-      burning: 'Burning arrows: +{body}% damage, +{structure}% to buildings and vehicles',
+      burning: 'Burning arrows: +{body}% damage per hit, +{structure}% to buildings, stockades and vehicles',
       rage: 'Rage {seconds} s: attack speed +{attack}%, walk +{walk}%, damage taken -{taken}%',
       rageSpent: 'Then weakened for {seconds} s',
       rageMelee: 'Hand-to-hand fighters only',

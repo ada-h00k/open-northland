@@ -1332,7 +1332,7 @@ export const itGame = {
       lightning: '{chance}% di probabilità di un fulmine per ogni 10% di Salute tolto dal colpo',
       bolt: 'Il fulmine aggiunge il {pct}% di danni, il {metal}% contro maglia e piastre',
       boltHold: 'Il fulmine paralizza il colpito per {seconds} s',
-      burning: 'Frecce infuocate: +{body}% danni, +{structure}% a edifici e veicoli',
+      burning: 'Frecce infuocate: +{body}% danni a colpo, +{structure}% a edifici, palizzate e veicoli',
       rage: 'Furia {seconds} s: velocità di attacco +{attack}%, marcia +{walk}%, danno subito -{taken}%',
       rageSpent: 'Poi indebolito per {seconds} s',
       rageMelee: 'Solo per chi combatte corpo a corpo',

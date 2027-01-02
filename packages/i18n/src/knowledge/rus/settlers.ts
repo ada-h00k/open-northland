@@ -357,7 +357,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:ablaze|Слабо или сильно горит]]',
-                'Слабый огонь отнимает {{fire.small}} здоровья за {{fire.seconds}} с, сильный {{fire.big}}. Подробнее: [[article:draughts|Поджог]].',
+                'Слабый огонь отнимает {{fire.small}} здоровья за {{fire.smallSeconds}} с, сильный {{fire.big}} за {{fire.bigSeconds}} с. Подробнее: [[article:draughts|Поджог]].',
                 '[[good:amulet_fire|Амулет Огня]], [[good:greek_fire|Греческий огонь]], [[building:catapult_byzantine|Византийская катапульта]]',
               ],
               [
@@ -1042,7 +1042,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Лучник или арбалетчик, который его несёт, стреляет горящими стрелами. Они наносят людям на {{greekFire.bodyPct}}% больше урона, а зданиям и повозкам на {{greekFire.structurePct}}% больше.',
+            'Лучник или арбалетчик, который его несёт, стреляет горящими стрелами. Они наносят людям на {{greekFire.bodyPct}}% больше урона, а зданиям, частоколам и повозкам на {{greekFire.structurePct}}% больше.',
             'Они могут и поджечь то, во что попали.',
             'Если цель погибла до того, как стрела вылетела, выстрел не считается.',
             'Византийцы строят вместо обычной катапульты [[building:catapult_byzantine|Византийскую катапульту]]. Она стоит на {{catapultByzantine.greekFire}} ед. Греческого огня больше, стреляет горящими камнями и ездит быстрее.',
@@ -1082,18 +1082,18 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               [
                 'Человек и животное',
-                '{{fire.small}} за {{fire.seconds}} с',
-                '{{fire.big}} за {{fire.seconds}} с',
+                '{{fire.small}} за {{fire.smallSeconds}} с',
+                '{{fire.big}} за {{fire.bigSeconds}} с',
               ],
               [
                 'Повозка',
-                '{{fire.vehicleSmall}} за {{fire.vehicleSeconds}} с',
-                '{{fire.vehicleBig}} за {{fire.vehicleSeconds}} с',
+                '{{fire.vehicleSmall}} за {{fire.vehicleSmallSeconds}} с',
+                '{{fire.vehicleBig}} за {{fire.vehicleBigSeconds}} с',
               ],
               [
                 'Здание',
-                '{{fire.houseSmall}} за {{fire.houseSeconds}} с',
-                '{{fire.houseBig}} за {{fire.houseSeconds}} с',
+                '{{fire.houseSmall}} за {{fire.houseSmallSeconds}} с',
+                '{{fire.houseBig}} за {{fire.houseBigSeconds}} с',
               ],
             ],
           },

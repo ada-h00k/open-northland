@@ -327,7 +327,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:ablaze|轻微或猛烈燃烧]]',
-                '小火在{{fire.seconds}}秒内夺去{{fire.small}}点生命，大火夺去{{fire.big}}点。详见[[article:draughts|点燃]]。',
+                '小火在{{fire.smallSeconds}}秒内夺去{{fire.small}}点生命，大火在{{fire.bigSeconds}}秒内夺去{{fire.big}}点。详见[[article:draughts|点燃]]。',
                 '[[good:amulet_fire|火焰护符]]、[[good:greek_fire|希腊火]]、[[building:catapult_byzantine|拜占庭投石机]]',
               ],
               [
@@ -933,7 +933,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '携带它的弓箭手或弩手射出火箭，对人的伤害提高{{greekFire.bodyPct}}%，对建筑和载具提高{{greekFire.structurePct}}%。',
+            '携带它的弓箭手或弩手射出火箭，对人的伤害提高{{greekFire.bodyPct}}%，对建筑、栅栏和载具提高{{greekFire.structurePct}}%。',
             '它们还可能点燃射中的目标。',
             '如果目标在箭射出前已经死亡，这一箭不计。',
             '拜占庭人建造[[building:catapult_byzantine|拜占庭投石机]]代替普通投石机。它多花{{catapultByzantine.greekFire}}份希腊火，发射燃烧的石弹，行驶也更快。',
@@ -971,16 +971,16 @@ export const SETTLERS: ArticleGroup = {
           table: {
             head: ['夺去的生命', '小火', '大火'],
             rows: [
-              ['人和动物', '{{fire.seconds}}秒内{{fire.small}}', '{{fire.seconds}}秒内{{fire.big}}'],
+              ['人和动物', '{{fire.smallSeconds}}秒内{{fire.small}}', '{{fire.bigSeconds}}秒内{{fire.big}}'],
               [
                 '载具',
-                '{{fire.vehicleSeconds}}秒内{{fire.vehicleSmall}}',
-                '{{fire.vehicleSeconds}}秒内{{fire.vehicleBig}}',
+                '{{fire.vehicleSmallSeconds}}秒内{{fire.vehicleSmall}}',
+                '{{fire.vehicleBigSeconds}}秒内{{fire.vehicleBig}}',
               ],
               [
                 '建筑',
-                '{{fire.houseSeconds}}秒内{{fire.houseSmall}}',
-                '{{fire.houseSeconds}}秒内{{fire.houseBig}}',
+                '{{fire.houseSmallSeconds}}秒内{{fire.houseSmall}}',
+                '{{fire.houseBigSeconds}}秒内{{fire.houseBig}}',
               ],
             ],
           },
