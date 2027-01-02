@@ -47,6 +47,18 @@ function frameOf(extra: Partial<PoolFrame> = {}): PoolFrame {
   };
 }
 
+describe('the depth of a drawn body', () => {
+  it('is none for a man the fog hides, kept for his portrait alone, so no effect shows on him', () => {
+    const pool = new SpritePool(new Container(), new TextureCache(), sheet);
+    pool.reconcile(frameOf({ portraitRef: SETTLER }));
+    expect(pool.depthOf(SETTLER)).toBeDefined();
+
+    pool.reconcile(frameOf({ fogVisible: () => false, portraitRef: SETTLER }));
+    expect(pool.anchorOf(SETTLER)).toBeDefined();
+    expect(pool.depthOf(SETTLER)).toBeUndefined();
+  });
+});
+
 describe('the layers of a drawn body', () => {
   it('are those the map draws, and none of a man kept for his portrait alone', () => {
     const pool = new SpritePool(new Container(), new TextureCache(), sheet);

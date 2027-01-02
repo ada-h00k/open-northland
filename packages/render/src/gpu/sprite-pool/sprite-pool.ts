@@ -1554,7 +1554,8 @@ export class SpritePool {
 
   depthOf(ref: number): number | undefined {
     const pe = this.pool.get(ref);
-    return pe !== undefined && pe.lastSeen === this.currentFrameOf(pe) ? pe.container.zIndex : undefined;
+    if (pe === undefined || pe.lastSeen !== this.currentFrameOf(pe)) return undefined;
+    return pe.bound.item?.portraitOnly === true ? undefined : pe.container.zIndex;
   }
 
   /**

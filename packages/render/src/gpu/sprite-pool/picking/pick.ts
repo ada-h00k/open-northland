@@ -25,7 +25,8 @@ export interface DrawnGeometry {
   readonly selectionOf?: (ref: number) => SelectionEllipse | undefined;
   readonly boundsOf: (ref: number) => EntityBounds | undefined;
   readonly anchorOf: (ref: number) => { x: number; y: number } | undefined;
-  /** The painter depth a drawn entity sorts at in the sprite layer. */
+  /** The painter depth a drawn entity sorts at in the sprite layer; none for one the map hides and only
+   *  its portrait shows, which {@link anchorOf} still answers for. */
   readonly depthOf?: (ref: number) => number | undefined;
   /** The sprites a drawn settler's body shows ({@link bodyLayersOf}), valid until the next call. */
   readonly bodyOf?: (ref: number) => readonly SelectionSprite[] | undefined;

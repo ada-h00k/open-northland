@@ -143,7 +143,9 @@ export class BlessingGlowLayer {
         continue;
       }
       const feet = frame.drawn.anchorOf(priest);
-      if (age < 0 || feet === undefined || !isVisible(frame.viewport, feet.x, feet.y)) continue;
+      // A priest the fog hides has no depth, and his ring would tell where he kneels.
+      if (age < 0 || feet === undefined || frame.drawn.depthOf?.(priest) === undefined) continue;
+      if (!isVisible(frame.viewport, feet.x, feet.y)) continue;
       const life = age / RING_TICKS;
       const ring = this.ringOf(priest);
       const reach = (2 * blessing.radius * easeOutCubic(life)) / RING_FRAME_PX;
