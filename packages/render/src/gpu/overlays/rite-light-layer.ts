@@ -14,11 +14,11 @@ import { retireUndrawn } from './retained-pool.js';
 import { WalkerHits } from './walker-hits.js';
 
 /**
- * The light of a temple's rites. A rite called down lets a shaft of light fall from the sky on its owner's temples, and
- * Divine Care a small one on the soldier it keeps alive. While a rite works, a faint halo stands behind everyone
- * it is for: the craftsmen of a golden age and the signs that stand for them while they work indoors, and each
- * soldier whose care is not spent. Our own effect. Extents in world px at zoom 1 and times in sim ticks,
- * authored by eye.
+ * The light of a temple's rites. A rite called down lets a shaft of light fall from the sky on its owner's
+ * temples, and Divine Care a small one on the soldier it keeps alive. While a rite works, a faint halo stands
+ * behind everyone it is for: the craftsmen of a golden age and the signs that stand for them while they work
+ * indoors, and each soldier whose care is not spent. Our own effect. Extents in world px at zoom 1 and times
+ * in sim ticks, authored by eye.
  */
 
 /** A warm white: a deeper gold turns lime over grass. */

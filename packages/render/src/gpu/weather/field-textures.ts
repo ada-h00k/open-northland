@@ -68,8 +68,8 @@ export class WeatherFieldTextures {
     return this.current.sectorsY * WEATHER_SECTOR_NODES;
   }
 
-  /** Replace the field: at once before the first frame, over a fade after it. The old sources stay alive until {@link dropRetired}, after every shader has
-   *  re-bound the new ones. */
+  /** Replace the field: at once before the first frame, over a fade after it. The old sources stay alive
+   *  until {@link dropRetired}, after every shader has re-bound the new ones. */
   set(field: WeatherField | null): void {
     const next = field ?? DRY;
     if (next === this.current) return;

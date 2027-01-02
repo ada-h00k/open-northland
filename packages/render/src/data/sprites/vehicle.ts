@@ -62,8 +62,8 @@ function ownerLayer(look: VehicleLook, item: DrawItem): string {
 
 /**
  * The vehicle an under-construction yard building rises as (`VehicleBinding.vehicleYards`): the first
- * frame of `tribe`'s standing look at the launch facing, or of its {@link VehicleLook.mooredIdle}. `null` for any other
- * building or a vehicle no tribe binds.
+ * frame of `tribe`'s standing look at the launch facing, or of its {@link VehicleLook.mooredIdle}. `null`
+ * for any other building or a vehicle no tribe binds.
  */
 export function resolveVehicleYardSiteDraw(
   binding: VehicleBinding | undefined,
@@ -119,10 +119,10 @@ export interface VehicleDraw extends BuildingDraw {
 }
 
 /**
- * The frame a vehicle draws, or `null` for a type no tribe binds. An
- * attacking vehicle plays its shot over the attack cadence, a moving one its drive on the gait clock, and a
- * standing one its wait on the free tick. A ship's sails are furled only while it lies moored. A hull with
- * a full turn draws at the item's heading instead of its facing.
+ * The frame a vehicle draws, or `null` for a type no tribe binds. An attacking vehicle plays its shot over
+ * the attack cadence, a moving one its drive on the gait clock, and a standing one its wait on the free
+ * tick. A ship's sails are furled only while it lies moored. A hull with a full turn draws at the item's
+ * heading instead of its facing.
  */
 export function resolveVehicleDraw(
   binding: VehicleBinding | undefined,

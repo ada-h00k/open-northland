@@ -4,7 +4,8 @@ import { SHOCK_COAT } from '../../data/effects/shock.js';
 
 /**
  * The light of its own flames on a burning body, by the steps packed past a shock's coats
- * (`data/effects/body-coat.ts`): warm, strongest on the lit parts, with the cold colours scorched. An authored look, with no texture taps.
+ * (`data/effects/body-coat.ts`): warm, strongest on the lit parts, with the cold colours scorched. An
+ * authored look, with no texture taps.
  */
 export const BURN_COAT_GLSL = /* glsl */ `
 float burnSteps(float packed) {

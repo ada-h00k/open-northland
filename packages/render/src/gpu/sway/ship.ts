@@ -4,7 +4,8 @@ import { lerp } from '../../data/math.js';
 /**
  * Artistic approximation, independent of sim state: a ship at sea rolls (a shear about its keel) and
  * heaves (a pixel lift) on a slow swell, harder the more way it has on, and heels out of a turn; the
- * original draws its ships rigid, and a moored ship lies still here too. Periods are ticks of the water clock at the 12 Hz base rate.
+ * original draws its ships rigid, and a moored ship lies still here too. Periods are ticks of the water
+ * clock at the 12 Hz base rate.
  */
 
 const ROLL_PERIOD_TICKS = 44;

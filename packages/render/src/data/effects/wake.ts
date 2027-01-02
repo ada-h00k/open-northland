@@ -7,7 +7,8 @@ import type { WakePose, WakeTrack } from './wake-track.js';
  * The water a ship pushes aside - an Open Northland enhancement; the original draws no water around
  * its ships. Every pose is a pure function of render time, the fitted hull and the ship's recent track, in
  * world px on the water plane before the {@link WATER_PLANE_SQUASH}: the foam at the waterline in the hull's
- * ground frame, `x` forward along the heading and `y` to starboard. Sizes, speeds and alphas are eye-calibrated approximations.
+ * ground frame, `x` forward along the heading and `y` to starboard. Sizes, speeds and alphas are
+ * eye-calibrated approximations.
  */
 
 /** Screen y per ground y. The half-cell lattice is a regular hexagon on the water plane: its diagonal
