@@ -108,7 +108,7 @@ function land(
   let struckAny = false;
   let wounded: FightBlowTarget | null = null;
   let blockedAny = false;
-  let dodged = false;
+  let dodgedBy: Entity | null = null;
   const victims = struckVictims(world, ctx, proj);
   for (let i = 0; i < victims.length; i++) {
     const victim = victims[i] as Entity;
@@ -119,7 +119,7 @@ function land(
     const wound = strike(world, ctx, proj, victim, source, pendingReactions);
     if (wound === null) continue;
     if ('dodged' in wound) {
-      dodged = true;
+      dodgedBy = victim;
       continue;
     }
     // A blocked arrow wounds no one and trains its shooter nothing; it sounds the block, not a hit.
@@ -178,9 +178,10 @@ function land(
       ...(proj.burning === true ? { burning: true as const } : {}),
       at,
       missSounds: proj.missSounds,
-      ...(dodged || standsAtFallen(world, ctx, proj)
+      ...(dodgedBy !== null || standsAtFallen(world, ctx, proj)
         ? { stuck: { from: { x: proj.originX, y: proj.originY }, at: { x: proj.aimX, y: proj.aimY } } }
         : {}),
+      ...(dodgedBy !== null ? { dodgedBy } : {}),
     });
   }
   if (proj.area) fellTreesUnder(world, ctx, proj);

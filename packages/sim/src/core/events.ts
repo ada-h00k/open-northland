@@ -429,7 +429,7 @@ export type SimEvent =
        * ground logic type (1 water, 2 land, ...); the consumer picks the ground's entry, since the sim
        * navigates terrain classes and never sees the landscape under a node. Empty for a weapon listing none.
        * `stuck` marks an arrow that stands in the ground: one an agile body dodged, at his feet, and one
-       * whose target fell before it came down.
+       * whose target fell before it came down. `dodgedBy` is the body that dodged it.
        */
       readonly kind: 'projectileMissed';
       readonly projectile: Entity;
@@ -437,6 +437,7 @@ export type SimEvent =
       readonly munitionType: number;
       readonly missSounds: Readonly<Record<string, number>>;
       readonly stuck?: StuckArrow;
+      readonly dodgedBy?: Entity;
       /** The shot flew alight (`Projectile.burning`). */
       readonly burning?: true;
       readonly at: HalfCellNode;

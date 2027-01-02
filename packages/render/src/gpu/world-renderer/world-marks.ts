@@ -25,6 +25,7 @@ import {
   type ConstructionSign,
   ConstructionSignLayer,
   DeflectionLayer,
+  DodgeBlurLayer,
   type DoorBadge,
   DraughtGlowLayer,
   type ExperienceStar,
@@ -163,6 +164,7 @@ export class WorldMarks {
   private readonly burningShots: BurningShotLayer;
   /** The arrows a shield blocked, glancing off to the ground; in the depth-sorted sprite layer. */
   private readonly deflections: DeflectionLayer;
+  private readonly dodgeBlurs: DodgeBlurLayer;
   /** Sign chains and garrison flags. Also inside the depth-sorted sprite layer, so a settler walking in
    *  front of a chain occludes it. */
   private readonly badges: BadgeLayer;
@@ -222,6 +224,7 @@ export class WorldMarks {
     this.shots = new ShotLayer(spriteLayer, textures, sheet);
     this.burningShots = new BurningShotLayer(spriteLayer, fireArt);
     this.deflections = new DeflectionLayer(spriteLayer, textures, sheet);
+    this.dodgeBlurs = new DodgeBlurLayer(spriteLayer);
     this.familyEffects = new FamilyEffectsLayer(spriteLayer, textures, sheet);
     this.draughtGlows = new DraughtGlowLayer(spriteLayer);
     this.blessings = new BlessingGlowLayer(spriteLayer);
@@ -268,6 +271,7 @@ export class WorldMarks {
     this.shots.ingest(events, tick);
     this.burningShots.ingest(events, tick);
     this.deflections.ingest(events, tick, snapshot);
+    this.dodgeBlurs.ingest(events, tick);
     this.familyEffects.ingest(events, tick);
     this.draughtGlows.ingest(events, tick);
     this.blessings.ingest(events, tick);
@@ -390,6 +394,7 @@ export class WorldMarks {
     });
     this.deflections.draw(frame);
     const detail = frame.detail;
+    this.dodgeBlurs.draw({ drawn, viewport, renderTime, shown: detail.overheadIcons });
     this.badges.draw(frame.doorBadges, elevation, viewport, renderTime, detail.buildingSigns);
     this.familyEffects.draw(frame);
     this.draughtGlows.draw({ drawn, viewport, renderTime });
@@ -500,6 +505,7 @@ export class WorldMarks {
     this.shots.destroy();
     this.burningShots.destroy();
     this.deflections.destroy();
+    this.dodgeBlurs.destroy();
     this.badges.destroy();
     this.familyEffects.destroy();
     this.draughtGlows.destroy();

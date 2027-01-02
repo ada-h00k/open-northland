@@ -252,7 +252,7 @@ describe('a dodged arrow', () => {
     }
     const missSounds = { 2: WOOD_THUD };
     expect(shots).toMatchObject([
-      { kind: 'projectileMissed', burning: true, missSounds, stuck: { from, at } },
+      { kind: 'projectileMissed', burning: true, missSounds, stuck: { from, at }, dodgedBy: carrier },
     ]);
     expect(sim.world.has(arrow, Projectile)).toBe(false);
     expect(sim.world.get(carrier, Health).hitpoints).toBeGreaterThanOrEqual(health);

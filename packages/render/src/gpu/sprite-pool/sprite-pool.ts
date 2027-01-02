@@ -46,6 +46,7 @@ import { OpeningPages } from '../lighting/opening-page.js';
 import { PalettedQuad, PalettedSprite } from '../paletted-sprite/index.js';
 import type { PlanRoadTextures } from '../placement/plan-road.js';
 import type { PlanStakeTextures } from '../placement/plan-stake.js';
+import type { SelectionSprite } from '../selection/sprite-effect.js';
 import {
   DRIVERLESS_OUTLINE,
   type SelectionStyle,
@@ -76,6 +77,7 @@ import { NightBearers } from './night-bearers.js';
 import { GHOST_TINT, type GhostOccluder, ghostTintOf, OcclusionGhosts, occludes } from './occlusion.js';
 import {
   anchorOf,
+  bodyLayersOf,
   boundsOf,
   type DamagedBuilding,
   type DamagedShip,
@@ -583,6 +585,8 @@ export class SpritePool {
   private walkers: DrawnWalker[] = [];
   /** Scratch {@link keelOf} answers in, valid until the next call. */
   private readonly keelScratch: number[] = [];
+  /** Scratch {@link bodyOf} answers in, valid until the next call. */
+  private readonly bodyScratch: SelectionSprite[] = [];
   private readonly portrait: PortraitSubject;
   private readonly binder: LayerBinder;
   private readonly selectionEffects: SelectionEffects;
@@ -1500,6 +1504,12 @@ export class SpritePool {
   keelOf(ref: number): readonly number[] | undefined {
     const pe = this.pool.get(ref);
     return keelOf(pe, this.currentFrameOf(pe), this.keelScratch);
+  }
+
+  /** {@link bodyLayersOf} for `ref`, valid until the next call. */
+  bodyOf(ref: number): readonly SelectionSprite[] | undefined {
+    const pe = this.pool.get(ref);
+    return bodyLayersOf(pe, this.currentFrameOf(pe), this.bodyScratch);
   }
 
   stats(): { drawn: number; pooled: number } {

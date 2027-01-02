@@ -29,6 +29,7 @@ export {
 } from './building-signs/sign-gfx.js';
 export { BurningShotLayer } from './burning-shots/burning-shot-layer.js';
 export { DeflectionLayer } from './deflection-layer.js';
+export { DodgeBlurLayer } from './dodge-blur-layer.js';
 export { DraughtGlowLayer } from './draught-glow-layer.js';
 export { CombatEffectsLayer } from './effects-layer.js';
 export {

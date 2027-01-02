@@ -24,7 +24,7 @@ export interface ViewDetail {
    *  One-shot clips, flat decor's GPU-played loops and the wind in sails are not part of it. */
   readonly motion: boolean;
   /** Thought bubbles, life hearts, experience stars and stun stars over settlers, a healing glow under
-   *  them, a rite's halo behind them and the small arcs of electricity on them. */
+   *  them, a rite's halo behind them, the small arcs of electricity on them and the blur of a dodge. */
   readonly overheadIcons: boolean;
   /** The arcs of light round an amulet's carrier. */
   readonly amuletArcs: boolean;

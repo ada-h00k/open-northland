@@ -1,6 +1,7 @@
 import { Sprite } from 'pixi.js';
 import type { SelectionEllipse } from '../../../data/sprites/atlas.js';
 import { PalettedQuad, PalettedSprite } from '../../paletted-sprite/index.js';
+import { SelectionSprite } from '../../selection/sprite-effect.js';
 import type {
   EntityBounds,
   PalettedPooledEntity,
@@ -26,6 +27,8 @@ export interface DrawnGeometry {
   readonly anchorOf: (ref: number) => { x: number; y: number } | undefined;
   /** The painter depth a drawn entity sorts at in the sprite layer. */
   readonly depthOf?: (ref: number) => number | undefined;
+  /** The sprites a drawn settler's body shows ({@link bodyLayersOf}), valid until the next call. */
+  readonly bodyOf?: (ref: number) => readonly SelectionSprite[] | undefined;
   /** A drawn ship's keel line ({@link keelOf}), valid until the next call. */
   readonly keelOf?: (ref: number) => readonly number[] | undefined;
 }
@@ -87,6 +90,24 @@ export function keelOf(
   for (let i = 0; i + 1 < keel.length; i += 2) {
     out[i] = body.artDx + (frame.offsetX + (keel[i] ?? 0)) * scale;
     out[i + 1] = (frame.offsetY + (keel[i + 1] ?? 0)) * scale;
+  }
+  return out;
+}
+
+/** The sprites a settler's body shows this frame, back to front, written into `out`: its shadow, its glow
+ *  and its empty slots are left out. `undefined` when it is not drawn. */
+export function bodyLayersOf(
+  pe: PooledEntity | undefined,
+  frameId: number,
+  out: SelectionSprite[],
+): readonly SelectionSprite[] | undefined {
+  if (pe === undefined || pe.kind !== 'settler' || pe.lastSeen !== frameId) return undefined;
+  out.length = 0;
+  for (let i = 0; i < pe.sprites.length; i++) {
+    const spr = pe.sprites[i];
+    if (!(spr instanceof SelectionSprite) || !spr.visible || spr.alpha === 0) continue;
+    if (spr instanceof PalettedQuad ? spr.glow : !pe.paletted && pe.pickExempt[i] === true) continue;
+    out.push(spr);
   }
   return out;
 }
