@@ -55,7 +55,7 @@ import { divertsErrand, heldOffEconomy, runsPlayerEquipErrand } from '../action-
 import { jobCanBuild } from '../atomics/start.js';
 import { isInside, makesLove, stepOut } from '../indoors.js';
 import { forgetWorkTried, noteWorkTaken } from '../lost-way.js';
-import type { PlannerContext } from '../planner/context.js';
+import type { PlannerContext, PlannerContextSlot } from '../planner/context.js';
 import {
   guardWaitsOnBeat,
   idleReplanDue,
@@ -406,7 +406,7 @@ function planUrgent(
  */
 function planBreak(
   pass: PlannerPass,
-  plan: PlannerContext,
+  plan: PlannerContextSlot,
   settler: SettlerIdentity,
   load: DeepReadonly<CarriedLoad> | undefined,
   hx: number,
@@ -440,14 +440,7 @@ function planBreak(
   if (passOverNeedOrder(world, e)) {
     // His own work keeps out of the forbidden zone that the order let him into.
     if (planLeaveZone(plan, pass.spacing)) return true;
-    plannerContextOf(
-      pass,
-      e,
-      settler,
-      plan.jobType,
-      here,
-      navigationLimitFor(world, ctx.content, terrain, e),
-    );
+    plan.limit = navigationLimitFor(world, ctx.content, terrain, e);
   }
   const { limit } = plan;
 
@@ -543,7 +536,7 @@ export function plannerContextOf(
   jobType: number,
   here: NodeId,
   limit: NavigationLimit | null,
-): PlannerContext {
+): PlannerContextSlot {
   const { world } = pass;
   const experience = world.get(e, SettlerProgress).experience;
   const owner = ownerOf(world, e);
