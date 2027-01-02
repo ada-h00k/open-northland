@@ -17,7 +17,7 @@ import type { ElevationField } from '../../data/terrain/index.js';
 import { isIndexedSource } from '../pixel-art/registry.js';
 import { glProgramFor } from '../shaders/program-source.js';
 import { type ResolvedLayer, resolveLayers } from '../sprite-pool/index.js';
-import type { SpriteSheet } from '../textures/sprite-sheet.js';
+import { type SpriteSheet, settlerLookupsOf } from '../textures/sprite-sheet.js';
 import { crowdShares } from './glimpse-crowd.js';
 import { GLIMPSE_MARGIN_PX, GLIMPSE_SOURCE } from './glimpse-shader.js';
 import { retireUndrawn } from './retained-pool.js';
@@ -134,7 +134,7 @@ export class GlimpseLayer {
             onlyRefs: hidden,
             elevation,
             fogVisible,
-            playedJobOf: this.sheet?.playedJobOf,
+            ...settlerLookupsOf(this.sheet),
           });
     this.shares = crowdShares(this.items);
     return this.items;

@@ -173,6 +173,26 @@ export interface SpriteSheet {
   readonly growth?: { readonly revision: number };
 }
 
+/** What a scene build reads off `sheet` to draw a settler in his look. */
+export function settlerLookupsOf(sheet: SpriteSheet | undefined) {
+  return {
+    playedJobOf: sheet?.playedJobOf,
+    atomicLookOf: sheet?.atomicLookOf,
+    venomGoods: sheet?.venomGoods,
+  };
+}
+
+/** Everything a scene build reads off `sheet`. */
+export function sceneLookupsOf(sheet: SpriteSheet | undefined) {
+  return {
+    ...settlerLookupsOf(sheet),
+    inHousePrograms: sheet?.inHousePrograms,
+    holyFire: sheet?.holyFire,
+    firingPosts: sheet?.firingPosts,
+    shotShapes: sheet?.shotShapes,
+  };
+}
+
 /** What anything kept from the art of `sheet` must compare besides the sheet: a people or a building look
  *  joins the same object while it draws. */
 export function sheetRevision(sheet: SpriteSheet | undefined): number {

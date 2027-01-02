@@ -57,7 +57,7 @@ import {
   targetMarkBreath,
 } from '../selection/style.js';
 import type { ErasedRegion } from '../textures/erased-frame-cache.js';
-import { type SpriteSheet, sheetRevision } from '../textures/sprite-sheet.js';
+import { type SpriteSheet, sceneLookupsOf, sheetRevision } from '../textures/sprite-sheet.js';
 import type { TextureCache } from '../textures/texture-cache.js';
 import type { ShadowStyle } from '../world-batch/shadow-style.js';
 import { DepthSortedLayer, drawLayerOf } from '../world-renderer/depth-sorted-layer.js';
@@ -1432,13 +1432,7 @@ export class SpritePool {
         fogVisible: frame.fogVisible,
         fogEpoch: frame.fogEpoch,
         ghosts: frame.ghosts,
-        ...(this.sheet?.inHousePrograms !== undefined ? { inHousePrograms: this.sheet.inHousePrograms } : {}),
-        ...(this.sheet?.holyFire !== undefined ? { holyFire: this.sheet.holyFire } : {}),
-        ...(this.sheet?.firingPosts !== undefined ? { firingPosts: this.sheet.firingPosts } : {}),
-        ...(this.sheet?.shotShapes !== undefined ? { shotShapes: this.sheet.shotShapes } : {}),
-        ...(this.sheet?.playedJobOf !== undefined ? { playedJobOf: this.sheet.playedJobOf } : {}),
-        ...(this.sheet?.atomicLookOf !== undefined ? { atomicLookOf: this.sheet.atomicLookOf } : {}),
-        ...(this.sheet?.venomGoods !== undefined ? { venomGoods: this.sheet.venomGoods } : {}),
+        ...sceneLookupsOf(this.sheet),
         ...(frame.portraitRef !== undefined ? { portraitRef: frame.portraitRef } : {}),
         ...(frame.portraitHouse !== undefined ? { portraitHouse: frame.portraitHouse } : {}),
         ...(frame.insetRefs !== undefined ? { insetRefs: frame.insetRefs } : {}),
@@ -1607,13 +1601,7 @@ export class SpritePool {
       staticRefs: view.staticRefs,
       keepIndoorSettlers: view.solo !== undefined,
       ...(view.solo !== undefined ? { onlyRefs: new Set([view.solo]) } : {}),
-      ...(this.sheet?.inHousePrograms !== undefined ? { inHousePrograms: this.sheet.inHousePrograms } : {}),
-      ...(this.sheet?.holyFire !== undefined ? { holyFire: this.sheet.holyFire } : {}),
-      ...(this.sheet?.firingPosts !== undefined ? { firingPosts: this.sheet.firingPosts } : {}),
-      ...(this.sheet?.shotShapes !== undefined ? { shotShapes: this.sheet.shotShapes } : {}),
-      ...(this.sheet?.playedJobOf !== undefined ? { playedJobOf: this.sheet.playedJobOf } : {}),
-      ...(this.sheet?.atomicLookOf !== undefined ? { atomicLookOf: this.sheet.atomicLookOf } : {}),
-      ...(this.sheet?.venomGoods !== undefined ? { venomGoods: this.sheet.venomGoods } : {}),
+      ...sceneLookupsOf(this.sheet),
       ...(this.playerColourOf !== undefined ? { playerColourOf: this.playerColourOf } : {}),
     });
     const frame: PoolFrame = {
