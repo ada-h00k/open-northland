@@ -12,7 +12,12 @@ import {
   decodedTerrain,
   meadowMap,
 } from '../../../../content/test/support/world-maps.js';
-import { buildMapWorld, startAssistantSwitches } from '../../../src/game/world/map-world.js';
+import { SWITCHES_ON_AT_START } from '../../../src/game/assistant-grant-ids.js';
+import {
+  buildMapWorld,
+  FRESH_WORLD_MAX_TICK,
+  startAssistantSwitches,
+} from '../../../src/game/world/map-world.js';
 import {
   AUTHORED_ENTITIES,
   AUTHORED_ROWS,
@@ -150,6 +155,17 @@ describe('buildMapWorld', () => {
     expect(world.kind).toBe('bare');
     expect([...world.sim.world.query(components.Position)]).toHaveLength(0);
     expect(world.harvestablePlacements).toEqual([]);
+  });
+
+  it('stands a fresh world of any kind no later than the tick a new game is known by', () => {
+    const inputs = { ...NO_SESSION_FLAGS, ir: AUTHORED_IR };
+    const worlds = [
+      buildMapWorld({ ...inputs, map: null }),
+      buildMapWorld({ ...inputs, map: authoredMapFile() }),
+      buildMapWorld({ ...inputs, map: authoredMapFile(), entities: scriptEntities(AUTHORED_ENTITIES) }),
+    ];
+    expect(worlds.map(({ kind }) => kind)).toEqual(['demo', 'bare', 'authored']);
+    for (const { sim } of worlds) expect(sim.tick).toBeLessThanOrEqual(FRESH_WORLD_MAX_TICK);
   });
 
   it("lays the map's painted roads where a walker stands, not on the map frame", () => {
@@ -418,5 +434,6 @@ describe('startAssistantSwitches', () => {
       { kind: 'setAssistantUpgradeTools', player: 0, enabled: true },
       { kind: 'setAssistantUpgradeTools', player: 2, enabled: true },
     ]);
+    expect(SWITCHES_ON_AT_START).toEqual(['upgradeTools']);
   });
 });

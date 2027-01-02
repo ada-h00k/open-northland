@@ -1,3 +1,4 @@
+import { patchStoredSettings, readStoredSettings } from '@open-northland/client-shell/settings/store';
 import { components, type PlayerCommand } from '@open-northland/sim';
 import { assistantShortagesOf, heldWeaponsOf } from '@open-northland/world/game/assistant-shortages';
 import { seatHomeTribeOf } from '@open-northland/world/game/snapshot/index';
@@ -8,6 +9,7 @@ import { assistantCountersSeam } from '../../assistant/counters.js';
 import { assistantExperienceLimitSeam } from '../../assistant/experience-limit.js';
 import { assistantArmorSeam, assistantDraughtSeam, assistantWeaponSeam } from '../../assistant/gear-lines.js';
 import { assistantGrantsSeam, giveSwitchMadeBy, goodsMadeBy } from '../../assistant/grants.js';
+import { standardLines } from '../../assistant/standard-lines.js';
 import { memoBySnapshot } from '../../projections/index.js';
 import type { LocalSeat } from './local-seat.js';
 
@@ -21,9 +23,11 @@ export function createSeatAssistant(
     readonly tribeOf: (player: number) => number;
     /** The nations a seat may build as. */
     readonly buildTribes: (player: number) => readonly number[];
+    /** Whether the seat's settings are the player's to remember yet. */
+    readonly memoryReady: () => boolean;
   },
 ): AssistantSource {
-  const { host, seat, submit, tribeOf, buildTribes, tooltip, paintGood } = deps;
+  const { host, seat, submit, tribeOf, buildTribes, memoryReady, tooltip, paintGood } = deps;
   const { viewer } = seat;
   // Asked at each press: a defeated seat that plays on gets its orders back.
   const writable = (): boolean => !seat.readOnly();
@@ -66,7 +70,13 @@ export function createSeatAssistant(
     weapons: assistantWeaponSeam(host, viewer.seat, submit, writable),
     armor: assistantArmorSeam(host, viewer.seat, submit, writable),
     draughts,
+    standard: standardLines(host.content, nations),
     experienceLimit,
+    memory: {
+      read: () => readStoredSettings().assistantMemory,
+      ready: memoryReady,
+      write: (assistantMemory) => patchStoredSettings({ assistantMemory }),
+    },
     bookings: () => bookingsFor(host.snapshot()),
     shortages: () => shortagesFor(host.snapshot()),
     madeBySeat: giveSwitchMadeBy(host.content, nations),

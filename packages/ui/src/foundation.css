@@ -9060,6 +9060,51 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   gap: 8px;
   min-height: 0;
 }
+/* The head's quiet button that keeps the settings for the next games: a caption until there is something to
+   keep, and a tick once it is kept. */
+.on-hud .on-asst-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  margin-right: 12px;
+  padding: 3px 10px 3px 7px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: 600 12px var(--font-body);
+  letter-spacing: 0;
+  opacity: 0.6;
+  cursor: var(--cursor-default, default);
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    opacity 0.15s;
+}
+.on-hud .on-asst-remember[hidden] {
+  display: none;
+}
+.on-hud .on-asst-remember > i {
+  display: inline-flex;
+}
+.on-hud .on-asst-remember .on-glyph {
+  width: 14px;
+  height: 14px;
+}
+.on-hud .on-asst-remember.is-kept {
+  opacity: 0.85;
+}
+.on-hud .on-asst-remember.is-changed {
+  border-color: color-mix(in srgb, var(--bronze) 55%, transparent);
+  color: var(--text-hi);
+  opacity: 1;
+  cursor: var(--cursor-pointer, pointer);
+}
+.on-hud .on-asst-remember.is-changed:hover {
+  border-color: var(--bronze);
+  background: color-mix(in srgb, var(--bronze) 16%, transparent);
+}
 .on-hud .on-asst__access {
   padding: 5px 10px;
   border: 1px solid var(--wax-warn);

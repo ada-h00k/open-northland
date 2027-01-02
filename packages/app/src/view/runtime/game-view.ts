@@ -182,6 +182,7 @@ import { createMatchProgress } from './match/progress.js';
 import { createSeatSurrender } from './match/surrender.js';
 import { createMissionTexts } from './mission-texts.js';
 import { mountNetScreens, type NetScreens } from './net-screens.js';
+import { createAssistantRecall } from './new-game.js';
 import { noticeContentOf } from './notice-content.js';
 import { ownRoadSiteAt } from './own-road-sites.js';
 import { createWallPieces } from './own-wall-pieces.js';
@@ -261,6 +262,9 @@ export interface GameViewDeps {
   readonly replayChat?: readonly NetChatLine[];
   /** The session plays a recording back: no autosave writes a watched state into the save list. */
   readonly replayPlayback?: boolean;
+  /** The world stands where it was built and is the player's new game, which takes the assistant settings
+   *  they had remembered; absent in a scene, whose settings are nobody's to remember. */
+  readonly newGame?: boolean;
   /** True when the clock is shared with other clients: the menus and sheets that hold a local game
    *  paused hold nothing, and a file cannot be loaded over the shared world. */
   readonly sharedClock?: boolean;
@@ -876,6 +880,13 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
     }
     const trainingMatch = training;
     const clockRules = rankedMatch ?? trainingMatch;
+    const assistantRecall = createAssistantRecall({
+      newGame: deps.newGame,
+      startTick: host.tick,
+      sharedClock,
+      ordersWait: clockRules?.ordersWait,
+      recall: () => toolPanel.controller.recallAssistant(),
+    });
     const match = createMatchProgress({
       host,
       localPlayer,
@@ -906,6 +917,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
         submit: orders.player,
         tribeOf: seatTribeOf,
         buildTribes: answers.buildTribes,
+        memoryReady: assistantRecall.ready,
         tooltip: assistantTip,
         paintGood: goodIcons,
       }),
@@ -1927,6 +1939,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
           if (verdict !== null && deps.playersDecided?.() === true)
             verdict.playersDecided(watching() ? 'undecided' : host.matchOutcome(localPlayer));
           if (verdict !== null && match.watchEnds(snapshot.tick)) verdict.finish('undecided');
+          assistantRecall.frame(snapshot.tick);
           deps.onFrame?.(snapshot);
         },
       },

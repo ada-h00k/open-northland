@@ -14,6 +14,7 @@ export function stubAssistantWindow(): AssistantWindow {
     },
     refresh: () => undefined,
     update: () => undefined,
+    recall: () => undefined,
     onDismiss: () => undefined,
     dispose: () => undefined,
   };

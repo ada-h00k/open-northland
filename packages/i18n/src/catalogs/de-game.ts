@@ -1977,6 +1977,11 @@ export const deGame = {
     assistant: {
       title: 'Assistent',
       kicker: 'Siedlung',
+      remember: {
+        label: 'Merken',
+        kept: 'Gemerkt',
+        tip: 'Deine nächsten Spiele beginnen mit diesen Einstellungen. Von den Aufträgen bleibt nur ∞.',
+      },
       orders: 'Aufträge',
       ordersTip:
         'Ein Zähler sinkt bei der Geburt eines Kindes und nach Abschluss der Rekrutenausbildung, bei bewaffneten Truppentypen erst beim Aufnehmen der Waffe. Dein Auftrag an eine einzelne Person hat immer Vorrang vor dem Assistenten.',

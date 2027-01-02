@@ -25,21 +25,29 @@ function makerTribes(content: ContentSet, goodType: number): ReadonlySet<number>
 const NO_TRIBES: ReadonlySet<number> = new Set();
 
 /**
- * The default weapon line of `player` out of `goods`, which come strongest first: a weapon none of his
- * nations makes, such as another nation's crossbow taken as loot, goes behind all the others. A good no job
- * makes counts as everyone's, and a seat without declared nations keeps `goods` as they are.
+ * The default weapon line of a seat building as `nations` out of `goods`, which come strongest first: a weapon
+ * none of them makes, such as another nation's crossbow taken as loot, goes behind all the others. A good no
+ * job makes counts as everyone's, and a seat without declared nations keeps `goods` as they are.
  */
-export function nationLine(
-  world: World,
+export function nationLineOf(
   content: ContentSet,
-  player: number,
+  nations: readonly number[],
   goods: readonly number[],
 ): readonly number[] {
-  const nations = buildTribes(world, player);
   if (nations.length === 0) return goods;
   const foreign = goods.filter((good) => {
     const tribes = makerTribes(content, good);
     return tribes.size > 0 && !nations.some((tribe) => tribes.has(tribe));
   });
   return foreign.length === 0 ? goods : [...goods.filter((good) => !foreign.includes(good)), ...foreign];
+}
+
+/** {@link nationLineOf} for `player`'s nations. */
+export function nationLine(
+  world: World,
+  content: ContentSet,
+  player: number,
+  goods: readonly number[],
+): readonly number[] {
+  return nationLineOf(content, buildTribes(world, player), goods);
 }

@@ -1769,6 +1769,11 @@ export const chsGame = {
     assistant: {
       title: '助手',
       kicker: '聚落',
+      remember: {
+        label: '记住',
+        kept: '已记住',
+        tip: '之后的新游戏会沿用这些设置。命令中只保留 ∞。',
+      },
       orders: '命令',
       ordersTip:
         '有孩子出生或新兵完成训练时，计数器减一；持械兵种则要等他拿起武器后才减。对单个人下达的命令始终优先于助手。',

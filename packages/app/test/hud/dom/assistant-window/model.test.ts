@@ -145,6 +145,15 @@ describe('a weapon line with a weapon the seat has none of', () => {
     });
     expect(offeredLine(whole, () => true)).toEqual(whole);
   });
+
+  it('keeps the place of a good off the strip, wherever its player put it', () => {
+    const whole = { order: [CROSSBOW, BOW_LONG, BOW_SHORT], off: [] };
+    expect(wholeLine({ order: [BOW_SHORT, BOW_LONG], off: [] }, whole).order).toEqual([
+      CROSSBOW,
+      BOW_SHORT,
+      BOW_LONG,
+    ]);
+  });
 });
 
 describe('assistant press hold', () => {

@@ -434,6 +434,8 @@ export function renderNetworkGame(
       confirmedMatchEnd: () => deliveredMatchEnd(client, session.host),
       networkSave: networkSaveSession(client, worldId),
       introAtStart: false,
+      // A clock that already runs is a room this client comes back to, its world built again from the start.
+      newGame: world.plan.stagedSave === null && client.clockState === null,
       netReadout: readout,
       netPanel,
       netSignals,

@@ -155,6 +155,9 @@ export const GLYPH = {
   copy: '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M5 8.5h10.5v12H5zM9 8.5V4h10.5v12H15.5"/></svg>',
   /* A tick and a crossed circle: a household ware allowed or forbidden in every home. */
   check: '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
+  /* A ribbon between pages: settings kept for the next games. */
+  bookmark:
+    '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4Z"/></svg>',
   ban: '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/></svg>',
   addPerson:
     '<svg aria-hidden="true" class="on-glyph" viewBox="0 0 24 24"><circle cx="9" cy="6.5" r="2"/><path d="M6 20v-6l1-4h4l1 4v6M18 8v8M14 12h8"/></svg>',

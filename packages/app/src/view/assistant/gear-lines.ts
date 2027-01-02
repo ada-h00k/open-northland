@@ -65,7 +65,8 @@ export function assistantWeaponSeam(
 type DraughtOrdersHost = Pick<SessionHost, 'assistantDraughtOrders'>;
 type GoodsById = { readonly goods: ReadonlyArray<{ readonly typeId: number; readonly id: string }> };
 
-const switchGoodOf = (content: GoodsById, id: GiveSwitchId): number | undefined =>
+/** The content's first good of a give switch. */
+export const switchGoodOf = (content: GoodsById, id: GiveSwitchId): number | undefined =>
   content.goods.find((good) => GIVE_SWITCH_GOODS[id].includes(good.id))?.typeId;
 
 /** `seat`'s weapon line of a give switch whose good has one, by the switch's first good the content has;

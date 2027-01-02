@@ -1770,6 +1770,11 @@ export const chtGame = {
     assistant: {
       title: '助手',
       kicker: '聚落',
+      remember: {
+        label: '記住',
+        kept: '已記住',
+        tip: '之後的新遊戲會沿用這些設定。命令中只保留 ∞。',
+      },
       orders: '命令',
       ordersTip:
         '孩子出生時以及新兵完成訓練時，計數器會減少；配有武器的兵種則要等他拿起武器才算。對單一人物下達的命令一律優先於助手。',

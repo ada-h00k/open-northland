@@ -36,21 +36,28 @@ export const GIVE_SWITCH_GOODS: Readonly<Record<GiveSwitchId, readonly [string, 
 
 export const GIVE_SWITCH_IDS = Object.keys(GIVE_SWITCHES) as readonly GiveSwitchId[];
 
-const OTHER_GRANT_IDS = [
+export const isGiveSwitch = (id: AssistantGrantId): id is GiveSwitchId => id in GIVE_SWITCHES;
+
+/** The switches that map to no good: each flips one sim assistant switch. */
+export const SIM_SWITCH_IDS = [
   'upgradeTools',
   'postGraduates',
   'moveFlags',
   'foundFamilies',
   'practiseTrades',
 ] as const;
+export type SimSwitchId = (typeof SIM_SWITCH_IDS)[number];
+
+/** The switches a playable map starts on (`startAssistantSwitches`); every other one starts off. */
+export const SWITCHES_ON_AT_START: readonly AssistantGrantId[] = ['upgradeTools'];
 
 /** The assistant's switch rows: the "give …" grants (gear, supplies and charms), one that swaps held tools
  *  for better granted ones, one that sends school graduates straight to a free workplace, one that lets
  *  gatherers move their flags after the resources, one that houses and weds the women and one that sends
  *  workers of little experience to practise their trade, offered only to a nation with a practice house. */
-export type AssistantGrantId = GiveSwitchId | (typeof OTHER_GRANT_IDS)[number];
+export type AssistantGrantId = GiveSwitchId | SimSwitchId;
 
-export const GRANT_IDS: readonly AssistantGrantId[] = [...GIVE_SWITCH_IDS, ...OTHER_GRANT_IDS];
+export const GRANT_IDS: readonly AssistantGrantId[] = [...GIVE_SWITCH_IDS, ...SIM_SWITCH_IDS];
 
 /** The units a give switch can hand out: those `stockOf` counts of each of its goods and of the dishes that
  *  become one once lifted, as bread and meat become food. */

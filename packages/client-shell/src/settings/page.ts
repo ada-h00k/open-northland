@@ -278,14 +278,15 @@ export function createSettingsPage(opts: {
       const before = opts.settings.current();
       const beforeUiScaleCommit = uiScaleCommit;
       restore.disabled = true;
-      // The original-game check is a record of the player's install, and the match presets are the
-      // player's own, not preferences to reset.
+      // The original-game check is a record of the player's install, and the match presets and the
+      // assistant's remembered settings are the player's own, not preferences to reset.
       const {
         displayMode: _displayMode,
         originalGameVerified: _verified,
         originalGameLabel: _label,
         originalGameFolder: _folder,
         rulePresets: _presets,
+        assistantMemory: _assistant,
         ...defaults
       } = await recommendedSettings();
       restore.disabled = false;

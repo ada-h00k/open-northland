@@ -28,6 +28,7 @@ import type { MapWorkerBoot, MapWorldDocuments } from '@open-northland/world/ses
 import { endpointPort } from '@open-northland/world/session/worker/port';
 import { startWorkerSession, type WorkerSession } from '@open-northland/world/session/worker/worker-session';
 import { haltOnFailedRestore, haltOnUnknownSubMap } from '@open-northland/world-view/runtime/world/halt';
+import { startsNewGame } from '../view/runtime/new-game.js';
 import { type StagedSession, takeStagedSession } from '../view/runtime/save-load/index.js';
 import { playbackRoomOf } from '../view/runtime/save-load/replay-room.js';
 import { worldTokenOf } from '../view/runtime/save-load/world-names.js';
@@ -202,6 +203,7 @@ export async function renderMap(canvas: HTMLCanvasElement, params: URLSearchPara
     ...(replayDocument !== null ? { replayUntilTick: replayDocument.untilTick } : {}),
     ...(room !== null ? { replayChat: room.chat, playerNickOf: room.nickOf, seatedNickOf: room.nickOf } : {}),
     ...(training === null ? {} : { training }),
+    newGame: startsNewGame(staged, world.hosted.host.tick),
     introAtStart: replayDocument === null && stagedSave === null && training === null && introParam(params),
   }).catch((err: unknown) => {
     worker.dispose();

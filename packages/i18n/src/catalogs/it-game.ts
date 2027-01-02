@@ -1877,6 +1877,11 @@ export const itGame = {
     assistant: {
       title: 'Assistente',
       kicker: 'Insediamento',
+      remember: {
+        label: 'Ricorda',
+        kept: 'Ricordato',
+        tip: 'Le prossime partite iniziano con queste impostazioni. Degli ordini resta solo ∞.',
+      },
       orders: 'Ordini',
       ordersTip:
         "Un contatore scende quando nasce un bambino e quando una recluta finisce l'addestramento, oppure, per una classe armata, quando prende la sua arma. Un ordine dato a una singola persona ha sempre la precedenza sull'assistente.",

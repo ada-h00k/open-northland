@@ -1,4 +1,8 @@
 import type { UiCue } from '@open-northland/audio';
+import {
+  type AssistantMemory,
+  NO_ASSISTANT_MEMORY,
+} from '@open-northland/client-shell/settings/assistant-memory';
 import { bcp47Tag, formatMessage, messages, pluralForm } from '@open-northland/i18n';
 import type { HudModel } from '@open-northland/render';
 import { type components, systems } from '@open-northland/sim';
@@ -16,6 +20,7 @@ import {
   GIVE_SWITCH_GOODS,
   type GiveSwitchId,
   giveSwitchStock,
+  isGiveSwitch,
   WEAPON_LINE_SWITCH_IDS,
 } from '@open-northland/world/game/assistant-grant-ids';
 import {
@@ -26,11 +31,11 @@ import {
 import type { ToolWindow } from '../../tool-panel/window-shell.js';
 import { createGearStrip } from './gear-strip.js';
 import { createLimitField } from './limit-field.js';
+import { recallSettings, rememberSettings, type ShownSettings, sameMemory } from './memory.js';
 import {
   ASSISTANT_WINDOW_WIDE_W,
   type AssistantBookings,
   AUDIENCE_GROUPS,
-  type AudienceGroup,
   assistantWindowWidth,
   audienceLacking,
   audienceWith,
@@ -46,21 +51,18 @@ import {
   NOBODY,
   NOTE_TONE,
   offeredLine,
-  PressHold,
   type RowAudience,
   type StatusNote,
   type StatusNoteKey,
-  sameAudience,
-  sameCounter,
-  sameGear,
   trainingNotes,
   wholeLine,
 } from './model.js';
+import { createRememberButton, type RememberState } from './remember-button.js';
+import { createAssistantSettings, type GearKind, type LineSetting } from './settings.js';
 
 type CounterKind = components.AssistantCounterKind;
 type CounterState = components.AssistantCounterState;
-type ClassIntent = Exclude<components.AssistantRecruitIntent, 'trainSoldiers'>;
-type GearKind = 'weapons' | 'armor';
+export type ClassIntent = components.AssistantArmingIntent;
 
 const ROW_ICON_PX = 24;
 /** The numbers the switch tips name: the flag follow's band in hexes, and whom the practice course takes and how
@@ -123,6 +125,22 @@ export interface AssistantLimitSeam {
   set(percent: number): boolean;
 }
 
+/** The lines a game starts with for the watched seat's nations, before its player changes one. */
+export interface AssistantStandardLines {
+  readonly weapons: (intent: ClassIntent) => GearLine;
+  readonly armor: (intent: ClassIntent) => GearLine;
+  readonly draught: (id: GiveSwitchId) => GearLine;
+}
+
+/** The settings the player's new games start with. */
+export interface AssistantMemorySeam {
+  read(): AssistantMemory;
+  /** Whether the window shows settings to remember: until a new game took the remembered ones, it shows the
+   *  game's own start. */
+  ready(): boolean;
+  write(memory: AssistantMemory): void;
+}
+
 /** Whose assistant the window shows: a seat the player commands, a watched seat's (read only), or nobody's. */
 export type AssistantAccess = 'control' | 'watching' | 'noSeat';
 
@@ -133,7 +151,9 @@ export interface AssistantSource {
   readonly weapons: AssistantGearSeam;
   readonly armor: AssistantGearSeam;
   readonly draughts: AssistantDraughtSeam;
+  readonly standard: AssistantStandardLines;
   readonly experienceLimit: AssistantLimitSeam;
+  readonly memory: AssistantMemorySeam;
   readonly bookings: () => AssistantBookings;
   /** How many men each give switch would still dress, beside the stock it draws on. */
   readonly shortages: () => AssistantShortages;
@@ -166,6 +186,8 @@ export interface AssistantWindow extends ToolWindow {
   refresh(): void;
   /** The tick's stock figures and clock, the same the top bar shows. */
   update(model: HudModel): void;
+  /** Set the seat's assistant as the player had it remembered, once as their new game starts. */
+  recall(): void;
   onDismiss(listener: () => void): void;
   dispose(): void;
 }
@@ -252,112 +274,52 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     return goodType === undefined ? 0 : stockOfType(goodType);
   };
   let writable = false;
-  let liveCounters = deps.counters.read();
-  let liveSwitches = deps.switches.read();
-  let liveAudiences = deps.switches.readAudiences();
-
-  // A press shows at once; the live value takes over when it arrives or the hold runs out.
-  const pendingCounters = new PressHold<CounterKind, CounterState>(sameCounter);
-  const pendingSwitches = new PressHold<AssistantGrantId, boolean>((a, b) => a === b);
-  const pendingPairs = new PressHold<GiveSwitchId, boolean>((a, b) => a === b);
-  const pendingAudiences = new PressHold<GiveSwitchId, RowAudience>(sameAudience);
-  const pendingGear = new PressHold<`${GearKind}:${ClassIntent}`, GearLine>(sameGear);
-  const counterNow = (kind: CounterKind): CounterState =>
-    pendingCounters.shown(kind, liveCounters[kind], tick);
-  const switchNow = (id: AssistantGrantId): boolean => pendingSwitches.shown(id, liveSwitches[id], tick);
-  const pairNow = (id: GiveSwitchId): boolean => pendingPairs.shown(id, deps.switches.readPair(id), tick);
-  /** Whether the assistant hands the row's good to `group` at all: no soldier takes a company draught. */
-  const served = (id: GiveSwitchId, group: AudienceGroup): boolean =>
-    group !== 'soldiers' || deps.switches.servesSoldiers(id);
-  const audienceNow = (id: GiveSwitchId): RowAudience =>
-    !switchNow(id)
-      ? NOBODY
-      : pendingAudiences.shown(id, liveAudiences[id], tick).filter((group) => served(id, group));
-
+  const settings = createAssistantSettings(deps);
   const gearOffered = (goodType: number): boolean => deps.gearKnown(goodType) || stockOfType(goodType) > 0;
-  const gearNow = (kind: GearKind, intent: ClassIntent): GearLine =>
-    pendingGear.shown(`${kind}:${intent}`, deps[kind].read(intent), tick);
+  const giveShown = (id: GiveSwitchId): boolean =>
+    giveRowShown(deps.madeBySeat(id), giveSwitchStock(id, stockOf));
 
-  const pressGear = (kind: GearKind, intent: ClassIntent, next: GearLine): boolean => {
-    const live = deps[kind].read(intent);
-    if (!deps[kind].set(intent, next)) {
-      deps.cue('fail');
-      return false;
-    }
-    deps.cue('confirm');
-    pendingGear.hold(`${kind}:${intent}`, next, live, tick);
-    return true;
+  /** Ends a press: one the sim took shows at once, one it did not only sounds. */
+  const pressed = (written: boolean): boolean => {
+    deps.cue(written ? 'confirm' : 'fail');
+    if (written) showPressed();
+    return written;
   };
-
-  const pendingDraughts = new PressHold<GiveSwitchId, GearLine>(sameGear);
-  const draughtNow = (id: GiveSwitchId): GearLine => pendingDraughts.shown(id, deps.draughts.read(id), tick);
-  const pressDraught = (id: GiveSwitchId, next: GearLine): boolean => {
-    const live = deps.draughts.read(id);
-    if (!deps.draughts.set(id, next)) {
-      deps.cue('fail');
-      return false;
-    }
-    deps.cue('confirm');
-    pendingDraughts.hold(id, next, live, tick);
-    return true;
-  };
-
-  const pendingLimit = new PressHold<'experience', number>((a, b) => a === b);
-  const limitNow = (): number => pendingLimit.shown('experience', deps.experienceLimit.read(), tick);
+  const pressLine = (line: LineSetting, next: GearLine): boolean => pressed(line.set(next));
   const typeLimit = (next: number): void => {
-    const live = deps.experienceLimit.read();
-    if (next === limitNow()) return;
-    if (!deps.experienceLimit.set(next)) {
-      deps.cue('fail');
-      return;
-    }
-    pendingLimit.hold('experience', next, live, tick);
-    show();
+    if (next === settings.limit()) return;
+    if (settings.setLimit(next)) showPressed();
+    else deps.cue('fail');
+  };
+  const pressCounter = (kind: CounterKind, face: number): void => {
+    pressed(settings.setCounter(kind, counterFromFace(settings.counter(kind), face)));
   };
 
-  const pressCounter = (kind: CounterKind, face: number): void => {
-    const next = counterFromFace(counterNow(kind), face);
-    if (!deps.counters.set(kind, next)) {
-      deps.cue('fail');
-      return;
-    }
-    deps.cue('confirm');
-    pendingCounters.hold(kind, next, liveCounters[kind], tick);
-    show();
+  const shownSettings: ShownSettings = {
+    row: (id) => (isGiveSwitch(id) ? giveShown(id) : deps.switches.offered(id)),
+    gear: gearOffered,
   };
-  const pressSwitch = (id: AssistantGrantId, next: boolean): void => {
-    if (!deps.switches.set(id, next)) {
-      deps.cue('fail');
-      return;
-    }
-    deps.cue('confirm');
-    pendingSwitches.hold(id, next, liveSwitches[id], tick);
-    show();
+  let remembered = deps.memory.read();
+  /** Whether a press of this window kept the settings, which it says even when they are a game's own start. */
+  let keptHere = false;
+  const remember = createRememberButton(() => {
+    // Read anew: another tab's game may have remembered something meanwhile.
+    remembered = rememberSettings(deps.memory.read(), settings, shownSettings, deps);
+    deps.memory.write(remembered);
+    keptHere = true;
+    pressed(true);
+  });
+  let rememberState: RememberState = 'plain';
+  /** Whether a tick or a press may have changed the state since it was last told. */
+  let rememberStale = true;
+  const readRememberState = (): RememberState => {
+    if (!sameMemory(rememberSettings(remembered, settings, shownSettings, deps), remembered))
+      return 'changed';
+    return keptHere || !sameMemory(remembered, NO_ASSISTANT_MEMORY) ? 'kept' : 'plain';
   };
-  const pressPair = (id: GiveSwitchId, next: boolean): void => {
-    const live = deps.switches.readPair(id);
-    if (!deps.switches.setPair(id, next)) {
-      deps.cue('fail');
-      return;
-    }
-    deps.cue('confirm');
-    pendingPairs.hold(id, next, live, tick);
-    show();
-  };
-  /** The limit goes first, so no man outside the chosen groups is dressed in the tick between it and
-   *  the grant. */
-  const pressAudience = (id: GiveSwitchId, next: RowAudience): void => {
-    const on = next.length > 0;
-    const written = (!on || deps.switches.setAudience(id, next)) && deps.switches.set(id, on);
-    if (!written) {
-      deps.cue('fail');
-      return;
-    }
-    deps.cue('confirm');
-    if (on) pendingAudiences.hold(id, next, liveAudiences[id], tick);
-    pendingSwitches.hold(id, on, liveSwitches[id], tick);
-    show();
-  };
+  const closeButton = window.element.querySelector('.on-window__close');
+  if (closeButton === null) throw new Error('assistant: close button');
+  closeButton.before(remember.element);
 
   /** A good's icon with the stock tag at its foot and, for a give row, the tag of the men still without
    *  it at its head. */
@@ -471,7 +433,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     row.append(art, label(text.label, text.tip, status.marks), counter.element);
     updates.push(() => {
       counter.update({
-        value: counterFace(counterNow(kind)),
+        value: counterFace(settings.counter(kind)),
         lessLabel: copy.less,
         moreLabel: copy.more,
         lessTooltip: lessTip,
@@ -488,14 +450,14 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     const row = element('div', 'on-asst-row');
     const text = copy.switches[id];
     const tip = formatMessage(text.tip, SWITCH_TIP_VALUES);
-    const control = createSwitch(text.label, tip, (next) => pressSwitch(id, next));
+    const control = createSwitch(text.label, tip, (next) => pressed(settings.setOn(id, next)));
     row.append(art, label(text.label, tip, element('span', 'on-asst-marks')), control.element);
     updates.push(() => {
-      const on = switchNow(id);
+      const on = settings.isOn(id);
       control.update(on, writable);
       row.classList.toggle('on-asst-row--off', !on);
     });
-    return { row, on: () => switchNow(id) };
+    return { row, on: () => settings.isOn(id) };
   };
 
   /** A switch that refines `parent`'s row, indented under it: it keeps its own state but greys out and
@@ -505,15 +467,15 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     const text = copy.switches[id];
     // Named with its parent row, since the indent that ties them is visual only.
     const name = `${copy.switches[parent].label}: ${text.label}`;
-    const control = createSwitch(name, text.tip, (next) => pressSwitch(id, next));
+    const control = createSwitch(name, text.tip, (next) => pressed(settings.setOn(id, next)));
     row.append(
       element('span', 'on-asst-branch'),
       label(text.label, text.tip, element('span', 'on-asst-marks')),
       control.element,
     );
     updates.push(() => {
-      const live = switchNow(parent);
-      const on = switchNow(id);
+      const live = settings.isOn(parent);
+      const on = settings.isOn(id);
       control.update(on, writable && live);
       row.classList.toggle('on-asst-row--off', !on || !live);
     });
@@ -526,7 +488,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     const row = element('div', 'on-asst-row on-asst-row--sub');
     const { label: text, tip } = copy.secondPiece;
     const control = createSwitch(`${copy.switches[parent].label}: ${text}`, tip, (next) =>
-      pressPair(parent, next),
+      pressed(settings.setPair(parent, next)),
     );
     row.append(
       element('span', 'on-asst-branch'),
@@ -534,8 +496,8 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
       control.element,
     );
     updates.push(() => {
-      const live = switchNow(parent);
-      const on = pairNow(parent);
+      const live = settings.isOn(parent);
+      const on = settings.pair(parent);
       control.update(on, writable && live);
       row.classList.toggle('on-asst-row--off', !on || !live);
     });
@@ -553,8 +515,8 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
       field.element,
     );
     updates.push(() => {
-      const live = switchNow(parent);
-      field.update(limitNow(), writable && live);
+      const live = settings.isOn(parent);
+      field.update(settings.limit(), writable && live);
       row.classList.toggle('on-asst-row--off', !live);
     });
     return row;
@@ -578,15 +540,17 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
   orders.append(columnHead(copy.orders, copy.ordersTip), section(copy.births, copy.birthsTip));
   orders.append(
     counterRow('extraWomen', glyphArt(FIGURE.woman), () =>
-      birthNotes(counterNow('extraWomen'), bookings.daughters),
+      birthNotes(settings.counter('extraWomen'), bookings.daughters),
     ),
-    counterRow('extraMen', glyphArt(FIGURE.man), () => birthNotes(counterNow('extraMen'), bookings.sons)),
+    counterRow('extraMen', glyphArt(FIGURE.man), () =>
+      birthNotes(settings.counter('extraMen'), bookings.sons),
+    ),
   );
 
   orders.append(section(copy.military, copy.militaryTip));
   orders.append(
     counterRow('trainSoldiers', glyphArt(GLYPH.banner), () =>
-      trainingNotes(counterNow('trainSoldiers'), {
+      trainingNotes(settings.counter('trainSoldiers'), {
         drilling: bookings.drilling.trainSoldiers,
         arming: 0,
         weaponStock: null,
@@ -595,15 +559,17 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
   );
   for (const spec of CLASS_SPECS) {
     const { art, count } = goodArt(spec.weapon, ROW_ICON_PX);
-    const weaponStock = (): number => classWeaponStock(gearNow('weapons', spec.kind), stockOfType);
+    const weaponStock = (): number =>
+      classWeaponStock(settings.gear('weapons', spec.kind).now(), stockOfType);
     const row = counterRow(spec.kind, art, () =>
-      trainingNotes(counterNow(spec.kind), {
+      trainingNotes(settings.counter(spec.kind), {
         drilling: bookings.drilling[spec.kind],
         arming: bookings.arming[spec.kind],
         weaponStock: weaponStock(),
       }),
     );
     for (const kind of GEAR_KINDS) {
+      const line = settings.gear(kind, spec.kind);
       const strip = createGearStrip({
         label: copy[kind].label,
         tip: copy[kind].tip,
@@ -611,15 +577,15 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
         paintGood: deps.paintGood,
         goodIdOf: deps.goodIdOf,
         goodLabel: deps.goodLabel,
-        change: (choice) => pressGear(kind, spec.kind, wholeLine(choice, gearNow(kind, spec.kind))),
+        change: (choice) => pressLine(line, wholeLine(choice, line.now())),
       });
       row.append(strip.element);
-      updates.push(() => strip.update(offeredLine(gearNow(kind, spec.kind), gearOffered), writable, stockOf));
+      updates.push(() => strip.update(offeredLine(line.now(), gearOffered), writable, stockOf));
     }
     // The row's tag counts every weapon the class may still take.
     updates.push(() => {
       const amount = weaponStock();
-      showStock(count, amount, counterFace(counterNow(spec.kind)) > 0 && amount === 0);
+      showStock(count, amount, counterFace(settings.counter(spec.kind)) > 0 && amount === 0);
     });
     orders.append(row);
   }
@@ -653,7 +619,7 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     const audience = AUDIENCE_SWITCH_IDS.includes(id);
     const gear = audience ? audienceRow(id, art) : switchRow(id, art);
     const rowAudience = (): RowAudience => {
-      if (audience) return audienceNow(id);
+      if (audience) return settings.audience(id);
       return gear.on() ? AUDIENCE_GROUPS : NOBODY;
     };
     updates.push(() => {
@@ -664,9 +630,10 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
       showStock(count, amount, gear.on(), shortageText(shortage, choice, lacking, amount));
       write(lack, String(lacking));
       setHidden(lack, lacking === 0);
-      setHidden(gear.row, !giveRowShown(deps.madeBySeat(id), amount));
+      setHidden(gear.row, !giveShown(id));
     });
     if (WEAPON_LINE_SWITCH_IDS.includes(id)) {
+      const line = settings.draught(id);
       const strip = createGearStrip({
         label: copy.draughtLine.label,
         tip: copy.draughtLine.tip,
@@ -674,11 +641,11 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
         paintGood: deps.paintGood,
         goodIdOf: deps.goodIdOf,
         goodLabel: deps.goodLabel,
-        change: (choice) => pressDraught(id, wholeLine(choice, draughtNow(id))),
+        change: (choice) => pressLine(line, wholeLine(choice, line.now())),
       });
       strip.element.classList.add('on-asst-gear--draught');
       gear.row.append(strip.element);
-      updates.push(() => strip.update(offeredLine(draughtNow(id), gearOffered), writable, stockOf));
+      updates.push(() => strip.update(offeredLine(line.now(), gearOffered), writable, stockOf));
     }
     return gear.row;
   };
@@ -690,23 +657,23 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     set.setAttribute('role', 'group');
     set.setAttribute('aria-label', `${text.label}: ${copy.audience.label}`);
     // Switches under the section's group words: the word and its meaning travel in the tooltip.
-    const switches = AUDIENCE_GROUPS.filter((group) => served(id, group)).map((group) => {
+    const switches = AUDIENCE_GROUPS.filter((group) => settings.serves(id, group)).map((group) => {
       const word = copy.audience[group];
       const control = createSwitch(word, `${word}. ${copy.audience[`${group}Tip`]}`, (next) =>
-        pressAudience(id, audienceWith(audienceNow(id), group, next)),
+        pressed(settings.setAudience(id, audienceWith(settings.audience(id), group, next))),
       );
       set.append(control.element);
       return { group, control };
     });
     row.append(art, label(text.label, text.tip, element('span', 'on-asst-marks')), set);
     updates.push(() => {
-      const choice = audienceNow(id);
+      const choice = settings.audience(id);
       for (const { group, control } of switches) {
         control.update(groupReceives(choice, group), writable);
       }
       row.classList.toggle('on-asst-row--off', choice.length === 0);
     });
-    return { row, on: () => switchNow(id) };
+    return { row, on: () => settings.isOn(id) };
   };
 
   standing.append(columnHead(copy.standing, copy.standingTip), standingColumns);
@@ -740,12 +707,17 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
     writable = now === 'control';
     write(access, now === 'watching' ? copy.watching : now === 'noSeat' ? copy.noSeat : '');
     setHidden(access, now === 'control');
-    liveCounters = deps.counters.read();
-    liveSwitches = deps.switches.read();
-    liveAudiences = deps.switches.readAudiences();
+    settings.refresh(tick);
     bookings = deps.bookings();
     shortages = deps.shortages();
     for (const update of updates) update();
+    if (rememberStale) rememberState = readRememberState();
+    rememberStale = false;
+    remember.update(writable && deps.memory.ready() ? rememberState : 'hidden');
+  };
+  const showPressed = (): void => {
+    rememberStale = true;
+    show();
   };
 
   const close = (): void => {
@@ -772,10 +744,18 @@ export function createAssistantWindow(deps: AssistantWindowDeps): AssistantWindo
       tips.refresh();
     },
     update: (model) => {
+      if (model.tick !== tick) rememberStale = true;
       tick = model.tick;
       if (model.stocks === stockLines) return;
       stockLines = model.stocks;
       stocks = null;
+    },
+    recall: () => {
+      // A press made before the session took orders still shows over a value it never changed.
+      settings.dropHeld();
+      settings.refresh(tick);
+      recallSettings(deps.memory.read(), settings, deps);
+      rememberStale = true;
     },
     onDismiss: window.onDismiss,
     dispose: () => {

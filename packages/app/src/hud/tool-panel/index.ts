@@ -349,6 +349,8 @@ export interface ToolPanelController {
   showNation(player: number): void;
   /** The diplomacy window as its beam entry opens it; an open one stays as it is. */
   openDiplomacy(): void;
+  /** Set the seat's assistant as the player had it remembered, once as their new game starts. */
+  recallAssistant(): void;
   /** The diplomacy map's key and button. */
   toggleDiplomacyMap(): void;
   /** Open the mission book (the map's briefing and goals), as the session start does; on `page` when a
@@ -1110,6 +1112,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       paintNationEmblem,
       showNation: (player) =>
         applyNavEntry(surfaces, 'diplomacy', () => windows.byId.diplomacy.showNation(player)),
+      recallAssistant: () => windows.byId.assistant.recall(),
       openDiplomacy: () => {
         if (!windows.byId.diplomacy.isOpen()) applyNavEntry(surfaces, 'diplomacy');
       },

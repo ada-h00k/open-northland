@@ -727,7 +727,7 @@ export const SETTLERS: ArticleGroup = {
               ['Extractors move their flag automatically', 'off', '[[job:collector|Extractor]] with a flag'],
               ['Found families', 'off', 'homeless Woman, Woman with a dwelling, family that moved out'],
             ],
-            foot: 'For Mead, potions, Healing Balm, Parchment and amulets, the "Civilians" (no trade), "Workers" and "Soldiers" buttons choose who receives them; with all three off, the switch is off. Switching one off takes nothing back. A notice reminds you of a switch that is off once its good lies in store and someone lacks it, and of the flag switch once an Extractor runs out by his flag. A row for a good your nation does not make, such as Berserker\'s Brew outside the Vikings, shows only while your stores hold some.',
+            foot: 'For Mead, potions, Healing Balm, Parchment and amulets, the "Civilians" (no trade), "Workers" and "Soldiers" buttons choose who receives them; with all three off, the switch is off. Switching one off takes nothing back. A notice reminds you of a switch that is off once its good lies in store and someone lacks it, and of the flag switch once an Extractor runs out by his flag. A row for a good your nation does not make, such as Berserker\'s Brew outside the Vikings, shows only while your stores hold some. "Remember" at the top of the window keeps these settings for your next games: of the counters only ∞, and a good the window does not show stays as it was remembered.',
           },
         },
         {

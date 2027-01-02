@@ -1838,6 +1838,11 @@ export const plGame = {
     assistant: {
       title: 'Asystent',
       kicker: 'Osada',
+      remember: {
+        label: 'Zapamiętaj',
+        kept: 'Zapamiętane',
+        tip: 'Następne gry zaczną się z tymi ustawieniami. Z zamówień zostaje tylko ∞.',
+      },
       orders: 'Zamówienia',
       ordersTip:
         'Licznik maleje, gdy dziecko się urodzi i gdy rekrut skończy szkolenie, a w oddziale z bronią dopiero gdy ją weźmie. Rozkaz wydany jednej osobie ma pierwszeństwo przed asystentem.',

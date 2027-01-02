@@ -56,6 +56,7 @@ import {
 } from '../minimap/filters.js';
 import { DEFAULT_MINIMAP_FRAME, type MinimapFrame, parseMinimapFrame } from '../minimap/frames.js';
 import { DEFAULT_MINIMAP_SIZE, type MinimapSize, parseMinimapSize } from '../minimap/size.js';
+import { type AssistantMemory, NO_ASSISTANT_MEMORY, parseAssistantMemory } from './assistant-memory.js';
 import { type CatalogueView, DEFAULT_CATALOGUE_VIEW, parseCatalogueView } from './catalogue-view.js';
 
 /**
@@ -264,6 +265,8 @@ export interface MenuSettings {
   readonly editorWheelSizes: boolean;
   /** The match rules the player keeps under their own names, which the match settings apply. */
   readonly rulePresets: RulePresets;
+  /** What the player had the assistant's window remember for their next games. */
+  readonly assistantMemory: AssistantMemory;
 }
 
 /** The settings that are switched on or off. */
@@ -370,6 +373,7 @@ export function defaultSettings(): MenuSettings {
     editorMinimapFilters: EDITOR_MINIMAP_FILTERS,
     editorWheelSizes: false,
     rulePresets: NO_RULE_PRESETS,
+    assistantMemory: NO_ASSISTANT_MEMORY,
   };
 }
 
@@ -549,6 +553,7 @@ export function parseStoredSettings(raw: string | null): MenuSettings {
     originalGameLabel: optionalText(record.originalGameLabel),
     originalGameFolder: optionalText(record.originalGameFolder),
     rulePresets: parseRulePresets(record.rulePresets),
+    assistantMemory: parseAssistantMemory(record.assistantMemory),
   };
 }
 

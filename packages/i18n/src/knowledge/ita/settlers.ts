@@ -747,7 +747,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               ['Fonda famiglie', 'spento', 'donna senza casa, donna con una casa, famiglia trasferita'],
             ],
-            foot: "Per idromele, pozioni, balsamo curativo, pergamena e amuleti, i pulsanti «Civili» (senza mestiere), «Lavoratori» e «Soldati» scelgono chi li riceve; con tutti e tre spenti, l'interruttore è spento. Spegnerne uno non ritira nulla. Un avviso ti ricorda un interruttore spento quando il suo bene è in magazzino e a qualcuno manca, e quello della bandierina quando un estrattore esaurisce le risorse vicino alla sua bandierina. La riga di un bene che il tuo popolo non produce, come l'Infuso del berserker fuori dai Vichinghi, compare solo finché ne hai in magazzino.",
+            foot: "Per idromele, pozioni, balsamo curativo, pergamena e amuleti, i pulsanti «Civili» (senza mestiere), «Lavoratori» e «Soldati» scelgono chi li riceve; con tutti e tre spenti, l'interruttore è spento. Spegnerne uno non ritira nulla. Un avviso ti ricorda un interruttore spento quando il suo bene è in magazzino e a qualcuno manca, e quello della bandierina quando un estrattore esaurisce le risorse vicino alla sua bandierina. La riga di un bene che il tuo popolo non produce, come l'Infuso del berserker fuori dai Vichinghi, compare solo finché ne hai in magazzino. «Ricorda» in cima alla finestra conserva queste impostazioni per le prossime partite: dei contatori solo ∞, e un bene che la finestra non mostra resta com'era ricordato.",
           },
         },
         {

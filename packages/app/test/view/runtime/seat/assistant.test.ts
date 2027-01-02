@@ -26,6 +26,7 @@ it('takes the presses of a seat that was defeated as its save loaded and then pl
     submit: (command) => submitted.push(command),
     tribeOf: () => 1,
     buildTribes: () => [1],
+    memoryReady: () => true,
     tooltip: { show() {}, hide() {} },
     paintGood: () => undefined,
   });

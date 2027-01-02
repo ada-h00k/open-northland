@@ -3,6 +3,7 @@ import {
   RULE_PRESETS_VERSION,
   STANDARD_PRESET_RULES,
 } from '@open-northland/client-shell/match-rules/presets';
+import { ASSISTANT_MEMORY_VERSION } from '@open-northland/client-shell/settings/assistant-memory';
 import type { MenuSettings } from '@open-northland/client-shell/settings/store';
 import {
   defaultSettings,
@@ -146,6 +147,14 @@ describe('parseStoredSettings', () => {
       rulePresets: {
         version: RULE_PRESETS_VERSION,
         slots: [null, { name: 'Quick game', rules: { ...STANDARD_PRESET_RULES, buildingCost: 2 } }, null],
+      },
+      assistantMemory: {
+        version: ASSISTANT_MEMORY_VERSION,
+        gives: { giveMead: { groups: ['soldiers'], pair: false } },
+        switches: { moveFlags: true },
+        lines: { 'weapons:trainBow': { order: ['bow_short', 'bow_long'], off: ['bow_long'] } },
+        experienceLimit: 40,
+        endless: ['extraMen'],
       },
     } as const;
     expect(

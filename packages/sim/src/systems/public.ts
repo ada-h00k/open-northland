@@ -169,6 +169,9 @@ export {
   MENDING_BELOW_PCT,
 } from './equipment/draughts.js';
 export { BARE_HANDS_WORK_FACTOR_PCT, scaledTakenDamage } from './equipment/effects.js';
+// With `defaultWeaponLine`, `weaponGoodsByStrength` and `armorGoodsByProtection`, the lines a seat's assistant
+// starts with, which its window tells a player's own order from.
+export { nationLineOf } from './equipment/nation-line.js';
 export { defaultWeaponLine, hasWeaponLine } from './equipment/weapon-line.js';
 export { CARRYING_WEAR_FACTOR, KEPT_USES_PCT, keepsUses, usesLeftOf } from './equipment/wear.js';
 // What a child costs and how long a couple of a nation makes it, for the Knowledge.
@@ -387,9 +390,11 @@ export { ARMOR_MAIN_TYPE } from './readviews/classes/armor.js';
 export { isRangedWeapon } from './readviews/classes/weapons.js';
 export {
   ARMOR_MATERIAL,
+  armorGoodsByProtection,
   MONSTER_DAMAGE_COLUMN,
   WEAPON_MAIN_TYPE,
   WILDLIFE_DAMAGE_COLUMN,
+  weaponGoodsByStrength,
 } from './readviews/combat.js';
 export { heroMayChangeSlot, tradeMayCarry } from './readviews/equip-pick.js';
 export {
@@ -499,6 +504,7 @@ export { SECOND_FISH_PCT_AT_FULL } from './settlers/atomics/effects/goods/fishin
 export { REAP_TOOL_BONUS_SHARE_PCT } from './settlers/atomics/effects/goods/harvest.js';
 export { SPILL_MAX_RADIUS } from './settlers/atomics/effects/goods/piles.js';
 export { CROCKERY_BONUS_UNITS } from './settlers/atomics/effects/goods/transfer.js';
+export { INTENT_WEAPON_CLASS } from './settlers/atomics/effects/goods/weapon-class.js';
 export { AT_HOME_FACTOR, AWAY_REST_DIVISOR } from './settlers/atomics/effects/need-events.js';
 // jobCanBuild is the "can this trade raise a foundation" gate, so the app's right-click on a site cannot
 // drift from the rule assignBuilder and the builder drive ask; PRAY_ATOMIC_ID keys the app's pray gate.

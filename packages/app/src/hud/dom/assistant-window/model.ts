@@ -214,6 +214,11 @@ export class PressHold<K, T> {
 
   constructor(private readonly same: (a: T, b: T) => boolean) {}
 
+  /** Every live value leads again. */
+  clear(): void {
+    this.held.clear();
+  }
+
   /** `live` is what the sim showed when the press was made. */
   hold(key: K, value: T, live: T, tick: number): void {
     this.held.set(key, { value, base: live, tick, moved: false });
@@ -235,22 +240,30 @@ export class PressHold<K, T> {
  *  it never takes. */
 export type GearLine = components.AssistantArmorOrder;
 
+/** A gear line whose goods go by type, or by id. */
+export interface LineOf<Good> {
+  readonly order: readonly Good[];
+  readonly off: readonly Good[];
+}
+
 /** `line` with only the goods `offered` lets through: another nation's weapon the seat has none of stays off
  *  the strip. */
-export function offeredLine(line: GearLine, offered: (good: number) => boolean): GearLine {
+export function offeredLine<Good>(line: LineOf<Good>, offered: (good: Good) => boolean): LineOf<Good> {
   return { order: line.order.filter(offered), off: line.off.filter(offered) };
 }
 
-/** The whole line behind a strip that shows `choice` of it: the goods left off the strip go last. */
+/** The whole line behind a strip that shows `choice` of it: the goods left off the strip keep their places,
+ *  which for another nation's weapon is last until its player says otherwise. */
 export function wholeLine(choice: GearLine, line: GearLine): GearLine {
   const unseen = line.order.filter((good) => !choice.order.includes(good));
+  let next = 0;
   return {
-    order: [...choice.order, ...unseen],
+    order: line.order.map((good) => (unseen.includes(good) ? good : (choice.order[next++] ?? good))),
     off: [...choice.off, ...line.off.filter((good) => unseen.includes(good))],
   };
 }
 
-export const sameGear = (a: GearLine, b: GearLine): boolean =>
+export const sameGear = <Good>(a: LineOf<Good>, b: LineOf<Good>): boolean =>
   a.order.length === b.order.length &&
   a.order.every((good, i) => good === b.order[i]) &&
   a.off.length === b.off.length &&

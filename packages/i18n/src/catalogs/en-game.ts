@@ -1859,6 +1859,11 @@ export const enGame = {
     assistant: {
       title: 'Assistant',
       kicker: 'Settlement',
+      remember: {
+        label: 'Remember',
+        kept: 'Remembered',
+        tip: 'Your next games start with these settings. Of the orders, only ∞ is kept.',
+      },
       orders: 'Orders',
       ordersTip:
         'A counter goes down when a child is born and when a recruit finishes training, or for an armed class once he takes up his weapon. An order given to one person always comes before the assistant.',

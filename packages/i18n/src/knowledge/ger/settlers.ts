@@ -738,7 +738,7 @@ export const SETTLERS: ArticleGroup = {
               ['Abbauer versetzen ihre Fahne automatisch', 'aus', '[[job:collector|Abbauer]] mit Fahne'],
               ['Familien gründen', 'aus', 'obdachlose Frau, Frau mit Wohnhaus, ausgezogene Familie'],
             ],
-            foot: 'Bei Met, Tränken, Heilbalsam, Pergament und Amuletten wählen die Knöpfe „Zivilisten“ (ohne Beruf), „Arbeiter“ und „Soldaten“ die Empfänger; sind alle drei aus, ist der Schalter aus. Abschalten nimmt nichts weg, was schon ausgegeben ist. Liegt die Ware eines abgeschalteten Schalters im Lager und fehlt sie jemandem, erinnert dich eine Meldung daran, an den Fahnenschalter dann, wenn ein Abbauer an seiner Fahne nichts mehr findet. Die Zeile einer Ware, die dein Volk nicht herstellt, etwa der Berserkertrank außerhalb der Wikinger, erscheint nur, solange deine Lager welche haben.',
+            foot: 'Bei Met, Tränken, Heilbalsam, Pergament und Amuletten wählen die Knöpfe „Zivilisten“ (ohne Beruf), „Arbeiter“ und „Soldaten“ die Empfänger; sind alle drei aus, ist der Schalter aus. Abschalten nimmt nichts weg, was schon ausgegeben ist. Liegt die Ware eines abgeschalteten Schalters im Lager und fehlt sie jemandem, erinnert dich eine Meldung daran, an den Fahnenschalter dann, wenn ein Abbauer an seiner Fahne nichts mehr findet. Die Zeile einer Ware, die dein Volk nicht herstellt, etwa der Berserkertrank außerhalb der Wikinger, erscheint nur, solange deine Lager welche haben. „Merken“ oben im Fenster behält diese Einstellungen für deine nächsten Spiele: von den Zählern nur ∞, und eine Ware, die das Fenster nicht zeigt, bleibt so, wie sie gemerkt war.',
           },
         },
         {

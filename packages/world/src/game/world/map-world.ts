@@ -160,6 +160,10 @@ export interface MapWorld {
  *  0-tick snapshot would not, while leaving the spawned settlers at their start. */
 const PLACEMENT_DRAIN_TICKS = 1;
 
+/** The latest tick a freshly built world stands at: an authored map's placements drain before the session's
+ *  rules take their own tick. */
+export const FRESH_WORLD_MAX_TICK = PLACEMENT_DRAIN_TICKS + 1;
+
 /** Session rules and visibility are applied before the briefing can pause the world. */
 export function buildMapWorld(options: MapWorldOptions): MapWorld {
   const absent = new Set([

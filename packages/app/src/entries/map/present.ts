@@ -115,6 +115,8 @@ export interface MapRuntime {
   /** Present for a relayed session: the sim events of each frame that stepped. */
   readonly onEvents?: GameViewDeps['onEvents'];
   readonly introAtStart: boolean;
+  /** The world is the player's new game: neither a save, a replay nor a running room's they come back to. */
+  readonly newGame: boolean;
   /** Present for a relayed session: the connection readouts the overlays show. */
   readonly netReadout?: () => NetReadout | null;
   /** Present for a relayed session: the network panel's feed. */
@@ -470,6 +472,7 @@ export async function presentMapWorld(
         campaign,
       ),
     ),
+    newGame: runtime.newGame,
     introAtStart: runtime.introAtStart && host.missions === undefined,
     // A sub-map plays its own music, and names itself by its title and description, not the map's
     // mode. The mode mark names the rules a map that is a mode of another plays by; the base map of

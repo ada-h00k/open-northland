@@ -139,29 +139,37 @@ function presentedGame(ranked?: RankedSession, roomGone = false) {
     linking: boolean;
     view: SavedView | null;
     returnToMenu: (() => void) | null;
+    newGame: boolean | null;
   } = {
     shown: true,
     linking: false,
     view: null,
     returnToMenu: null,
+    newGame: null,
   };
   const keepMatch = vi.fn();
   const worker = { dispose: vi.fn(), driver: {}, host: {}, offThreadTickCost: vi.fn() };
-  mocks.assemble.mockResolvedValue({
+  mocks.assemble.mockImplementation(async (_canvas, _params, { stagedSave }: { stagedSave: unknown }) => ({
     session,
     app: { destroy: vi.fn() },
     renderer: { dispose: vi.fn() },
     loaded: {},
     hosted: { worker, host: {} },
     texts: null,
-  });
+    plan: { stagedSave },
+  }));
   mocks.mountHud.mockReturnValue({ link: vi.fn(), observe: vi.fn(), dispose: vi.fn() });
   mocks.present.mockImplementation(
     async (
       _world,
-      runtime: { untilStart: (shown: boolean) => Promise<void>; onReturnToMenu: () => void },
+      runtime: {
+        untilStart: (shown: boolean) => Promise<void>;
+        onReturnToMenu: () => void;
+        newGame: boolean;
+      },
     ) => {
       presented.returnToMenu = runtime.onReturnToMenu;
+      presented.newGame = runtime.newGame;
       progress.reached = true;
       if (presented.linking) await new Promise(() => undefined);
       await runtime.untilStart(presented.shown);
@@ -203,8 +211,10 @@ function presentedGame(ranked?: RankedSession, roomGone = false) {
     listener?.({ kind: 'message', message });
   const fail = (what: FailureSource, error: unknown) => listener?.({ kind: 'failure', what, error });
   const link = (state: string, reason?: string) => listener?.({ kind: 'link', state, reason, atMs: 0 });
-  const show = async () => {
-    await port?.open(session, null, vi.fn());
+  /** Present the world a snapshot restored, or the one built from the session. */
+  const show = async (snapshot = false) => {
+    if (snapshot) await port?.restore(session, { tick: RESTORED_TICK, mapId: 'forest', view: null }, vi.fn());
+    else await port?.open(session, null, vi.fn());
     onWorld?.({ worldId: WORLD_ID, session: worker } as unknown as HostedRelayedWorld);
     await vi.waitFor(() => expect(progress.reached).toBe(true));
   };
@@ -253,6 +263,26 @@ describe('the start wait under the loading card', () => {
     await game.show();
     expect(game.worldShown).toHaveBeenCalledExactlyOnceWith(WORLD_ID);
     expect(game.progress.started).toBe(false);
+  });
+});
+
+describe('the new game a room starts', () => {
+  const RUNNING_CLOCK = { kind: 'clock', tick: 900, speed: 1, paused: false, by: null, governed: null };
+
+  it('is the world built before the clock runs', async () => {
+    const game = presentedGame();
+    await game.show();
+    expect(game.presented.newGame).toBe(true);
+  });
+
+  it('is neither one built again for a player coming back nor one a snapshot restored', async () => {
+    const back = presentedGame();
+    back.client.clockState = RUNNING_CLOCK;
+    await back.show();
+    expect(back.presented.newGame).toBe(false);
+    const restored = presentedGame();
+    await restored.show(true);
+    expect(restored.presented.newGame).toBe(false);
   });
 });
 
