@@ -235,7 +235,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Ein Siedler mit [[good:spice|Gewürzen]] im Gepäck verbraucht bei jeder Mahlzeit, zu Hause wie unterwegs, auch am Strauch, eine Prise und bekommt zusätzlich +{{spice.energyPct}}% Energie und +{{spice.staminaPct}}% Kondition. Er hebt die Prise für eine spätere Mahlzeit auf, wenn im Energiebalken kein Platz mehr für den ganzen Zuschlag ist: Ein Balken fasst höchstens {{need.overfillPct}}%.',
         },
         {
-          p: 'Ein Siedler isst auch aus dem Vorrat einer Werkstatt. Liegen an einem Ort, im Lager, im Haus oder in der Werkstatt, Kuchen und Nahrung, nimmt er zuerst den Kuchen: Nahrung hat mehr Verwendungen. Wohin er zum Essen geht, entscheidet die Entfernung.',
+          p: 'Ein Siedler geht zum Essen dorthin, wo er es am nächsten hat, auch in eine Werkstatt mit Essen im Vorrat. Liegen an einem Ort Kuchen und Nahrung, nimmt er den Kuchen.',
         },
         {
           h: 'Wo ein Siedler isst',

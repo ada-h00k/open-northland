@@ -214,10 +214,10 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Osadnik z [[good:spice|Przyprawami]] w ekwipunku zużywa przy każdym posiłku, w domu i poza nim, także przy krzewie, jedną szczyptę i dostaje dodatkowo +{{spice.energyPct}}% Energii i +{{spice.staminaPct}}% Wytrzymałości. Szczyptę zachowuje na następny posiłek, gdy w pasku Energii nie ma już miejsca na całą premię: pasek mieści najwyżej {{need.overfillPct}}%.',
+          p: 'Kto ma w torbie [[good:spice|Przyprawy]], dodaje szczyptę do każdego posiłku, w domu, poza nim i przy krzewie, i dostaje jeszcze +{{spice.energyPct}}% Energii i +{{spice.staminaPct}}% Wytrzymałości. Gdy pasek Energii jest za pełny na całą tę premię, szczypta zostaje na następny posiłek. Pasek mieści najwyżej {{need.overfillPct}}%.',
         },
         {
-          p: 'Osadnik je też z zapasu warsztatu. Gdy w jednym miejscu, w magazynie, w domu czy w warsztacie, leżą i Ciastka, i Żywność, bierze najpierw Ciastko: Żywność ma więcej zastosowań. O tym, dokąd idzie jeść, decyduje odległość.',
+          p: 'Osadnik idzie jeść tam, gdzie ma najbliżej, także do warsztatu, w którym leży jedzenie. Gdy w jednym miejscu są Ciastka i Żywność, bierze Ciastko.',
         },
         {
           h: 'Gdzie je osadnik',

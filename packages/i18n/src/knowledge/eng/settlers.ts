@@ -219,10 +219,10 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'A settler with [[good:spice|Spices]] in his bag uses one pinch with every meal, at home and away, berries from a bush included, and gets +{{spice.energyPct}}% Energy and +{{spice.staminaPct}}% Stamina on top. He keeps the pinch for a later meal when the Energy bar has no room left for the whole bonus: a bar holds at most {{need.overfillPct}}%.',
+          p: 'Whoever has [[good:spice|Spices]] in his bag adds a pinch to every meal, at home, away or at a bush, and gets +{{spice.energyPct}}% Energy and +{{spice.staminaPct}}% Stamina on top. While the Energy bar is too full to take the whole bonus, the pinch waits for a later meal. A bar holds at most {{need.overfillPct}}%.',
         },
         {
-          p: "A settler also eats from a workshop's stock. Where Cake and Food lie at one place, a store, his home or a workshop, he takes the Cake first: Food has more uses. Where he goes to eat is decided by distance.",
+          p: 'A settler goes to eat where it is nearest, a workshop with food in stock included. Where Cake and Food lie at one place, he takes the Cake.',
         },
         {
           h: 'Where a settler eats',

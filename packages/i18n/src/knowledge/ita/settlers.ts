@@ -227,7 +227,7 @@ export const SETTLERS: ArticleGroup = {
           p: "Un colono con le [[good:spice|Spezie]] nella bisaccia usa un pizzico a ogni pasto, a casa e fuori, anche al cespuglio, e riceve in più +{{spice.energyPct}}% di energia e +{{spice.staminaPct}}% di resistenza. Tiene il pizzico per un pasto successivo quando nella barra dell'energia non c'è più posto per tutto il bonus: una barra arriva al massimo al {{need.overfillPct}}%.",
         },
         {
-          p: 'Un colono mangia anche dalle scorte di una bottega. Dove torta e cibo stanno nello stesso posto, un magazzino, la sua casa o una bottega, prende prima la torta: il cibo ha più usi. Dove va a mangiare lo decide la distanza.',
+          p: 'Un colono va a mangiare dove è più vicino, anche in una bottega che ha cibo nelle scorte. Dove torta e cibo stanno nello stesso posto, prende la torta.',
         },
         {
           h: 'Dove mangia un colono',
