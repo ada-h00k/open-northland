@@ -74,7 +74,7 @@ import {
 } from './supply.js';
 
 /** Seats claimed during this planner pass, including workers still approaching. */
-export interface WorkSeats {
+interface WorkSeats {
   claimed: number;
 }
 
@@ -619,7 +619,7 @@ export function loiterByDoor(
 
 /** A deliverable output whose full shelf stops `workplace`, at random among several like
  *  {@link workplaceOutputToHaul}'s full shelves, so the first product is not always the one cleared. */
-export function blockedOutputToHaul(plan: PlannerContext, workplace: Entity): number | null {
+function blockedOutputToHaul(plan: PlannerContext, workplace: Entity): number | null {
   return oneToHaul(plan, shelfBlockedOutputs(plan.world, plan.ctx, workplace));
 }
 

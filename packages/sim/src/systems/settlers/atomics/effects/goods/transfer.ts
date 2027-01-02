@@ -42,7 +42,7 @@ export const CROCKERY_BONUS_UNITS = 1;
 
 /** The units one bend of a pickup lifts off a store or a pile: hands that take more bend again for each
  *  further unit. Owner's ruling. */
-export const PICKUP_BEND_UNITS = 1;
+const PICKUP_BEND_UNITS = 1;
 
 /**
  * Move up to `amount` of `goodType` from the source's {@link Stockpile} onto the settler's back, capped by

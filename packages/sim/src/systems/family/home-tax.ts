@@ -68,7 +68,7 @@ export function taxPerSecond(rule: HomeTaxRule, payers: number): number {
 
 /** How many families of `home` pay: a couple who both live there, the husband in a trade that is no soldier's
  *  or hero's. */
-export function payingFamiliesOf(world: World, content: ContentSet, home: Entity): number {
+function payingFamiliesOf(world: World, content: ContentSet, home: Entity): number {
   const residents = residentsOf(world, home);
   let paying = 0;
   for (const e of residents) {
