@@ -327,7 +327,7 @@ export function resolveCombatHit(
     // body is not held.
     if (bolt !== undefined && dealt > 0)
       pendingReactions.push({ kind: 'shock', victim: target, ticks: bolt.holdSeconds * TICKS_PER_SECOND });
-    const left = { dealt: dealt > 0 ? struck : 0, wound, saved, fire, stuns: landed.critical };
+    const left = { dealt: dealt > 0 ? struck : 0, wound, saved, fire, stuns: landed.critical, side };
     markSurvivor(world, ctx, attacker, target, blow, source, left, pendingReactions);
   } else creditKill(world, ctx, attacker, side, target);
   if (blocked !== undefined) return { blocked };
@@ -393,6 +393,8 @@ interface SurvivedBlow {
   readonly fire: BlowFire | null;
   /** The striker's critical hit came up. */
   readonly stuns: boolean;
+  /** The side that struck, whose account the wounds over time are on. */
+  readonly side: number | undefined;
 }
 
 /** What a blow leaves on a target it did not kill: frost, poison and, by chance, a fire where it took
@@ -404,7 +406,7 @@ function markSurvivor(
   target: Entity,
   blow: LandingBlow,
   source: BlowSource,
-  { dealt, wound, saved, fire, stuns }: SurvivedBlow,
+  { dealt, wound, saved, fire, stuns, side }: SurvivedBlow,
   pendingReactions: PendingHitReaction[],
 ): void {
   const maxHealth = wound.targetMaxHealth;
@@ -413,11 +415,10 @@ function markSurvivor(
     if (frostPoints > 0) pendingReactions.push({ kind: 'chill', victim: target, points: frostPoints });
     // A blow Divine Care took leaves no poison and no fire, which would kill him after all.
     if (!saved) {
-      poisonStruck(world, ctx, attacker, target, blow, source, dealt);
+      poisonStruck(world, ctx, attacker, target, blow, source, dealt, side);
       if (fire !== null) {
         const size = drawnBlaze(ctx, ignitionChances(fire.fire, wound.damage, maxHealth));
-        const side = sideOfBlow(world, attacker, blow, source);
-        if (size !== null) setAblaze(world, target, blazeOf(fire, size), attacker, side);
+        if (size !== null) setAblaze(world, target, blazeOf(fire, size), attacker, side ?? null);
       }
     }
   }
@@ -457,17 +458,12 @@ function poisonStruck(
   blow: LandingBlow,
   source: BlowSource,
   dealt: number,
+  side: number | undefined,
 ): void {
   if (source === 'collateral' || blow.vehicleShot === true) return;
   const dose = source === 'projectile' ? blow.poison : spendPoisonUse(world, ctx, attacker, target);
   if (dose === undefined) return;
-  const side = sideOfBlow(world, attacker, blow, source);
-  poison(world, target, poisonOfBlow(dealt, dose), dose, attacker, side);
-}
-
-/** The side a lingering wound of the blow is on the account of: a shot's recorded one, a striker's owner. */
-function sideOfBlow(world: World, attacker: Entity, blow: LandingBlow, source: BlowSource): number | null {
-  return (source === 'projectile' ? blow.side : ownerOf(world, attacker)) ?? null;
+  poison(world, target, poisonOfBlow(dealt, dose), dose, attacker, side ?? null);
 }
 
 /** The fire of one blow, in hitpoints its victim takes: at once, and from each size of fire it may light. */
