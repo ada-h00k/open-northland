@@ -191,7 +191,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Walka: cios wręcz, który zadał obrażenia, daje {{combat.fightMeleePerSecond}} pkt za każdą sekundę zamachu, a strzał {{combat.fightShotPerSecond}} pkt za każdą sekundę naciągania cięciwy. Wolna broń zbiera punkty w tym samym tempie co szybka, a łuk na sekundę daje mniej. Krótki Miecz Wikingów i włócznie Egipcjan tną szybciej, ale każdy ich cios płaci jak za pełny zamach, więc zbierają punkty szybciej.',
+            'Walka: cios wręcz, który zadał obrażenia, daje {{combat.fightMeleePerSecond}} pkt za każdą sekundę zamachu, a strzał {{combat.fightShotPerSecond}} pkt za każdą sekundę naciągania cięciwy. Wolna broń zbiera punkty w tym samym tempie co szybka, a łuk na sekundę daje mniej. Włócznie Egipcjan tną szybciej, ale każdy ich cios płaci jak za pełny zamach, więc zbierają punkty szybciej.',
             'Ciosy i strzały w budynki, [[article:walls|palisady]] i [[article:vehicles|pojazdy]] dają {{combat.fightStructurePct}}% tego.',
             'Zwierzęta uczą tylko do {{exp.animalFightPoints}} pkt: ciosy i strzały w nie oraz rany, które zadają. Dalej liczy się tylko walka z ludźmi.',
             'Przyjęte ciosy: ranny dostaje {{combat.fightTakenPerSecond}} pkt za każdą sekundę ciosu napastnika, czy to człowiek, zwierzę, wieża czy katapulta.',

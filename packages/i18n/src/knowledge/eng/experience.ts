@@ -191,7 +191,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Fighting: a melee blow that deals damage gives {{combat.fightMeleePerSecond}} point for every second of its swing, a shot {{combat.fightShotPerSecond}} point for every second of the draw. A slow weapon earns as fast as a quick one, and a bow earns less per second. The Viking Shortsword and the Egyptian spears swing faster, but each of their blows still pays for a full swing, so they earn faster.',
+            'Fighting: a melee blow that deals damage gives {{combat.fightMeleePerSecond}} point for every second of its swing, a shot {{combat.fightShotPerSecond}} point for every second of the draw. A slow weapon earns as fast as a quick one, and a bow earns less per second. The Egyptian spears swing faster, but each of their blows still pays for a full swing, so they earn faster.',
             'Blows and shots on buildings, [[article:walls|stockades]] and [[article:vehicles|vehicles]] give {{combat.fightStructurePct}}% of that.',
             'Animals teach only up to {{exp.animalFightPoints}} points, through blows and shots at them and through the wounds they give. Past that only fighting people counts.',
             "Taking blows: whoever wounds a person, a man, a beast, a tower or a catapult, he gets {{combat.fightTakenPerSecond}} point for every second of that attacker's blow.",

@@ -197,7 +197,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Combattimento: un colpo in mischia che infligge danni dà {{combat.fightMeleePerSecond}} punti per ogni secondo del fendente, un tiro {{combat.fightShotPerSecond}} punti per ogni secondo della tensione dell’arco. Un’arma lenta guadagna veloce quanto una rapida e un arco dà meno al secondo. La spada corta dei Vichinghi e le lance degli Egizi colpiscono più in fretta, ma ogni loro colpo vale un fendente intero, quindi guadagnano più in fretta.',
+            'Combattimento: un colpo in mischia che infligge danni dà {{combat.fightMeleePerSecond}} punti per ogni secondo del fendente, un tiro {{combat.fightShotPerSecond}} punti per ogni secondo della tensione dell’arco. Un’arma lenta guadagna veloce quanto una rapida e un arco dà meno al secondo. Le lance degli Egizi colpiscono più in fretta, ma ogni loro colpo vale un fendente intero, quindi guadagnano più in fretta.',
             'Colpi e tiri su edifici, [[article:walls|palizzate]] e [[article:vehicles|veicoli]] danno il {{combat.fightStructurePct}}% di questo.',
             'Gli animali insegnano solo fino a {{exp.animalFightPoints}} punti: i colpi e i tiri contro di loro e le ferite che infliggono. Oltre conta solo la lotta con le persone.',
             'Colpi subiti: chi viene ferito da chiunque, uomo, animale, torre o catapulta, riceve {{combat.fightTakenPerSecond}} punti per ogni secondo del colpo dell’attaccante.',

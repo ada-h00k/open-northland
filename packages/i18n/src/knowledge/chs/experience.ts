@@ -178,7 +178,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            '战斗：造成伤害的近战攻击按挥击的时长每秒得 {{combat.fightMeleePerSecond}} 点，射击按拉弓的时长每秒得 {{combat.fightShotPerSecond}} 点。慢武器和快武器涨得一样快，弓每秒得点较少。维京人的短剑和埃及人的矛出手更快，但每次攻击仍按完整的挥击计点，所以涨得更快。',
+            '战斗：造成伤害的近战攻击按挥击的时长每秒得 {{combat.fightMeleePerSecond}} 点，射击按拉弓的时长每秒得 {{combat.fightShotPerSecond}} 点。慢武器和快武器涨得一样快，弓每秒得点较少。埃及人的矛出手更快，但每次攻击仍按完整的挥击计点，所以涨得更快。',
             '打在建筑、[[article:walls|栅栏]]和[[article:vehicles|载具]]上的攻击和射击只得其中的 {{combat.fightStructurePct}}%。',
             '动物最多只能让人练到{{exp.animalFightPoints}}点：对它们的攻击和射击，以及它们造成的伤。再往上只有与人交战才算数。',
             '受到攻击：被任何对手打伤的人，无论对手是人、野兽、塔楼还是投石机，都按对手一击的时间每秒得 {{combat.fightTakenPerSecond}} 点。',

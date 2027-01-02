@@ -197,7 +197,7 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Kampf: Ein Nahkampfschlag, der Schaden verursacht, bringt {{combat.fightMeleePerSecond}} Punkte je Sekunde seines Ausholens, ein Schuss {{combat.fightShotPerSecond}} Punkte je Sekunde des Spannens. Eine langsame Waffe lernt so schnell wie eine flinke, und ein Bogen bringt pro Sekunde weniger. Das Kurzschwert der Wikinger und die Speere der Ägypter schlagen schneller zu, doch jeder ihrer Schläge zählt wie ein volles Ausholen, also lernen sie schneller.',
+            'Kampf: Ein Nahkampfschlag, der Schaden verursacht, bringt {{combat.fightMeleePerSecond}} Punkte je Sekunde seines Ausholens, ein Schuss {{combat.fightShotPerSecond}} Punkte je Sekunde des Spannens. Eine langsame Waffe lernt so schnell wie eine flinke, und ein Bogen bringt pro Sekunde weniger. Die Speere der Ägypter schlagen schneller zu, doch jeder ihrer Schläge zählt wie ein volles Ausholen, also lernen sie schneller.',
             'Schläge und Schüsse auf Gebäude, [[article:walls|Palisaden]] und [[article:vehicles|Fahrzeuge]] bringen {{combat.fightStructurePct}}% davon.',
             'Tiere lehren nur bis {{exp.animalFightPoints}} Punkte: Schläge und Schüsse auf sie und die Wunden, die sie schlagen. Darüber zählt nur der Kampf mit Menschen.',
             'Erlittene Schläge: Wer verwundet wird, ob von einem Menschen, einem Tier, einem Turm oder einem Katapult, bekommt {{combat.fightTakenPerSecond}} Punkte je Sekunde des gegnerischen Schlags.',
