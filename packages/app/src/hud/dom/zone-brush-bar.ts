@@ -2,6 +2,7 @@ import { messages } from '@open-northland/i18n';
 import type { ForbiddenZoneShape } from '@open-northland/sim';
 import { setAttribute, setDisabled, setTip } from '@open-northland/ui/parts/dom';
 import { attachTipLayer, type TipChip } from '@open-northland/ui/parts/tip-layer';
+import { createStripButton } from './strip-button.js';
 
 /** The brush as its controls show it. */
 export interface ZoneBrushState {
@@ -37,19 +38,9 @@ export function createZoneBrushBar(
   element.className = 'on-strip__toggles on-zone-brush';
   element.hidden = true;
   const control = (content: string, tip: string, press: () => void): HTMLButtonElement => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'on-strip__toggle';
-    button.innerHTML = content;
+    const button = createStripButton('on-strip__toggle', content, press);
     button.setAttribute('aria-label', tip);
     setTip(button, tip);
-    // A press on the button must not reach the map under it as a stroke.
-    button.addEventListener('pointerdown', (event) => event.stopPropagation());
-    button.addEventListener('click', (event) => {
-      event.stopPropagation();
-      button.blur();
-      press();
-    });
     return button;
   };
   const shapes: Readonly<Record<ForbiddenZoneShape, HTMLButtonElement>> = {

@@ -3,6 +3,7 @@ import { TILE_HALF_H, TILE_HALF_W } from '@open-northland/render';
 import { setTip } from '@open-northland/ui/parts/dom';
 import { attachTipLayer, type TipChip } from '@open-northland/ui/parts/tip-layer';
 import { JOINT_UNITS, type KitPiece } from '@open-northland/world-view/placement/wall-pieces';
+import { createStripButton } from './strip-button.js';
 
 /** The icon's half extent in its own units, and the world px it spans: a straight piece ends 95 px out. */
 const ICON_HALF = 12;
@@ -67,20 +68,11 @@ export function createWallPiecePalette(
   element.setAttribute('aria-label', copy.stoneWall);
   element.hidden = true;
   const buttons = kit.map((piece, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'on-piece-palette__piece';
+    const button = createStripButton('on-piece-palette__piece', wallPieceIcon(piece), () => onPick(index));
     const name = copy.construction.wallPiece[piece.shape];
     button.setAttribute('aria-label', name);
     setTip(button, name);
     button.setAttribute('aria-pressed', 'false');
-    button.innerHTML = wallPieceIcon(piece);
-    // A press on the palette must not reach the map under it as a placement click.
-    button.addEventListener('pointerdown', (event) => event.stopPropagation());
-    button.addEventListener('click', (event) => {
-      event.stopPropagation();
-      onPick(index);
-    });
     element.append(button);
     return button;
   });
