@@ -119,9 +119,9 @@ export const EquipRage = z.strictObject({
 export type EquipRage = z.infer<typeof EquipRage>;
 
 /**
- * A draught its bearer drinks by itself as an arrow wounds him: for `seconds` every arrow about to strike
- * him, from any side, goes into the ground at his feet with `dodgeChancePct`, and for the first
- * `hasteSeconds` he walks at `walkPacePct` percent of his pace. The arrow that starts it lands. Our rule.
+ * A draught its bearer drinks by itself as an arrow is about to wound him: for `seconds` every arrow about
+ * to strike him, that one included, goes into the ground at his feet with `dodgeChancePct`, whatever side it
+ * comes from, and for the first `hasteSeconds` he walks at `walkPacePct` percent of his pace. Our rule.
  */
 export const EquipAgility = z.strictObject({
   seconds: z.number().int().positive(),
@@ -326,7 +326,7 @@ export const EquipClass = z
     ambush: EquipAmbush.optional(),
     /** The rage one sip sends a hand-to-hand fighter into (the berserker's brew). */
     rage: EquipRage.optional(),
-    /** The agility one sip gives its bearer as an arrow wounds him (the blur potion). */
+    /** The agility one sip gives its bearer as an arrow is about to wound him (the blur potion). */
     agility: EquipAgility.optional(),
     /** The bearer throws it at an enemy closing in (the javelin, the throwing axe). */
     thrown: EquipThrown.optional(),

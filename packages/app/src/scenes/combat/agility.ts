@@ -75,7 +75,7 @@ export const agilityScene: SceneDefinition = {
   stages: [{ id: 'volley', focus: VIEW.focus, zoom: VIEW.zoom, actions: [] }],
   checks: [
     {
-      label: 'a swordsman an arrow wounds drinks the potion and is agile',
+      label: 'a swordsman an arrow is about to wound drinks the potion and is agile',
       predicate: (sim) => {
         const cast = casts.get(sim);
         if (cast === undefined) return false;

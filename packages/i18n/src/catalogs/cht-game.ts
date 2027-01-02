@@ -1241,7 +1241,7 @@ export const chtGame = {
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行軍 +{walk}%，承受傷害 -{taken}%',
       rageSpent: '之後虛弱 {seconds} 秒',
       rageMelee: '僅限近戰者',
-      agility: '被箭射傷後：{seconds} 秒內有 {chance}% 機率躲開每支箭',
+      agility: '從第一支箭起：{seconds} 秒內有 {chance}% 機率躲開每支箭',
       agilityHaste: '最初 {seconds} 秒行走快 {walk}%',
       agilityRanged: '不適用於弓箭手和弩手',
       thrown: '近戰前投向逼近的敵人',

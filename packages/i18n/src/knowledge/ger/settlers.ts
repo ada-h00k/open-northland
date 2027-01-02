@@ -996,11 +996,11 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Wer ihn trägt, trinkt von selbst einen Schluck, an Ort und Stelle, sobald ihn ein Pfeil verwundet. Dieser Pfeil richtet noch Schaden an. Bogen- und Armbrustschützen trinken ihn nie. Ein Held darf ihn tragen.',
+            'Wer ihn trägt, trinkt von selbst einen Schluck, an Ort und Stelle, wenn ein Pfeil ihn verwunden würde. Schon diesem Pfeil kann er ausweichen, selbst einem tödlichen. Bogen- und Armbrustschützen trinken ihn nie. Ein Held darf ihn tragen.',
             'Nach dem Schluck fliegt {{agility.seconds}} s lang jeder Pfeil, der ihn treffen würde, egal von welcher Seite, mit {{agility.dodgePct}}% Chance daneben und bleibt zu seinen Füßen im Boden stecken. Der Schild des Kurzschwerts wirkt getrennt davon und wird zuerst geprüft.',
             'In den ersten {{agility.hasteSeconds}} s nach dem Schluck geht er bis zu {{agility.walkPct}}% schneller.',
             'Er weicht nur Pfeilen und Bolzen aus. Schläge im Nahkampf, geworfene Speere und Beile und Katapultsteine treffen wie immer.',
-            'Ist die Wirkung vorbei, trinkt er bei der nächsten Pfeilwunde den nächsten Schluck.',
+            'Ist die Wirkung vorbei, trinkt er beim nächsten Pfeil, der ihn verwunden würde, den nächsten Schluck.',
           ],
         },
         {

@@ -239,8 +239,9 @@ const BERSERKER_RAGE = {
 /** The blur potion's sips. Our balance. */
 const AGILITY_SIPS = 4;
 /** Our balance. The dodge chance was measured at 60 and 75 percent with unarmoured long swords charging long
- *  bows: twenty swords under the draught lose to forty bowmen at 60 and beat them at 75. A step takes whole
- *  ticks, rounded up, so 130 percent would leave the four-tick step of a shod soldier as it is. */
+ *  bows, when the arrow that starts the draught still landed: twenty swords under it lose to forty bowmen at
+ *  60 and beat them at 75. A step takes whole ticks, rounded up, so 130 percent would leave the four-tick
+ *  step of a shod soldier as it is. */
 const AGILITY_EFFECT = { seconds: 30, dodgeChancePct: 70, hasteSeconds: 10, walkPacePct: 135 } as const;
 /** Beer, our balance: sips to a mug and the seconds one sip keeps the company bar from falling. A mug lasts an
  *  hour, about as long as a working man's shoes. Measured headless, 6 pairs of 3 game hours: it takes some 1.5

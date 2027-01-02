@@ -29,6 +29,7 @@ const HASTE_PACE_PCT = 130;
 const SLOWED_PCT = 50;
 const CERTAIN_PCT = 100;
 const HALF_PCT = 50;
+const NEVER_PCT = 0;
 const WOOD_THUD = 80;
 const ARROW = 1;
 const BLOW = 20;
@@ -107,9 +108,10 @@ function land(
   target: Entity,
   source: 'melee' | 'projectile',
   shot: 'arrow' | 'stone' | 'thrown' = 'arrow',
+  damage = BLOW,
 ) {
   const kind = shot === 'stone' ? { vehicleShot: true } : shot === 'thrown' ? { thrownShot: true } : {};
-  const blow = { damage: BLOW, ...kind };
+  const blow = { damage, ...kind };
   const wound = resolveCombatHit(sim.world, ctxOf(sim), attacker, target, blow, [], source);
   if (wound === null) return 0;
   if ('dodged' in wound) return 'dodged';
@@ -123,9 +125,10 @@ const step = (sim: Simulation, seconds: number): void => {
 };
 
 describe('agility draught', () => {
-  it('is drunk on the arrow that wounds its bearer, then dodges arrows from any side until it ends', () => {
+  it('is drunk on the arrow about to wound its bearer and dodges it and others from any side until it ends', () => {
     const { sim, shooter, carrier } = setup();
-    expect(land(sim, shooter, carrier, 'projectile')).toBeGreaterThan(0);
+    expect(land(sim, shooter, carrier, 'projectile')).toBe('dodged');
+    expect(sim.world.get(carrier, Health).hitpoints).toBe(HITPOINTS);
     expect(sim.world.has(carrier, Agility)).toBe(true);
     expect(degree(sim, carrier)).toBe(ONE_SIP);
 
@@ -136,8 +139,8 @@ describe('agility draught', () => {
 
     step(sim, SECONDS);
     expect(sim.world.has(carrier, Agility)).toBe(false);
-    // The next wound drinks the last sip, and the empty bottle is gone.
-    expect(land(sim, shooter, carrier, 'projectile')).toBeGreaterThan(0);
+    // The next arrow drinks the last sip, and the empty bottle is gone.
+    expect(land(sim, shooter, carrier, 'projectile')).toBe('dodged');
     expect(sim.world.has(carrier, Agility)).toBe(true);
     expect(sim.world.get(carrier, Equipment).misc[0]).toBeNull();
   });
@@ -173,6 +176,26 @@ describe('agility draught', () => {
     });
     sim.step();
     expect(sim.world.has(carrier, Agility)).toBe(false);
+  });
+
+  it('is drunk on an arrow that would kill, which takes its bearer when the dodge fails', () => {
+    const saved = setup();
+    saved.sim.world.mut(saved.carrier, Health).hitpoints = BLOW;
+    expect(land(saved.sim, saved.shooter, saved.carrier, 'projectile')).toBe('dodged');
+    expect(saved.sim.world.get(saved.carrier, Health).hitpoints).toBe(BLOW);
+
+    const killed = setup(NEVER_PCT);
+    killed.sim.world.mut(killed.carrier, Health).hitpoints = BLOW;
+    expect(land(killed.sim, killed.shooter, killed.carrier, 'projectile')).toBe(BLOW);
+    expect(killed.sim.world.get(killed.carrier, Health).hitpoints).toBe(0);
+    expect(degree(killed.sim, killed.carrier)).toBe(ONE_SIP);
+  });
+
+  it('is not drunk on an arrow that would take nothing', () => {
+    const { sim, shooter, carrier } = setup();
+    expect(land(sim, shooter, carrier, 'projectile', 'arrow', 0)).toBe(0);
+    expect(sim.world.has(carrier, Agility)).toBe(false);
+    expect(degree(sim, carrier)).toBe(UNUSED);
   });
 
   it('is never drunk by a man who shoots', () => {

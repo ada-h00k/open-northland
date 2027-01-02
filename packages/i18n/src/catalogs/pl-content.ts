@@ -168,7 +168,7 @@ export const plContent = {
     potion_berserker:
       'Wywar berserkera warzy tylko druid wikingów, w dużej chatce alchemika. Żołnierz walczący wręcz sam wypija łyk, gdy w walce padnie cios. Wpada wtedy w szał: bije i chodzi szybciej, a ciosy ranią go słabiej. Gdy szał minie, przez pewien czas jest wolniejszy niż zwykle.',
     potion_agility:
-      'Miksturę Rozmycia warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk w chwili, gdy zrani go strzała. Przez pewien czas jego postać się wtedy rozmywa i większość strzał wbija się w ziemię u jego stóp, zamiast go ranić, a przez krótką chwilę szybciej chodzi. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle. Łucznicy i kusznicy jej nie piją.',
+      'Miksturę Rozmycia warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk, gdy strzała ma go zranić. Przez pewien czas jego postać się wtedy rozmywa i większość strzał, już od tej pierwszej, wbija się w ziemię u jego stóp, zamiast go ranić, a przez krótką chwilę szybciej chodzi. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle. Łucznicy i kusznicy jej nie piją.',
     spice:
       'Przyprawy robi z miodu i ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
     wrath_of_set:
@@ -336,7 +336,7 @@ export const plContent = {
     agility: {
       title: 'Mikstura Rozmycia',
       summary:
-        'Dwóch mieczników stoi pod ostrzałem łuczników, a niżej dwóch kolejnych idzie obok siebie na wschód. Noszących miksturę po pierwszej ranie większość strzał nie trafia i wbija się w ziemię u ich stóp, a idący na chwilę wyprzedza towarzysza. Zwykli przyjmują każdą strzałę.',
+        'Dwóch mieczników stoi pod ostrzałem łuczników, a niżej dwóch kolejnych idzie obok siebie na wschód. Noszących miksturę większość strzał nie trafia i wbija się w ziemię u ich stóp, a idący na chwilę wyprzedza towarzysza. Zwykli przyjmują każdą strzałę.',
       stages: {
         volley: 'Pod ostrzałem',
       },

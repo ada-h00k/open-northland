@@ -1307,7 +1307,7 @@ export const enGame = {
       rage: 'Rage {seconds} s: attack speed +{attack}%, walk +{walk}%, damage taken -{taken}%',
       rageSpent: 'then weakened for {seconds} s',
       rageMelee: 'hand-to-hand fighters only',
-      agility: 'After an arrow wound: {seconds} s with a {chance}% chance to dodge each arrow',
+      agility: 'From the first arrow on: {seconds} s with a {chance}% chance to dodge each arrow',
       agilityHaste: 'Walks {walk}% faster for the first {seconds} s',
       agilityRanged: 'not for archers and crossbowmen',
       thrown: 'Thrown at an enemy closing in',

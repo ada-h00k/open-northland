@@ -1240,7 +1240,7 @@ export const chsGame = {
       rage: '狂暴 {seconds} 秒：攻速 +{attack}%，行军 +{walk}%，所受伤害 -{taken}%',
       rageSpent: '之后虚弱 {seconds} 秒',
       rageMelee: '仅限近战者',
-      agility: '被箭射伤后：{seconds} 秒内有 {chance}% 几率躲开每支箭',
+      agility: '从第一支箭起：{seconds} 秒内有 {chance}% 几率躲开每支箭',
       agilityHaste: '最初 {seconds} 秒行走快 {walk}%',
       agilityRanged: '不适用于弓箭手和弩手',
       thrown: '近战前投向逼近的敌人',

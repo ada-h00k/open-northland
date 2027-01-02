@@ -1374,7 +1374,7 @@ export const ruGame = {
       rage: 'Ярость {seconds} с: скорость атаки +{attack}%, скорость ходьбы +{walk}%, получаемый урон -{taken}%',
       rageSpent: 'затем ослаблен на {seconds} с',
       rageMelee: 'только для бойцов ближнего боя',
-      agility: 'После раны от стрелы: {seconds} с, шанс {chance}% уклониться от каждой стрелы',
+      agility: 'С первой стрелы: {seconds} с, шанс {chance}% уклониться от каждой стрелы',
       agilityHaste: 'Ходьба на {walk}% быстрее первые {seconds} с',
       agilityRanged: 'не для лучников и арбалетчиков',
       thrown: 'Метается во врага перед схваткой',

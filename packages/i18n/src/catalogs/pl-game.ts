@@ -1287,7 +1287,7 @@ export const plGame = {
       rage: 'Szał {seconds} s: prędkość ataku +{attack}%, marsz +{walk}%, otrzymywane obrażenia -{taken}%',
       rageSpent: 'potem {seconds} s osłabienia',
       rageMelee: 'tylko walczący wręcz',
-      agility: 'Po ranie od strzały: {seconds} s z {chance}% szansy na uniknięcie każdej strzały',
+      agility: 'Od pierwszej strzały: {seconds} s z {chance}% szansy na uniknięcie każdej strzały',
       agilityHaste: 'Chód szybszy o {walk}% przez pierwsze {seconds} s',
       agilityRanged: 'nie dla łuczników i kuszników',
       thrown: 'Rzucany we wroga przed starciem',

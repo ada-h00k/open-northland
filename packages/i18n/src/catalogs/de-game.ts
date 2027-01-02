@@ -1391,7 +1391,7 @@ export const deGame = {
       rage: 'Raserei {seconds} s: Angriffstempo +{attack}%, Marsch +{walk}%, erlittener Schaden -{taken}%',
       rageSpent: 'danach {seconds} s geschwächt',
       rageMelee: 'nur für Nahkämpfer',
-      agility: 'Nach einer Pfeilwunde: {seconds} s lang {chance}% Chance, jedem Pfeil auszuweichen',
+      agility: 'Ab dem ersten Pfeil: {seconds} s lang {chance}% Chance, jedem Pfeil auszuweichen',
       agilityHaste: 'Geht in den ersten {seconds} s {walk}% schneller',
       agilityRanged: 'nicht für Bogen- und Armbrustschützen',
       thrown: 'Wird auf nahende Feinde geworfen',

@@ -213,8 +213,8 @@ const NO_DAMAGE: DealtBlow = { damage: 0, critical: false };
  * computed damage is non-positive. An arrow, every shot but a vehicle's stone and a thrown good, may be
  * blocked by the victim's shield or his nation's soldier trait ({@link rolledArrowBlock}), landing as a blow
  * that does no damage, or else dodged by an agile one ({@link rolledDodge}), who takes no more notice of it
- * than of a stray. An arrow that wounds a living victim has him drink the agility draught he carries
- * ({@link quickenByArrow}).
+ * than of a stray. An arrow about to wound him has him drink the agility draught he carries
+ * ({@link quickenByArrow}) and may already be dodged by it.
  * Original behavior: only a living human striker's amulets count, so a defence-mode building's shot
  * carries none. Reaching 0 hitpoints is dead; `cleanupSystem` reaps the corpse at the end of the tick. A dead
  * attacker is tolerated, since a dead archer's arrow still lands. A `collateral` blow, a siege burst on a side
@@ -246,7 +246,6 @@ export function resolveCombatHit(
   const fightUnits = experience === undefined ? 0 : fightUnitsWith(experience, weaponMainType);
   const arrow = source !== 'melee' && blow.vehicleShot !== true && blow.thrownShot !== true;
   const blocked = arrow ? rolledArrowBlock(world, ctx, target, from) : undefined;
-  if (arrow && blocked === undefined && rolledDodge(world, ctx, target)) return { dodged: true };
   const landed =
     blocked !== undefined
       ? NO_DAMAGE
@@ -277,6 +276,11 @@ export function resolveCombatHit(
   // does no damage is silent, earns nothing and is no attack on the victim's side.
   const dealtDamage = damage > 0;
   const dealt = isUnharmable(world, ctx.content, target) ? 0 : Math.max(0, damage);
+  // Ahead of all the arrow does to him, so the one that starts a draught may be the first it keeps off.
+  if (arrow && blocked === undefined) {
+    if (dealt > 0) quickenByArrow(world, ctx, target);
+    if (rolledDodge(world, ctx, target)) return { dodged: true };
+  }
   const identity = trySettlerIdentity(world, ctx.content, target);
   const wound: HitDamage = {
     damage: Math.min(pool.hitpoints, dealt),
@@ -316,7 +320,6 @@ export function resolveCombatHit(
   if (dealt > 0) {
     if (source === 'melee') stirRage(world, ctx, attacker);
     if (survives) stirRage(world, ctx, target);
-    if (survives && arrow) quickenByArrow(world, ctx, target);
     teachByBlow(world, ctx, attacker, target, blow, source, survives);
   }
   if (survives) {

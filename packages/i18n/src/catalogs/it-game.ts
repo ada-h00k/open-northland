@@ -1321,8 +1321,7 @@ export const itGame = {
       rage: 'Furia {seconds} s: velocità di attacco +{attack}%, marcia +{walk}%, danno subito -{taken}%',
       rageSpent: 'poi indebolito per {seconds} s',
       rageMelee: 'solo per chi combatte corpo a corpo',
-      agility:
-        'Dopo una ferita da freccia: {seconds} s con il {chance}% di probabilità di schivare ogni freccia',
+      agility: 'Dalla prima freccia: {seconds} s con il {chance}% di probabilità di schivare ogni freccia',
       agilityHaste: 'Cammina il {walk}% più velocemente per i primi {seconds} s',
       agilityRanged: 'non per arcieri e balestrieri',
       thrown: 'Lanciato sul nemico che si avvicina',

@@ -171,7 +171,7 @@ export const deContent = {
     potion_berserker:
       'Den Berserkertrank braut nur der Druide der Wikinger, in der großen Alchemistenhütte. Ein Nahkämpfer trinkt von selbst einen Schluck, sobald im Kampf ein Hieb trifft. Dann gerät er in Raserei: Er schlägt und läuft schneller, und Hiebe verletzen ihn weniger. Ist die Raserei vorbei, ist er eine Zeit lang langsamer als sonst.',
     potion_agility:
-      'Den Trank des Verschwimmens braut der Druide in der großen Alchemistenhütte. Wer ihn trägt, trinkt von selbst einen Schluck, sobald ihn ein Pfeil verwundet. Eine Zeit lang verschwimmt dann seine Gestalt, und die meisten Pfeile bleiben zu seinen Füßen im Boden stecken, statt ihn zu verwunden, und für einen kurzen Moment geht er schneller. Hiebe im Nahkampf und Katapultsteine treffen wie gewohnt. Bogen- und Armbrustschützen trinken ihn nie.',
+      'Den Trank des Verschwimmens braut der Druide in der großen Alchemistenhütte. Wer ihn trägt, trinkt von selbst einen Schluck, wenn ein Pfeil ihn verwunden würde. Eine Zeit lang verschwimmt dann seine Gestalt, und die meisten Pfeile, schon von diesem an, bleiben zu seinen Füßen im Boden stecken, statt ihn zu verwunden, und für einen kurzen Moment geht er schneller. Hiebe im Nahkampf und Katapultsteine treffen wie gewohnt. Bogen- und Armbrustschützen trinken ihn nie.',
     spice:
       'Nur der sarazenische und der ägyptische Dörrer stellt Gewürze her, aus Honig und Kräutern im Dörrhaus. Wer sie bei sich trägt, verbraucht bei jeder Mahlzeit eine Prise, auch bei Beeren vom Strauch, und die Mahlzeit gibt ihm mehr Energie und Kondition, daheim wie unterwegs. Eine Prise wartet, solange seine Energie zu voll ist, um sie aufzunehmen. Ein Soldat packt Gewürze mit Nahrung zu Proviant, wie Met.',
     wrath_of_set:
@@ -341,7 +341,7 @@ export const deContent = {
     agility: {
       title: 'Trank des Verschwimmens',
       summary:
-        'Zwei Schwertkämpfer stehen im Pfeilhagel der Bogenschützen, und unter ihnen gehen zwei weitere nebeneinander nach Osten. Wer den Trank trägt, den verfehlen nach der ersten Wunde die meisten Pfeile und bleiben zu seinen Füßen im Boden stecken, und der Gehende gewinnt kurz Vorsprung. Die gewöhnlichen bekommen jeden Pfeil ab.',
+        'Zwei Schwertkämpfer stehen im Pfeilhagel der Bogenschützen, und unter ihnen gehen zwei weitere nebeneinander nach Osten. Wer den Trank trägt, den verfehlen die meisten Pfeile und bleiben zu seinen Füßen im Boden stecken, und der Gehende gewinnt kurz Vorsprung. Die gewöhnlichen bekommen jeden Pfeil ab.',
       stages: {
         volley: 'Unter Beschuss',
       },
