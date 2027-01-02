@@ -10,6 +10,35 @@ import { isCarrierJobId } from './jobs.js';
 
 const asAuthored = (recipe: Recipe): Recipe => recipe;
 
+/** The `product → recipe` table of one house type's recipes, the first recipe per product. */
+function productTable(
+  recipes: readonly Recipe[],
+  cost: (recipe: Recipe) => Recipe,
+): ReadonlyMap<number, Recipe> {
+  const byProduct = new Map<number, Recipe>();
+  for (const recipe of recipes) {
+    const product = recipe.outputs[0]?.goodType;
+    if (product !== undefined && !byProduct.has(product)) byProduct.set(product, cost(recipe));
+  }
+  return byProduct;
+}
+
+/** `tableOf` the recipes each nation with recipes of its own runs, per building type with such a nation;
+ *  first-wins per typeId. */
+function nationTables<T>(
+  content: ContentSet,
+  tableOf: (recipes: readonly Recipe[]) => T,
+): ReadonlyMap<number, ReadonlyMap<number, T>> {
+  const map = new Map<number, ReadonlyMap<number, T>>();
+  for (const b of content.buildings) {
+    if (map.has(b.typeId) || b.recipes.length === 0 || b.nationRecipes === undefined) continue;
+    const byNation = new Map<number, T>();
+    for (const nation of recipeNationsOf(b)) byNation.set(nation, tableOf(recipesForNation(b, nation)));
+    map.set(b.typeId, byNation);
+  }
+  return map;
+}
+
 /** The per-building-type `product → recipe` tables, first-wins per typeId and per product; a recipe's
  *  product key is its first output's goodType. Types without recipes are absent. `cost` gives the recipe
  *  a world runs in place of the authored one. */
@@ -20,11 +49,7 @@ export function recipeProductTables(
   const map = new Map<number, ReadonlyMap<number, Recipe>>();
   for (const b of content.buildings) {
     if (map.has(b.typeId) || b.recipes.length === 0) continue;
-    const byProduct = new Map<number, Recipe>();
-    for (const recipe of b.recipes) {
-      const product = recipe.outputs[0]?.goodType;
-      if (product !== undefined && !byProduct.has(product)) byProduct.set(product, cost(recipe));
-    }
+    const byProduct = productTable(b.recipes, cost);
     if (byProduct.size > 0) map.set(b.typeId, byProduct);
   }
   return map;
@@ -37,21 +62,7 @@ export function nationRecipeProductTables(
   content: ContentSet,
   cost: (recipe: Recipe) => Recipe = asAuthored,
 ): ReadonlyMap<number, ReadonlyMap<number, ReadonlyMap<number, Recipe>>> {
-  const map = new Map<number, ReadonlyMap<number, ReadonlyMap<number, Recipe>>>();
-  for (const b of content.buildings) {
-    if (map.has(b.typeId) || b.recipes.length === 0 || b.nationRecipes === undefined) continue;
-    const byNation = new Map<number, ReadonlyMap<number, Recipe>>();
-    for (const nation of recipeNationsOf(b)) {
-      const byProduct = new Map<number, Recipe>();
-      for (const recipe of recipesForNation(b, nation)) {
-        const product = recipe.outputs[0]?.goodType;
-        if (product !== undefined && !byProduct.has(product)) byProduct.set(product, cost(recipe));
-      }
-      byNation.set(nation, byProduct);
-    }
-    map.set(b.typeId, byNation);
-  }
-  return map;
+  return nationTables(content, (recipes) => productTable(recipes, cost));
 }
 
 /** The union view over `recipes`: inputs summed per goodType and outputs merged per goodType, both
@@ -89,15 +100,7 @@ export function nationMergedRecipes(
   content: ContentSet,
   cost: (recipe: Recipe) => Recipe = asAuthored,
 ): ReadonlyMap<number, ReadonlyMap<number, Recipe>> {
-  const map = new Map<number, ReadonlyMap<number, Recipe>>();
-  for (const b of content.buildings) {
-    if (map.has(b.typeId) || b.recipes.length === 0 || b.nationRecipes === undefined) continue;
-    const byNation = new Map<number, Recipe>();
-    for (const nation of recipeNationsOf(b))
-      byNation.set(nation, mergeRecipes(recipesForNation(b, nation).map(cost)));
-    map.set(b.typeId, byNation);
-  }
-  return map;
+  return nationTables(content, (recipes) => mergeRecipes(recipes.map(cost)));
 }
 
 /** Whether a worker slot's trade operates the craft: any trade but a carrier or a gatherer. Approximation:
