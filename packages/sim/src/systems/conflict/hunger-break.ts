@@ -17,14 +17,12 @@ import { breaksForMeal, startMealBreak, suspendWalkForMeal } from '../orders/mea
 import type { BattleFront } from './battle-alert.js';
 
 /**
- * Whether hunger keeps `e` out of the fight this tick, asked between blows, where the planner never sees a
- * unit that trades them back to back. An engaged unit first drinks what it carries, stopping where it
- * stands for mead. Then critical hunger on a unit allowed to regenerate ({@link breaksForMeal}) starts a
- * meal break, an attack-move it was on waiting at the head of its queue; and a meal break or a meal the
- * player ordered hands the unit to the planner, which walks it to food. Where nothing in reach feeds it the
- * planner leaves a {@link MealBreakRetry}, and it fights on until that runs out. An engaged unit is asked on
- * a node, so the break leaves it on the lattice; one the planner already stood idle or laid down is the
- * fight's, since nothing is feeding it. Named addition, not taken from the original.
+ * Whether hunger keeps `e` out of the fight this tick, by a drink, a meal break or a meal the player ordered.
+ * Asked between blows, where the planner never sees a unit that trades them back to back. An engaged unit
+ * breaks off only on a node, which leaves it on the lattice. One the planner already stood idle or laid down
+ * is the fight's, since nothing is feeding it. Where the planner finds no food in reach it leaves a
+ * {@link MealBreakRetry}, and the unit fights on until that runs out. Named addition, not taken from the
+ * original.
  */
 export function hungerKeepsFromFight(
   world: World,

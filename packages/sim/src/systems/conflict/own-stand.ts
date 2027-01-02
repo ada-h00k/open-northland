@@ -9,11 +9,9 @@ import type { MeleeSlots } from './melee-slots.js';
 const OWN_STAND_RADIUS = 2;
 
 /**
- * Where a fighter at rest on `here` steps before he strikes, or null when he may strike from where he stands.
- * Two bodies never rest on one node and nobody strikes from between two: one stopped halfway takes `here`,
- * and one on the node of a body with the better claim ({@link MeleeSlots.yieldsNode}) the nearest free node
- * from which `strikes` holds, else the nearest free one. Null too when nothing near is free or a wall
- * stands on `here`, so a man hemmed in fights on.
+ * Where a fighter at rest on `here` steps before he strikes, or null when he strikes from where he stands,
+ * as a man hemmed in does. Two bodies never rest on one node: the better claim
+ * ({@link MeleeSlots.yieldsNode}) keeps it. Nobody strikes from between two nodes either.
  */
 export function ownStand(
   world: World,

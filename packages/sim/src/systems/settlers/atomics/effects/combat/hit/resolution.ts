@@ -207,18 +207,12 @@ type BlowSource = 'melee' | 'projectile' | 'collateral';
 const NO_DAMAGE: DealtBlow = { damage: 0, critical: false };
 
 /**
- * Land one combat blow, shared by a melee swing at its ATTACK frame and a ranged projectile on contact so
- * the two cannot drift. {@link landedDamage} turns `blow.damage` into the hitpoints taken, on contact;
- * returns its wound, the {@link BlockedArrow} or {@link DodgedArrow} of an arrow that did not wound, or null when
- * computed damage is non-positive. An arrow, every shot but a vehicle's stone and a thrown good, may be
- * blocked by the victim's shield or his nation's soldier trait ({@link rolledArrowBlock}), landing as a blow
- * that does no damage, or else dodged by an agile one ({@link rolledDodge}), who takes no more notice of it
- * than of a stray. An arrow about to wound him has him drink the agility draught he carries
- * ({@link quickenByArrow}) and may already be dodged by it.
- * Original behavior: only a living human striker's amulets count, so a defence-mode building's shot
- * carries none. Reaching 0 hitpoints is dead; `cleanupSystem` reaps the corpse at the end of the tick. A dead
- * attacker is tolerated, since a dead archer's arrow still lands. A `collateral` blow, a siege burst on a side
- * not at war with the shooter, wounds as any other but provokes no stance change and records no attack.
+ * Land one combat blow. Melee swings, shots and fires on the ground share this path so they cannot drift.
+ * Returns the wound, the {@link BlockedArrow} or {@link DodgedArrow} of an arrow that gave none, or null for
+ * a blow that does no damage. The attacker may be dead already, since a dead archer's arrow still lands. A
+ * `collateral` blow wounds as any other but provokes no stance change and records no attack.
+ * Original behavior: only a living human striker's amulets count, so a defence-mode building's shot carries
+ * none.
  */
 export function resolveCombatHit(
   world: World,

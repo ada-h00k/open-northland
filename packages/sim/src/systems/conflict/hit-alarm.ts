@@ -100,20 +100,16 @@ export function answerQueuedAlarms(
 
 /**
  * The side's answer to one alarm. Original behavior: a soldier or hero under ATTACK or DEFEND turns on the
- * attacker the way a struck one does, and under any other stance does nothing; everyone else near enough,
- * the struck person first of all, runs from the attacker whatever its stance ({@link runsFromBlows}). A
- * struck person with {@link MISSION_BEHAVIOUR.BLOW_RAISES_NO_ALARM} answers alone.
+ * attacker and under any other stance does nothing; everyone else near enough runs from it whatever its
+ * stance. A struck person with {@link MISSION_BEHAVIOUR.BLOW_RAISES_NO_ALARM} answers alone.
  *
- * Intentional deviations: a civilian the player set to ATTACK or DEFEND stays, as that setting says. A
- * computer seat answers an unarmed attacker by striking back ({@link strikeBack}), its other people keeping
- * to their work and the struck one running only when it cannot strike. A tick
- * answers each (player, attacker) pair once, around its first victim, so a second victim of the same area
- * shot does not widen the circle. No one inside a house but a man on his tower answers: a soldier asleep
- * at home would otherwise wake holding a raider long gone and chase it (whether the original's alarm
- * reaches indoors is unconfirmed). A person asleep in the open sleeps through it too, for the same reason;
- * the struck one is woken by the blow itself and runs. A melee fighter who can still step up to the enemy he
- * holds and not to the attacker keeps his own ({@link onlyHeldHasRoom}), except at a shot: that lands once
- * the pass is over, and `pass` is null.
+ * Intentional deviations: a civilian set to ATTACK or DEFEND stays ({@link runsFromBlows}), and a computer
+ * seat's people strike back at an unarmed attacker ({@link strikeBack}). Each (player, attacker) pair is
+ * answered once a tick, so a second victim of one area shot does not widen the circle. Nobody asleep answers
+ * but the struck person, whom the blow wakes, and nobody indoors but a man on his tower: a soldier asleep at
+ * home would wake to chase a raider long gone (whether the original's alarm reaches indoors is unconfirmed).
+ * A melee fighter with room only at the enemy he holds keeps it ({@link onlyHeldHasRoom}), except at a shot,
+ * which lands once the pass is over: `pass` is null then.
  */
 function answerAlarm(
   world: World,
