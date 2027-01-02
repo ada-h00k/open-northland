@@ -135,7 +135,9 @@ The pack's goods differ from the original's too:
 - Every druid hut makes holy oil, the big healing potion and the agility potion. The rest has rows in
   one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
   mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine
-  one Greek fire (one mushroom, one crockery and one wood, which every druid hut stores). The Frank
+  one Greek fire (one mushroom, one crockery and one wood, which every druid hut stores). The balm is made
+  with the holy oil's action 71 (100 ticks) and the poison with action 101 (`egypt_druid_produce_poison`,
+  200 ticks), the other brews with the big healing potion's 77 (400 ticks). The Frank
   brewer brews beer from one water and one wheat, and every brewery stores wheat. Both smithies make the
   javelin from one wood and one iron, and only the Saracen smith has the rows to forge it; the throwing
   axe is made the same way, and only the Viking smith forges it. Both tailor's workshops (house types 18
