@@ -229,6 +229,13 @@ describe('extractBuildings', () => {
     });
   });
 
+  it.each(['logicrecipeinput 84', 'logicrecipeoutput 21 3 1'])('refuses the recipe line `%s`', (line) => {
+    const ini = `[logichousetype]\nlogictype 61\nlogicrecipeoutput 9 2\n${line}\n`;
+    expect(() => extractBuildings(parseIniSections(ini), { file: 'f.ini' })).toThrow(
+      `\`${line}\` should read`,
+    );
+  });
+
   it('refuses a hunters` house whose game lines are short or name no known ground', () => {
     const house = (lines: string) => () =>
       extractBuildings(

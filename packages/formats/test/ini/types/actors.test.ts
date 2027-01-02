@@ -253,6 +253,16 @@ describe('extractVehicles', () => {
       '4': { deckArchers: 12 },
     });
   });
+
+  it.each(['tribespeedpct 120', 'tribehitpointspct 1 x', 'tribepassengerslots 1 29 3', 'tribedeckarchers 4'])(
+    'refuses the line `%s`',
+    (line) => {
+      const ini = `[vehicletype]\ntype 3\nname "ship small"\n${line}\n`;
+      expect(() => extractVehicles(parseIniSections(ini), { file: 'vehicletypes.ini' })).toThrow(
+        `\`${line}\` should read`,
+      );
+    },
+  );
 });
 
 describe('extractArmor', () => {

@@ -150,6 +150,13 @@ describe('extractBuildingFronts', () => {
       [2, 'house02', 61, 150],
     ]);
   });
+
+  it('refuses a line without its foot', () => {
+    const ini = `${GFXHOUSE_LAYERS_INI}GfxFrontBob 0 60\n`;
+    expect(() => extractBuildingFronts(parseIniSections(ini), { file: 'houses.ini' })).toThrow(
+      /`GfxFrontBob 0 60` should read .* in houses\.ini/,
+    );
+  });
 });
 
 describe('extractBuildingFlagPoints', () => {
@@ -266,7 +273,6 @@ LogicTribeType 5
 LogicType 0 69
 GfxEternalFirePoint 0 -72 1 0
 GfxEternalFirePoint 0 46 -149 1
-GfxEternalFirePoint 0 64 30 9
 GfxHolyFirePoint 0 46 -149
 `),
       src,
@@ -277,6 +283,14 @@ GfxHolyFirePoint 0 46 -149
       { x: -72, y: 1, eternal: 'incense' },
       { x: 46, y: -149, eternal: 'plain' },
     ]);
+  });
+
+  it.each([
+    ['0 64 30', /`GfxEternalFirePoint 0 64 30` should read/],
+    ['0 64 30 9', /`GfxEternalFirePoint 0 64 30 9` names no flame/],
+  ])('refuses the always burning fire `%s`', (line, problem) => {
+    const ini = `[GfxHouse]\nEditName "egypt pyramid"\nLogicTribeType 5\nLogicType 0 69\nGfxEternalFirePoint ${line}\n`;
+    expect(() => extractBuildingHolyFirePoints(parseIniSections(ini), src)).toThrow(problem);
   });
 });
 

@@ -1,5 +1,5 @@
 import type { RuleSection } from './grammar.js';
-import { getInt, getStr } from './props.js';
+import { findProps, getInt, getStr } from './props.js';
 
 /** Where a batch of sections came from, stamped onto every IR record's `source` for auditability. */
 export interface SourceRef {
@@ -26,6 +26,23 @@ export function requireTypeId(sec: RuleSection, block: string, src: SourceRef): 
     throw new Error(`ini: [${block}] without a numeric \`type\` in ${src.file}`);
   }
   return typeId;
+}
+
+/** Every `<key> <field> ...` line of a key of the pack's own, one whole number a field. A line of any other
+ *  shape throws: read past, it would change a rule without a word. */
+export function requireIntLines<Field extends string>(
+  sec: RuleSection,
+  key: string,
+  src: SourceRef,
+  fields: readonly Field[],
+): Record<Field, number>[] {
+  return findProps(sec, key).map(({ values }) => {
+    if (values.length !== fields.length || !values.every((v) => /^-?\d+$/.test(v))) {
+      const shape = fields.map((field) => `<${field}>`).join(' ');
+      throw new Error(`ini: \`${key} ${values.join(' ')}\` should read \`${key} ${shape}\` in ${src.file}`);
+    }
+    return Object.fromEntries(fields.map((field, i) => [field, Number(values[i])])) as Record<Field, number>;
+  });
 }
 
 /**

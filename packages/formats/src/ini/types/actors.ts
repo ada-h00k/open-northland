@@ -7,7 +7,7 @@ import {
   WeaponType,
 } from '@open-northland/data';
 import type { RuleSection } from '../grammar.js';
-import { makeSource, requireTypeId, type SourceRef, slug } from '../ir-fields.js';
+import { makeSource, requireIntLines, requireTypeId, type SourceRef, slug } from '../ir-fields.js';
 import { findProps, getInt, getIntList, getIntTuple, getStr } from '../props.js';
 import {
   VEHICLE_FULL_CREW_SPEED_PCT_BY_TYPE,
@@ -151,10 +151,10 @@ const VEHICLE_TRIBE_KEYS: readonly (readonly [keyof VehicleTribeTraits, string])
   ['deckArchers', 'tribedeckarchers'],
 ];
 
-function vehicleTribeTraits(sec: RuleSection): Record<string, VehicleTribeTraits> {
+function vehicleTribeTraits(sec: RuleSection, src: SourceRef): Record<string, VehicleTribeTraits> {
   const tribes: Record<string, VehicleTribeTraits> = {};
   for (const [trait, key] of VEHICLE_TRIBE_KEYS) {
-    for (const [tribe, value] of Object.entries(indexedInts(sec, key))) {
+    for (const { tribe, value } of requireIntLines(sec, key, src, ['tribe', 'value'])) {
       tribes[tribe] = { ...tribes[tribe], [trait]: value };
     }
   }
@@ -202,7 +202,7 @@ export function extractVehicles(sections: readonly RuleSection[], src: SourceRef
         ...(fullSpeedLossPct !== undefined ? { fullSpeedLossPct } : {}),
         ...(fullCrewSpeedPct !== undefined ? { fullCrewSpeedPct } : {}),
         hitpoints: VEHICLE_HITPOINTS_BY_TYPE.get(typeId) ?? VEHICLE_HITPOINTS_DEFAULT,
-        tribes: vehicleTribeTraits(sec),
+        tribes: vehicleTribeTraits(sec, src),
         source: makeSource(src, 'vehicletype'),
       }),
     );

@@ -2,7 +2,6 @@ import {
   BUILDING_KIND,
   type BuildingKind,
   BuildingType,
-  type GoodQuantity,
   HouseGame,
   type Market,
   type MarketSpoils,
@@ -11,7 +10,7 @@ import {
   SandstormPower,
 } from '@open-northland/data';
 import type { RuleSection } from '../grammar.js';
-import { makeSource, type SourceRef, slug } from '../ir-fields.js';
+import { makeSource, requireIntLines, type SourceRef, slug } from '../ir-fields.js';
 import { findProps, getInt, getIntList, getIntValues, getStr } from '../props.js';
 
 /** The source names no kind: these `logicmaintype` ids are observed from the `houses.ini` records. */
@@ -156,17 +155,8 @@ function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
   };
 }
 
-/** The goods the `key` lines of a house list with their amounts (`<key> <good> <amount>`). */
-function goodQuantities(sec: RuleSection, key: string): GoodQuantity[] {
-  const quantities: GoodQuantity[] = [];
-  for (const p of findProps(sec, key)) {
-    const goodType = Number.parseInt(p.values[0] ?? '', 10);
-    const amount = Number.parseInt(p.values[1] ?? '', 10);
-    if (Number.isNaN(goodType) || Number.isNaN(amount)) continue;
-    quantities.push({ goodType, amount });
-  }
-  return quantities;
-}
+/** Fields of a `logicrecipeinput` and a `logicrecipeoutput` line. */
+const RECIPE_LINE = ['goodType', 'amount'] as const;
 
 /** The game a house's hunters bring down (`logicgame <good> <signs per animal> <skill percent>`,
  *  `logicgamesign`, `logicgametribe`, `logicgameground`, `logicgamesharepct`), or undefined without the
@@ -229,7 +219,8 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
     const id = name ? slug(name) : `house_${typeId}`;
     const sandstorm = sandstormOf(sec, src);
     const market = marketOf(sec, src);
-    const made = goodQuantities(sec, 'logicrecipeoutput');
+    const inputs = requireIntLines(sec, 'logicrecipeinput', src, RECIPE_LINE);
+    const outputs = requireIntLines(sec, 'logicrecipeoutput', src, RECIPE_LINE);
     const game = houseGame(sec, src);
     buildings.push(
       BuildingType.parse({
@@ -252,9 +243,7 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
         workers,
         stock,
         produces: getIntList(sec, 'logicproduction'),
-        ...(made.length > 0
-          ? { recipes: [{ inputs: goodQuantities(sec, 'logicrecipeinput'), outputs: made }] }
-          : {}),
+        ...(outputs.length > 0 ? { recipes: [{ inputs, outputs }] } : {}),
         ...(game !== undefined ? { game } : {}),
         source: makeSource(src, 'logichousetype'),
       }),

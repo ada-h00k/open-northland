@@ -1,6 +1,7 @@
 /**
  * `[GfxHouse]` visual bindings from the mod's readable `DataCnmd/budynki12/houses/houses.ini`, the
- * graphics twin of the logic house table. A malformed record or line is skipped, never thrown.
+ * graphics twin of the logic house table. A malformed record or line is skipped, but a bad line of a key of
+ * the pack's own throws.
  */
 import {
   BuildingBob,
@@ -14,8 +15,14 @@ import {
 } from '@open-northland/data';
 import { type DrawnBobs, type NamedBmdPaletteBinding, readBmdPaletteBindings } from '../bindings/index.js';
 import type { RuleSection } from '../grammar.js';
-import { makeSource, normalizeAssetPath, normalizePaletteName, type SourceRef } from '../ir-fields.js';
-import { findProp, findProps, getStr } from '../props.js';
+import {
+  makeSource,
+  normalizeAssetPath,
+  normalizePaletteName,
+  requireIntLines,
+  type SourceRef,
+} from '../ir-fields.js';
+import { findProp, findProps, getIntRows, getStr } from '../props.js';
 import { gfxHouseGraphicsRecords, gfxHouseLogicRecords, gfxHouseRecords } from './shared.js';
 
 /**
@@ -113,10 +120,7 @@ export function extractBuildingFronts(sections: readonly RuleSection[], src: Sou
   const fronts: BuildingFront[] = [];
   for (const record of gfxHouseGraphicsRecords(sections)) {
     const { rec, tribeId, normalizedBmd, palettes, editName, typeByLevel } = record;
-    for (const p of findProps(rec, 'GfxFrontBob')) {
-      const [level, bobId, y] = p.values.map((v) => Number.parseInt(v, 10));
-      if (level === undefined || bobId === undefined || y === undefined) continue;
-      if (Number.isNaN(bobId) || bobId < 0 || Number.isNaN(y)) continue;
+    for (const { level, bobId, y } of requireIntLines(rec, 'GfxFrontBob', src, ['level', 'bobId', 'y'])) {
       const typeId = typeByLevel.get(level);
       if (typeId === undefined) continue;
       for (const paletteName of palettes) {
@@ -220,9 +224,30 @@ export function extractBuildingSoldierFlagPoints(
 /** The flame a `GfxEternalFirePoint` line's fourth value names. */
 const ETERNAL_FIRES = ['incense', 'plain'] as const;
 
-/** Extracts every `GfxHolyFirePoint <level> <x> <y>` and, after a record's own, every
- * `GfxEternalFirePoint <level> <x> <y> <flame>`, in file order. Repeated points at one level are distinct flame anchors and must
- * not use the singular flag-point extractor's last-wins policy. */
+/** The record's `GfxEternalFirePoint <level> <x> <y> <flame>` lines, a key of the pack's own. */
+function eternalFirePoints(rec: RuleSection, src: SourceRef) {
+  const lines = requireIntLines(rec, 'GfxEternalFirePoint', src, ['level', 'x', 'y', 'flame']);
+  return lines.map(({ level, x, y, flame }) => {
+    const eternal = ETERNAL_FIRES[flame];
+    if (eternal === undefined)
+      throw new Error(
+        `ini: \`GfxEternalFirePoint ${level} ${x} ${y} ${flame}\` names no flame in ${src.file}`,
+      );
+    return { level, x, y, eternal };
+  });
+}
+
+const HOLY_FIRE_FIELDS = 3;
+
+/** The record's `GfxHolyFirePoint <level> <x> <y>` lines. */
+function holyFirePoints(rec: RuleSection) {
+  const rows = getIntRows(rec, 'GfxHolyFirePoint', (length) => length >= HOLY_FIRE_FIELDS);
+  return rows.map(([level = 0, x = 0, y = 0]) => ({ level, x, y }));
+}
+
+/** Extracts every holy fire point and, after them, every eternal one of a record, in file order. Repeated
+ *  points at one level are distinct flame anchors and must not use the singular flag-point extractor's
+ *  last-wins policy. */
 export function extractBuildingHolyFirePoints(
   sections: readonly RuleSection[],
   src: SourceRef,
@@ -232,13 +257,7 @@ export function extractBuildingHolyFirePoints(
     if (!Number.isFinite(tribeType)) continue;
     const editName = getStr(rec, 'EditName');
     if (editName === undefined) continue;
-    const own = findProps(rec, 'GfxEternalFirePoint');
-    for (const p of [...findProps(rec, 'GfxHolyFirePoint'), ...own]) {
-      const [level, x, y, flame] = p.values.map((v) => Number.parseInt(v, 10));
-      const eternal = own.includes(p) ? ETERNAL_FIRES[flame ?? Number.NaN] : undefined;
-      if (own.includes(p) && eternal === undefined) continue;
-      if (level === undefined || x === undefined || y === undefined) continue;
-      if ([level, x, y].some((n) => Number.isNaN(n))) continue;
+    for (const { level, ...fire } of [...holyFirePoints(rec), ...eternalFirePoints(rec, src)]) {
       const typeId = typeByLevel.get(level);
       if (typeId === undefined) continue;
       points.push(
@@ -247,9 +266,7 @@ export function extractBuildingHolyFirePoints(
           typeId,
           level,
           editName,
-          x,
-          y,
-          ...(eternal === undefined ? {} : { eternal }),
+          ...fire,
           source: makeSource(src, 'GfxHouse'),
         }),
       );
