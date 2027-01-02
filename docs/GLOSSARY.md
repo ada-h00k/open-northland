@@ -36,3 +36,23 @@
 - **skin variant**: a separate palette variant baked during content conversion.
 - **independent implementation**: project code written from the permitted evidence in
   [`LEGAL.md`](LEGAL.md#independent-implementation), without copied or translated engine code.
+- **draught**: a carried drink taken in sips (mead, beer, the potions).
+- **battle good**: a carried good used up in a fight: a draught drunk there, poison, Greek fire, a javelin.
+- **amulet**: a carried good that never wears out.
+
+## Code names and names on screen
+
+Ids stay as they are in packs and saves, so some differ from what the player reads:
+
+| In code | On screen |
+| --- | --- |
+| `hunger` | Energy |
+| `fatigue` | Stamina |
+| `piety` | Religion |
+| `enjoyment`, also `company` | Social Motivation |
+| `market` | Bazaar |
+| `rage`, `potion_berserker` | Berserker's Brew |
+| `agility`, `potion_agility` | Blur Potion |
+| `amulet_speed` | Wind Amulet |
+| `amulet_crithit` | Amulet of Precision |
+| `pillar`, `ornament` | Stone, Marble |
