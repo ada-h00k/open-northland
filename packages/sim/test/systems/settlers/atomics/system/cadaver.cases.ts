@@ -13,7 +13,7 @@ import type { Entity } from '../../../../../src/ecs/world.js';
 import { fx, nodeOfPosition, positionOfNode, Simulation } from '../../../../../src/index.js';
 import { nearestLiveResource } from '../../../../../src/systems/computer-player/live-resources.js';
 import { atomicSystem } from '../../../../../src/systems/index.js';
-import { EXPERIENCE_MASTERY_XP } from '../../../../../src/systems/progression/experience.js';
+import { EXPERIENCE_MASTERY_XP } from '../../../../../src/systems/progression/experience-counters.js';
 import {
   harvestFromNode,
   PICKUP_STROKES_PER_UNIT,

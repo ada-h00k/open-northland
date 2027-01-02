@@ -10,7 +10,7 @@ import {
 import { isSoldierJob, soldierDrillLimitOf, weaponClassOf } from '../readviews/index.js';
 import { BARRACKS_TERM_TICKS } from '../settlers/drives/barracks-term.js';
 import { personalFightPoints } from './bonus.js';
-import { FIGHT_EXPERIENCE_TYPE, fightExperienceTypeFor } from './experience.js';
+import { FIGHT_EXPERIENCE_TYPE, fightExperienceTypeFor } from './experience-counters.js';
 
 /**
  * The coin drill's rules, shared by the player order and the HUD. Original behavior,

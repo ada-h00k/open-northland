@@ -9,7 +9,7 @@ import { dealtDamageFactor, fightExperienceTakenFactor } from '../../systems/pro
 import {
   FIGHT_EXPERIENCE_FACTOR_SCALE,
   FIGHT_EXPERIENCE_UNITS_PER_POINT,
-} from '../../systems/progression/experience.js';
+} from '../../systems/progression/experience-counters.js';
 import { resolvedAtomicLength } from '../../systems/readviews/animations.js';
 import {
   ARMOR_MATERIAL,

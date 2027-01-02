@@ -19,7 +19,7 @@ import { HEX_HEADING, hexHeadingBetween } from '../../../src/nav/halfcell.js';
 import { huntingGround } from '../../../src/systems/conflict/hunting/index.js';
 import { mintFlagMarker } from '../../../src/systems/economy/work-flag.js';
 import { stampResourceFootprintData } from '../../../src/systems/index.js';
-import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/experience.js';
+import { EXPERIENCE_MASTERY_XP } from '../../../src/systems/progression/experience-counters.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import {
   gameFoundPct,

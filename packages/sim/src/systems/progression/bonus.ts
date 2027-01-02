@@ -16,7 +16,7 @@ import {
   fightExperienceTypeFor,
   generalTrackFor,
   trackFor,
-} from './experience.js';
+} from './experience-counters.js';
 
 /**
  * The experience curve. A track accrues its `experienceFactor` per completed work and the curve reads that

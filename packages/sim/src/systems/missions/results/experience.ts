@@ -3,7 +3,7 @@ import {
   FIGHT_EXPERIENCE_FULL,
   FIGHT_EXPERIENCE_TYPE,
   fightUnitsOfPoints,
-} from '../../progression/experience.js';
+} from '../../progression/experience-counters.js';
 import { isHeroJob } from '../../readviews/index.js';
 import type { MissionPass } from '../pass.js';
 import { missionHumansInOwnBody } from '../targets.js';

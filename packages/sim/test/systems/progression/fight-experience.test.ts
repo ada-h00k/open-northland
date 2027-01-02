@@ -4,13 +4,15 @@ import { Equipment, SettlerProgress, setMissionBehaviour } from '../../../src/co
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, Simulation } from '../../../src/index.js';
 import {
+  FIGHT_EXPERIENCE_FULL_UNITS,
+  FIGHT_EXPERIENCE_TYPE,
+  FIGHT_EXPERIENCE_UNITS_PER_POINT,
+} from '../../../src/systems/progression/experience-counters.js';
+import {
   ANIMAL_FIGHT_POINTS_LIMIT,
   BLOW_TAKEN_POINTS_RATE,
   DEFENCE_EXPERIENCE_FULL_UNITS,
   DEFENCE_SHOT_POINTS_RATE,
-  FIGHT_EXPERIENCE_FULL_UNITS,
-  FIGHT_EXPERIENCE_TYPE,
-  FIGHT_EXPERIENCE_UNITS_PER_POINT,
   type FightBlowTarget,
   fightBodyOf,
   fightUnitsPerClipTick,
@@ -22,7 +24,7 @@ import {
   RAISE_USES_PER_FIGHT_UNIT,
   slowedFightUnits,
   WHOLE_CLIP,
-} from '../../../src/systems/progression/experience.js';
+} from '../../../src/systems/progression/fight-experience.js';
 import { WEAPON_MAIN_TYPE } from '../../../src/systems/readviews/combat.js';
 import { withNationTraits } from '../../fixtures/content/nation.js';
 import { testContent } from '../../fixtures/content.js';

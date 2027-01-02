@@ -30,7 +30,7 @@ import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { garrisonReach, TOWER_RANGE_BONUS_NODES } from '../../../src/systems/conflict/tower-post.js';
 import { plannerSystem } from '../../../src/systems/index.js';
 import { razeBuilding } from '../../../src/systems/lifecycle/cleanup.js';
-import { FIGHT_EXPERIENCE_TYPE } from '../../../src/systems/progression/experience.js';
+import { FIGHT_EXPERIENCE_TYPE } from '../../../src/systems/progression/experience-counters.js';
 import {
   ATOMIC_EVENT_CHANNEL,
   ATOMIC_EVENT_TYPE_ATTACK,

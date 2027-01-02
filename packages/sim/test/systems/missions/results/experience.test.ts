@@ -2,7 +2,10 @@ import { FIGHT_EXPERIENCE_FULL } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { Settler, SettlerProgress } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import { FIGHT_EXPERIENCE_TYPE, fightUnitsOfPoints } from '../../../../src/systems/progression/experience.js';
+import {
+  FIGHT_EXPERIENCE_TYPE,
+  fightUnitsOfPoints,
+} from '../../../../src/systems/progression/experience-counters.js';
 import { testContent } from '../../../fixtures/content.js';
 import { enableMissions, firingMission, SOLDIER, scriptedSim, spawn } from '../support.js';
 

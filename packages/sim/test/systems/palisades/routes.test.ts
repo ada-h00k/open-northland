@@ -37,7 +37,7 @@ import { attackMoveBlocks } from '../../../src/systems/movement/attack-move-bloc
 import { attackMoveUnit, attackUnit, moveUnit } from '../../../src/systems/orders/index.js';
 import { palisadeBarring, releaseWallBreaches } from '../../../src/systems/palisades/breach.js';
 import { createPalisade } from '../../../src/systems/palisades/index.js';
-import { fightExperienceTypeFor } from '../../../src/systems/progression/experience.js';
+import { fightExperienceTypeFor } from '../../../src/systems/progression/experience-counters.js';
 import { ARMOR_MATERIAL, MILITARY_MODE, WEAPON_MAIN_TYPE } from '../../../src/systems/readviews/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { combatContent } from '../../fixtures/content/combat.js';

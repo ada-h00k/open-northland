@@ -45,7 +45,7 @@ import {
   EXPERIENCE_MASTERY_XP,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
-} from '../../../src/systems/progression/experience.js';
+} from '../../../src/systems/progression/experience-counters.js';
 import { defaultStance } from '../../../src/systems/readviews/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';

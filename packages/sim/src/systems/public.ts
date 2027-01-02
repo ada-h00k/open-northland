@@ -319,11 +319,14 @@ export {
   unitStrokeHundredths,
 } from './progression/efficiency.js';
 export {
-  ANIMAL_FIGHT_POINTS_LIMIT,
-  BLOW_TAKEN_POINTS_RATE,
   CARRIED_UNIT_WORK_TICKS,
+  FURTHER_INPUT_LESSON_TENTHS,
+  PIECE_LESSON_TENTHS,
+  SELF_FILLED_INPUT_LESSON_TENTHS,
+  startingExperience,
+} from './progression/experience.js';
+export {
   DEFENCE_EXPERIENCE_FULL,
-  DEFENCE_SHOT_POINTS_RATE,
   EXPERIENCE_MASTERY_WORKS,
   EXPERIENCE_MASTERY_XP,
   EXPERIENCE_XP_PER_WORK,
@@ -331,20 +334,21 @@ export {
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
   FIGHT_EXPERIENCE_UNITS_PER_POINT,
-  FIGHT_GAIN_PCT_AT_FULL,
-  FURTHER_INPUT_LESSON_TENTHS,
   fightUnitsOfPoints,
   MAX_EXPERIENCE_REPEATS,
+} from './progression/experience-counters.js';
+export { type FightExperienceEffects, fightExperienceEffects } from './progression/fight-effects.js';
+export {
+  ANIMAL_FIGHT_POINTS_LIMIT,
+  BLOW_TAKEN_POINTS_RATE,
+  DEFENCE_SHOT_POINTS_RATE,
+  FIGHT_GAIN_PCT_AT_FULL,
   MELEE_BLOW_POINTS_RATE,
-  PIECE_LESSON_TENTHS,
   RAISE_USES_PER_FIGHT_UNIT,
-  SELF_FILLED_INPUT_LESSON_TENTHS,
   SHOT_POINTS_RATE,
   STRUCTURE_BLOW_SHARE,
   slowedFightUnits,
-  startingExperience,
-} from './progression/experience.js';
-export { type FightExperienceEffects, fightExperienceEffects } from './progression/fight-effects.js';
+} from './progression/fight-experience.js';
 export { PAIR_UNITS } from './progression/pair-lift.js';
 // What the school dialog and the settler panel ask of trade practice.
 export {

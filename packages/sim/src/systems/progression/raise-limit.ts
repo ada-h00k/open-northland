@@ -25,7 +25,7 @@ import {
 import { classIdentity } from '../readviews/people/played-identity.js';
 import { isCarrierJob } from '../stores/index.js';
 import { experiencePercent, personalFightUnits } from './bonus.js';
-import { FIGHT_EXPERIENCE_FULL_UNITS } from './experience.js';
+import { FIGHT_EXPERIENCE_FULL_UNITS } from './experience-counters.js';
 
 const PERCENT = 100;
 

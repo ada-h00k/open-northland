@@ -4,7 +4,7 @@ import { contentIndex } from '../../core/content-index.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { isFighterJob } from '../readviews/jobs.js';
-import { EXPERIENCE_MASTERY_XP } from './experience.js';
+import { EXPERIENCE_MASTERY_XP } from './experience-counters.js';
 
 /**
  * Trade practice: a tribe's `practiceHouse` holds a course in the trade a settler already has. Whoever served it

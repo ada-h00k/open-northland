@@ -3,6 +3,8 @@ export * from './course-reach.js';
 export * from './credit.js';
 export * from './efficiency.js';
 export * from './experience.js';
+export * from './experience-counters.js';
+export * from './fight-experience.js';
 export * from './need-subject.js';
 export * from './pair-lift.js';
 export * from './practice.js';

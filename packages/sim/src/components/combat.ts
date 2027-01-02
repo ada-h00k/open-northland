@@ -2,7 +2,7 @@ import type { EquipFire, EquipPoison } from '@open-northland/data';
 import type { Fixed } from '../core/fixed.js';
 import { defineComponent, type Entity } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
-import type { BlowShare } from '../systems/progression/experience.js';
+import type { BlowShare } from '../systems/progression/fight-experience.js';
 import type { MilitaryMode } from '../systems/readviews/stances.js';
 import type { March } from './settler.js';
 

@@ -1,7 +1,10 @@
 import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { COIN_DRILL_LIMIT, mayCoinDrill } from '../../../src/systems/progression/coin-drill.js';
-import { FIGHT_EXPERIENCE_TYPE, fightUnitsOfPoints } from '../../../src/systems/progression/experience.js';
+import {
+  FIGHT_EXPERIENCE_TYPE,
+  fightUnitsOfPoints,
+} from '../../../src/systems/progression/experience-counters.js';
 import {
   ATOMIC_EVENT_TYPE_CHANGE_GOLD,
   ATOMIC_EVENT_TYPE_GET_TRAINING,

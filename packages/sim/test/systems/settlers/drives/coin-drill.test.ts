@@ -22,7 +22,10 @@ import type { NodeId } from '../../../../src/nav/terrain/index.js';
 import { walkBlockMask } from '../../../../src/systems/footprint/walk-block-mask.js';
 import { personalFightPoints } from '../../../../src/systems/progression/bonus.js';
 import { COIN_DRILL_TERM_TICKS } from '../../../../src/systems/progression/coin-drill.js';
-import { FIGHT_EXPERIENCE_TYPE, fightUnitsOfPoints } from '../../../../src/systems/progression/experience.js';
+import {
+  FIGHT_EXPERIENCE_TYPE,
+  fightUnitsOfPoints,
+} from '../../../../src/systems/progression/experience-counters.js';
 import { isInside } from '../../../../src/systems/settlers/indoors.js';
 import { IDLE_REPLAN_PERIOD_TICKS } from '../../../../src/systems/settlers/planner/idle-replan.js';
 import { interactionCell } from '../../../../src/systems/settlers/targets/index.js';

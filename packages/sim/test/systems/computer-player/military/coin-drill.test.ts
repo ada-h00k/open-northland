@@ -24,7 +24,10 @@ import {
   THIRD_DRILL_PORTER_DRILLERS,
 } from '../../../../src/systems/computer-player/military/coin-drill.js';
 import { COIN_DRILL_LIMIT } from '../../../../src/systems/progression/coin-drill.js';
-import { FIGHT_EXPERIENCE_TYPE, fightUnitsOfPoints } from '../../../../src/systems/progression/experience.js';
+import {
+  FIGHT_EXPERIENCE_TYPE,
+  fightUnitsOfPoints,
+} from '../../../../src/systems/progression/experience-counters.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { withNationTraits } from '../../../fixtures/content/nation.js';

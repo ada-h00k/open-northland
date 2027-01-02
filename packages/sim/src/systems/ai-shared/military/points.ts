@@ -37,7 +37,7 @@ import {
   fightUnitsWith,
   settlerFightUnits,
 } from '../../progression/bonus.js';
-import { FIGHT_EXPERIENCE_FACTOR_SCALE } from '../../progression/experience.js';
+import { FIGHT_EXPERIENCE_FACTOR_SCALE } from '../../progression/experience-counters.js';
 import {
   ARMOR_MATERIAL,
   isRangedWeapon,

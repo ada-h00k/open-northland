@@ -15,7 +15,7 @@ import {
   coinDrillPointsOf,
   drillCoinGood,
 } from '../../progression/coin-drill.js';
-import { grantDrillPoints } from '../../progression/experience.js';
+import { grantDrillPoints } from '../../progression/fight-experience.js';
 import { trySettlerIdentity } from '../../readviews/index.js';
 import { heldIndoors, isInside, stepOut } from '../indoors.js';
 
