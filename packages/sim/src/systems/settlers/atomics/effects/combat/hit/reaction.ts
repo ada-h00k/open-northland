@@ -166,8 +166,8 @@ export const CRITICAL_STUN_BASE_PCT = 30;
 
 /**
  * Whether a critical hit that took `damage` of its victim's `maxHealth` stuns it, whatever it is doing. Our
- * rule, not the original's: the chance in percent is {@link CRITICAL_STUN_BASE_PCT} plus the share of the
- * victim's full hitpoints the blow took, rounded down, so a fast light weapon stuns less often a blow.
+ * rule: the chance in percent is {@link CRITICAL_STUN_BASE_PCT} plus the share of the victim's full hitpoints
+ * the blow took, rounded down, so a fast light weapon stuns less often a blow.
  */
 export function criticalStuns(ctx: SystemContext, damage: number, maxHealth: number): boolean {
   if (damage <= 0 || maxHealth <= 0) return false;

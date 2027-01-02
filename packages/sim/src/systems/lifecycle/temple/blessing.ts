@@ -39,10 +39,10 @@ import { needLevel } from '../needs/levels.js';
 import { finishedTemples } from './finished.js';
 import { doesPriestTask } from './rites.js';
 
-// The priests' blessing. Our rule, not the original's: a priest of a player's or a computer player's temple
-// takes its oil, walks to the soldiers around and heals a group at a time, a little every second he kneels
-// among them. It never heals the starving, whom it would keep alive on oil without food. A map-scripted seat
-// keeps the original's aura instead (`aura.ts`).
+// The priests' blessing. Our rule: a priest of a player's or a computer player's temple takes its oil, walks
+// to the soldiers around and heals a group at a time, a little every second he kneels among them. It never
+// heals the starving, whom it would keep alive on oil without food. A map-scripted seat keeps the original's
+// aura instead (`aura.ts`).
 
 /** Map points (hex distance) from the temple's anchor its priests look for soldiers: the aura's reach. */
 export const BLESSING_SEARCH_RANGE = 50;

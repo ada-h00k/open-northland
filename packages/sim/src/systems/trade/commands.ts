@@ -31,7 +31,7 @@ import { setTradeShip } from './ship.js';
  * agreements trade, so a house offering none is no stop (our rule, so the house pick lights only
  * the houses that trade).
  * Original behavior: a foreign house joins a route only while both players hold `friend` toward each
- * other; the trips after that check only the trader's side (`activeAgreement`).
+ * other; the trips after that check only the trader's side.
  */
 export function canAttachTradeHouse(
   world: World,

@@ -9,7 +9,7 @@ import { speciesTendedBy } from './keepers.js';
 /**
  * The species goods some settler employed at `farm` tends ({@link speciesTendedBy}). A species with a
  * breeding cycle still running counts too, since a finite order spends its last unit when that cycle starts
- * and the calf needs its parents attached to be born. A farm holds animals only of these (named addition).
+ * and the calf needs its parents attached to be born. A farm holds animals only of these (our rule).
  */
 export function tendedSpeciesOf(world: World, ctx: SystemContext, farm: Entity): ReadonlySet<number> {
   const tended = new Set<number>();

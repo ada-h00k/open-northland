@@ -49,8 +49,8 @@ import {
   WILD_GROUND_NODES,
 } from './trail-survey.js';
 
-// The game the hunters of a hunters' house bring down (our rule, not the original's). The numbers a balance
-// pass moves are the house's own (`HouseGame`) and what the town takes off a sign (`trail-survey.ts`).
+// The game the hunters of a hunters' house bring down (our rule). The numbers a balance pass moves are the
+// house's own (`HouseGame`) and what the town takes off a sign (`trail-survey.ts`).
 
 /** How near and how far (map points) from the last sign the animal it led to is found on his ground, and how
  *  far out it is looked for when none of that is wild. */

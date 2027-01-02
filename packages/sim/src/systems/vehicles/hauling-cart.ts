@@ -326,10 +326,10 @@ export function stowCartOnShip(world: World, settler: Entity, ship: Entity): voi
 }
 
 /**
- * Stand the cart beside the carrier for a lift: the carrier at a heap, a shelf or its stand short of a
- * store's door sets the cart down where it is ({@link setDownSpot}), its load stowed in the hold, and works units between the two a
- * handful each (the planner's hauling-cart rung) until the lift is done, then takes the cart up again.
- * Original behavior of the trader loading its cart, borrowed for the carrier (named addition).
+ * Stand the cart beside the carrier for a lift: the carrier sets it down where it is ({@link setDownSpot}),
+ * its load stowed in the hold, and works units between the two a handful each (the planner's hauling-cart
+ * rung) until the lift is done, then takes it up again. Our rule, after the original's trader loading its
+ * cart.
  */
 export function beginCartLift(world: World, ctx: MapContext, settler: Entity, lift: HaulingLift): void {
   const held = world.tryGet(settler, HaulingCart);

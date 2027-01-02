@@ -158,8 +158,10 @@ export const AFTER_FIRST_FOOD_AND_ARMS: StepHold = {
   ],
 };
 
-/** What the druid's hut waits for: his training oil takes no herbs, so the brewery loses nothing to him, and
- *  waiting for it and the smithy too kept the hut up to half an hour behind his trade. Authored. */
+/**
+ * What the druid's hut waits for: his training oil takes no herbs, so the brewery loses nothing to him, and
+ * waiting for it and the smithy too holds the hut far behind his trade. Authored.
+ */
 const AFTER_FIRST_BREAD_AND_TOOLS: StepHold = {
   kind: 'all',
   holds: [
@@ -208,9 +210,10 @@ export const UPPER_MASON_HUT: BuildOrderEntry = {
   holdUntil: MATERIAL_TIERS_DUE,
 };
 
-/** The pottery straight up to its top tier, right behind the bread, waiting on no core building: its crockery
- *  adds one food to each delivery into a home, for more food and births than behind the mason hut's hold
- *  (measured). */
+/**
+ * The pottery straight up to its top tier, right behind the bread, waiting on no core building: its crockery
+ * adds one food to each delivery into a home (measured).
+ */
 const EARLY_CROCKERY: readonly BuildOrderEntry[] = [
   { kind: 'upgrade', building: 'work_pottery_01', count: 1, firstRank: true },
   { kind: 'upgrade', building: 'work_pottery_02', count: 1, lockPasses: true, firstRank: true },

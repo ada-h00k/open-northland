@@ -2,8 +2,8 @@ import { clamp01 } from '../math.js';
 import { frac } from './random.js';
 
 /**
- * A body the thunder amulet's lightning holds: it flashes, trembles and has sparks run over it, an Open
- * Northland addition. Times in sim ticks, tuned by eye.
+ * A body the thunder amulet's lightning holds: it flashes, trembles and has sparks run over it, our own
+ * effect. Times in sim ticks, tuned by eye.
  */
 
 /** A drawn body as the shock reads it (`DrawItem.shocked`). */

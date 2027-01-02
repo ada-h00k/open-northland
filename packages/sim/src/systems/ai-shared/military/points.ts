@@ -62,9 +62,11 @@ const REFERENCE_ARMOUR_MATERIALS: readonly number[] = [
   ARMOR_MATERIAL.PLATE,
 ];
 
-/** Chain and plate are a counter pair in the content (spears hit plate as hard as swords hit chain), and
- *  the owner ranks them equal: a man in either is weighed against both columns averaged, as if the
- *  reference mix held every weapon and its mirror with the two columns swapped. */
+/**
+ * Chain and plate are a counter pair in the content (spears hit plate as hard as swords hit chain) and rank
+ * equal (authored): a man in either is weighed against both columns averaged, as if the reference mix held
+ * every weapon and its mirror with the two columns swapped.
+ */
 const HEAVY_ARMOUR_PAIR: ReadonlySet<number> = METAL_ARMOR_MATERIALS;
 
 /** Weapon classes left out of the reference mix a man's survival is weighed against: fists and siege. */

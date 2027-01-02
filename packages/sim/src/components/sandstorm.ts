@@ -5,10 +5,12 @@ import { defineComponent } from '../ecs/world.js';
  *  (`BuildingType.sandstorm`). Absent for a house that holds none. */
 export const StormCharge = defineComponent<{ amount: number }>('StormCharge', 'economy');
 
-/** A sandstorm over the map, an entity of its own: it slows every fighter within `radius` map points of
- *  its centre until `until`, in full within `coreRadius` and ever less past it. From `startedAt` to
- *  `fullAt` it only gathers strength where it was called, then its centre wanders in straight legs
- *  (`stormCentreAt`). Our rule, not the original's. */
+/**
+ * A sandstorm over the map, an entity of its own: it slows every fighter within `radius` map points of its
+ * centre until `until`, in full within `coreRadius` and ever less past it. From `startedAt` to `fullAt` it
+ * only gathers strength where it was called, then its centre wanders in straight legs (`stormCentreAt`). Our
+ * rule.
+ */
 export const Sandstorm = defineComponent<{
   /** The seat that called it. */
   player: number;

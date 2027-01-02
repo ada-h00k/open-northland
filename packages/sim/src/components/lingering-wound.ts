@@ -3,8 +3,8 @@ import { Health } from './combat.js';
 import { Settler } from './settler.js';
 
 /**
- * A wound a body takes over time, a poison in it or a fire on it. Our rule, not the original's: `pending`
- * hitpoints are still to be taken, `perSecond` of them each second.
+ * A wound a body takes over time, a poison in it or a fire on it. Our rule: `pending` hitpoints are still to
+ * be taken, `perSecond` of them each second.
  */
 export interface LingeringWound {
   pending: number;

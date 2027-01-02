@@ -181,9 +181,9 @@ export function runOffensive(
   const strikers = (men: readonly Entity[]): readonly Entity[] =>
     strikeForce(world, ctx, men, ownMen, marchOn.active ? marchers.length : 0, strikeShare);
   const waveMen = shareOf(orders.waveMen, strikeShare);
-  // A level that leaves part of `men` at home still weighs the town by all of them (authored), so it comes as early
-  // as another with that army and pays more: weighed by those who go, it waited half an hour longer. Those who go
-  // pay at most what an army at its cap does, well short of the price they would turn round at.
+  // A level that leaves part of `men` at home still weighs the town by all of them (authored), so it comes as
+  // early as another with that army and pays more. Those who go pay at most what an army at its cap does,
+  // well short of the price they would turn round at.
   const newWave = (men: readonly Entity[], only?: Entity): CampaignObjective | null => {
     const going = strikers(men);
     if (going.length < WAVE_MIN_SOLDIERS) return null;

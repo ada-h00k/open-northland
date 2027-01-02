@@ -485,18 +485,13 @@ export function wantedCollectorGoods(
 }
 
 /**
- * The extra gatherers a good calls for while it runs short for the seat's sites (authored): one per unit
- * its surplus lies under the line the lack is measured to, rounded up, at most `mostExtra`: one per
- * {@link OPERATORS_PER_EXTRA_GATHERER} planned operators of the built workshops consuming it, the same
- * rate the target grows at, or the {@link siteShortagePosts} of a good the sites themselves drain, plus
- * the {@link ROAD_SITE_SHORTAGE_POSTS} of the paving good while road sites are pending. The
- * workshop eats the good faster than its gatherers bring it, and what lies on its shelf is not the
- * builders'. The posts are hired under one line and, while any is held, kept up to the next, so the stock
- * crossing one line does not hire and release a man every few decisions: short and comfort in the
- * opening, then comfort and glut from the mid game, when the seat hoards its building goods. From the
- * growth clock a building good's posts are filled ahead of the builder reserve, since a settlement with
- * no stone to build with has no use for builders; before it they wait behind the reserve like any extra.
- * The surplus leaves out the `shelved` units ({@link shelvesTaking}).
+ * The extra gatherers a good calls for while it runs short for the seat's sites (authored): one per unit its
+ * surplus lies under the line, at most `mostExtra`: one per {@link OPERATORS_PER_EXTRA_GATHERER} operators
+ * consuming it, or the {@link siteShortagePosts} of a good the sites drain, plus the
+ * {@link ROAD_SITE_SHORTAGE_POSTS} of the paving good. The posts are hired under one line and kept up to the
+ * next, so the stock crossing one does not hire and release a man every few decisions. From the growth clock
+ * a building good's posts are filled ahead of the builder reserve, since a settlement with no stone has no
+ * use for builders. The surplus leaves out the `shelved` units ({@link shelvesTaking}).
  */
 function shortageGatherers(
   supply: SeatSupply,

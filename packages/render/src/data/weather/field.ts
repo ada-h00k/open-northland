@@ -65,8 +65,8 @@ const SOFTEN_PASSES_Y = 4;
 
 /**
  * `field` with every border between its sectors spread over the sectors around, so weather thins out over
- * most of a screen instead of ending within one sector. An Open Northland enhancement: the original blends
- * neighbouring sectors alone. The middle of a border stays where the map wrote it.
+ * most of a screen instead of ending within one sector. Our own effect: the original blends neighbouring
+ * sectors alone. The middle of a border stays where the map wrote it.
  */
 export function softenedField(field: WeatherField): WeatherField {
   if (!field.any) return field;

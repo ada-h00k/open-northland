@@ -11,7 +11,7 @@ import { ctxOf } from '../../fixtures/context.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
 /**
- * A laden cart drags (owner's feature, a named addition): a vehicle's leg and a carrier's step with the
+ * A laden cart drags (our rule): a vehicle's leg and a carrier's step with the
  * cart in hand cost extra ticks in proportion to how full the hold is, a handcart more than a cart an
  * animal draws, and an empty cart, a ship or the catapult nothing. A handcart lifts a unit faster than
  * an ox cart.

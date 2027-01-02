@@ -39,12 +39,15 @@ const BOOST_LATE_BAND_MEN = 6;
  *  the door and the tower crews. The chest lies a scout's trip of a minute or two from most of his errands,
  *  about as long as the band's own walk, so he waits beside it from then on. */
 const BOOST_READY_FIGHTERS = 20;
-/** How long after a hold is sent into its area its band is still going in (measured on piramida_skarbow: a band
- *  too weak for the first guards turns back within that minute). */
+/**
+ * How long after a hold is sent into its area its band is still going in (measured: a band too weak for the
+ * first guards turns back within it).
+ */
 const GOING_IN_TICKS = 60 * TICKS_PER_SECOND;
-/** A needs boost is worth it while one man in {@link FIGHTING_ONE_IN} of a band fights and one in
- *  {@link PRESSED_ONE_IN} is due a meal or a rest (measured on piramida_skarbow: a band of 37 that kept the
- *  middle for half an hour had 6 such men in its hardest fight, and seldom more). */
+/**
+ * A needs boost is worth it while one man in {@link FIGHTING_ONE_IN} of a band fights and one in
+ * {@link PRESSED_ONE_IN} is due a meal or a rest (measured: more is rare even in a long fight for the area).
+ */
 const FIGHTING_ONE_IN = 4;
 const PRESSED_ONE_IN = 8;
 

@@ -513,11 +513,11 @@ function resumeInputFetch(
 }
 
 /**
- * Send the worker to lift one carry-load of a missing input out of `source`'s store. A trip carries a
- * single unit whoever makes it, craftsman or bound carrier: the original reserves exactly one against both
- * ends of the walk before it sets off (+1 at the work house, -1 at the source), so a recipe wanting two of
- * a good is two walks. A bound carrier who has earned a pair brings that many, and one pulling its hauling
- * cart brings the input's whole shortfall up to the cart's room in one (named additions).
+ * Send the worker to lift one carry-load of a missing input out of `source`'s store. A trip carries a single
+ * unit: the original reserves exactly one against both ends of the walk before it sets off (+1 at the work
+ * house, -1 at the source), so a recipe wanting two of a good is two walks. Our rule: a bound carrier who has
+ * earned a pair brings that many, and one pulling its hauling cart the input's whole shortfall up to the
+ * cart's room.
  */
 export function routeToInputSource(
   plan: PlannerContext,

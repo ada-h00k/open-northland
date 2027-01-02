@@ -294,10 +294,11 @@ export const EquipClass = z
     restorePct: EquipRestorePct.optional(),
     /** What one use starts: a spell of slower hunger and fatigue (mead). */
     needDrainRelief: EquipNeedDrainRelief.optional(),
-    /** The bearer stops and plays the eat clip for each use, where every other draught acts on the spot;
-     *  whatever the good restores lands as the clip ends. One with a drain relief is taken for it (mead),
-     *  one that restores hunger when that bar is at the drive level (carried food). Our rule, departing from
-     *  the original's clipless sip. */
+    /**
+     * The bearer stops and plays the eat clip for each use, where every other draught acts on the spot;
+     * whatever the good restores lands as the clip ends. One with a drain relief is taken for it (mead), one
+     * that restores hunger when that bar is at the drive level (carried food). Our rule.
+     */
     stopsToDrink: z.boolean().optional(),
     /** Only a soldier carries and uses it, and a man leaving the soldier's trade sets it down (carried food,
      *  provisions). Our rule. */

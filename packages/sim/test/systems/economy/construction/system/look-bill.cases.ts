@@ -24,8 +24,8 @@ import {
 
 /**
  * A look may cost its own goods: here the chain (L0 = 1 stone, L1 = 2 stone, L2 = 1 wood) with a `dear`
- * variant of its two lower tiers at 4 stone and 5 wood, which the top tier lacks. Our own rule: the
- * original prices a house by its record, and each of its records draws one look.
+ * variant of its two lower tiers at 4 stone and 5 wood, which the top tier lacks. Our rule: the original
+ * prices a house by its record, and each of its records draws one look.
  */
 const DEAR = 'dear';
 const DEAR_L0 = [{ goodType: STONE, amount: 4 }];

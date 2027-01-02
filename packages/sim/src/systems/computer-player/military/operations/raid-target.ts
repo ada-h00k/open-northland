@@ -74,9 +74,10 @@ const RAID_PLACE_VALUE = 5;
 /** What a spot on the side of the town the raid was drawn is worth more to show itself at (authored): the
  *  next raid comes from elsewhere. */
 const RAID_SHOW_SIDE_BONUS = 40;
-/** How near a house that shoots a target lies at the heart of a base, in map points, and what that costs
- *  (measured: raids that near killed a third as often): its people are indoors and its army out before the
- *  band strikes. */
+/**
+ * How near a house that shoots a target lies at the heart of a base, in map points, and what that costs
+ * (measured): its people are indoors and its army out before the band strikes.
+ */
 const RAID_HEART_REACH_HEX = 48;
 const RAID_HEART_COST = 50;
 /** The share of the band's points the fighters about a victim may come to (authored): a band strikes only

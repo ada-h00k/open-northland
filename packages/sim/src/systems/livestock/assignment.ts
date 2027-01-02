@@ -83,25 +83,17 @@ export function territoryRangeIn(world: World, content: ContentSet, e: Entity): 
 
 /**
  * Claimed animals herd themselves home: each period every owned {@link Livestock} creature re-anchors its
- * {@link StayPoint} onto its farm's door - the original's birth point for a house-attached animal - or,
- * held by no farm, onto a spot ringing its player's base door. An idle animal beyond its leash walks back
- * to a spot beside that door; inside the leash the grazing drive takes over.
+ * {@link StayPoint} onto its farm's door (the original's birth point for a house-attached animal) or, held by
+ * no farm, onto a spot ringing its player's base door, and an idle one beyond its leash walks back.
  *
- * A farm lets go of every animal whose species no breeder employed there tends, all of them when it
- * employs none; the animal keeps grazing beside that farm's door, free for a farm whose breeder takes the
- * species, until it is adopted or the farm falls (named addition: a farm holding a species it does not
- * breed would keep a second farm of that species from ever starting).
+ * Our rules: a farm lets go of every animal whose species no breeder employed there tends, or a second farm
+ * of that species could never start. One standing across water from its door leaves the herd too, since the
+ * breeder could never reach it. A stray answers only to a yard on its own land, and one of a species its
+ * owner's nations do not keep stays where it is.
  *
- * A farm's animal standing across water from its door leaves the herd for the same yard, so the farm's
- * breeder neither chases nor counts a beast it can never reach, and a stray answers only to a yard on its
- * own land, so an island settlement keeps its strays and one with no building there leaves them be (named
- * additions). A stray of a species its owner's nations do not keep, as camels a map stands in an Egyptian
- * camp, stays where it is (our rule).
- *
- * Source basis: a house-attached animal keeps to its work house's door in the original; the
- * headquarters fallback and the ring of home spots are observed original behaviour. Without headquarters,
- * choosing the nearest owned storage, then any finished owned building, is an authored fallback. Determinism:
- * canonical member order, with disjoint per-door groups. No-ops in a mapless sim.
+ * Source basis: the headquarters fallback and the ring of home spots are observed original behaviour; without
+ * headquarters, the nearest owned storage, then any finished owned building, is authored. Determinism:
+ * canonical member order, with disjoint per-door groups.
  */
 export const livestockAssignmentSystem: System = (world, ctx) => {
   if (ctx.terrain === undefined) return;

@@ -3,8 +3,8 @@ import { WATER_PLANE_SQUASH } from '../../effects/wake.js';
 import { tileToScreen } from '../../projection/index.js';
 
 /**
- * An arrow an agile body dodged: from the height it would have struck him at it drops into the ground at
- * his feet and stands there. Open Northland's presentation, tuned by eye.
+ * An arrow an agile body dodged: from the height it would have struck him at it drops into the ground at his
+ * feet and stands there. Our own effect, tuned by eye.
  */
 
 /** How steeply it flies as it reaches him and as it stands in the ground, from level. */

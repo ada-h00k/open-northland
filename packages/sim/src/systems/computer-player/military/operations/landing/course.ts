@@ -86,15 +86,12 @@ function fireKeyOf(sources: readonly FireSource[]): string {
 const SHORES_PER_SHIP = 2;
 
 /**
- * Each crew's shore of `shores`, nearest first, among those its fleet reaches through water outside the
- * reach of every tower and shelter the seat believes stands on any land ({@link fireMaskOf}), judged by one
- * flood from the first ship ({@link docksReachedThrough}), one its own course reaches clear
- * ({@link clearCourses}). Null when the fleet reaches none that way or no course checked is clear, and
- * null for every land after the first `judge` saw this decision: the landing tries another land on a
- * later decision. Approximation: the fleet's ships moor side by side at home, so the first ship's water
- * stands for theirs. Authored: observed on arabskie_wyspy_wolna_gra_mieszana, fleets sailing past coastal
- * towers lost most hulls before they reached the shore, and ships sank on their way home past a tower
- * their seat knew, their shore far from it.
+ * Each crew's shore of `shores`, nearest first, among those its fleet reaches through water outside the reach
+ * of every tower and shelter the seat believes stands ({@link fireMaskOf}), judged by one flood from the
+ * first ship ({@link docksReachedThrough}), one its own course reaches clear ({@link clearCourses}). Null
+ * when there is none, and for every land after the first `judge` saw this decision. Approximation: the ships
+ * moor side by side at home, so the first one's water stands for theirs. Authored: a fleet sailing past
+ * coastal towers loses most of its hulls.
  */
 function shoresOf(
   env: OperationEnv,

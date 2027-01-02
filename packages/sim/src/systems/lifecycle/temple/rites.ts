@@ -35,9 +35,9 @@ import { assignedWorkers } from '../../stores/assigned-workers.js';
 import type { SupplyTally } from '../../stores/index.js';
 import { finishedTemples } from './finished.js';
 
-// The rites of a nation's temples (our rule, not the original's). The priests burn a good inside for their
-// owner's grace, one pool for all his temples, and he calls the rites down on his people all over the map for
-// what each costs out of it.
+// The rites of a nation's temples (our rule). The priests burn a good inside for their owner's grace, one
+// pool for all his temples, and he calls the rites down on his people all over the map for what each costs
+// out of it.
 
 /** People by whose number a rite's cost steps up (our rule). */
 export const RITE_PEOPLE_STEP = 10;

@@ -197,10 +197,10 @@ function blockerAt(
 
 /**
  * What keeps a spouse ashore from walking to `home`'s door: it stands on other land, or on the same land the
- * way is provably closed or its own walk there just failed. Our own rule, so a household split by water or
- * by a wall or its player's forbidden zone is never called home across it; a failed walk is tried again once
- * the settler forgets it (`UNREACHABLE_GOAL_MEMO_TICKS`). A rider aboard a vehicle is waited for instead,
- * until it steps off.
+ * way is provably closed or its own walk there just failed. Our rule, so a household split by water or by a
+ * wall or its player's forbidden zone is never called home across it; a failed walk is tried again once the
+ * settler forgets it (`UNREACHABLE_GOAL_MEMO_TICKS`). A rider aboard a vehicle is waited for instead, until
+ * it steps off.
  */
 function homeOutOfReach(
   world: World,

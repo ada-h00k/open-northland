@@ -16,9 +16,8 @@ import { isSoldier } from '../readviews/people/roles.js';
 import { liveUnitAt, outlastsBearer } from './wear.js';
 
 // Bundles (`EquipClass.bundle`): a soldier's food, spices and mead packed as provisions into one place of his
-// bag. Our rule, the owner's: the first of them he carries is already provisions, a bag holds one bundle at
-// most, and what it has no room for lies loose in the other places until room comes up, as a unit in the
-// bundle is used up.
+// bag. Our rule: the first of them he carries is already provisions, a bag holds one bundle at most, and what
+// it has no room for lies loose in the other places until room comes up, as a unit in the bundle is used up.
 
 /** A content bundle, its goods as good types. */
 interface Bundle {
@@ -191,8 +190,8 @@ export function unitCarriedOff(content: ContentSet, held: EquipmentSlot): Carrie
 
 /**
  * Pour the opened `unit` into the opened one of its good `e` wears in `group`, or carries in any place of his
- * bag, as two opened ones join in a store ({@link joinUnits}): our rule, the owner's. Returns what is left of
- * `unit` once the other is whole, null when nothing is, and `unit` itself when he has none to fill up.
+ * bag, as two opened ones join in a store ({@link joinUnits}), our rule. Returns what is left of `unit` once
+ * the other is whole, null when nothing is, and `unit` itself when he has none to fill up.
  */
 export function topUpWorn(
   world: World,

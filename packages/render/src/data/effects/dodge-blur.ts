@@ -2,8 +2,8 @@ import { clamp01, easeOutCubic, smoothstep } from '../math.js';
 
 /**
  * The blur of a body an arrow just missed by its blur potion: faint copies of it slide out to both sides,
- * shimmer there a moment and gather back in. Open Northland's presentation, timed in sim ticks so it holds
- * still in a pause; extents in world px at zoom 1, tuned by eye.
+ * shimmer there a moment and gather back in. Our own effect, timed in sim ticks so it holds still in a pause;
+ * extents in world px at zoom 1, tuned by eye.
  */
 
 /** The copies' way out (about 0.15 s), their stay (about 0.3 s) and their way back in (about 0.5 s). */

@@ -116,18 +116,15 @@ interface LoadScope {
 }
 
 /**
- * TRADER - a trader with a valid route works it on foot, a unit or a pair in its hands a trip, or with the
- * hauling cart it pulls as its tool: at each stop it stands the cart within {@link TRADE_CART_HOUSE_DISTANCE} of
- * the door, unloads what the stop takes and loads what the other stop wants, then takes the cart up and
- * walks it over. Between the player's own houses the import marks decide what moves; at a foreign house
- * the chosen agreement does, give first, then take. A trader with fewer than two standing houses, a
- * foreign stop with no valid agreement, or a seat on a vehicle is left to the rungs below; so is a unit in
- * its hands that neither own stop takes, or a load with a part-used one, which the delivery rung banks. Original
- * behavior of the trader's job, except that the original's trader commands its cart and idles without
- * one (our rule). The trader carries every unit between the house and the cart, lifting
- * it at the cart and handing it over inside the house (original behavior; the lift at the cart lasts
- * what the cart's kind sets, a named addition). A route across the sea with a pinned ship goes by that ship (`ferry.ts`), and a
- * pinned ship holding the player's order takes its trader off everything else.
+ * A trader with a valid route works it on foot, a unit or a pair in its hands a trip, or with the hauling
+ * cart it pulls: at each stop it stands the cart within {@link TRADE_CART_HOUSE_DISTANCE} of the door,
+ * unloads what the stop takes and loads what the other wants. Between the player's own houses the import
+ * marks decide what moves; at a foreign house the chosen agreement does, give first, then take. Whatever it
+ * cannot do is left to the rungs below.
+ *
+ * Original behavior, the carrying between house and cart included, except that the original's trader commands
+ * its cart and idles without one. Our rules: the time of the lift at the cart, and a route across the sea by
+ * a pinned ship (`ferry.ts`), which takes its trader off everything else while it holds the player's order.
  */
 export function planTrader(plan: PlannerContext): boolean {
   const { world, ctx, entity: e } = plan;

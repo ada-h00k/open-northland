@@ -17,16 +17,12 @@ import type { NodeId } from '../../nav/terrain/index.js';
 export const WorkFlag = defineComponent<{ flag: Entity; radius: number }>('WorkFlag', 'economy');
 
 /**
- * Binds an employed carrier to a {@link DeliveryFlag} marker the player planted: it lifts loose ground
- * goods only within `radius` nodes of `flag` and waits beside it when none lie there, still delivering to
- * its workplace. A workshop carrier looks there for its missing inputs before the stores. Without it a
- * carrier collects wherever its signposts reach. A posted gatherer harvests only within `radius` nodes of
- * the flag, a posted hunter hunts inside its `radius` (map points) instead of around its workplace, and a
- * posted fisher looks for a shore from it; all still bank at the workplace and wait at the flag when idle.
- * A farmer sows and tends his plot around it instead of around the farm, and waits inside the farm.
- * The flag belongs to the worker, not to the building.
- * Source basis: our rule, after a description of the CulturesNation mod's porter flag; the radius and the
- * wait at the flag are authored, not measured.
+ * Binds an employed carrier to a {@link DeliveryFlag} marker the player planted: it lifts loose ground goods
+ * only within `radius` nodes of `flag`, a workshop carrier its missing inputs before the stores, and waits
+ * there when idle, still delivering to its workplace. A posted gatherer harvests, a hunter hunts, a fisher
+ * looks for a shore and a farmer sows within its area too. The flag belongs to the worker, not to the
+ * building. Our rule, after a description of the CulturesNation mod's porter flag; the radius and the wait at
+ * the flag are authored.
  */
 export const HaulFlag = defineComponent<{ flag: Entity; radius: number }>('HaulFlag', 'economy');
 

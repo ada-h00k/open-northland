@@ -7,8 +7,8 @@ import { isFighterJob } from '../readviews/jobs.js';
 import { EXPERIENCE_MASTERY_XP } from './experience-counters.js';
 
 /**
- * Trade practice: a tribe's `practiceHouse` holds a course in the trade a settler already has. Whoever served it
- * learns that trade faster for good, by work alone as before. Our rule; both constants are the owner's.
+ * Trade practice: a tribe's `practiceHouse` holds a course in the trade a settler already has. Whoever served
+ * it learns that trade faster for good, by work alone as before. Our rule; both constants are authored.
  */
 
 /** What the course adds to every work's lesson in the trade, in percent of what the work teaches; a carried

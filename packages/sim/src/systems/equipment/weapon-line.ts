@@ -47,8 +47,9 @@ export interface DefaultWeaponLine {
 
 /** The weapon classes in the order a default line lists them. Authored. */
 const LINE_CLASSES = [WEAPON_MAIN_TYPE.SWORD, WEAPON_MAIN_TYPE.SPEAR, WEAPON_MAIN_TYPE.BOW] as const;
-/** The same for a good that hides who keeps still: those who shoot from where they stand come first. Owner's
- *  ruling. */
+/**
+ * The same for a good that hides who keeps still: those who shoot from where they stand come first. Our rule.
+ */
 const HIDING_LINE_CLASSES = [WEAPON_MAIN_TYPE.BOW, WEAPON_MAIN_TYPE.SWORD, WEAPON_MAIN_TYPE.SPEAR] as const;
 
 const lines = new WeakMap<ContentSet, Map<number, DefaultWeaponLine>>();

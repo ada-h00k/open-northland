@@ -34,9 +34,11 @@ export function rawXpForRepeats(track: HumanJobExperienceType | undefined, repea
   return repeats * (track?.experienceFactor ?? 1);
 }
 
-/** The repeats a threshold asks for under the match's learning slowdown: its amount times the slowdown. Every
- *  reader of one, the sim's gates, the computer player and the HUD, goes through here. The slowdown is a
- *  project rule a host picks, not the original's. */
+/**
+ * The repeats a threshold asks for under the match's learning slowdown: its amount times the slowdown. Every
+ * reader of one, the sim's gates, the computer player and the HUD, goes through here. The slowdown is our
+ * rule, which a host picks.
+ */
 export function neededRepeats(requirement: { readonly amount: number }, slowdown: number): number {
   return requirement.amount * slowdown;
 }

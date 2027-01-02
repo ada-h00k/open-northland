@@ -4,10 +4,9 @@ import { CIVILIST_JOB } from '../../core/content-index/jobs.js';
 import { isFighterJob, isPriestJob, isScoutJob } from '../readviews/index.js';
 
 /**
- * Whether the assistant hands `jobType` a tool. Authored: a working trade takes one, a fighter sheds it
- * on enlisting, and the scout, the priest and the civilian are passed over so scarce tools go to the trades
- * that work with them, a civilian never operating a workplace. It binds only the assistant; the player may
- * still equip a scout by hand.
+ * Whether the assistant hands `jobType` a tool (authored). A fighter sheds it on enlisting, and the scout,
+ * the priest and the civilian are passed over so scarce tools go to the trades that work with them. Binds
+ * only the assistant.
  */
 export function toolHelpsJob(content: ContentSet, jobType: number): boolean {
   return (
@@ -19,10 +18,8 @@ export function toolHelpsJob(content: ContentSet, jobType: number): boolean {
 }
 
 /**
- * Whether the assistant hands `jobType` a good that raises experience (the parchment). Authored: a fighter,
- * who learns in fights, a man without a trade, who takes it into his first one, and a worker who
- * {@link learnsAtWork}. One past the player's experience limit stops taking it
- * (`settlerUnderExperienceLimit`). The player may still hand one to anyone.
+ * Whether the assistant hands `jobType` a good that raises experience (authored): a fighter, a man without a
+ * trade, who takes it into his first one, and a worker who {@link learnsAtWork}. Binds only the assistant.
  */
 export function experienceRaiseHelpsJob(content: ContentSet, jobType: number): boolean {
   return isFighterJob(content, jobType) || jobType === CIVILIST_JOB || learnsAtWork(content, jobType);

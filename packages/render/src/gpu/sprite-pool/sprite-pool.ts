@@ -1292,8 +1292,8 @@ export class SpritePool {
     );
   }
 
-  /** This frame's drawn ships, at sea or moored, valid until the next {@link reconcile}; off the culled
-   *  draw list like {@link damagedBuildings}. */
+  /** This frame's drawn ships, at sea or moored, off the culled draw list; valid until the next
+   *  {@link reconcile}. */
   shipsAfloat(): readonly ShipAfloat[] {
     return this.ships;
   }

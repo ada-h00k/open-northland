@@ -15,7 +15,7 @@ import { purseRoom, tradeValueOf } from './purse.js';
 
 /**
  * Pay `player`'s market for a `fallen` enemy his side brought down, whatever brought it down and wherever.
- * Our own rule: it pays at the rate his spoils of the last minutes leave, and what the house has no room for is
+ * Our rule: it pays at the rate his spoils of the last minutes leave, and what the house has no room for is
  * lost. A player with no finished market that takes spoils earns none, and his rate does not fall.
  */
 export function takeSpoils(world: World, ctx: SystemContext, player: number, fallen: Fallen): void {

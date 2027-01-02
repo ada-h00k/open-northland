@@ -107,12 +107,12 @@ export function giveSwitchMadeBy(
   return (id) => made(goodsOf.get(id) ?? []);
 }
 
-/** Live assistant switch seam for the seat `player` names, read on every call so a spectator's
- *  window follows its watched seat; no seat (null, the whole map) reads every switch OFF. The practice
- *  switch is offered only while that seat's nation (`tribeOf`) has a practice house. A read-only
- *  spectator session (`writable: false`) rejects every write, so the window never echoes a command
- *  the sim would drop. A give switch reads ON while every good it grants is granted, and a group as
- *  receiving it while none of those goods is withheld from that group. */
+/**
+ * Live assistant switch seam for the seat `player` names, read on every call so a spectator's window follows
+ * its watched seat; no seat (null) reads every switch OFF. A read-only session (`writable: false`) rejects
+ * every write, so the window never echoes a command the sim would drop. A give switch reads ON while every
+ * good it grants is granted, and a group as receiving it while none of those goods is withheld from it.
+ */
 export function assistantGrantsSeam(
   host: Pick<
     SessionHost,

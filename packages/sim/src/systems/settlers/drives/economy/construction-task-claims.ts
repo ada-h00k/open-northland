@@ -29,7 +29,7 @@ import { atomicHoldsSettler } from '../../atomics/busy.js';
  * work spreads over the sites by distance.
  *
  * A site its owner prioritized ranks above every unmarked one, in the same tiers among the marked: the
- * ranking holds the tiers twice, the marked sites in the upper half. Our rule, not the original's.
+ * ranking holds the tiers twice, the marked sites in the upper half. Our rule.
  */
 const SITE_TIER = {
   /** Material still to fetch, or nothing to do at all. */

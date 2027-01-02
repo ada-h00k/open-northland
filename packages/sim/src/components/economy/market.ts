@@ -11,9 +11,9 @@ export interface MarketDealEntry {
 }
 
 /**
- * The orders and the trade value of one market house. Our own mechanic, not the original's. Added with the
- * first good the player sets, the first talk that earns or the first spoils; the trade value stays with the
- * house when every good is taken off.
+ * The orders and the trade value of one market house. Our rule. Added with the first good the player sets,
+ * the first talk that earns or the first spoils; the trade value stays with the house when every good is
+ * taken off.
  */
 export const MarketTrade = defineComponent<{
   /** The goods set to sell or buy, ascending by good; replaced as a whole, never edited in place. */

@@ -3,7 +3,7 @@ import { TICKS_PER_SECOND } from '../core/loop.js';
 import { defineComponent, type Entity, type World } from '../ecs/world.js';
 import type { LingeringWound } from './lingering-wound.js';
 
-// Fire in a fight, a named addition with no counterpart in the original.
+// Fire in a fight, our rule.
 
 /** Fire on a living body, which a fiery blow (`EquipClass.fireOnHit`) set alight, small or big. */
 export const Ablaze = defineComponent<LingeringWound & { size: BlazeSize }>('Ablaze', 'combat', {

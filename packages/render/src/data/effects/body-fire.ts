@@ -3,9 +3,9 @@ import { HeatSolver } from './heat-solver.js';
 import { frac } from './random.js';
 
 /**
- * The flames of a burning body (`Ablaze`), an Open Northland addition. Hot gas is fed along a man's
- * outline and left to rise (`heat-solver.ts`), and its heat is painted as a looping run of frames that every
- * burning body shares. Extents in world px at zoom 1, one solver cell each; every number is tuned by eye.
+ * The flames of a burning body (`Ablaze`), our own effect. Hot gas is fed along a man's outline and left to
+ * rise (`heat-solver.ts`), and its heat is painted as a looping run of frames that every burning body shares.
+ * Extents in world px at zoom 1, one solver cell each; every number is tuned by eye.
  */
 
 /** A small and a big fire behind the body, and the tongues that lick over its front. */

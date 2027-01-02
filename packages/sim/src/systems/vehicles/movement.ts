@@ -60,8 +60,10 @@ const PERCENT = 100;
 const SIEGE_PERIOD_SHIFT = 1;
 /** A vehicle type's drive pace in percent when it names none: the original's. */
 const VEHICLE_FULL_DRIVE_PCT = 100;
-/** The ticks a vehicle spends crossing one map point from a node whose ground reads class `g`, at
- *  `drivePct` of the original's pace (a vehicle type's `drivePct`, a named addition), rounded. */
+/**
+ * The ticks a vehicle spends crossing one map point from a node whose ground reads class `g`, at `drivePct`
+ * of the original's pace (a vehicle type's `drivePct`, our rule), rounded.
+ */
 export function vehicleMovePeriod(g: number, siege: boolean, drivePct = VEHICLE_FULL_DRIVE_PCT): number {
   const period = (g * MOVE_PERIOD_PER_CLASS + MOVE_PERIOD_BASE) << (siege ? SIEGE_PERIOD_SHIFT : 0);
   return Math.max(MOVE_PERIOD_MIN, Math.round((period * VEHICLE_FULL_DRIVE_PCT) / drivePct));
