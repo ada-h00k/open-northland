@@ -141,8 +141,10 @@ export { householdGoodPolicyView } from './inspect/household-policy.js';
 export {
   type MarketGlutsView,
   type MarketTradeView,
+  type MarketTurnoverView,
   marketGlutsView,
   marketTradeView,
+  marketTurnoverView,
   type WarSpoilsView,
   warSpoilsView,
 } from './inspect/market.js';

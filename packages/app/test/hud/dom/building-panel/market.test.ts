@@ -8,6 +8,7 @@ import { warmBuildingModel } from '../../../../src/hud/dom/building-panel/warm-m
 import { marketCategoryTab } from '../../../../src/hud/good-categories.js';
 
 const BAZAAR = 7;
+const NOT_TRADED = { units: 0, value: 0 };
 const WOOD: MarketRow = {
   goodType: 5,
   goodId: 'wood',
@@ -16,8 +17,8 @@ const WOOD: MarketRow = {
   amount: 3,
   capacity: 10,
   pricePct: 80,
-  sell: { price: 16, on: true, waits: false },
-  buy: { price: 24, on: false, waits: false },
+  sell: { price: 16, on: true, waits: false, traded: NOT_TRADED },
+  buy: { price: 24, on: false, waits: false, traded: NOT_TRADED },
 };
 const GOLD: MarketRow = {
   ...WOOD,
@@ -25,8 +26,8 @@ const GOLD: MarketRow = {
   goodId: 'gold',
   label: 'Złoto',
   pricePct: 260,
-  sell: { price: 312, on: false, waits: false },
-  buy: { price: 468, on: true, waits: true },
+  sell: { price: 312, on: false, waits: false, traded: NOT_TRADED },
+  buy: { price: 468, on: true, waits: true, traded: NOT_TRADED },
 };
 const IRON: MarketRow = {
   ...WOOD,
@@ -34,7 +35,7 @@ const IRON: MarketRow = {
   goodId: 'iron',
   label: 'Żelazo',
   sell: null,
-  buy: { price: 450, on: false, waits: false },
+  buy: { price: 450, on: false, waits: false, traded: NOT_TRADED },
 };
 const SHOES: MarketRow = {
   ...WOOD,
@@ -42,8 +43,8 @@ const SHOES: MarketRow = {
   goodId: 'shoes',
   label: 'Buty',
   category: marketCategoryTab('shoes'),
-  sell: { price: 60, on: false, waits: false },
-  buy: { price: 180, on: false, waits: false },
+  sell: { price: 60, on: false, waits: false, traded: NOT_TRADED },
+  buy: { price: 180, on: false, waits: false, traded: NOT_TRADED },
 };
 const setMarketDeal = vi.fn();
 const setStorageMinimum = vi.fn();
@@ -117,8 +118,11 @@ it('sets the storage minimum of the good picked on the list', () => {
 });
 
 it('lists the goods of the open tab alone, opening on the first good in trade', () => {
-  const idle = { ...WOOD, sell: { price: 16, on: false, waits: false } };
-  const { names, tabs } = sectionOf(true, [idle, { ...SHOES, buy: { price: 180, on: true, waits: false } }]);
+  const idle = { ...WOOD, sell: { price: 16, on: false, waits: false, traded: NOT_TRADED } };
+  const { names, tabs } = sectionOf(true, [
+    idle,
+    { ...SHOES, buy: { price: 180, on: true, waits: false, traded: NOT_TRADED } },
+  ]);
   expect(tabs).toHaveLength(2);
   expect(names()).toEqual(['Buty']);
   tabs[0]?.click();
@@ -128,7 +132,7 @@ it('lists the goods of the open tab alone, opening on the first good in trade', 
 it('keeps every good in trade in view and opens its tab on a press', () => {
   const { element, names } = sectionOf(true, [
     WOOD,
-    { ...SHOES, buy: { price: 180, on: true, waits: false } },
+    { ...SHOES, buy: { price: 180, on: true, waits: false, traded: NOT_TRADED } },
   ]);
   const orders = element.querySelectorAll<HTMLElement>('.on-market-order');
   expect([...orders].map((order) => order.ariaLabel?.split('\n')[0])).toEqual([
@@ -162,4 +166,21 @@ it('tells what war brought the market and what the next enemy is worth', () => {
   expect(line?.dataset.tip).toContain('43');
   expect(line?.dataset.tip).toMatch(/129 za każde 10.000/);
   expect(sectionOf().element.querySelector<HTMLElement>('.on-market-spoils')?.hidden).toBe(true);
+});
+
+it('tells what it sold and bought over the whole game, in all and by good', () => {
+  const { element, lines } = sectionOf(true, [
+    { ...WOOD, sell: { price: 16, on: true, waits: false, traded: { units: 12, value: 240 } } },
+    { ...SHOES, sell: { price: 60, on: false, waits: false, traded: { units: 30, value: 1_500 } } },
+  ]);
+  const [sold, bought] = element.querySelectorAll<HTMLElement>('.on-market-orders__side');
+  expect(sold?.dataset.tip?.split('\n')).toEqual([
+    expect.stringMatching(/^Sprzedane w całej grze: 42 szt\. za 1.?740$/),
+    expect.stringMatching(/^Buty: 30 szt\. za 1.?500$/),
+    'Drewno: 12 szt. za 240',
+  ]);
+  expect(bought?.dataset.tip).toBe('Kupione w całej grze: brak');
+  const wood = lines[0]?.querySelector<HTMLElement>('.on-cargo-row__name')?.dataset.tip;
+  expect(wood).toContain('Sprzedane w całej grze: 12 szt. za 240');
+  expect(wood).toContain('Kupione w całej grze: brak');
 });

@@ -1,4 +1,5 @@
-import { formatMessage, messages } from '@open-northland/i18n';
+import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
+import type { components } from '@open-northland/sim';
 import {
   button,
   element,
@@ -6,6 +7,7 @@ import {
   setAttribute,
   setClass,
   setHidden,
+  setReadout,
   setTip,
   write,
 } from '@open-northland/ui/parts/dom';
@@ -34,7 +36,41 @@ export function marketPriceWords(market: MarketModel, row: MarketRow, deal: Mark
   return `${price}\n${wait}`;
 }
 
-/** The goods a market sells and buys now, a line of icons for each side, whatever tab of its list is open. */
+/** What was sold or bought over the whole game, of one good or of all. */
+export function marketTurnoverWords(deal: MarketDealKind, traded: components.TradeSum): string {
+  const copy = messages().hud.buildingPanel;
+  return formatMessage(deal === 'sell' ? copy.marketSoldGame : copy.marketBoughtGame, {
+    sum: traded.units === 0 ? copy.marketNothing : sumWords(traded),
+  });
+}
+
+function sumWords({ units, value }: components.TradeSum): string {
+  return formatMessage(messages().hud.buildingPanel.marketTurnoverSum, {
+    units: formatNumber(units),
+    value: formatNumber(value),
+  });
+}
+
+/** One side of the whole game's trade: the sum over all goods, then a line per good, the most traded first. */
+function setTurnoverTip(line: HTMLElement, market: MarketModel, deal: MarketDealKind): void {
+  const goods = market.rows
+    .flatMap(({ label, [deal]: side }) =>
+      side === null || side.traded.units === 0 ? [] : [{ label, ...side.traded }],
+    )
+    .sort((a, b) => b.units - a.units);
+  const total = goods.reduce(
+    (sum, good) => ({ units: sum.units + good.units, value: sum.value + good.value }),
+    { units: 0, value: 0 },
+  );
+  setReadout(
+    line,
+    marketTurnoverWords(deal, total),
+    goods.map((good) => `${good.label}: ${sumWords(good)}`),
+  );
+}
+
+/** The goods a market sells and buys now, a line of icons for each side, whatever tab of its list is open. The
+ *  line's own tip tells the whole game's sales or purchases. */
 export interface MarketOrders {
   readonly element: HTMLElement;
   update(market: MarketModel): void;
@@ -56,7 +92,7 @@ export function createMarketOrders(
     if (label === undefined || goods === undefined || !(rest instanceof HTMLElement))
       throw new Error('building panel: market orders');
     root.append(line);
-    return { deal, label, goods, rest, icons: new Map<number, HTMLButtonElement>() };
+    return { line, deal, label, goods, rest, icons: new Map<number, HTMLButtonElement>() };
   });
 
   function makeIcon({ goodType, goodId }: MarketRow): HTMLButtonElement {
@@ -71,11 +107,12 @@ export function createMarketOrders(
     element: root,
     update(market): void {
       const copy = messages().hud.buildingPanel;
-      for (const { deal, label, goods, rest, icons } of sides) {
+      for (const { line, deal, label, goods, rest, icons } of sides) {
         const rows = market.rows.filter((row) => row[deal]?.on === true);
         const shown = rows.slice(0, SHOWN_ORDERS);
         const side = deal === 'sell' ? copy.marketSell : copy.marketBuy;
         write(label, side);
+        setTurnoverTip(line, market, deal);
         if (shown.length !== icons.size || shown.some((row) => !icons.has(row.goodType))) {
           const kept = shown.map((row) => [row.goodType, icons.get(row.goodType) ?? makeIcon(row)] as const);
           icons.clear();

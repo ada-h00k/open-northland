@@ -25,7 +25,7 @@ import type {
 } from '../../details-panel/model/index.js';
 import { MARKET_CATEGORIES, stockTabLabels } from '../../good-categories.js';
 import type { BuildingPanelDeps } from './actions.js';
-import { createMarketOrders, marketPriceWords } from './market-orders.js';
+import { createMarketOrders, marketPriceWords, marketTurnoverWords } from './market-orders.js';
 import { createMinimumRow } from './minimum.js';
 
 /** Design px of a good's icon in its well (foundation.css `.on-good-well`). */
@@ -241,11 +241,11 @@ export function createMarketSection(deps: BuildingPanelDeps): MarketSection {
         write(name, row.label);
         write(stock, `${row.amount}/${row.capacity}`);
         setStyleVar(item, '--fill', meterFill(row.amount, row.capacity));
-        const words = formatMessage(copy.marketRow, {
-          good: row.label,
-          amount: row.amount,
-          capacity: row.capacity,
-        });
+        const words = [
+          formatMessage(copy.marketRow, { good: row.label, amount: row.amount, capacity: row.capacity }),
+          ...(row.sell === null ? [] : [marketTurnoverWords('sell', row.sell.traded)]),
+          marketTurnoverWords('buy', row.buy.traded),
+        ].join('\n');
         if (name instanceof HTMLElement) setTip(name, words);
         setTip(stock, words);
         setClass(item, 'on-cargo-row--picked', isPicked);

@@ -1508,6 +1508,9 @@ export const plGame = {
       marketNoSale: 'brak',
       marketNoSaleTooltip: '{good}: tylko kupno',
       marketRow: '{good}: {amount} z {capacity} na bazarze',
+      marketSoldGame: 'Sprzedane w całej grze: {sum}',
+      marketBoughtGame: 'Kupione w całej grze: {sum}',
+      marketTurnoverSum: '{units} szt. za {value}',
       marketPick: 'Kliknij towar na liście, aby zostawić jego część w magazynach',
       minimum: 'Minimum w magazynach',
       minimumTooltip:

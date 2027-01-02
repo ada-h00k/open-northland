@@ -119,9 +119,10 @@ export const FRAME_INDEX_READERS: readonly AppFrameIndexReader[] = [
   { name: 'temple rites', read: (snapshot) => entitiesWith(snapshot, 'TempleRites') },
   { name: 'running rites', read: (snapshot) => entitiesWith(snapshot, 'RunningRites') },
   { name: 'priests with oil', read: (snapshot) => entitiesWith(snapshot, 'BlessingOil') },
-  // The building panel of a market reads its owner's prices and spoils per tick.
+  // The building panel of a market reads its owner's prices, spoils and turnover per tick.
   { name: 'market prices', read: (snapshot) => entitiesWith(snapshot, 'MarketGluts') },
   { name: 'spoils of war', read: (snapshot) => entitiesWith(snapshot, 'WarSpoils') },
+  { name: 'market turnover', read: (snapshot) => entitiesWith(snapshot, 'MarketTurnover') },
   { name: 'invulnerable seats', read: (snapshot) => entitiesWith(snapshot, 'InvulnerableSeats') },
   // The forbidden zone's overlays read it every frame while its brush is held.
   { name: 'forbidden zone', read: (snapshot) => forbiddenZoneView(snapshot, NO_SEAT) },

@@ -1,4 +1,9 @@
-import { type MarketDeal, type SpoilsSlot, spoilsOfLastMinute } from '../components/economy/market.js';
+import {
+  type MarketDeal,
+  type SpoilsSlot,
+  spoilsOfLastMinute,
+  type TradeSum,
+} from '../components/economy/market.js';
 import { isPlainRecord } from '../core/plain-value.js';
 import type { EntitySnapshot, WorldSnapshot } from './snapshot.js';
 import { entitiesWith } from './snapshot-indexes.js';
@@ -72,4 +77,32 @@ export function warSpoilsView(snapshot: WorldSnapshot, player: number | undefine
     };
   }
   return { total: 0, lastMinute: 0 };
+}
+
+/** What a player's markets sold and bought over the whole game: good type -> sum, a good never traded absent. */
+export type MarketTurnoverView = Readonly<Record<MarketDeal, ReadonlyMap<number, TradeSum>>>;
+
+const isTradeSum = (raw: unknown): raw is TradeSum =>
+  isPlainRecord(raw) && typeof raw.units === 'number' && typeof raw.value === 'number';
+
+/** One side of a turnover. The snapshot carries the map as `[good, sum]` pairs. */
+function tradeSums(raw: unknown): ReadonlyMap<number, TradeSum> {
+  const sums = new Map<number, TradeSum>();
+  if (!Array.isArray(raw)) return sums;
+  for (const pair of raw) {
+    if (!Array.isArray(pair)) continue;
+    const [good, sum] = pair;
+    if (typeof good === 'number' && isTradeSum(sum)) sums.set(good, sum);
+  }
+  return sums;
+}
+
+/** `player`'s {@link MarketTurnoverView}, empty for one whose markets struck no deal yet. */
+export function marketTurnoverView(snapshot: WorldSnapshot, player: number): MarketTurnoverView {
+  for (const e of entitiesWith(snapshot, 'MarketTurnover')) {
+    const raw = e.components.MarketTurnover;
+    if (isPlainRecord(raw) && raw.player === player)
+      return { sell: tradeSums(raw.sell), buy: tradeSums(raw.buy) };
+  }
+  return { sell: new Map(), buy: new Map() };
 }

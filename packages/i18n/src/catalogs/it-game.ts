@@ -1542,6 +1542,9 @@ export const itGame = {
       marketNoSale: 'nessuna',
       marketNoSaleTooltip: '{good}: solo acquisto',
       marketRow: '{good}: {amount} su {capacity} al bazar',
+      marketSoldGame: 'Venduto in tutta la partita: {sum}',
+      marketBoughtGame: 'Comprato in tutta la partita: {sum}',
+      marketTurnoverSum: '{units} pz. per {value}',
       marketPick: "Fai clic su una merce nell'elenco per tenerne una parte nei magazzini",
       minimum: 'Scorta minima',
       minimumTooltip:

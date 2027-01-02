@@ -1595,6 +1595,9 @@ export const ruGame = {
       marketNoSale: 'нет',
       marketNoSaleTooltip: '{good}: только покупка',
       marketRow: '{good}: {amount} из {capacity} на базаре',
+      marketSoldGame: 'Продано за всю игру: {sum}',
+      marketBoughtGame: 'Куплено за всю игру: {sum}',
+      marketTurnoverSum: '{units} шт. за {value}',
       marketPick: 'Нажмите на товар в списке, чтобы оставить его часть на складах',
       minimum: 'Минимум на складах',
       minimumTooltip:

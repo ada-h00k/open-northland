@@ -1615,6 +1615,9 @@ export const deGame = {
       marketNoSale: 'keiner',
       marketNoSaleTooltip: '{good}: nur Kauf möglich',
       marketRow: '{good}: {amount} von {capacity} im Basar',
+      marketSoldGame: 'Im ganzen Spiel verkauft: {sum}',
+      marketBoughtGame: 'Im ganzen Spiel gekauft: {sum}',
+      marketTurnoverSum: '{units} Stück für {value}',
       marketPick: 'Klicke eine Ware in der Liste an, um einen Teil davon in den Lagern zu behalten',
       minimum: 'Lagerminimum',
       minimumTooltip:

@@ -4,6 +4,7 @@ import {
   components,
   marketGlutsView,
   marketTradeView,
+  marketTurnoverView,
   systems,
   type WarSpoilsView,
   type WorldSnapshot,
@@ -27,6 +28,8 @@ export interface MarketSideModel {
   readonly price: number;
   readonly on: boolean;
   readonly waits: boolean;
+  /** What the owner's markets traded of the good this way over the whole game, and for what trade value. */
+  readonly traded: components.TradeSum;
 }
 
 export interface MarketRow {
@@ -43,6 +46,8 @@ export interface MarketRow {
   readonly sell: MarketSideModel | null;
   readonly buy: MarketSideModel;
 }
+
+const NEVER_TRADED: components.TradeSum = { units: 0, value: 0 };
 
 /** What the owner's war brought a market, and what it pays for the next enemy of each kind. */
 export interface MarketSpoilsModel {
@@ -105,6 +110,7 @@ export function marketModel(
   if (market === undefined || player === undefined) return null;
   const { value, deals } = marketTradeView(ent);
   const gluts = marketGlutsView(snapshot, player);
+  const turnover = marketTurnoverView(snapshot, player);
   const amounts = liveAmounts(ent.components.Stockpile);
   const rowOf = (good: MarketGood): MarketRow => {
     const { goodType } = good;
@@ -124,12 +130,14 @@ export function marketModel(
             price: systems.marketSellPrice(good, glut),
             on: deal === 'sell',
             waits: !systems.marketSells(market, good, glut),
+            traded: turnover.sell.get(goodType) ?? NEVER_TRADED,
           }
         : null,
       buy: {
         price: systems.marketBuyPrice(market, good, glut),
         on: deal === 'buy',
         waits: !systems.marketBuys(market, good, glut),
+        traded: turnover.buy.get(goodType) ?? NEVER_TRADED,
       },
     };
   };

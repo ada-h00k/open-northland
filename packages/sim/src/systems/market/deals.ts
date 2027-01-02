@@ -8,6 +8,7 @@ import {
   ownerOf,
   recordBuildingOutput,
   recordGoods,
+  recordMarketDeal,
   Stockpile,
   setStockAmount,
   writeMarketGlut,
@@ -135,6 +136,7 @@ function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity): bool
     writeMarketGlut(world, player, goodType, sale.glut + DEAL_UNITS * GLUT_PER_UNIT);
     world.mut(house, MarketTrade).value += sale.price;
     recordGoods(world, player, 'goodsTradedOut', goodType, DEAL_UNITS);
+    recordMarketDeal(world, player, 'sell', goodType, { units: DEAL_UNITS, value: sale.price });
   }
   const purchase = nextPurchase(world, ctx, house, market);
   const bought = purchase !== null && purchase.price <= tradeValueOf(world, house);
@@ -144,6 +146,7 @@ function strikeOneDeal(world: World, ctx: SystemContext, merchant: Entity): bool
     writeMarketGlut(world, player, goodType, purchase.glut - DEAL_UNITS * GLUT_PER_UNIT);
     world.mut(house, MarketTrade).value -= purchase.price;
     recordGoods(world, player, 'goodsTradedIn', goodType, DEAL_UNITS);
+    recordMarketDeal(world, player, 'buy', goodType, { units: DEAL_UNITS, value: purchase.price });
     recordBuildingOutput(world, house, ctx.tick, goodType, DEAL_UNITS);
   }
   if (sale === null && !bought) return false;

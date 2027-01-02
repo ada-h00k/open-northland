@@ -41,6 +41,7 @@ import type { Entity } from '../../../src/ecs/world.js';
 import {
   exportSaveGame,
   fx,
+  marketTurnoverView,
   parseSaveGame,
   playerCommand,
   restoreSimulation,
@@ -314,6 +315,28 @@ describe('a staffed market', () => {
     expect(unitsIn(sim, warehouse, DEAR)).toBeGreaterThan(0);
     expect(glutOf(place, WOOD)).toBeGreaterThan(0);
     expect(glutOf(place, DEAR)).toBeLessThan(0);
+  });
+
+  it('counts what it sold and bought over the whole game, which outlasts the house', () => {
+    const place = town({ porter: false, shelf: SHELF });
+    const { sim, bazaar } = place;
+    const turnover = () => marketTurnoverView(sim.snapshot(), PLAYER);
+    expect(turnover()).toEqual({ sell: new Map(), buy: new Map() });
+    order(place, WOOD, 'sell');
+    order(place, DEAR, 'buy');
+    sim.world.mut(bazaar, MarketTrade).value = MARKET.purse / 2;
+    sim.run(TRADING_TICKS);
+    const { sell, buy } = turnover();
+    const ledger = sim.playerLedger(PLAYER);
+    expect([...sell.keys(), ...buy.keys()]).toEqual([WOOD, DEAR]);
+    expect(sell.get(WOOD)?.units).toBe(ledger.goodsTradedOut.get(WOOD));
+    expect(buy.get(DEAR)?.units).toBe(ledger.goodsTradedIn.get(DEAR));
+    expect(sell.get(WOOD)?.value).toBeLessThanOrEqual((sell.get(WOOD)?.units ?? 0) * WOOD_TRADE.value);
+    expect(buy.get(DEAR)?.value).toBeGreaterThanOrEqual(
+      (buy.get(DEAR)?.units ?? 0) * marketBuyPrice(MARKET, DEAR_TRADE, 0),
+    );
+    sim.world.destroy(bazaar);
+    expect(turnover()).toEqual({ sell, buy });
   });
 
   it('stops selling at the floor price and takes it up again once the price has recovered', () => {

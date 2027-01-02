@@ -1527,6 +1527,9 @@ export const enGame = {
       marketNoSale: 'none',
       marketNoSaleTooltip: '{good}: can only be bought',
       marketRow: '{good}: {amount} of {capacity} at the bazaar',
+      marketSoldGame: 'Sold this game: {sum}',
+      marketBoughtGame: 'Bought this game: {sum}',
+      marketTurnoverSum: '{units} for {value}',
       marketPick: 'Click a good in the list to keep some of it in the storehouses',
       minimum: 'Storage minimum',
       minimumTooltip:

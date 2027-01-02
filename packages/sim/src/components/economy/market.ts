@@ -156,3 +156,41 @@ export function recordSpoils(world: World, player: number, tick: number, value: 
 export function spoilsOfLastMinute(slots: readonly SpoilsSlot[], tick: number): number {
   return slots.reduce((sum, slot) => (withinMinute(slot, tick) ? sum + slot.value : sum), 0);
 }
+
+/** Units of one good traded and the trade value they changed hands for. */
+export interface TradeSum {
+  readonly units: number;
+  readonly value: number;
+}
+
+/**
+ * What one player's markets sold and bought, for the player to read: no rule reads it. One carrier entity per
+ * player, created with the first deal and kept for the whole game, whatever becomes of the market.
+ */
+export const MarketTurnover = defineComponent<{
+  /** The player slot whose markets traded (`[0, MAX_PLAYERS)`). */
+  player: number;
+  /** Good type -> what its sales came to. */
+  sell: Map<number, TradeSum>;
+  /** Good type -> what its purchases came to. */
+  buy: Map<number, TradeSum>;
+}>('MarketTurnover', 'players');
+
+export function recordMarketDeal(
+  world: World,
+  player: number,
+  deal: MarketDeal,
+  goodType: number,
+  { units, value }: TradeSum,
+): void {
+  let carrier: Entity | undefined;
+  for (const e of world.query(MarketTurnover))
+    if (world.get(e, MarketTurnover).player === player) carrier = e;
+  if (carrier === undefined) {
+    carrier = world.create();
+    world.add(carrier, MarketTurnover, { player, sell: new Map(), buy: new Map() });
+  }
+  const sums = world.mut(carrier, MarketTurnover)[deal];
+  const before = sums.get(goodType);
+  sums.set(goodType, { units: (before?.units ?? 0) + units, value: (before?.value ?? 0) + value });
+}
