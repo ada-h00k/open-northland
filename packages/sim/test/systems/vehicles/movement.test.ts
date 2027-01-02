@@ -29,6 +29,7 @@ import {
 } from '../../../src/index.js';
 import { stampResourceFootprintData, vehicleBlockedCells } from '../../../src/systems/footprint/index.js';
 import { vehicleClearance } from '../../../src/systems/footprint/vehicle-clearance.js';
+import { vehicleWalkBlocks } from '../../../src/systems/vehicles/blocks.js';
 import {
   boardRider,
   createVehicle,
@@ -38,7 +39,7 @@ import {
   vehicleProgressPerTick,
   vehicleStepTicks,
 } from '../../../src/systems/vehicles/index.js';
-import { cutRouteAtRest, vacateSeat, vehicleWalkBlocks } from '../../../src/systems/vehicles/movement.js';
+import { cutRouteAtRest, vacateSeat } from '../../../src/systems/vehicles/movement.js';
 import { placing } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';

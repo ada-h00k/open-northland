@@ -9,7 +9,8 @@ import { anchorNodeOf, towardNode, walkableLandOf } from '../../../ai-shared/nod
 import type { SystemContext } from '../../../context.js';
 import { dynamicBlockOverlay, vehicleAnchor } from '../../../footprint/index.js';
 import { vehicleTraversal } from '../../../readviews/vehicles.js';
-import { snapVehicleTarget, vehicleWalkBlocks } from '../../../vehicles/movement.js';
+import { vehicleWalkBlocks } from '../../../vehicles/blocks.js';
+import { snapVehicleTarget } from '../../../vehicles/movement.js';
 import { believedBuildings } from '../../knowledge/intel/index.js';
 import { nodeOf } from './geometry.js';
 

@@ -19,6 +19,7 @@ import { vehicleAnchor } from '../footprint/index.js';
 import { vehicleClearance } from '../footprint/vehicle-clearance.js';
 import { recordAiOrder } from '../orders/ai-lifecycle.js';
 import { isShipVehicle } from '../readviews/vehicles.js';
+import { vehicleGroundBlocks, vehicleWalkBlocks } from './blocks.js';
 import { pinnedTraderAshore, turnToVehicle } from './crew.js';
 import { dockRing } from './dock-ring.js';
 import {
@@ -28,9 +29,7 @@ import {
   moorVehicle,
   refuseMove,
   startVehicleDrive,
-  vehicleGroundBlocks,
   vehicleRouteTo,
-  vehicleWalkBlocks,
 } from './movement.js';
 import { type SeaRegions, seaRegions } from './sea-regions.js';
 

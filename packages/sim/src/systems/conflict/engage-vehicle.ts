@@ -34,6 +34,7 @@ import { FIGHT_EXPERIENCE_TYPE } from '../progression/index.js';
 import { isAreaWeapon, playedIdentity } from '../readviews/index.js';
 import { hexNodeDistance } from '../spatial/metric.js';
 import { entityNode } from '../spatial/nodes.js';
+import { touchesAnotherVehicle, vehicleBodyClear, vehicleRestBlocks } from '../vehicles/blocks.js';
 import { facingOfStep } from '../vehicles/helm.js';
 import {
   commanderAboard,
@@ -46,9 +47,6 @@ import {
   rejoinMarch,
   startVehicleDrive,
   startVehicleDriveToNearest,
-  touchesAnotherVehicle,
-  vehicleBodyClear,
-  vehicleRestBlocks,
 } from '../vehicles/movement.js';
 import { exploreAround, SIEGE_SHOT_SIGHT_NODES } from '../vision/index.js';
 import type { CombatPass } from './pass.js';

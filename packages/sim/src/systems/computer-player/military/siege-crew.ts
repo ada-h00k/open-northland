@@ -16,8 +16,9 @@ import { VEHICLE_SCAN_RADIUS_POINTS } from '../../conflict/vehicle-targets.js';
 import type { SystemContext } from '../../context.js';
 import { vehicleAnchor } from '../../footprint/index.js';
 import { interactionCell } from '../../settlers/targets/index.js';
+import { vehicleRestBlocks } from '../../vehicles/blocks.js';
 import { canAttachToVehicle } from '../../vehicles/crew.js';
-import { VEHICLE_TARGET_SNAP_RADIUS, vehicleRestBlocks } from '../../vehicles/movement.js';
+import { VEHICLE_TARGET_SNAP_RADIUS } from '../../vehicles/movement.js';
 import { seatBarracksOf } from '../base.js';
 import { continentOf } from './march/geometry.js';
 

@@ -29,8 +29,8 @@ import { ruledUnitPool } from '../match/strength-rules.js';
 import { isTravelling, redirectRoute } from '../movement/nav-state.js';
 import { awaitsDraughtAnimal, tribePassengerSlots, tribeVehicleHitpoints } from '../readviews/vehicles.js';
 import { entityNode } from '../spatial/nodes.js';
+import { nodeOf } from './blocks.js';
 import { boardingNode } from './crew.js';
-import { nodeOf } from './movement.js';
 import { type VehicleWorkFilter, vehiclesAtWork } from './registry.js';
 
 // The draught animal of docs/formats/VEHICLES.md "Lifecycle": a cart whose type names a
