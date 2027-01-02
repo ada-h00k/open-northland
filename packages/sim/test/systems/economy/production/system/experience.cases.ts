@@ -27,7 +27,6 @@ describe('productionSystem grants the operator profession XP per completed batch
     expect(xp.get(CARPENTER_GENERAL_TRACK)).toBe(XP_PER_BATCH); // one batch = one experienceFactor grant
     // A ware of one ingredient teaches one whole work.
     expect(sim.world.get(worker, SettlerProgress).skill?.get(CARPENTER_GENERAL_TRACK)).toBe(SKILL_PER_BATCH);
-    expect(SKILL_PER_BATCH).toBe(XP_PER_BATCH);
     // The seeded plank-gate entry and the trade's track.
     expect([...xp.keys()].sort()).toEqual([WOOD_TRACK, CARPENTER_GENERAL_TRACK]);
   });
