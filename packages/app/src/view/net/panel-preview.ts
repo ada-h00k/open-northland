@@ -75,9 +75,10 @@ export interface NetPanelPreviewOptions {
   readonly now?: () => number;
 }
 
-/** A scripted network panel feed that cycles through every state the window, the status line and the
- *  speed segments show, for the owner's design preview (`?scene=net-panel`). Nothing in it is
- *  measured. */
+/**
+ * A scripted network panel feed that cycles through every state the window, the status line and the speed
+ * segments show, for a design preview (`?scene=net-panel`). Nothing in it is measured.
+ */
 export function createNetPanelPreview(options: NetPanelPreviewOptions): NetPanelSource {
   const now = options.now ?? ((): number => performance.now());
   const started = now();

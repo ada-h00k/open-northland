@@ -160,10 +160,9 @@ export function soldierSpawnCommand(opts: SoldierSpawnOptions): Command {
 }
 
 /**
- * Starting experience that clears every `needfor*` and `trainfor*` row of the content's tribes and the works
- * their houses wait for: each named track at the largest amount a row asks of it, and full personal fight
- * experience. A row naming two tracks sums them, so each alone at that amount clears it too. A fighter trade
- * reads no row, so its rows, the only ones naming the old per-weapon fight buckets, are skipped.
+ * Starting experience that clears every `needfor*` and `trainfor*` row of the content and the works the
+ * houses wait for: each track at the largest amount a row asks of it. A fighter trade reads no row, so its
+ * rows, the only ones naming the old per-weapon fight buckets, are skipped.
  */
 export function everyJobExperience(content: ContentSet): [number, number][] {
   const repeats = new Map<number, number>();

@@ -260,9 +260,8 @@ function cycleFrontRunners(ent: SnapshotEntity, tick: number): Map<number, numbe
 }
 
 /**
- * A livestock workplace's Production: one row per species it breeds, named after the species and carrying
- * the herd its farm holds against the row's cap, barred by the breeding cycle in flight. A species the
- * house's nation does not keep shows only while the farm holds some. Empty at any other workplace, which
+ * A livestock workplace's Production: one row per species it breeds, with its herd against the cap. A species
+ * the house's nation does not keep shows only while the farm holds some. Empty at any other workplace, which
  * falls through to the per-good rows.
  */
 function livestockHerdRows(

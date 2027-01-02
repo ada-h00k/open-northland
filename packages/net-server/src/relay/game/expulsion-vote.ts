@@ -21,10 +21,9 @@ interface OpenVote {
 type Members = ReadonlyMap<string, Member>;
 
 /**
- * The votes to put out a player who is there: one who ruins the game for the others, whom no wait ever makes
- * votable. The first yes opens a vote for `EXPULSION_VOTE_MS`. It passes once the yeses of connected players
- * reach a strict majority of all the seated ones, the target and the disconnected included: nobody is put out
- * because others were away.
+ * The votes to put out a player who is there, whom no wait ever makes votable. A vote lasts
+ * `EXPULSION_VOTE_MS` and passes on a strict majority of all the seated players, the target and the
+ * disconnected included: nobody is put out because others were away.
  */
 export class ExpulsionVotes {
   /** By target token. */

@@ -25,11 +25,9 @@ import type { HoverCardFact, SettlerHoverModel } from './model.js';
 import { type HoverOwnerContext, isForeign, namedOwner } from './owner.js';
 
 /**
- * What the cursor card over a settler says: who it is and what it does, on one line. Short on purpose -
- * the details panel owns the rest, and the card has to stay readable over a crowded settlement. Another
- * seat's person, and to a spectator every one, adds a line naming its owner; the viewer's own worker names
- * the goods it is set to make after its trade, or "everything" while every open one runs, and adds its
- * trained tracks and the one profession it is nearest to unlocking.
+ * What the cursor card over a settler says. Short on purpose: the details panel owns the rest, and the card
+ * has to stay readable over a crowded settlement. Another seat's person, and to a spectator every one, adds
+ * its owner.
  */
 
 /** The details panel's reads, which the own worker's products come through, and whose the person is. */

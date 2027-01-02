@@ -7,10 +7,8 @@ import { needAtPct, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * Tired against rested fighters: three fights far apart, alike squads of leather-clad men a side, the blue
- * one rested and the red one worn down. North, swordsmen with red's Stamina just under 20%; in the middle,
- * swordsmen with none left; south, short bowmen with red's Stamina just under 20%. Both squads of a pair
- * march on each other at once. Nothing in the scene restores Stamina while a pair still fights.
+ * Three fights of alike squads, one rested and one worn down. The pairs stand far apart so none joins
+ * another's fight, and nothing in the scene restores Stamina while a pair still fights.
  */
 
 /** A pair's red squad: its weapon and the Stamina it starts with, in percent. */

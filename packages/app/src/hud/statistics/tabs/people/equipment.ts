@@ -57,10 +57,9 @@ const has = (equip: EquipClass, effect: CarriedEffect): boolean =>
 type CarriedHelp = (equip: EquipClass) => Helps;
 
 /**
- * What eases, slows or holds hunger and tiredness serves the men with needs (a hero has none); a heal or a
- * faster walk anyone who may carry it; a blow's or a wound's effect the fighters, narrowed to the weapon in
- * hand or the trade where the sim narrows it. A good kept to soldiers serves only them. Approximation: a
- * wounded civilian drinks a heal too, but the count reads it as the fighters' and the men's alike.
+ * Whom a carried good serves: the men with needs, anyone who may carry it, the fighters, or only soldiers.
+ * Approximation: a wounded civilian drinks a heal too, but the count reads it as the fighters' and the men's
+ * alike.
  */
 function carriedHelp(content: ContentSet): CarriedHelp {
   const throwing = systems.throwerWeaponGoods(content);

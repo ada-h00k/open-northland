@@ -11,12 +11,8 @@ import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * Mead is drunk on the way. Four settlers walk east and reach the level mead is drunk at a few steps out: a
- * civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink a sip of their
- * mead on the eat clip and walk on, their hunger and fatigue falling slower. A second soldier with regeneration
- * prohibited walks past an enemy soldier, keeps his mead corked and marches on. The enemy's seat holds no
- * grudge, and the soldier ignores combat, so nobody fights; the bottom row sits beyond the battle alert's
- * reach of the others.
+ * The enemy's seat holds no grudge and the soldier ignores combat, so nobody fights. The bottom row sits
+ * beyond the battle alert's reach of the others.
  */
 
 const MAP_W = 24;

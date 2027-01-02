@@ -3,10 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { hasRealIr, rawIrUnderTest } from '../helpers.js';
 
 /**
- * A batch lasts one playthrough of the produce clip the crafter's tribe binds, so the pack's rule that
- * every nation crafts a good in the viking's time is a join over the real IR: each tribe's clip for a
- * good's produce atomic runs as long as the viking's clip for the same trade, but for the clips the pack
- * gives a length of their own.
+ * A batch lasts one playthrough of the crafter tribe's produce clip, so each tribe's clip must run as long as
+ * the viking's for the same trade, but for the clips the pack gives a length of their own.
  */
 
 const VIKING = 'viking';

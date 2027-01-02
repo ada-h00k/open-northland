@@ -85,10 +85,9 @@ interface BandMember {
 }
 
 /**
- * The orders the player queued for the selected units as paths, from the unit to the order it is on and down
- * its queue until the last is done, and the round of a patrol of three points or more. A lone order, one a
- * computer decision left waiting and another seat's units show none; a target the viewer cannot see now is
- * passed over. Units sent by the same clicks share one path through the middle of their formations.
+ * The orders the player queued for the selected units as paths, and the round of a patrol of three points or
+ * more. A lone order, one a computer decision left waiting and another seat's units show none; a target the
+ * viewer cannot see now is passed over. Units sent by the same clicks share one path.
  */
 export type OrderPathsOf = (
   snapshot: WorldSnapshot,

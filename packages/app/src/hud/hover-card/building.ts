@@ -23,10 +23,9 @@ import type { BuildingHoverModel, HoverCardRow } from './model.js';
 import { type HoverOwnerContext, isForeign, namedOwner } from './owner.js';
 
 /**
- * What the cursor card over a building says. Original behavior: the house's name, its construction or
- * upgrade state as a percentage, and one line per good it holds, sorted by the localized name, goods at
- * zero left out. Ours: what a site's bill still needs, the health, a workshop's used goods apart from
- * those it makes, the owner of another seat's house in place of its goods, and to a spectator every owner.
+ * What the cursor card over a building says. Original behavior: the name, the construction or upgrade
+ * percentage, and one line per good it holds, sorted by localized name. Ours: what a site still needs, the
+ * health, the split of used and made goods, and the owner of another seat's house in place of its goods.
  */
 
 export interface BuildingHoverContext extends BuildingStockContext, HoverOwnerContext {}

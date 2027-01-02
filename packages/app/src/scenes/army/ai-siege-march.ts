@@ -20,15 +20,10 @@ import { openingCamera } from '../setting.js';
 import { toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-// The red AI seat sends its first wave across the map: four catapults, the fewest that make a siege
-// march, take the four bare-handed men as drivers, and the wave walks to a gathering point short of the
-// blue base. Once most of the men stand there they go in on the HQ as one attack-move without waiting for
-// the slower catapults, which come up behind, break the watchtower beside the base and then drive in on
-// the HQ themselves. The tower stands empty: the seat sets out only on a town it expects to beat, and no
-// wave could stay under a manned tower for as long as this HQ takes to fall.
-// The band variant mans the tower and stands a blue band across the route: the catapults at home shell it
-// and so stay behind as the settlement's defence, the men's attack-move to the gathering point runs into it
-// and cuts it down, and they go on to gather and take the HQ.
+// The red AI seat's first wave against the blue base: four catapults, the fewest that make a siege march. The
+// tower stands empty: the seat sets out only on a town it expects to beat, and no wave could stay under a
+// manned tower for as long as this HQ takes to fall. The band variant mans the tower and stands a blue band
+// across the route, so the catapults stay home and shell it.
 
 const MAP_W = 96;
 const MAP_H = 36;

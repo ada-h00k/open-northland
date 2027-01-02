@@ -21,11 +21,9 @@ const SLAY_CAMELS_ATOMIC = 98;
 const SARACEN = 4;
 
 /**
- * The husbandry slug joins against the REAL extracted content: the species goods (`sheep` 57 /
- * `cattle` 58 / `goats` 73 / `camels` 80) must resolve to their animal tribes, the animal farm must classify as the livestock
- * workplace and carry those four recipes alone, and each species must find the slaughter clip the
- * breeder binds. Pinned here because the joins ride slug equality across three extractor lanes (goods,
- * tribes, and the `setatomic` clip names) - a rename would break husbandry silently while every
+ * The species goods (`sheep` 57 / `cattle` 58 / `goats` 73 / `camels` 80) must resolve to their animal
+ * tribes, the animal farm must carry those four recipes alone, and each species must find the slaughter clip.
+ * The joins ride slug equality across three extractor lanes, so a rename would break husbandry while every
  * synthetic fixture stays green.
  */
 describe.runIf(hasRealIr())('livestock content join on real content', () => {

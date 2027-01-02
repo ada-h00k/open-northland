@@ -200,10 +200,9 @@ export function takesStrengthAmulet(weapon: Pick<KnowledgeWeapon, 'id'>): boolea
 }
 
 /**
- * One blow in the sim's order: direction for a person or a monster, then the
- * striker's raises (fight experience on a soldier's melee blow at anything but a vehicle, and the strength
- * amulet, added into one raise), then for a person his shield and his nation's soldier trait in one
- * truncation, then the defence amulet and his own fight experience, multiplied in one truncation.
+ * One blow in the sim's order, which decides the rounding: the direction, the striker's raises added into
+ * one, then a person's shield and his nation's soldier trait in one truncation, then the defence amulet and
+ * his fight experience in another.
  */
 export function blowSteps(
   weapon: StrikingWeapon,

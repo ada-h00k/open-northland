@@ -98,10 +98,9 @@ export interface SettlerFamilyModel {
 }
 
 /**
- * The Workplace row of a worker, or null when there is none to show: a trade no workplace employs
- * (the scout) has no row while it holds no post, nor has a trader of a seat without a market. Remove
- * releases a building post only; a pinned site and a lesson are left to the action ring. With `postFlag`,
- * the post takes a flag of its own in the Area row, so this row's pick only changes the post.
+ * The Workplace row of a worker, or null when there is none to show: a postless scout, or a trader of a seat
+ * without a market. Remove releases a building post only; a pinned site and a lesson are left to the action
+ * ring. With `postFlag` the Area row holds the flag, so this row's pick only changes the post.
  */
 export function workplaceRow(
   ctx: UnitPanelModelContext,

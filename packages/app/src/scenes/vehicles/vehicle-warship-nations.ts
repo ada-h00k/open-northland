@@ -6,10 +6,8 @@ import { groundWithWater } from '../setting.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * Every nation's warship moored at one shore, top to bottom viking, frank, byzantine, saracen, egyptian.
- * The browser view is the check that the vikings sail the drakkar and each of the other four a warship of
- * its own (docs/DATA-PACK.md); the ships seat what their nation's departures from the type give, the
- * drakkar 29 passengers where the served pack says so.
+ * Every nation's warship moored at one shore, to check in the browser that each nation sails its own. The
+ * seats are what the served pack gives them (docs/DATA-PACK.md).
  */
 
 const MAP_W = 24;

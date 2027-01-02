@@ -17,10 +17,8 @@ import type {
 import { playerLabel } from './diplomacy-window/model.js';
 
 /**
- * The parchment card the cursor opens over the world: a settler's name, trade and training, a building's name,
- * construction state, health and store, or a vehicle's name, state, health, crew and hold; another seat's,
- * and to a spectator every one, adds its owner. It rides the DOM plane in design px and never takes pointer
- * events, so the press under it still reaches the map.
+ * The parchment card the cursor opens over a settler, a building or a vehicle in the world. It rides the DOM
+ * plane in design px and never takes pointer events, so the press under it still reaches the map.
  */
 
 /** Design px between the cursor and the card's near corner, so the card never covers what is pointed at. */

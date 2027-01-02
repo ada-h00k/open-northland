@@ -13,10 +13,9 @@ import { readReport } from './report/index.js';
 import { benchOutDir } from './store.js';
 
 /**
- * How many houses of each type a computer player's town has standing - `npm run bench:house-mix`. Plays the
- * suite of `house-mix/suite.ts` as `bench:map` processes, several at once, and writes the counts the Knowledge
- * window weighs its average house by. A match that fails ends the run at once, a seat without a town
- * once all are played; the written counts then stay as they were.
+ * Counts the houses of each type in a computer player's town (`npm run bench:house-mix`), which the Knowledge
+ * window weighs its average house by. A failed match, or a seat that ends without a town, leaves the written
+ * counts as they were.
  */
 
 /** A match of eight seats peaks at 0.8 GiB. */

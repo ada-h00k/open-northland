@@ -42,8 +42,10 @@ function layersAll(shown: boolean): Record<MinimapLayer, boolean> {
   return layers;
 }
 
-/** The layers shown out of the box: the owned forces and works and the selection's halo; wildlife,
- *  roads, posts and chests are what a player opts into. Owner ruling. */
+/**
+ * The layers shown out of the box: the owned forces and works and the selection's halo; wildlife, roads,
+ * posts and chests are what a player opts into.
+ */
 const DEFAULT_SHOWN_LAYERS: ReadonlySet<MinimapLayer> = new Set<MinimapLayer>([
   'civilians',
   'soldiers',
