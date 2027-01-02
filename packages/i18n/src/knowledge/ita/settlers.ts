@@ -430,12 +430,12 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:agile|Sfocato]]',
                 'Il {{agility.dodgePct}}% di frecce e dardi si pianta nel terreno accanto a lui.',
-                '[[good:potion_agility|Pozione dell’agilità]] per {{agility.seconds}} s',
+                '[[good:potion_agility|Pozione della sfocatura]] per {{agility.seconds}} s',
               ],
               [
                 '[[state:hastened|Accelerato]]',
                 'Cammina fino al {{agility.walkPct}}% più velocemente.',
-                '[[good:potion_agility|Pozione dell’agilità]], i primi {{agility.hasteSeconds}} s',
+                '[[good:potion_agility|Pozione della sfocatura]], i primi {{agility.hasteSeconds}} s',
               ],
               [
                 '[[state:potionMending|Curato dalla pozione]]',
