@@ -13,6 +13,7 @@ export {
   unitCarriedOff,
   unitsPerPlace,
 } from './bundle.js';
+export { carriedGoodWith } from './carried-good.js';
 export {
   type CarriedDraught,
   draughtFor,
@@ -27,7 +28,6 @@ export {
   BARE_HANDS_WORK_FACTOR_PCT,
   boltStrikes,
   type Conductor,
-  carriedGoodWith,
   carriedStepPenaltyPct,
   carriedStepTicksSaved,
   type DealtBlow,

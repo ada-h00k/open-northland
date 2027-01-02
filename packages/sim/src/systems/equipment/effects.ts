@@ -2,7 +2,6 @@ import type { ContentSet, EquipClass, EquipFire, EquipPoison, EquipShock } from 
 import {
   Equipment,
   type EquipmentData,
-  type EquipmentSlot,
   FROST_BLOW_PCT,
   FrostBlows,
   Health,
@@ -10,8 +9,6 @@ import {
   rageDamageTakenPct,
   Settler,
 } from '../../components/index.js';
-import { contentIndex } from '../../core/content-index.js';
-import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import {
@@ -21,18 +18,13 @@ import {
   withTakenBonuses,
 } from '../progression/bonus.js';
 import { isCarrierJob } from '../stores/index.js';
+import { carriedGoodWith, liveEquipOf } from './carried-good.js';
 import { applyEquipWear, wearStepOf } from './wear.js';
 
 // The worn-equipment effect reads: what a worn good grants its bearer, resolved from the content equip
 // axis with no id-specific rules. A spent unit (degreeOfUse >= ONE) grants nothing.
 
 const PERCENT = 100;
-
-/** The content equip axis of the good in a live (non-spent) slot, or undefined. */
-function liveEquipOf(content: ContentSet, slot: EquipmentSlot | null | undefined): EquipClass | undefined {
-  if (slot == null || slot.degreeOfUse >= ONE) return undefined;
-  return contentIndex(content).goods.get(slot.goodType)?.equip;
-}
 
 /** A permanent equipped hunger restore makes an ordered meal unnecessary. */
 export function carriesFoodAmulet(world: World, content: ContentSet, e: Entity): boolean {
@@ -42,21 +34,8 @@ export function carriesFoodAmulet(world: World, content: ContentSet, e: Entity):
   });
 }
 
-type CarriedEffect =
-  | 'damageDealtPct'
-  | 'criticalHit'
-  | 'damageTakenPct'
-  | 'walkStepTicksSaved'
-  | 'walkStepPenaltyPct'
-  | 'frostOnHitPct'
-  | 'fireOnHit'
-  | 'shockOnHit'
-  | 'holdsBodyNeeds'
-  | 'hidesAfterSeconds'
-  | 'ambush';
-
 /** A carried effect of `e`'s misc row: the first live slot's value, so a second copy adds nothing. */
-function carriedEffect<K extends CarriedEffect>(
+function carriedEffect<K extends keyof EquipClass>(
   world: World,
   content: ContentSet,
   e: Entity,
@@ -71,30 +50,6 @@ function carriedEffect<K extends CarriedEffect>(
     if (value !== undefined) return value;
   }
   return undefined;
-}
-
-/** A live good of a misc row, with what one of its equip effects says. */
-export interface CarriedGood<K extends keyof EquipClass> {
-  readonly slot: number;
-  readonly goodType: number;
-  readonly value: NonNullable<EquipClass[K]>;
-}
-
-/** The good of `e`'s misc row that answers for `effect`: the first live one, or null when none has it. */
-export function carriedGoodWith<K extends keyof EquipClass>(
-  world: World,
-  content: ContentSet,
-  e: Entity,
-  effect: K,
-): CarriedGood<K> | null {
-  const misc = world.tryGet(e, Equipment)?.misc;
-  if (misc === undefined) return null;
-  for (let slot = 0; slot < misc.length; slot++) {
-    const held = misc[slot];
-    const value = liveEquipOf(content, held)?.[effect];
-    if (held != null && value != null) return { slot, goodType: held.goodType, value };
-  }
-  return null;
 }
 
 /** Whether `striker` died before its blow or shot landed, so nothing it carries works for it. */

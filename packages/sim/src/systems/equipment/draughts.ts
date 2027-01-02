@@ -1,10 +1,4 @@
-import {
-  type EquipClass,
-  type EquipMend,
-  type EquipRestorePct,
-  MEND_KINDS,
-  type MendKind,
-} from '@open-northland/data';
+import { type EquipClass, type EquipMend, type EquipRestorePct, MEND_KINDS } from '@open-northland/data';
 import { Ablaze, DivineCare, Equipment, Health, Mending, Poison, unitsAt } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { ONE, ZERO } from '../../core/fixed.js';
@@ -55,16 +49,26 @@ function outranks(a: DraughtRank, b: DraughtRank): boolean {
   return a.uses < b.uses;
 }
 
-/**
- * The carried draught to take for `effect`, or null. Original behavior: an opened bottle goes before an
- * amulet, an amulet before a full bottle, then the one with fewer rated uses (small before large), then the
- * lowest slot. Our rule: a good kept to soldiers serves a soldier alone.
- */
+/** The carried draught to take for `effect`, or null. */
 export function draughtFor(
   world: World,
   ctx: SystemContext,
   e: Entity,
   effect: DraughtEffect,
+): CarriedDraught | null {
+  return bestCarried(world, ctx, e, (equip) => gives(equip, effect));
+}
+
+/**
+ * The carried unit to use next of the goods `accepts` takes, or null. Original behavior: an opened bottle
+ * goes before an amulet, an amulet before a full bottle, then the one with fewer rated uses (small before
+ * large), then the lowest slot. Our rule: a good kept to soldiers serves a soldier alone.
+ */
+function bestCarried(
+  world: World,
+  ctx: SystemContext,
+  e: Entity,
+  accepts: (equip: EquipClass) => boolean,
 ): CarriedDraught | null {
   const eq = world.tryGet(e, Equipment);
   if (eq === undefined) return null;
@@ -77,7 +81,7 @@ export function draughtFor(
     for (const { goodType, degreeOfUse } of unitsAt(held)) {
       if (degreeOfUse >= ONE) continue;
       const equip = goods.get(goodType)?.equip;
-      if (equip === undefined || !gives(equip, effect)) continue;
+      if (equip === undefined || !accepts(equip)) continue;
       if (equip.soldierOnly === true) {
         soldier ??= isSoldier(world, ctx.content, e);
         if (!soldier) continue;
@@ -151,32 +155,6 @@ function hitpointsSaved(world: World, ctx: SystemContext, e: Entity, max: number
   return left;
 }
 
-/** A carried healing good and what one use of it starts. */
-interface CarriedMend {
-  readonly slot: number;
-  readonly goodType: number;
-  readonly mend: EquipMend;
-}
-
-/** The healing good of `kind` the bearer uses next, in the order of his other draughts
- *  ({@link outranks}): an opened one, then the one with fewer rated uses, then the lowest slot. */
-function mendFor(world: World, ctx: SystemContext, e: Entity, kind: MendKind): CarriedMend | null {
-  const misc = world.tryGet(e, Equipment)?.misc;
-  if (misc === undefined) return null;
-  const goods = contentIndex(ctx.content).goods;
-  let best: (CarriedMend & DraughtRank) | null = null;
-  for (let slot = 0; slot < misc.length; slot++) {
-    const held = misc[slot] ?? null;
-    if (held === null || held.degreeOfUse >= ONE) continue;
-    const equip = goods.get(held.goodType)?.equip;
-    const mend = equip?.mend;
-    if (equip === undefined || mend?.kind !== kind) continue;
-    const rank: DraughtRank = { opened: held.degreeOfUse > ZERO, permanent: false, uses: equip.uses ?? 0 };
-    if (best === null || outranks(rank, best)) best = { slot, goodType: held.goodType, mend, ...rank };
-  }
-  return best;
-}
-
 /**
  * Start one use of each kind of healing `e` carries that it lives deep enough under for
  * (`EquipMend.belowPct`) and has none of at work.
@@ -187,12 +165,14 @@ export function startMending(world: World, ctx: SystemContext, e: Entity): void 
   for (const kind of MEND_KINDS) {
     const running = world.tryGet(e, Mending);
     if (running !== undefined && running[kind] !== null) continue;
-    const next = mendFor(world, ctx, e, kind);
-    if (next === null || health.hitpoints * PERCENT >= health.max * next.mend.belowPct) continue;
+    const next = bestCarried(world, ctx, e, (equip) => equip.mend?.kind === kind);
+    const mend = next?.equip.mend;
+    if (next === null || mend === undefined) continue;
+    if (health.hitpoints * PERCENT >= health.max * mend.belowPct) continue;
     const use = {
-      hitpoints: mendedHitpoints(next.mend, health.max),
+      hitpoints: mendedHitpoints(mend, health.max),
       startedAt: ctx.tick,
-      until: ctx.tick + next.mend.seconds * TICKS_PER_SECOND,
+      until: ctx.tick + mend.seconds * TICKS_PER_SECOND,
     };
     world.add(e, Mending, { ...(running ?? NOTHING_MENDS), [kind]: use });
     spendSip(world, ctx, e, next);

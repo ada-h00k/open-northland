@@ -1,8 +1,8 @@
 import type { ContentSet } from '@open-northland/data';
-import { Equipment } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
-import { type Fixed, fx, ONE } from '../../core/fixed.js';
+import { type Fixed, fx } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
+import { carriedGoodWith } from './carried-good.js';
 import { applyEquipWear } from './wear.js';
 
 const PERCENT = 100;
@@ -26,18 +26,12 @@ export function carriedExperienceRaise(
   content: ContentSet,
   e: Entity,
 ): ExperienceRaise | undefined {
-  const misc = world.tryGet(e, Equipment)?.misc;
-  if (misc === undefined) return undefined;
-  for (let slot = 0; slot < misc.length; slot++) {
-    const held = misc[slot];
-    if (held == null || held.degreeOfUse >= ONE) continue;
-    const equip = contentIndex(content).goods.get(held.goodType)?.equip;
-    const pct = equip?.experienceGainPct;
-    if (pct === undefined || equip?.uses === undefined) continue;
-    const fullBonusPct = equip.fullExperienceBonusPct ?? NO_FULL_BONUS_PCT;
-    return { slot, pct, uses: equip.uses, fullBonusPct };
-  }
-  return undefined;
+  const raise = carriedGoodWith(world, content, e, 'experienceGainPct');
+  if (raise === null) return undefined;
+  const equip = contentIndex(content).goods.get(raise.goodType)?.equip;
+  if (equip?.uses === undefined) return undefined;
+  const fullBonusPct = equip.fullExperienceBonusPct ?? NO_FULL_BONUS_PCT;
+  return { slot: raise.slot, pct: raise.value, uses: equip.uses, fullBonusPct };
 }
 
 /** A gain's raw experience `amount` at `pct` percent, truncating. */
