@@ -252,14 +252,18 @@ describe('assistantShortagesOf', () => {
   });
 
   it('leaves the men past the experience limit out of the parchment, in the count and in their own gear', () => {
-    const skilled = (id: number, xp: number) =>
-      man(id, JOB_HUNTER, {}, { SettlerProgress: { experience: [], skill: [[HUNTER_TRACK, xp]] } });
+    const skilled = (id: number, xp: number, gear: Partial<Gear> = {}) =>
+      man(id, JOB_HUNTER, gear, { SettlerProgress: { experience: [], skill: [[HUNTER_TRACK, xp]] } });
     const men = [man(1, JOB_HUNTER), skilled(2, SKILL_XP_AT_95_PCT)];
     const workersLacking = (limit?: number): number =>
       assistantShortagesOf(snapshotOf(men), content, HUMAN_PLAYER, undefined, limit).giveParchment.byGroup
         .workers;
     expect(workersLacking(90)).toBe(1);
     expect(workersLacking()).toBe(2);
+    // Past the limit he wants no second parchment either.
+    const carrier = skilled(3, SKILL_XP_AT_95_PCT, { misc: [held(GOOD_PARCHMENT), null, null, null] });
+    const pairs = assistantShortagesOf(snapshotOf([carrier]), content, HUMAN_PLAYER, undefined, 90, () => 2);
+    expect(pairs.giveParchment.lacking).toBe(0);
     const lacks = (limit?: number): boolean =>
       giveSwitchGearOf(
         snapshotOf(men),

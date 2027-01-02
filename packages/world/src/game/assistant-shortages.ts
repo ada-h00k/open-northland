@@ -371,14 +371,15 @@ export function shortOfExperienceLimit(
   return systems.underExperienceLimit(content, taker, limitPct);
 }
 
-/** The men of `seat` past the experience limit who would otherwise lack the raise of `pool`, by group. A walk
- *  over the seat's people, as every work moves their experience; read it once per snapshot. */
+/** The men of `seat` past the experience limit who would otherwise lack the raise of `pool`, handed out `units`
+ *  a man, by group. A walk over the seat's people, as every work moves their experience; read it once per snapshot. */
 function pastLimit(
   snapshot: WorldSnapshot,
   content: ContentSet,
   seat: number,
   pools: ContentPools,
   pool: SwitchPool,
+  units: number,
   limitPct: number,
 ): Record<AssistantGrantGroup, number> {
   const past = { civilians: 0, workers: 0, soldiers: 0 };
@@ -388,7 +389,7 @@ function pastLimit(
     const group = job === undefined ? null : takerGroupOf(pools, pool, job, undefined);
     if (job === undefined || group === null) continue;
     const { open, heldOpen } = roomOf(e);
-    if (!open[pool.slot] || pool.goods.some((good) => heldOpen.includes(heldKey(good, 1)))) continue;
+    if (!open[pool.slot] || pool.goods.some((good) => heldOpen.includes(heldKey(good, units)))) continue;
     if (!shortOfExperienceLimit(snapshot, content, e, job, limitPct)) past[group]++;
   }
   return past;
@@ -434,7 +435,7 @@ export function assistantShortagesOf(
       }
     }
     if (pool.raisesExperience) {
-      const past = pastLimit(snapshot, content, seat, pools, pool, experienceLimit);
+      const past = pastLimit(snapshot, content, seat, pools, pool, unitsOf(id), experienceLimit);
       for (const group of components.ASSISTANT_GRANT_GROUPS) byGroup[group] -= past[group];
     }
     // A man carrying two of the switch's goods is taken off twice.
