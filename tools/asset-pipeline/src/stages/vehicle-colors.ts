@@ -3,13 +3,16 @@ import { join } from 'node:path';
 import { buildPaletteLutImage } from '@open-northland/formats/image';
 import { type PaletteAlias, paletteAliasMap, type VehicleGraphicsBinding } from '@open-northland/formats/ini';
 import { decodePcx } from '@open-northland/formats/pcx';
+import { paintPlayerRange } from '@open-northland/formats/player-palette';
 import { encodePng } from '@open-northland/formats/png';
 import { errorMessage } from '../errors.js';
 import { writeFileWithParents } from '../files.js';
 import { reportMissing } from '../report.js';
-import { bakeSourceAtlas } from './bake-source.js';
+import { bakeSourceAtlas, bakeSourceSet } from './bake-source.js';
+import { paletteSlug } from './bmd/convert.js';
 import { BOBS_DIR, type BobAtlasCatalog, bobAtlasStem, INDEXED_ATLAS_SUFFIX } from './content-tree.js';
 import { paletteFamily } from './ir/vehicle-graphics.js';
+import { readPlayerSourcePalettes } from './player-colors.js';
 import type { SourceAssetIndex } from './source-files.js';
 
 /** What the stage emitted: the indexed body atlases and one LUT per palette family. */
@@ -68,6 +71,84 @@ export async function convertVehiclePaletteFamilies(
   return { indexed, luts: [...lutByFamily.values()].filter((png) => png !== undefined) };
 }
 
+/**
+ * For every vehicle body whose record names a `playerRange`, writes one atlas per player colour
+ * (`<bmd-basename>.<palette>_player_NN`): the body's palette with that range in the player's colour. The
+ * palette's own stem is served anew beside them, so that all of them colour one shared sheet. Returns how
+ * many owner atlases it wrote; a body or palette that does not read is skipped with a warning.
+ */
+export async function convertVehicleOwnerAtlases(
+  bindings: readonly Pick<VehicleGraphicsBinding, 'bmd' | 'paletteName' | 'playerRange'>[],
+  palettes: readonly PaletteAlias[],
+  atlases: BobAtlasCatalog,
+  tree: SourceAssetIndex,
+): Promise<number> {
+  const painted = new Map<string, { bmd: string; paletteName: string; range: number }>();
+  for (const { bmd, paletteName, playerRange: range } of bindings) {
+    if (range === undefined) continue;
+    const key = `${bmd}|${paletteName}`;
+    const first = painted.get(key);
+    if (first === undefined) painted.set(key, { bmd, paletteName, range });
+    else if (first.range !== range)
+      reportMissing(
+        'vehicle colours',
+        `range ${range} of ${bmd} in ${paletteName}`,
+        `another record paints range ${first.range}, and both share one atlas`,
+      );
+  }
+  if (painted.size === 0) return 0;
+  const aliases = paletteAliasMap(palettes);
+  const players = await readPlayerSourcePalettes(tree);
+  let written = 0;
+  for (const { bmd, paletteName, range } of painted.values()) {
+    const subject = `owner atlases of ${bmd}`;
+    const source = tree.get(bmd);
+    if (source === undefined) {
+      reportMissing('vehicle colours', subject, 'not found in any source layer');
+      continue;
+    }
+    let own: Uint8Array;
+    try {
+      own = await readNamedPalette(paletteName, aliases, tree);
+    } catch (err) {
+      reportMissing('vehicle colours', subject, errorMessage(err));
+      continue;
+    }
+    const baked = await bakeSourceSet(source, {
+      atlases: [
+        // The good's icon shows this stem as it is, which takes coloured frames beside the sheet.
+        { as: 'paletted', palette: own, picture: true },
+        ...players.map((player) => ({
+          as: 'paletted' as const,
+          palette: paintPlayerRange(own, player, range),
+          picture: false,
+        })),
+      ],
+    });
+    if ('failed' in baked) {
+      reportMissing('vehicle colours', subject, baked.failed);
+      continue;
+    }
+    const slug = paletteSlug(paletteName);
+    for (const [at, atlas] of baked.atlases.entries()) {
+      if ('failed' in atlas) {
+        reportMissing('vehicle colours', subject, atlas.failed);
+        continue;
+      }
+      const suffix = at === 0 ? slug : vehicleOwnerSuffix(slug, at - 1);
+      await atlases.serve(bobAtlasStem(source.rel, suffix), atlas);
+      if (at > 0) written++;
+    }
+  }
+  return written;
+}
+
+/** The stem suffix of player colour `player`'s copy of a body in palette `slug`; a string contract with
+ *  the app's `vehicleOwnerStems`. */
+function vehicleOwnerSuffix(slug: string, player: number): string {
+  return `${slug}_player_${String(player).padStart(2, '0')}`;
+}
+
 /** The family's LUT path, or `undefined` (with a warning) when a member palette is unreadable. */
 async function writeFamilyLut(
   bodyPalette: string,
@@ -77,7 +158,7 @@ async function writeFamilyLut(
   tree: SourceAssetIndex,
 ): Promise<string | undefined> {
   try {
-    const rows = await Promise.all(family.map((name) => readFamilyPalette(name, aliases, tree)));
+    const rows = await Promise.all(family.map((name) => readNamedPalette(name, aliases, tree)));
     const png = paletteFamilyLutFile(bodyPalette);
     await writeFileWithParents(join(outDir, png), await encodePng(buildPaletteLutImage(rows)));
     return png;
@@ -87,7 +168,7 @@ async function writeFamilyLut(
   }
 }
 
-async function readFamilyPalette(
+async function readNamedPalette(
   name: string,
   aliases: ReadonlyMap<string, string>,
   tree: SourceAssetIndex,

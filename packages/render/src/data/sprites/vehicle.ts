@@ -55,6 +55,11 @@ function vehicleLookOf(
   );
 }
 
+/** The atlas `look` draws `item` from: its owner's own, where the look has one. */
+function ownerLayer(look: VehicleLook, item: DrawItem): string {
+  return (item.player === undefined ? undefined : look.ownerLayers?.[item.player]) ?? look.layer;
+}
+
 /**
  * The vehicle an under-construction yard building rises as (`VehicleBinding.vehicleYards`): the first
  * frame of `tribe`'s standing look at the launch facing, or of its {@link VehicleLook.mooredIdle}. `null` for any other
@@ -72,7 +77,7 @@ export function resolveVehicleYardSiteDraw(
   const look = vehicleLookOf(binding, tribe, vehicleType);
   if (look === undefined) return null;
   const bob = frameOf(look.mooredIdle ?? look.idle, yards.facing, 0);
-  return { bob, layer: look.layer, sway: 'none', indexed: look.indexed === true };
+  return { bob, layer: ownerLayer(look, item), sway: 'none', indexed: look.indexed === true };
 }
 
 /** The drive clip a moving vehicle plays: per hauled good, then any-cargo, then empty, then the wait.
@@ -130,7 +135,12 @@ export function resolveVehicleDraw(
   if (look === undefined) return null;
   const resting = vehicleBob(look, item, tick, gaitClock);
   const bob = item.heading === undefined ? resting : (turnHolding(look, resting)?.[item.heading] ?? resting);
-  return { bob, layer: look.layer, sway: vehicleAfloat(look, item), indexed: look.indexed === true };
+  return {
+    bob,
+    layer: ownerLayer(look, item),
+    sway: vehicleAfloat(look, item),
+    indexed: look.indexed === true,
+  };
 }
 
 /** The first frame a vehicle waits in at its facing, and the first of the clip it plays now. */
@@ -148,7 +158,7 @@ export function resolveVehicleStills(
   if (look === undefined) return null;
   const still = (bob: number): VehicleDraw => ({
     bob,
-    layer: look.layer,
+    layer: ownerLayer(look, item),
     sway: 'none',
     indexed: look.indexed === true,
   });

@@ -56,7 +56,8 @@ interface ResolvedBinding {
  * ({@link PalettedBobAtlas}); a bob set with one colouring, and a stem in `domPictures` (the stems the
  * app's DOM shows as they are, `domPictureStems`), keeps its RGB sheet. A house's bob set is always
  * indexed, since its stage shadows are palette indices read as build thresholds; a house stem the DOM
- * shows carries its RGB sheet beside as its picture. Shadow `.bmd`s convert separately
+ * shows carries its RGB sheet beside as its picture, as does a vehicle body painted per owner once
+ * `convertVehicleOwnerAtlases` serves it again. Shadow `.bmd`s convert separately
  * ({@link convertShadowBmdTree}).
  *
  * Per-binding boundary failures are warned and skipped; a basename collision is the one fatal case

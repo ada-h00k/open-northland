@@ -170,6 +170,37 @@ describe('resolveVehicleDraw', () => {
   });
 });
 
+describe("a look painted in its owner's colour", () => {
+  const RED = 1;
+  const plain = 'cr_veh_body_00.goods_bow';
+  const painted: VehicleBinding = {
+    ...binding,
+    byTribe: {
+      [VIKING]: {
+        [CATAPULT]: {
+          ...catapult,
+          ownerLayers: [`${plain}_player_00`, `${plain}_player_01`],
+        },
+      },
+    },
+    vehicleYards: { vehicleByHouse: { 46: CATAPULT }, facing: 2 },
+  };
+
+  it('draws the waiting, scarred and rising vehicle from the atlas of its owner', () => {
+    const own = item({ typeId: CATAPULT, facing: 0, player: RED });
+    expect(resolveVehicleDraw(painted, own, 0)?.layer).toBe(`${plain}_player_01`);
+    expect(resolveVehicleStills(painted, own)?.wait.layer).toBe(`${plain}_player_01`);
+    const yard = drawItem('building', { typeId: 46, builtPct: 10, player: RED });
+    expect(resolveVehicleYardSiteDraw(painted, yard, VIKING)?.layer).toBe(`${plain}_player_01`);
+  });
+
+  it('draws the plain atlas without an owner or for a colour it lacks', () => {
+    const at = { typeId: CATAPULT, facing: 0 };
+    expect(resolveVehicleDraw(painted, item(at), 0)?.layer).toBe(plain);
+    expect(resolveVehicleDraw(painted, item({ ...at, player: 9 }), 0)?.layer).toBe(plain);
+  });
+});
+
 describe('resolveVehicleStills', () => {
   const bobs = (fields: Parameters<typeof item>[0]) => {
     const stills = resolveVehicleStills(binding, item({ facing: 3, ...fields }));

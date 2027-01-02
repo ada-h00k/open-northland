@@ -18,6 +18,9 @@ const TEAM_COLOR_RANGES: readonly number[] = [1, 2, 14, 15];
 /** The gold colour range a building sign draws its emblem and trim with. The original swaps it to green
  *  for orange (`player08.pcx`), where gold would not stand out. */
 const EMBLEM_COLOR_RANGE = 4;
+/** The team range {@link paintPlayerRange} paints with. Its darkest third holds one shade where range 1's
+ *  falls to black, so a part drawn dark still shows whose it is. */
+const PAINT_COLOR_RANGE = 2;
 /** RGB bytes per palette entry. */
 const RGB_BYTES = 3;
 /** The digits of the colour number in a shipped `playerNN.pcx`. */
@@ -170,5 +173,16 @@ export function synthesizePlayerSource(reference: Uint8Array, tone: SyntheticPla
   };
   for (const range of TEAM_COLOR_RANGES) toneRange(range, tone);
   if (tone.emblem !== undefined) toneRange(EMBLEM_COLOR_RANGE, tone.emblem);
+  return out;
+}
+
+/** A copy of `base` whose colour range `range` is painted in the team colour of the player source palette
+ *  `player`, shade for shade. */
+export function paintPlayerRange(base: Uint8Array, player: Uint8Array, range: number): Uint8Array {
+  assertPaletteBytes(base, 'player-palette', 'base palette');
+  assertPaletteBytes(player, 'player-palette', 'player palette');
+  const out = copyPalette(base);
+  const from = PAINT_COLOR_RANGE * RAMP_LENGTH * RGB_BYTES;
+  out.set(player.subarray(from, from + RAMP_LENGTH * RGB_BYTES), range * RAMP_LENGTH * RGB_BYTES);
   return out;
 }

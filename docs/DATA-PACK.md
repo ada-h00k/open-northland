@@ -294,6 +294,9 @@ The pack's vehicles differ from the original's too:
   `Data/engine2d/bin/bobs/ls_ship_<nation>_<war|trade>.bmd` with its shadow in `..._s.bmd`, bound by the
   records of vehicles 3 and 4 in `rules/types/vehiclestype/jobgraphics.ini` and of jobs 52 and 53 in
   `rules/map-animations/animations.ini`.
+- A catapult wears its owner's colour on the cover of its beam, which in the mod is wound with rope:
+  `gfxplayerrange 2` in the records of vehicle 5 names that range of the palette
+  ([VEHICLES.md](formats/VEHICLES.md#graphics)).
 
 ## Monster tribes
 

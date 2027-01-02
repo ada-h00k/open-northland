@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ATTACK_ATOMIC } from '@open-northland/content/catalog/atomics';
+import { PLAYER_COLOR_COUNT } from '@open-northland/content/catalog/roster';
 import type { ContentIr } from '@open-northland/content/ir/rows';
 import {
   type DrawableFrames,
@@ -112,6 +113,15 @@ describe.runIf(hasRealIr())('the vehicle looks over the decoded content', () => 
       const look = byTribe.get(BYZANTINE)?.[type];
       expect(look?.layer, `${type}`).toBe('cr_veh_body_byzantine.goods_bow');
       expect([look?.moving, look?.attack, look?.mooredIdle].every((clip) => clip !== undefined)).toBe(true);
+    }
+  });
+
+  it('paints both catapult bodies once per player colour', () => {
+    for (const tribe of [VIKING, BYZANTINE]) {
+      const look = byTribe.get(tribe)?.[CATAPULT];
+      const own = new Set(look?.ownerLayers);
+      expect(own.size, `${tribe}`).toBe(PLAYER_COLOR_COUNT);
+      expect(own.has(look?.layer ?? ''), `${tribe}`).toBe(false);
     }
   });
 

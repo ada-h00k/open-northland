@@ -81,6 +81,7 @@ const VEHICLE_JOBGRAPHICS_INI = [
   'logicvehicle 1',
   'gfxbobmanagerbody "Data\\Engine2D\\Bin\\Bobs\\CR_Veh_Body_00.bmd" "Data\\Engine2D\\Bin\\Bobs\\CR_Veh_Body_00_s.bmd"',
   'gfxpalettebody "goods01"',
+  'gfxplayerrange 4',
   '[jobgraphics]',
   'logictribe 1',
   'logicvehicle 3',
@@ -143,6 +144,7 @@ describe('buildVehicleGraphics', () => {
       body: 'data/engine2d/bin/bobs/cr_veh_body_00.bmd',
       shadowBody: 'data/engine2d/bin/bobs/cr_veh_body_00_s.bmd',
       bodyPalette: 'goods01',
+      playerRange: 4,
       clips: [{ action: 2, dirFrames: [[305], [305]] }], // seq start 305 + local 0
       gaits: [
         {

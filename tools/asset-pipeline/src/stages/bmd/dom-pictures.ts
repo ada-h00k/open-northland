@@ -39,10 +39,9 @@ function transformChain(content: DomPictureContent, vehicleType: number): number
 
 /**
  * The stems the app's DOM shows as an `<img>` or a CSS background, which shows a sheet's pixels as they
- * are, so each must keep an RGB sheet: the goods' pile icons (`ls_goods.<palette>`), the swarm fish of
- * the fish good, the standing
- * vehicle of a vehicle good and the animal of a species good (their good icons), and each
- * civilization's headquarters (its tribe emblem). The vehicles and animals take every row the app may
+ * are, so each must keep an RGB sheet, its own or a `picture` beside it: the goods' pile icons
+ * (`ls_goods.<palette>`), the swarm fish of the fish good, the standing vehicle of a vehicle good and the
+ * animal of a species good (their good icons), and each civilization's headquarters (its tribe emblem). The vehicles and animals take every row the app may
  * pick from (each tribe's vehicle row, each recolour bound to a species), so a pack that moves the pick
  * still finds an RGB sheet. `dom-picture-sheets.test.ts` checks it against the
  * app's joins on real content.

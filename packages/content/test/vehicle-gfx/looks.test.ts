@@ -1,6 +1,7 @@
 import type { VehicleGraphics } from '@open-northland/data';
 import { GFX_DIR_TO_FACING, VEHICLE_ATTACK_TICKS } from '@open-northland/render';
 import { describe, expect, it } from 'vitest';
+import { PLAYER_COLOR_COUNT } from '../../src/catalog/roster.js';
 import {
   type DrawableFrames,
   shipSailRanges,
@@ -111,6 +112,41 @@ describe('the vehicle look join', () => {
     ]);
     expect(shadowByStem.get('ve_test_ship.human_ship01')).toBe('ve_test_ship_s.shadow');
     expect(shadowByStem.has('cr_veh_body_00.oxcart')).toBe(false);
+  });
+
+  it('binds a painted body once per player colour, and an unserved colour to the plain body', () => {
+    const painted = {
+      ...catapult,
+      playerRange: 4,
+      shadowBody: 'data/engine2d/bin/bobs/cr_veh_body_00_s.bmd',
+    };
+    const plain = 'cr_veh_body_00.goods_bow';
+    const red = `${plain}_player_01`;
+    const { stems, shadowByStem } = vehicleAtlasStems([painted]);
+    expect(stems.size).toBe(1 + PLAYER_COLOR_COUNT);
+    expect(shadowByStem.get(red)).toBe('cr_veh_body_00_s.shadow');
+
+    const served = new Set(CART_FRAMES);
+    const look = vehicleLook(
+      painted,
+      new Map([
+        [plain, served],
+        [red, served],
+      ]),
+    );
+    expect(look?.layer).toBe(plain);
+    expect(look?.ownerLayers?.slice(0, 3)).toEqual([plain, red, plain]);
+    expect(vehicleLook(catapult, drawable(plain, CART_FRAMES))?.ownerLayers).toBeUndefined();
+  });
+
+  it('leaves a body the owner LUT colours whole without painted copies', () => {
+    const family = 'human_ship01';
+    const painted = { ...vikingBigShip, playerRange: 4 };
+    const indexed = 've_test_ship.indexed';
+    expect([...vehicleAtlasStems([painted], family).stems]).toEqual([indexed]);
+    const look = vehicleLook(painted, drawable(indexed, range(98)), family);
+    expect(look?.indexed).toBe(true);
+    expect(look?.ownerLayers).toBeUndefined();
   });
 
   it('binds the wait and the drive in render-facing order over the loaded body', () => {

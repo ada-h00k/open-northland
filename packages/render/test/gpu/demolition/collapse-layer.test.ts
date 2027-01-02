@@ -221,6 +221,33 @@ describe('CollapseLayer', () => {
     damagePage.destroy();
   });
 
+  it('drops a half-built catapult nobody saw in the colour its owner wears', () => {
+    const RED = 1;
+    const YARD = 16;
+    const CATAPULT = 5;
+    const page = (): TextureSource => new TextureSource({ width: 100, height: BODY_H });
+    const red = page();
+    const frame = { start: 0, frameLists: [[BODY_BOB]], loop: true } as const;
+    const yards: SpriteSheet = {
+      ...sheet,
+      families: { ...sheet.families, plain: { source: page(), atlas }, red: { source: red, atlas } },
+      bindings: {
+        ...sheet.bindings,
+        vehicle: {
+          byTribe: { 1: { [CATAPULT]: { layer: 'plain', ownerLayers: ['plain', 'red'], idle: frame } } },
+          fallbackTribe: 1,
+          vehicleYards: { vehicleByHouse: { [YARD]: CATAPULT }, facing: 0 },
+        },
+      },
+    };
+    const spriteLayer = new Container();
+    const layer = new CollapseLayer(spriteLayer, new TextureCache(), yards, undefined, undefined, () => RED);
+    layer.ingest([razed(9, YARD, AT, SIM_ONE / 2)], 0);
+    layer.draw(FLAT, VIEW_ALL, 0);
+    const meshes = (spriteLayer.children[0] as Container).children as Mesh[];
+    expect(meshes[0]?.texture.source).toBe(red);
+  });
+
   it('draws nothing for a site that had revealed nothing yet', () => {
     const spriteLayer = new Container();
     const layer = new CollapseLayer(spriteLayer, new TextureCache(), sheet, undefined, undefined);

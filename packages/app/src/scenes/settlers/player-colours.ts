@@ -1,5 +1,10 @@
-import { grassTerrain } from '@open-northland/content/catalog/buildings';
-import { BUILDING_BAKERY, BUILDING_HOME_02 } from '@open-northland/content/catalog/ids/index';
+import { grassTerrain, VIKING } from '@open-northland/content/catalog/buildings';
+import { BYZANTINE } from '@open-northland/content/catalog/civilizations';
+import {
+  BUILDING_BAKERY,
+  BUILDING_HOME_02,
+  VEHICLE_CATAPULT,
+} from '@open-northland/content/catalog/ids/index';
 import { JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
 import { PLAYER_COLOR_COUNT } from '@open-northland/content/catalog/roster';
 import type { Entity, Simulation } from '@open-northland/sim';
@@ -9,6 +14,7 @@ import {
   placeBuiltSandboxBuilding,
   type SandboxPerson,
   spawnSettlerDirect,
+  spawnVehicleDirect,
   staffBuildingFully,
 } from '@open-northland/world/game/sandbox/index';
 import type { SceneDefinition } from '../types.js';
@@ -16,7 +22,7 @@ import type { SceneDefinition } from '../types.js';
 const { Age, JobAssignment, MAX_PLAYERS, Marriage, Residence, ownerOf } = components;
 
 /** One player per block: a couple's home, a single man's home, a home with a child, and a bakery with
- *  its baker and carrier. */
+ *  its baker and carrier. Before them stand the two bodies of the catapult, each in the player's paint. */
 const COLUMN = { couple: 0, single: 1, family: 2, workshop: 3 } as const;
 type Column = (typeof COLUMN)[keyof typeof COLUMN];
 const COLUMNS = Object.keys(COLUMN).length;
@@ -26,6 +32,11 @@ const RESIDENT_SPAWN = {
   husband: { dx: -3, dy: 3 },
   child: { dx: -2, dy: 3 },
 } as const;
+/** The catapults in front of a block, in whole tiles from its first house. */
+const CATAPULTS = [
+  { tribe: VIKING, dx: 6, dy: 5 },
+  { tribe: BYZANTINE, dx: 14, dy: 5 },
+] as const;
 /** Squarely inside the child stage, so the run ends long before he grows up. */
 const CHILD_SPAWN_AGE_TICKS = systems.CHILD_AGE_TICKS + 100;
 
@@ -88,6 +99,9 @@ function buildBlock(sim: Simulation, player: number): void {
     fillStock: true,
   });
   staffBuildingFully(sim, bakery, player);
+
+  for (const { tribe, dx, dy } of CATAPULTS)
+    spawnVehicleDirect(sim, VEHICLE_CATAPULT, couple.at.x + dx, couple.at.y + dy, { tribe, owner: player });
 }
 
 /** The scene's players are 0.. in order; player `i` wears colour `colours[i]`. */

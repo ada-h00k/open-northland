@@ -6,10 +6,14 @@ import type { FrameListAnim, SpriteFrameRef } from './settler-bindings.js';
  * `[bobseq]` offsets). Every slot but `idle` is optional and falls back down the chain
  * `loaded → unloaded → idle`, which is what the shipped data's holes need: a cart with a wait but no
  * drive stands still while it moves, a ship whose loaded hull has no frames sails with the empty one.
- * The atlas is one bake for every owner unless the look is {@link VehicleLook.indexed}.
+ * The atlas is one bake for every owner unless the look is {@link VehicleLook.indexed} or has
+ * {@link VehicleLook.ownerLayers}.
  */
 export interface VehicleLook {
   readonly layer: string;
+  /** {@link layer} with its paint in each player's colour, by colour slot: the same frames under the same
+   *  bob ids. A slot past the list, like a vehicle without an owner, draws {@link layer}. */
+  readonly ownerLayers?: readonly string[];
   /** The wait (`[gfxanimatomic]` action 2), looped on the free tick. */
   readonly idle: SpriteFrameRef;
   /** The wait of a ship lying moored: the second hull (action 4), whose sails are furled and whose

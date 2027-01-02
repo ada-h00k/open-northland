@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { synthesizePlayerSource } from '../src/player-palette.js';
+import { paintPlayerRange, synthesizePlayerSource } from '../src/player-palette.js';
 import { solidPalette as solid } from './fixtures/palette.js';
 
 /**
@@ -32,6 +32,18 @@ describe('synthesizePlayerSource', () => {
       if (TEAM_INDICES(i)) expect(at(i)).toEqual([0, 0, 255]);
       else if (i >= 64 && i < 80) expect(at(i)).toEqual([0, 255, 0]);
       else expect(at(i)).toEqual([255, 0, 0]);
+    }
+  });
+});
+
+describe('paintPlayerRange', () => {
+  it('paints the named range in the colour of the player, shade for shade, and nothing else', () => {
+    const player = solid(0, 0, 0);
+    for (let shade = 0; shade < 16; shade++) player.set([shade, 0, 200], (32 + shade) * 3);
+    const out = paintPlayerRange(solid(255, 0, 0), player, 4);
+    for (let i = 0; i < 256; i++) {
+      const painted = i >= 64 && i < 80;
+      expect([...out.subarray(i * 3, i * 3 + 3)]).toEqual(painted ? [i - 64, 0, 200] : [255, 0, 0]);
     }
   });
 });

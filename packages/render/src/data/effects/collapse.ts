@@ -17,6 +17,8 @@ export interface BuildingCollapse {
   readonly typeId: number;
   /** A building's look, its art as it stood when destroyed; a wreck draws from its fallen layers. */
   readonly look?: number;
+  /** The owner's seat, in whose colour a yard's half-built vehicle falls; undefined without one. */
+  readonly player?: number;
   /** Construction progress at destruction, whole percent 0..99; undefined for a finished building. */
   readonly builtPct?: number;
   /** Half-cell node of the building's anchor. */
@@ -96,6 +98,7 @@ export function foldBuildingCollapses(
       entity: ev.entity,
       typeId: ev.buildingType,
       look: ev.look,
+      ...(ev.player !== null ? { player: ev.player } : {}),
       ...(builtPct !== undefined ? { builtPct } : {}),
       hx: ev.at.hx,
       hy: ev.at.hy,

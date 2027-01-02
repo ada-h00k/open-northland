@@ -32,6 +32,9 @@ export interface VehicleGraphicsBinding {
   readonly bmd: string;
   readonly shadowBmd: string | undefined;
   readonly paletteName: string;
+  /** `gfxplayerrange`, a key of the data pack: the 16-colour range of the palette that takes the owner's
+   *  colour. */
+  readonly playerRange?: number;
 }
 
 /** Reads the `[jobgraphics]` records that name a `logictribe` and a `logicvehicle`; a record short of
@@ -44,12 +47,14 @@ export function extractVehicleGraphicsBindings(sections: readonly RuleSection[])
     const vehicleType = getInt(sec, 'logicvehicle');
     const [binding] = readBmdPaletteBindings(sec, 'gfxbobmanagerbody', 'gfxpalettebody');
     if (tribeId === undefined || vehicleType === undefined || binding === undefined) continue;
+    const playerRange = getInt(sec, 'gfxplayerrange');
     out.push({
       tribeId,
       vehicleType,
       bmd: binding.bmd,
       shadowBmd: binding.shadowBmd,
       paletteName: binding.paletteName,
+      ...(playerRange !== undefined ? { playerRange } : {}),
     });
   }
   return out;

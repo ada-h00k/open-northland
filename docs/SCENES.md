@@ -92,8 +92,9 @@ residents: each stands beside its house, never on a red walk-block cell or insid
 
 `?scene=player-colours` gives each of the first twenty player colours one player, and
 `?scene=player-colours-extra` each of the remaining ones. Every player has a couple's home, a single
-man's home, a home with a child and a bakery with its baker and carrier. Compare the flags and marks
-on the buildings, and the settlers' team colours, across the colours.
+man's home, a home with a child and a bakery with its baker and carrier, and before them the plain and the
+Byzantine catapult. Compare the flags and marks on the buildings, the settlers' team colours and the cover
+of each catapult's beam, its only part in the player's colour, across the colours.
 
 `?scene=piles-under-towers` gives your headquarters two carriers and lays the gear of the fallen in two
 bands: the near one under an empty enemy tower, the far one in reach of an enemy bowman on another. Watch

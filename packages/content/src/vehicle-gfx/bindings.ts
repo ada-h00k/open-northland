@@ -8,6 +8,7 @@ import {
 } from '@open-northland/render';
 import { COMPASS_POINTS } from '@open-northland/sim';
 import { ATTACK_ATOMIC } from '../catalog/atomics.js';
+import { PLAYER_COLOR_COUNT } from '../catalog/roster.js';
 import { atomicClipTicks, servedShadowStem } from '../ir/joins.js';
 import type { ContentIr } from '../ir/rows.js';
 import { frameListsByFacing } from '../settler-gfx/index.js';
@@ -54,14 +55,25 @@ export function vehicleAtlasStem(row: VehicleGraphics, ownerFamily?: string): st
   return `${body}.${drawsPerOwner(row, ownerFamily) ? INDEXED_SUFFIX : row.bodyPalette}`;
 }
 
+/** The served stems of a row's body with its paint in each player colour, by slot (the pipeline's
+ *  `<body>.<palette>_player_NN`); none for a row without paint, or one the owner LUT colours whole. */
+function vehicleOwnerStems(row: VehicleGraphics, ownerFamily?: string): readonly string[] {
+  if (row.playerRange === undefined || drawsPerOwner(row, ownerFamily)) return [];
+  const own = vehicleAtlasStem(row);
+  return Array.from(
+    { length: PLAYER_COLOR_COUNT },
+    (_, player) => `${own}_player_${String(player).padStart(2, '0')}`,
+  );
+}
+
 /** The first palette family the rows name (the ships' `human_ship01`): the one family a sheet's single
  *  vehicle LUT serves. A second family would draw its baked first member. */
 export function vehicleOwnerFamily(rows: readonly VehicleGraphics[]): string | undefined {
   return rows.find((row) => row.playerPalettes !== undefined)?.bodyPalette;
 }
 
-/** The atlases a binding over `rows` draws from: every body under {@link vehicleAtlasStem}, with each
- *  body's shadow twin. */
+/** The atlases a binding over `rows` draws from: every body under {@link vehicleAtlasStem} and in each
+ *  owner's paint, with each body's shadow twin. */
 export function vehicleAtlasStems(
   rows: readonly VehicleGraphics[],
   ownerFamily?: string,
@@ -72,10 +84,11 @@ export function vehicleAtlasStems(
   const stems = new Set<string>();
   const shadowByStem = new Map<string, string>();
   for (const row of rows) {
-    const stem = vehicleAtlasStem(row, ownerFamily);
-    stems.add(stem);
     const shadow = servedShadowStem(row.shadowBody);
-    if (shadow !== undefined && !shadowByStem.has(stem)) shadowByStem.set(stem, shadow);
+    for (const stem of [vehicleAtlasStem(row, ownerFamily), ...vehicleOwnerStems(row, ownerFamily)]) {
+      stems.add(stem);
+      if (shadow !== undefined && !shadowByStem.has(stem)) shadowByStem.set(stem, shadow);
+    }
   }
   return { stems, shadowByStem };
 }
@@ -186,8 +199,12 @@ export function vehicleLook(
   if (idle === undefined) return undefined;
   const mooredIdle = clipOf(MOORED_WAIT_ACTION);
   const turns = hullTurns(row, drawable);
+  const ownerStems = vehicleOwnerStems(row, ownerFamily);
   return {
     layer,
+    ...(ownerStems.length > 0
+      ? { ownerLayers: ownerStems.map((stem) => (frames.has(stem) ? stem : layer)) }
+      : {}),
     idle,
     ...(mooredIdle !== undefined ? { mooredIdle } : {}),
     ...(moving !== undefined ? { moving } : {}),

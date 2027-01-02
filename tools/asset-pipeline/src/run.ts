@@ -56,7 +56,7 @@ import {
 import { convertSoundTree, loopedBedClips } from './stages/sounds/index.js';
 import { indexSourceAssets } from './stages/source-files.js';
 import { writeShippedMaps } from './stages/sub-maps.js';
-import { convertVehiclePaletteFamilies } from './stages/vehicle-colors.js';
+import { convertVehicleOwnerAtlases, convertVehiclePaletteFamilies } from './stages/vehicle-colors.js';
 import {
   loadMapStringCorrections,
   loadStringCorrections,
@@ -108,7 +108,7 @@ async function convert(args: Args): Promise<void> {
   // Every atlas stage writes content-addressed sheets here, so the reset belongs to the run.
   await rm(join(args.out, BOBS_DIR), { recursive: true, force: true });
   const bobAtlases = new BobAtlasCatalog(args.out);
-  // The IR rows name the stems the app's DOM shows, which keep RGB sheets.
+  // The IR rows name the stems the app's DOM shows, which keep an RGB sheet, as their own or beside it.
   const atlases = await convertBmdTree(
     graphics,
     bobAtlases,
@@ -141,17 +141,23 @@ async function convert(args: Args): Promise<void> {
     reportMissing('player colours', 'sign player atlases', errorMessage(err));
     return 0;
   });
-  const vehicleColors = await convertVehiclePaletteFamilies(
-    (await loadVehicleGraphicsBindings(roots)).map((row) => row.binding),
+  const vehicleBindings = (await loadVehicleGraphicsBindings(roots)).map((row) => row.binding);
+  const vehicleColors = await convertVehiclePaletteFamilies(vehicleBindings, palettes, bobAtlases, assets);
+  const vehicleOwnerAtlases = await convertVehicleOwnerAtlases(
+    vehicleBindings,
     palettes,
     bobAtlases,
     assets,
-  );
+  ).catch((err: unknown) => {
+    reportMissing('vehicle colours', 'vehicle owner atlases', errorMessage(err));
+    return 0;
+  });
   console.log(
     `[pipeline] player colours: ${indexed.length} indexed character atlas(es)` +
       `, ${ownerAtlases} owner palette atlas(es)` +
       `, ${signAtlases} synthetic sign atlas(es)` +
-      `, ${vehicleColors.indexed.length} indexed vehicle atlas(es) over ${vehicleColors.luts.length} palette family LUT(s)`,
+      `, ${vehicleColors.indexed.length} indexed vehicle atlas(es) over ${vehicleColors.luts.length} palette family LUT(s)` +
+      `, ${vehicleOwnerAtlases} vehicle owner atlas(es)`,
   );
 
   const gui = await convertGuiStage(roots, args.out, bobAtlases);

@@ -96,8 +96,8 @@ export interface StaticDrawFields {
   /** For a vehicle: its compass point (`Vehicle.heading`), which a hull drawn at every one of them shows. */
   heading?: number;
   /** For a settler, signpost or vehicle: the team-colour slot - the player recipe a human's palettes
-   *  compose from, the ship LUT row, and the signpost's baked per-colour atlas. Defaults to the owning
-   *  `Owner.player` slot, or carries the mapped colour when the scene was built with a
+   *  compose from, the ship LUT row, and the baked per-colour atlas of a signpost or a catapult. Defaults to
+   *  the owning `Owner.player` slot, or carries the mapped colour when the scene was built with a
    *  `playerColourOf`. */
   player?: number;
 }

@@ -209,7 +209,14 @@ export class WorldMarks {
       (sprite, id, groundY, lift) => this.blood.surfaces.restore(sprite, id, groundY, lift),
     );
     this.blood.groundSurfaces = this.effects.groundContainer;
-    this.collapses = new CollapseLayer(spriteLayer, textures, sheet, captureDamage, wreckAnchor);
+    this.collapses = new CollapseLayer(
+      spriteLayer,
+      textures,
+      sheet,
+      captureDamage,
+      wreckAnchor,
+      playerColourOf,
+    );
     this.shots = new ShotLayer(spriteLayer, textures, sheet);
     this.burningShots = new BurningShotLayer(spriteLayer, fireArt);
     this.deflections = new DeflectionLayer(spriteLayer, textures, sheet);

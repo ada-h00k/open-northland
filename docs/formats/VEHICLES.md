@@ -792,6 +792,12 @@ ticks, and an action 4 picture without fire that its building site rises as. Ato
 hull, 81 attack, 84 dock (no graphics record), 8 facings. Ship rows use raw frame indices without
 `gfxbobseqbody`, which is why the IR has no `gfxAtomics` rows for jobs 52 and 53.
 
+`gfxplayerrange n` in a `[jobgraphics]` record is an Open Northland data-pack key, not in the mod: the
+16-colour range of the body's palette (indices `16n..16n+15`) that takes the owner's colour. The pack sets it
+to 2 for every catapult and draws the cover of its beam there, and nothing else of it. In the mod that beam is
+wound with rope and a catapult looks the same whoever owns it. The pipeline serves the body once more per
+player colour (`<body>.<palette>_player_NN`), all over one shared sheet. IR: `VehicleGraphics.playerRange`.
+
 The IR's `vehicleGraphics` lane joins the body binding of each `(tribe, vehicleType)` with the
 vehicle job's records, resolved to bob ids of that body: `clips` per action and `gaits` per hauled
 good (ships author `wood` as the loaded hull and carry `turnFrames`). Holes in the shipped data,

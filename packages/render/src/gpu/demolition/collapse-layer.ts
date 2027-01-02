@@ -60,6 +60,8 @@ export class CollapseLayer {
     private readonly sheet: SpriteSheet | undefined,
     private readonly captureDamage?: (ref: number) => readonly FallenBody[] | undefined,
     private readonly wreckAnchor?: (ref: number) => WreckAnchor | undefined,
+    /** A seat's colour slot; absent, the seat's own number. */
+    private readonly playerColourOf: (player: number) => number = (player) => player,
   ) {}
 
   ingest(events: readonly SimEvent[], tick: number): void {
@@ -144,6 +146,7 @@ export class CollapseLayer {
       depth: 0,
       typeId: c.typeId,
       ...(c.look !== undefined ? { look: c.look } : {}),
+      ...(c.player !== undefined ? { player: this.playerColourOf(c.player) } : {}),
       ...(c.builtPct !== undefined ? { builtPct: c.builtPct } : {}),
     };
     const fallen = this.fallen.get(collapseKey(c));

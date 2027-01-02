@@ -89,10 +89,7 @@ export async function convertPlayerPaletteAtlases(
   atlases: BobAtlasCatalog,
   tree: SourceAssetIndex,
 ): Promise<number> {
-  const reference = await readCreaturePalette(tree, SYNTHETIC_REFERENCE_PCX);
-  const palettes = await Promise.all(
-    PLAYER_COLORS.map((color) => playerSourcePalette(tree, reference, color)),
-  );
+  const palettes = await readPlayerSourcePalettes(tree);
   const baked = await inOrder(bmds, async (bmdRef) => {
     const subject = `player atlases of ${bmdRef}`;
     const source = tree.get(normalizeAssetPath(bmdRef));
@@ -118,6 +115,12 @@ export async function convertPlayerPaletteAtlases(
     emitted++;
   }
   return emitted;
+}
+
+/** Every player colour's full source palette, by {@link PLAYER_COLORS} slot. */
+export async function readPlayerSourcePalettes(tree: SourceAssetIndex): Promise<Uint8Array[]> {
+  const reference = await readCreaturePalette(tree, SYNTHETIC_REFERENCE_PCX);
+  return Promise.all(PLAYER_COLORS.map((color) => playerSourcePalette(tree, reference, color)));
 }
 
 /** The source `.bmd` as one paletted atlas per palette, or why one of them did not bake. */

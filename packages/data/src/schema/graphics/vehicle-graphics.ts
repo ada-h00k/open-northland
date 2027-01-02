@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { AtomicId, Provenance, TypeId } from '../record.js';
 
+/** The last 16-colour range of a 256-colour palette. */
+const LAST_COLOR_RANGE = 15;
+
 /** One frame list per facing (`dirFrames[d]` is facing `d`), as bob ids of the row's body bob set. The
  *  pipeline resolves a `[bobseq]`-relative record to bob ids, so a consumer never joins a sequence. */
 const FacingFrames = z.array(z.array(z.number().int().nonnegative()));
@@ -48,6 +51,9 @@ export const VehicleGraphics = z.strictObject({
    * player index maps to is inferred from the numbering, which matches the `human_player` family.
    */
   playerPalettes: z.array(z.string()).optional(),
+  /** `gfxplayerrange`, a key of the data pack: the 16-colour range `n` (indices `16n..16n+15`) of the body
+   *  palette that takes the owner's colour. The catapults draw the cover of their beam in it. */
+  playerRange: z.number().int().min(0).max(LAST_COLOR_RANGE).optional(),
   clips: z.array(VehicleClip).default([]),
   gaits: z.array(VehicleGait).default([]),
   source: Provenance.optional(),

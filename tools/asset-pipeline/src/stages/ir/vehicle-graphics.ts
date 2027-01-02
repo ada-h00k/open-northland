@@ -190,6 +190,7 @@ export function buildVehicleGraphics(input: VehicleGraphicsInput): VehicleGraphi
         ...(binding.shadowBmd !== undefined ? { shadowBody: binding.shadowBmd } : {}),
         bodyPalette: binding.paletteName,
         ...(playerPalettes !== undefined ? { playerPalettes } : {}),
+        ...(binding.playerRange !== undefined ? { playerRange: binding.playerRange } : {}),
         clips,
         gaits,
         source: makeSource(src, 'jobgraphics'),
