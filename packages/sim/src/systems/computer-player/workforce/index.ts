@@ -3,25 +3,17 @@ import {
   assistantPostsGraduatesEntity,
   assistantPractisesTrades,
   assistantUpgradesTools,
-  Building,
-  CurrentAtomic,
-  ErectSignpostOrder,
   JobAssignment,
-  PlayerOrder,
-  Position,
   playerPlacementTribes,
-  TrainingOrder,
   UnderConstruction,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { type HalfCellNode, nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
-import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { WORKFORCE_EVERY_DECISIONS } from '../../ai-shared/cadence.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
-import { greenestFirst, postingRank } from '../../ai-shared/workforce/experience.js';
+import { greenestFirst } from '../../ai-shared/workforce/experience.js';
 import {
   builderJobOf,
   civilianCount,
@@ -30,12 +22,8 @@ import {
   SpareForce,
 } from '../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../context.js';
-import { isUnwed } from '../../family/eligibility.js';
 import { isHome } from '../../family/households.js';
-import { scoutJobType } from '../../readviews/index.js';
 import { atomicHoldsSettler } from '../../settlers/atomics/busy.js';
-import { interactionCell } from '../../settlers/targets/index.js';
-import { type NavigationLimit, networkLimitAt } from '../../signposts/index.js';
 import { seatBaseOf } from '../base.js';
 import { type BuildOrder, lineStatuses, seatBuildOrder, seatTuning } from '../build-order/index.js';
 import { seatNationPlay } from '../build-order/order/seat-order.js';
@@ -49,25 +37,8 @@ import { openingHomesStand } from '../build-order/steps/housing.js';
 import { type ComputerProfile, computerProfileOf } from '../difficulty.js';
 import { FOOD_GROWS_FROM_TICKS } from '../game-phase.js';
 import type { ComputerModule } from '../index.js';
-import {
-  bothGates,
-  knownResourceTest,
-  limitResourceGate,
-  reachableResourceGate,
-  reachableResourceTest,
-  workableResourceTest,
-} from '../live-resources.js';
 import { coinDrillPorters } from '../military/coin-drill.js';
-import {
-  boostErrandWaiting,
-  lookoutsWanted,
-  nextLivestockCatch,
-  nextScoutChest,
-  nextSignpostTarget,
-  nextStaleZoneTarget,
-  scoutHeldForBuilders,
-  scoutingOpen,
-} from '../scout/index.js';
+import { allocateScout, scoutFree } from '../scout/hire.js';
 import { underAttack } from '../strategy/military.js';
 import { seatApprentices } from '../technology/apprentices.js';
 import { Promotions } from '../technology/promotion.js';
@@ -76,11 +47,10 @@ import {
   allocateCollectors,
   allocateGenericCollectors,
   COLLECTED_GOOD_IDS,
-  type CollectorGround,
   type CollectorPosting,
   clearingAim,
   clearingCollectors,
-  collectorAnchors,
+  collectorGround,
   emptiestFirst,
   farGroundExtras,
   GENERIC_COLLECTOR_TARGET,
@@ -93,7 +63,7 @@ import {
 import { tuneCraftCounters } from './craft.js';
 import { demobilizeEarlySoldiers } from './demobilize.js';
 import { allocateFishers, fishersWanted, fisherTarget, fishingPlan } from './fisher.js';
-import { flagGround, type TakenFlagNodes, unsealedResourceTest } from './flag-spots.js';
+import type { TakenFlagNodes } from './flag-spots.js';
 import {
   FOCUS_BUILDERS,
   focusPriorityOrders,
@@ -487,114 +457,6 @@ function practiceSwitch(world: World, ctx: SystemContext, player: number): Playe
   return practises ? [{ kind: 'setAssistantPractice', player, enabled: true }] : [];
 }
 
-/** The decision's {@link CollectorGround}, or null on a mapless sim or a base with no node. A resource
- *  counts as workable only on the base's own walkable component, where the seat's men stand, with its
- *  work cell inside the seat's signpost reach, where its gatherer may walk, and not sealed in a pocket
- *  of buildings, resources or landscape that walk never enters. */
-function collectorGround(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  owned: readonly Entity[],
-  baseNode: HalfCellNode | null,
-): CollectorGround | null {
-  if (ctx.terrain === undefined || baseNode === null) return null;
-  const terrain = ctx.terrain;
-  const flags = flagGround(
-    world,
-    ctx,
-    terrain,
-    networkLimitAt(world, terrain, player, baseNode.hx, baseNode.hy),
-    'aimed',
-  );
-  const reachable = reachableResourceTest(
-    world,
-    ctx,
-    terrain,
-    baseNode,
-    workableResourceTest(world, ctx, terrain),
-  );
-  const unsealed = unsealedResourceTest(world, ctx, flags, baseNode);
-  const { limit } = flags;
-  const origin = terrain.nodeAtClamped(baseNode.hx, baseNode.hy);
-  const maxWorkOffset = contentIndex(ctx.content).maxResourceWorkOffset;
-  const verdicts = workableVerdictsOf(world);
-  const epoch = verdicts.open();
-  const judge =
-    limit === null
-      ? (e: Entity): boolean => reachable(e) && unsealed(e)
-      : (e: Entity): boolean =>
-          mayWorkInside(world, terrain, limit, e, maxWorkOffset) &&
-          reachable(e) &&
-          limit.allowsNode(interactionCell(world, ctx, terrain, e, origin)) &&
-          unsealed(e);
-  // Every test reads state the decision cannot change, so each resource is judged once per decision.
-  const judged = (e: Entity): boolean => verdicts.judged(e, epoch, judge);
-  const known = knownResourceTest(world, ctx, player);
-  const workable = known === null ? judged : (e: Entity): boolean => known(e) && judged(e);
-  const gate = bothGates(
-    limitResourceGate(ctx, terrain, limit),
-    reachableResourceGate(ctx, terrain, baseNode),
-  );
-  return { anchors: collectorAnchors(world, ctx, owned, baseNode), baseNode, flags, workable, known, gate };
-}
-
-/** False only when `limit` provably refuses `e`'s work cell: a resource's work cell lies at most
- *  `maxWorkOffset` Manhattan nodes from its anchor, so an anchor with nothing allowed that near has none
- *  inside. A building's door can lie farther out, and is judged by the full test. */
-function mayWorkInside(
-  world: World,
-  terrain: TerrainGraph,
-  limit: NavigationLimit,
-  e: Entity,
-  maxWorkOffset: number,
-): boolean {
-  if (limit.mayAllowNear === undefined || world.has(e, Building)) return true;
-  const p = world.tryGet(e, Position);
-  if (p === undefined) return true;
-  const hx = nodeHxOfPosition(p.x, p.y);
-  const hy = nodeHyOfPosition(p.x, p.y);
-  return !terrain.inBounds(hx, hy) || limit.mayAllowNear(hx, hy, maxWorkOffset);
-}
-
-/** Verdicts per entity id, each valid only for the decision that stamped it: `stamps[e]` is that
- *  decision's epoch shifted left by one, plus the verdict. Derived read-state, never hashed. */
-class DecisionVerdicts {
-  private stamps = new Float64Array(0);
-  private epochs = 0;
-
-  /** A fresh epoch: no stamp of an earlier one matches it. */
-  open(): number {
-    return ++this.epochs;
-  }
-
-  judged(e: Entity, epoch: number, judge: (e: Entity) => boolean): boolean {
-    if (e >= this.stamps.length) {
-      const next = new Float64Array(Math.max(e + 1, this.stamps.length * 2));
-      next.set(this.stamps);
-      this.stamps = next;
-    }
-    const stamp = this.stamps[e] as number;
-    const base = epoch * 2;
-    if (stamp === base || stamp === base + 1) return stamp === base + 1;
-    const verdict = judge(e);
-    this.stamps[e] = base + (verdict ? 1 : 0);
-    return verdict;
-  }
-}
-
-/** Per world, so two simulations in one process never read each other's stamps. */
-const workableVerdicts = new WeakMap<World, DecisionVerdicts>();
-
-function workableVerdictsOf(world: World): DecisionVerdicts {
-  let verdicts = workableVerdicts.get(world);
-  if (verdicts === undefined) {
-    verdicts = new DecisionVerdicts();
-    workableVerdicts.set(world, verdicts);
-  }
-  return verdicts;
-}
-
 /**
  * What a baseless seat runs instead of the ladder: the builder reserve, then minimum staffing. The
  * based ladder's order is inverted here because this allocator is the only thing that turns a man into
@@ -636,65 +498,6 @@ function rebuildHands(world: World, ctx: SystemContext, player: number): Entity[
   );
   return [...pool, ...scouts, ...genericCollectors, ...fishers, ...posted].filter((e) =>
     isAllocatableMan(world, ctx, e),
-  );
-}
-
-/** The scout hire and retire: one scout exists while any of his duties has work (`scout/index.ts`), and beside
- *  him the lookouts a large seat posts ({@link lookoutsWanted}), a man a decision; an
- *  idle one turns back into a builder, as does every free one while the seat holds its scout
- *  ({@link scoutHeldForBuilders}), and one mid-action is left alone because `setJob` cancels the running
- *  atomic. Only an unwed man is hired, not one walking to his wedding either (authored: a scout is away on a mission and his wife would
- *  wait forever). The hire ignores the seat's `guideBuild` toggle, which gates only the module that
- *  orders him, so a seat with GuideBuild off still pays for a scout. */
-function allocateScout(
-  world: World,
-  ctx: SystemContext,
-  player: number,
-  order: BuildOrder,
-  scouts: readonly Entity[],
-  force: SpareForce,
-  builderJob: number | null,
-): PlayerCommand[] {
-  const commands: PlayerCommand[] = [];
-  const scoutJob = scoutJobType(ctx.content);
-  const unwed = (e: Entity): boolean => isUnwed(world, e);
-  // Asked only when the answer decides a hire or an idle scout's keep: a busy scout keeps his job either
-  // way, and a satisfied lattice has to scan every ring to answer null. The duties probe cheapest first,
-  // whatever their rank, so the herd scan and the stale zones short-circuit the lattice.
-  let scoutWork: boolean | undefined;
-  const hasScoutWork = (): boolean => {
-    scoutWork ??=
-      nextLivestockCatch(world, ctx, player) !== null ||
-      boostErrandWaiting(world, ctx, player) !== null ||
-      nextScoutChest(world, ctx, player) !== null ||
-      (scoutingOpen(world, ctx, player) && nextStaleZoneTarget(world, ctx, player, order) !== null) ||
-      nextSignpostTarget(world, ctx, player, order) !== null;
-    return scoutWork;
-  };
-  // A seat of few start men holds its scout as a builder for the first game minutes (owner ruling).
-  const held = scoutHeldForBuilders(world, ctx, player);
-  const lookouts = scoutingOpen(world, ctx, player) ? lookoutsWanted(world, ctx, player, scouts) : 0;
-  const short = scouts.length === 0 || scouts.length < 1 + lookouts;
-  if (scoutJob !== null && !held && short && force.any(unwed) && (lookouts > 0 || hasScoutWork())) {
-    const spare = force.take(unwed, postingRank(world, ctx, scoutJob));
-    if (spare !== null) commands.push({ kind: 'setJob', entity: spare, jobType: scoutJob });
-  }
-  for (const [i, scout] of scouts.entries()) {
-    if (!scoutFree(world, scout) || builderJob === null) continue;
-    if (i > 0 && i <= lookouts) continue;
-    if (i === 0 && scoutJob !== null && !held && (lookouts > 0 || hasScoutWork())) continue; // the working scout - keep
-    commands.push({ kind: 'setJob', entity: scout, jobType: builderJob });
-  }
-  return commands;
-}
-
-/** Whether a scout may change trade: not mid-action, which `setJob` would cancel, on no order and at no course. */
-function scoutFree(world: World, scout: Entity): boolean {
-  return !(
-    world.has(scout, CurrentAtomic) ||
-    world.has(scout, ErectSignpostOrder) ||
-    world.has(scout, PlayerOrder) ||
-    world.has(scout, TrainingOrder)
   );
 }
 

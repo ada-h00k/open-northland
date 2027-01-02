@@ -21,13 +21,13 @@ import {
   collectorSpot,
   FIRST_POST_FLAG_BAND,
   FLAG_MAX_DISTANCE_NODES,
-  type FlagGround,
   flagSpotNear,
   replantSpot,
   type TakenFlagNodes,
 } from '../flag-spots.js';
-import { type CollectorAnchors, type SeatedHolders, seatHolders } from './anchor.js';
+import { type SeatedHolders, seatHolders } from './anchor.js';
 import { NO_AIM, nearestAimed } from './clearing-aim.js';
+import type { CollectorGround } from './ground.js';
 import {
   everyResource,
   flagRelocateDue,
@@ -131,20 +131,6 @@ function postVeteran(
   vacated?.splice(vacated.indexOf(veteran), 1);
   holders.push(veteran);
   collectorsByGood.set(w.good.typeId, holders);
-}
-
-/** Where one decision's flag gatherers stand: each good's anchors, the ground the flags go on, and which
- *  resources can still be worked. */
-export interface CollectorGround {
-  readonly anchors: CollectorAnchors;
-  readonly baseNode: HalfCellNode;
-  readonly flags: FlagGround;
-  readonly workable: WorkableTest;
-  /** {@link workable}'s anchor gate, when it has one; it holds for every test narrowing it. */
-  readonly gate?: AnchorGate | undefined;
-  /** The deposits the seat may know of (`knownResourceTest`), already part of {@link workable};
-   *  absent or null when it knows every one. */
-  readonly known?: WorkableTest | null;
 }
 
 /** `w`'s holders seated on its anchors ({@link seatHolders}), with a free anchor for each post up to its

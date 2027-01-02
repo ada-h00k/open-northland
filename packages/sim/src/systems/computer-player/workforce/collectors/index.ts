@@ -1,13 +1,13 @@
 export {
   allocateCollectors,
   allocateGenericCollectors,
-  type CollectorGround,
   type CollectorPosting,
   SHORTAGE_BUILDER_FLOOR,
   topUpCollectors,
 } from './allocate.js';
-export { COLLECTOR_WORKSHOP_BY_GOOD_ID, collectorAnchors } from './anchor.js';
+export { COLLECTOR_WORKSHOP_BY_GOOD_ID } from './anchor.js';
 export { clearingAim } from './clearing-aim.js';
+export { collectorGround } from './ground.js';
 export {
   CIVILIANS_PER_CLEARING_COLLECTOR,
   COLLECTED_GOOD_IDS,

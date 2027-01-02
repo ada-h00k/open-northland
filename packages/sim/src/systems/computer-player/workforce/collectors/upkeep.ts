@@ -14,7 +14,7 @@ import {
   type WorkableTest,
 } from '../../live-resources.js';
 import { claimFlagNode, replantSpot, type TakenFlagNodes } from '../flag-spots.js';
-import type { CollectorGround } from './allocate.js';
+import type { CollectorGround } from './ground.js';
 import type { WantedGood } from './wanted-goods.js';
 
 /** Every how many of a seat's workforce runs a collector flag is re-aimed at the nearest live resource
