@@ -24,7 +24,6 @@ interface LineEdit {
   readonly line?: number;
 }
 
-/** One placed landscape object: its `[GfxLandscape]` `EditName`, `lmlv` level and `lmlp` owner (null neutral). */
 interface CorrectionHeader {
   /** The correction's file name without `.json`. */
   readonly id: string;
