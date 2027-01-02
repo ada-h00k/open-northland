@@ -428,7 +428,7 @@ export const plKnowledge = {
           lead: 'Egipt to starożytna cywilizacja znana z monumentalnych budowli i rozwiniętej medycyny. Egipcjanie szybko rozbudowują osadę, a w walce używają Trucizny i Balsamu Leczniczego, których nie ma żaden inny naród.',
           lines: [
             'Piramidy i świątynie wymagały ogromnych ilości kamienia, dlatego egipski Zbieracz szybciej wydobywa kamień, a także żelazo i złoto. Nie zwalnia też, gdy je niesie.',
-            'Budowniczy pracuje szybciej niż u innych narodów. Nowe budynki powstają szybko, a po ataku łatwiej odbudować osadę.',
+            'Budowniczy pracuje szybciej niż u innych narodów i nosi na budowę więcej materiału naraz. Nowe budynki powstają szybko, a po ataku łatwiej odbudować osadę.',
             'Tylko Egipcjanie mają [[building:work_druid_02|Chatkę alchemika 3]], w której może pracować więcej druidów niż na niższych poziomach.',
             'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
             'Zwykłe domy w Egipcie stawiano z suszonej cegły, a nie z kamienia, dlatego egipskie budynki i wieże wytrzymują trochę mniej niż u większości narodów. Zostaw część wojska do obrony osady.',
@@ -487,6 +487,7 @@ export const plKnowledge = {
       rows: {
         workPace: 'Tempo pracy',
         loadPenalty: 'Kara do ruchu z ładunkiem',
+        carryUnits: 'Udźwig',
         huntYield: 'Łup z polowania',
         slaughterYield: 'Uzysk z uboju',
         sight: 'Zasięg wzroku',

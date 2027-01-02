@@ -86,6 +86,12 @@ const coinPoints =
     return points === undefined ? undefined : bonus(points, coinDrillPointsOf(base.content));
   };
 
+/** The units of one good the nation's `job` takes on every trip, where its record lets it take two. */
+const pairOnEveryTrip =
+  (tribe: number, job: number): FactReader =>
+  (base) =>
+    systems.carriesPairs(base.content, tribe, job) ? systems.PAIR_UNITS : undefined;
+
 /** The rites of the Byzantine priests, `read` off their record. */
 const byzantineRites =
   (read: (rites: TempleRites) => number): FactReader =>
@@ -170,6 +176,7 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
   }),
   'nation.saracen.wellAnyGround': whole(houseAnyGround(SARACEN, 'work_well_00')),
   'nation.egypt.buildPacePct': whole(paceGain(EGYPTIAN, JOB_BUILDER)),
+  'nation.egypt.builderPair': whole(pairOnEveryTrip(EGYPTIAN, JOB_BUILDER)),
   'nation.egypt.stonePacePct': whole(paceGain(EGYPTIAN, JOB_COLLECTOR, 'stone')),
   'nation.egypt.ironPacePct': whole(paceGain(EGYPTIAN, JOB_COLLECTOR, 'iron')),
   'nation.egypt.goldPacePct': whole(paceGain(EGYPTIAN, JOB_COLLECTOR, 'gold')),

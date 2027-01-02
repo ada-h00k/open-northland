@@ -89,6 +89,7 @@ describe('the nations of the content', () => {
       egypt: [
         'workPace: collector stone iron gold 100 > 150 better and more',
         'workPace: 7 100 > 125 better',
+        'carryUnits: 7 1 > 2 better',
       ],
     });
   });

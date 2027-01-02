@@ -38,6 +38,7 @@ describe('nation facts', () => {
       saracenWell: read('nation.saracen.wellAnyGround') !== undefined,
       egyptWell: read('nation.egypt.wellAnyGround') !== undefined,
       build: read('nation.egypt.buildPacePct'),
+      builderPair: read('nation.egypt.builderPair'),
       gold: read('nation.egypt.goldPacePct'),
     }).toEqual({
       fish: '25',
@@ -57,6 +58,7 @@ describe('nation facts', () => {
       saracenWell: true,
       egyptWell: false,
       build: '25',
+      builderPair: '2',
       gold: '50',
     });
     expect(CARRY_STEP_EXTRA_SECONDS).toBeGreaterThan(0);

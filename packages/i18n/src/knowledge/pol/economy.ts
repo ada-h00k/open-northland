@@ -124,6 +124,10 @@ export const ECONOMY: ArticleGroup = {
           p: 'Materiał na plac noszą Budowniczowie i pracownicy przypisani do placu, po {{haul.carry}} sztuce. Doświadczony [[job:carrier|Tragarz]] potrafi przynieść {{haul.pair}} naraz.',
         },
         {
+          p: 'U [[tribe:7|Egipcjan]] Budowniczy nosi naraz {{nation.egypt.builderPair}} sztuki jednego materiału, bez względu na doświadczenie. Drugą bierze z tego samego miejsca albo ze stosu leżącego najwyżej {{haul.pairReach}} hexów dalej, i tylko gdy budowa jej potrzebuje.',
+          when: 'nation.egypt.builderPair',
+        },
+        {
           h: 'Co Budowniczy robi najpierw',
         },
         {

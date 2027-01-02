@@ -341,6 +341,7 @@ original has none of them; without a key the nation plays the standard rule.
 | --- | --- |
 | `workPacePct <job> <percent> [<good> ...]` | the pace of the job's work atomics on the listed goods, or on all its work when none is listed; a craft batch keeps its pace |
 | `carryFreeGoods <job> <good> ...` | goods a settler of the job carries without the carrying step tick |
+| `carryPairs <job>` | a job whose settlers take two of one good on every trip, with no experience asked; the second comes off the same shelf or heap, or from a loose heap close by |
 | `experienceMaxPct <job> <percent>` | the experience percent the job reads at mastery, 100 or more, in place of 100; the whole curve scales to it, and the requirement rows stay as they are |
 | `fightExperiencePct <percent>` | the personal fight experience a blow, a shot or a blow taken gives; the coin drill keeps its points |
 | `huntCadaverPct <percent>` | the size of a cadaver its hunter kills, rounded down |
@@ -364,8 +365,8 @@ good after its oil. The pack gives:
 - the Byzantines (3) `soldierDrillLimit 100`, `fightExperiencePct 50`, `templeGrace 8 25 2500`,
   `divineCareRite 120 10 80` and `goldenAgeRite 240 5 50`;
 - the Saracens (4) `jobSightNodes 27 31` (scout) and `houseAnyGround 10` (well);
-- the Egyptians (7) `workPacePct 7 125` (builder), `workPacePct 8 125 3 6 7` and `carryFreeGoods 8 3 6 7`
-  (collector on stone, iron and gold) and `houseAnyGround 10`.
+- the Egyptians (7) `workPacePct 7 125` and `carryPairs 7` (builder), `workPacePct 8 125 3 6 7` and
+  `carryFreeGoods 8 3 6 7` (collector on stone, iron and gold) and `houseAnyGround 10`.
 
 ## Map-facing names
 

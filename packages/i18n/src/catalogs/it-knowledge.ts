@@ -454,7 +454,7 @@ export const itKnowledge = {
           lead: 'L’Egitto è un’antica civiltà nota per gli edifici monumentali e la medicina progredita. Gli Egizi ampliano in fretta l’insediamento, e in guerra usano Veleno e Balsamo curativo, che nessun altro popolo ha.',
           lines: [
             'Piramidi e templi richiedevano enormi quantità di pietra, perciò l’Estrattore egizio cava più in fretta la pietra, e anche ferro e oro. E non rallenta quando li trasporta.',
-            'Il Costruttore lavora più in fretta che presso gli altri popoli. I nuovi edifici sorgono in fretta, e dopo un attacco è più facile ricostruire l’insediamento.',
+            'Il Costruttore lavora più in fretta che presso gli altri popoli e porta al cantiere più materiale alla volta. I nuovi edifici sorgono in fretta, e dopo un attacco è più facile ricostruire l’insediamento.',
             "Solo gli Egizi hanno la [[building:work_druid_02|Capanna dell'alchimista 3]], dove possono lavorare più druidi che ai livelli inferiori.",
             'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
             'Le case comuni in Egitto erano di mattoni essiccati, non di pietra, perciò gli edifici e le torri egizi resistono un po’ meno che presso la maggior parte dei popoli. Lascia una parte dell’esercito a difendere l’insediamento.',
@@ -513,6 +513,7 @@ export const itKnowledge = {
       rows: {
         workPace: 'Ritmo di lavoro',
         loadPenalty: 'Penalità di movimento con un carico',
+        carryUnits: 'Capacità di trasporto',
         huntYield: 'Resa della caccia',
         slaughterYield: 'Resa della macellazione',
         sight: 'Raggio visivo',

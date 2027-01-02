@@ -458,6 +458,7 @@ export {
 // The nation traits the HUD states for a given settler or seat, read off the same records the sim plays by.
 export {
   carriesFree,
+  carriesPairs,
   experienceMaxPctIn,
   experienceMaxPctOf,
   fightExperiencePctOf,

@@ -264,7 +264,7 @@ export const WORLD: ArticleGroup = {
           list: [
             '«obiettivo» è il numero di unità che vuoi nella stiva. La somma degli obiettivi non può superare la capienza.',
             '«dal trasportatore»: un trasportatore tira il carro e sceglie da solo il carico a ogni viaggio. In questo caso non puoi impostare obiettivi.',
-            'Chi carica porta {{haul.carry}} unità alla volta, un trasportatore esperto {{haul.pair}} unità dello stesso bene. Cerca i beni prima entro {{vehicle.cargoSearch}} esagoni dal carro, poi ovunque arrivino i cartelli indicatori.',
+            'Chi carica porta {{haul.carry}} unità alla volta, un trasportatore esperto o un costruttore egizio {{haul.pair}} unità dello stesso bene. Cerca i beni prima entro {{vehicle.cargoSearch}} esagoni dal carro, poi ovunque arrivino i cartelli indicatori.',
             'Il bene deve trovarsi sulla stessa terraferma del carro o della nave. Nessuno prende cibo dalle abitazioni.',
             'Quando abbassi un obiettivo, il surplus va al magazzino o al quartier generale più vicino con spazio, entro {{vehicle.cargoSearch}} esagoni dal carro. Se non ce ne sono, finisce a terra.',
           ],

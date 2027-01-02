@@ -2,6 +2,7 @@ import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   carriesFree,
+  carriesPairs,
   experienceMaxPctOf,
   fightExperiencePctOf,
   houseOnAnyGround,
@@ -44,6 +45,7 @@ function nationContent(): ContentSet {
             { jobType: COLLECTOR, pct: 125, goodTypes: [STONE, IRON] },
           ],
           carryFreeGoods: { [COLLECTOR]: [STONE, IRON] },
+          carryPairs: [BUILDER],
           experienceMaxPct: { [POTTER]: 125 },
           fightExperiencePct: 50,
           huntCadaverPct: 150,
@@ -71,6 +73,7 @@ describe('nation trait accessors', () => {
   it('give the neutral value for a tribe without traits', () => {
     expect(workPacePctOf(content, VIKING, COLLECTOR, STONE)).toBe(100);
     expect(carriesFree(content, VIKING, COLLECTOR, STONE)).toBe(false);
+    expect(carriesPairs(content, VIKING, BUILDER)).toBe(false);
     expect(experienceMaxPctOf(content, VIKING, POTTER)).toBe(100);
     expect(fightExperiencePctOf(content, VIKING)).toBe(100);
     expect(huntCadaverPctOf(content, VIKING)).toBe(100);

@@ -318,6 +318,7 @@ describe('extractTribes', () => {
           { jobType: 8, pct: 125, goodTypes: [3, 6, 7] },
         ],
         carryFreeGoods: { '8': [3, 6, 7] },
+        carryPairs: [7],
         experienceMaxPct: { '11': 125 },
         fightExperiencePct: 50,
         huntCadaverPct: 150,

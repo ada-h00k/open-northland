@@ -131,7 +131,8 @@ What the percent buys is our rule. Whatever a unit, a trip or a field leaves ove
 - a carrier takes two of one good on `pct` percent of his trips. So does a trader on a route between his
   player's own houses, on foot or between his cart and a door, and at a market he strikes two deals in as
   many of his talks. The right to a pair waits for a trip that finds a second unit, one right at most
-  (`systems/progression/pair-lift.ts`);
+  (`systems/progression/pair-lift.ts`). A job its nation names in `carryPairs`, the Egyptian builder's,
+  takes two on every trip whatever its experience;
 - a scout sees up to 8 nodes farther than his 25, and a priest blesses up to 13 nodes round him instead of
   10, heals up to 75 hitpoints a second instead of 50, and gets up to half as much grace again from an
   offering.

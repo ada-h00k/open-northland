@@ -1,9 +1,10 @@
 import type { ContentSet } from '@open-northland/data';
-import { CARRY_CAPACITY, Carrying } from '../../components/index.js';
+import { CARRY_CAPACITY, Carrying, Settler } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { isTraderJob } from '../readviews/jobs.js';
 import { personJobOf } from '../readviews/people/stage.js';
+import { carriesPairs } from '../readviews/tribes/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
 import { tradeExperiencePercent } from './bonus.js';
 import { creditOf, keepCredit } from './credit.js';
@@ -12,7 +13,8 @@ import { creditOf, keepCredit } from './credit.js';
  * The pair a practised carrier or trader lifts. Our rule: his experience percent is the share of his trips on
  * which he may take two of one good. Each trip adds his percent; once they make a whole one his next lift may
  * be a pair, and the right waits for a trip that finds a second unit. One waits at most, so a man who carried
- * single loads for an hour does not carry pairs for the next.
+ * single loads for an hour does not carry pairs for the next. A job its nation names in `carryPairs` takes two
+ * on every trip and earns no right to it.
  */
 
 /** The units of one good a pair lift takes. */
@@ -29,8 +31,11 @@ function liftsPairs(content: ContentSet, jobType: number | null): boolean {
 
 /** The most units of one good `settler`'s hands hold on the trip he is on. It changes only as a trip ends. */
 export function handsUnitsOf(world: World, content: ContentSet, settler: Entity): number {
+  const job = personJobOf(world, content, settler);
+  const tribe = world.tryGet(settler, Settler)?.tribe;
+  if (job !== null && tribe !== undefined && carriesPairs(content, tribe, job)) return PAIR_UNITS;
   if (creditOf(world, settler, 'trips') < WHOLE_TRIP) return CARRY_CAPACITY;
-  return liftsPairs(content, personJobOf(world, content, settler)) ? PAIR_UNITS : CARRY_CAPACITY;
+  return liftsPairs(content, job) ? PAIR_UNITS : CARRY_CAPACITY;
 }
 
 /** Settle a trip on which `settler` moved `units`, or a talk in which he struck that many deals: a pair spends

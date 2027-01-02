@@ -115,6 +115,10 @@ export const ECONOMY: ArticleGroup = {
           p: '材料由建筑工人和分配到工地的工人运过去，每次{{haul.carry}}份。经验丰富的[[job:carrier|搬运工]]可以一次运来{{haul.pair}}份。',
         },
         {
+          p: '[[tribe:7|埃及]]建筑工人不论经验多少，一次搬{{nation.egypt.builderPair}}份同种材料。第二份取自同一处，或{{haul.pairReach}}格内的另一个堆垛，且只在工地需要时才拿。',
+          when: 'nation.egypt.builderPair',
+        },
+        {
           h: '建筑工人先做什么',
         },
         {

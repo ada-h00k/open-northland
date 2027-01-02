@@ -273,10 +273,10 @@ function extractCarryFreeGoods(sec: RuleSection, src: SourceRef): Record<string,
   return table;
 }
 
-/** A record's `<key> <houseType>` lines, one house each, in file order without repeats. */
-function houseList(sec: RuleSection, key: string, src: SourceRef): number[] {
-  const houses = nationLines(sec, key, src, ([house, ...extra]) => (extra.length > 0 ? undefined : house));
-  return [...new Set(houses)];
+/** A record's `<key> <id>` lines, one id each, in file order without repeats. */
+function idList(sec: RuleSection, key: string, src: SourceRef): number[] {
+  const ids = nationLines(sec, key, src, ([id, ...extra]) => (extra.length > 0 ? undefined : id));
+  return [...new Set(ids)];
 }
 
 /** A record's nation traits; undefined for a record without one. */
@@ -284,13 +284,14 @@ function extractNationTraits(sec: RuleSection, src: SourceRef): NationTraits | u
   const traits = {
     workPacePct: extractWorkPace(sec, src),
     carryFreeGoods: extractCarryFreeGoods(sec, src),
+    carryPairs: idList(sec, 'carryPairs', src),
     experienceMaxPct: nationTable(sec, 'experienceMaxPct', src),
     fightExperiencePct: singleInt(sec, 'fightExperiencePct', src),
     huntCadaverPct: singleInt(sec, 'huntCadaverPct', src),
     slaughterYieldPct: singleInt(sec, 'slaughterYieldPct', src),
     soldierDrillLimit: singleInt(sec, 'soldierDrillLimit', src),
     jobSightNodes: nationTable(sec, 'jobSightNodes', src),
-    houseAnyGround: houseList(sec, 'houseAnyGround', src),
+    houseAnyGround: idList(sec, 'houseAnyGround', src),
   };
   const carriesAny = Object.values(traits).some(
     (value) => value !== undefined && (typeof value === 'number' || Object.keys(value).length > 0),
@@ -378,7 +379,7 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
         technology: extractTechnology(sec, src),
         jobEnables: extractJobEnables(sec),
         jobRequirements: extractJobRequirements(sec),
-        practiceHouses: houseList(sec, 'practiceHouse', src),
+        practiceHouses: idList(sec, 'practiceHouse', src),
         templeRites: extractTempleRites(sec, src),
         source: makeSource(src, 'tribetype'),
       }),

@@ -456,7 +456,7 @@ export const deKnowledge = {
           lead: 'Ägypten ist eine uralte Zivilisation, bekannt für monumentale Bauten und eine hoch entwickelte Medizin. Die Ägypter bauen ihre Siedlung schnell aus und verwenden im Krieg Gift und Heilbalsam, die kein anderes Volk hat.',
           lines: [
             'Pyramiden und Tempel verschlangen riesige Mengen Stein, darum baut der ägyptische Abbauer Stein schneller ab, ebenso Eisen und Gold. Er wird auch nicht langsamer, wenn er sie trägt.',
-            'Der Bauarbeiter arbeitet schneller als bei anderen Völkern. Neue Gebäude stehen schnell, und nach einem Angriff ist die Siedlung leichter wieder aufgebaut.',
+            'Der Bauarbeiter arbeitet schneller als bei anderen Völkern und trägt mehr Material auf einmal zur Baustelle. Neue Gebäude stehen schnell, und nach einem Angriff ist die Siedlung leichter wieder aufgebaut.',
             'Nur die Ägypter haben die [[building:work_druid_02|Alchemistenhütte 3]], in der mehr Druiden arbeiten können als auf den niedrigeren Stufen.',
             'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
             'Gewöhnliche Häuser baute man in Ägypten aus getrockneten Ziegeln, nicht aus Stein, darum halten ägyptische Gebäude und Türme etwas weniger aus als bei den meisten Völkern. Lass einen Teil des Heeres zur Verteidigung der Siedlung zurück.',
@@ -515,6 +515,7 @@ export const deKnowledge = {
       rows: {
         workPace: 'Arbeitstempo',
         loadPenalty: 'Bewegungsabzug mit Last',
+        carryUnits: 'Tragkraft',
         huntYield: 'Jagdbeute',
         slaughterYield: 'Schlachtertrag',
         sight: 'Sichtweite',

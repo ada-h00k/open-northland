@@ -163,6 +163,7 @@ export {
   animalHitpoints,
   animalRecord,
   carriesFree,
+  carriesPairs,
   declaresNoTrades,
   experienceMaxPctIn,
   experienceMaxPctOf,

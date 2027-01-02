@@ -260,7 +260,7 @@ export const WORLD: ArticleGroup = {
           list: [
             '„Zielmenge“ ist die Stückzahl, die du im Frachtraum haben willst. Die Summe der Zielmengen übersteigt die Kapazität nicht.',
             '„durch den Träger“: Ein Träger zieht den Karren und sucht die Ladung auf jeder Fahrt selbst aus. Zielmengen kannst du dann nicht einstellen.',
-            'Wer lädt, trägt je {{haul.carry}} Stück, ein erfahrener Träger je {{haul.pair}} Stück einer Ware. Er sucht zuerst Ware bis {{vehicle.cargoSearch}} Hexfelder vom Karren, dann überall, wohin Wegweiser reichen.',
+            'Wer lädt, trägt je {{haul.carry}} Stück, ein erfahrener Träger oder ein ägyptischer Bauarbeiter je {{haul.pair}} Stück einer Ware. Er sucht zuerst Ware bis {{vehicle.cargoSearch}} Hexfelder vom Karren, dann überall, wohin Wegweiser reichen.',
             'Die Ware muss auf derselben Landmasse liegen wie der Karren oder das Schiff. Essen aus Wohnhäusern nimmt niemand.',
             'Senkst du die Zielmenge, kommt der Überschuss ins nächste Lagerhaus oder Hauptquartier mit Platz, bis {{vehicle.cargoSearch}} Hexfelder vom Karren. Gibt es keines, landet er am Boden.',
           ],

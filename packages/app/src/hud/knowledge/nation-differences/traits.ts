@@ -139,6 +139,19 @@ const NATION_ROWS: RowsPerTrait<NationTraits> = {
       ),
     );
   },
+  carryPairs: (base) =>
+    acrossNations(base, (traits) => traits.carryPairs).flatMap((job) =>
+      differencesOf(base, {
+        group: 'economy',
+        label: copy().rows.carryUnits,
+        holder: jobSubject(base, job),
+        relative: 'amount',
+        standard: components.CARRY_CAPACITY,
+        read: (tribe) =>
+          systems.carriesPairs(base.content, tribe, job) ? systems.PAIR_UNITS : components.CARRY_CAPACITY,
+        write: numberText,
+      }),
+    ),
   huntCadaverPct: (base) =>
     differencesOf(base, {
       group: 'economy',

@@ -127,6 +127,10 @@ export const ECONOMY: ArticleGroup = {
           p: 'Das Material bringen Bauarbeiter und der Baustelle zugewiesene Arbeiter hin, je {{haul.carry}} Stück. Ein erfahrener [[job:carrier|Träger]] kann {{haul.pair}} auf einmal bringen.',
         },
         {
+          p: 'Ein [[tribe:7|ägyptischer]] Bauarbeiter trägt {{nation.egypt.builderPair}} Stück eines Materials auf einmal, egal wie erfahren er ist. Das zweite nimmt er vom selben Ort oder von einem Haufen höchstens {{haul.pairReach}} Hexfelder entfernt, und nur, wenn die Baustelle es braucht.',
+          when: 'nation.egypt.builderPair',
+        },
+        {
           h: 'Was ein Bauarbeiter zuerst tut',
         },
         {

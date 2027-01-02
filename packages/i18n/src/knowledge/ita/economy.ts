@@ -130,6 +130,10 @@ export const ECONOMY: ArticleGroup = {
           p: 'I costruttori e i lavoratori assegnati al cantiere ci portano il materiale, {{haul.carry}} pezzo alla volta. Un [[job:carrier|trasportatore]] esperto può portarne {{haul.pair}} insieme.',
         },
         {
+          p: 'Un costruttore [[tribe:7|egizio]] porta {{nation.egypt.builderPair}} pezzi dello stesso materiale alla volta, qualunque sia la sua esperienza. Il secondo lo prende dallo stesso posto o da un mucchio a non più di {{haul.pairReach}} esagoni, e solo se serve al cantiere.',
+          when: 'nation.egypt.builderPair',
+        },
+        {
           h: 'Cosa fa prima un costruttore',
         },
         {

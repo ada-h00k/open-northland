@@ -427,7 +427,7 @@ export const enKnowledge = {
           lead: 'Egypt is an ancient civilisation known for monumental buildings and advanced medicine. The Egyptians expand their settlement quickly, and in war they use Poison and Healing Balm, which no other nation has.',
           lines: [
             'Pyramids and temples took enormous amounts of stone, so the Egyptian Extractor digs stone faster, and iron and gold too. He does not slow down when carrying them either.',
-            'The Builder works faster than in other nations. New buildings go up quickly, and the settlement is easier to rebuild after an attack.',
+            'The Builder works faster than in other nations and carries more material to the site at once. New buildings go up quickly, and the settlement is easier to rebuild after an attack.',
             "Only the Egyptians have the [[building:work_druid_02|Alchemist's Hut 3]], where more druids can work than at the lower levels.",
             'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
             'Ordinary houses in Egypt were built of dried brick, not stone, so Egyptian buildings and towers withstand a little less than those of most nations. Leave part of the army to defend the settlement.',
@@ -486,6 +486,7 @@ export const enKnowledge = {
       rows: {
         workPace: 'Work pace',
         loadPenalty: 'Movement penalty with a load',
+        carryUnits: 'Carrying capacity',
         huntYield: 'Hunting yield',
         slaughterYield: 'Slaughter yield',
         sight: 'Sight range',

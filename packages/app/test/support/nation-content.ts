@@ -94,6 +94,7 @@ export function nationContent(): ContentSet {
             { jobType: JOB_COLLECTOR, pct: 125, goodTypes: [GOOD.wood] },
           ],
           carryFreeGoods: { [JOB_COLLECTOR]: [GOOD.wood] },
+          carryPairs: [],
           experienceMaxPct: {},
           fightExperiencePct: 200,
           jobSightNodes: {},
@@ -109,6 +110,7 @@ export function nationContent(): ContentSet {
         nation: {
           workPacePct: [],
           carryFreeGoods: {},
+          carryPairs: [],
           experienceMaxPct: { [JOB_SMITH]: 125 },
           huntCadaverPct: 150,
           slaughterYieldPct: 60,
@@ -137,6 +139,7 @@ export function nationContent(): ContentSet {
         nation: {
           workPacePct: [],
           carryFreeGoods: {},
+          carryPairs: [],
           experienceMaxPct: {},
           soldierDrillLimit: 100,
           fightExperiencePct: 50,
@@ -153,6 +156,7 @@ export function nationContent(): ContentSet {
         nation: {
           workPacePct: [],
           carryFreeGoods: {},
+          carryPairs: [],
           experienceMaxPct: {},
           jobSightNodes: { [JOB_SCOUT]: 31 },
           houseAnyGround: [HOUSE.well],
@@ -168,6 +172,7 @@ export function nationContent(): ContentSet {
             { jobType: JOB_COLLECTOR, pct: 150, goodTypes: [GOOD.stone, GOOD.iron, GOOD.gold] },
           ],
           carryFreeGoods: { [JOB_COLLECTOR]: [GOOD.stone, GOOD.iron, GOOD.gold] },
+          carryPairs: [JOB_BUILDER],
           experienceMaxPct: {},
           jobSightNodes: {},
           houseAnyGround: [],

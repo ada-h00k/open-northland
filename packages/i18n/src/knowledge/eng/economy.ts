@@ -127,6 +127,10 @@ export const ECONOMY: ArticleGroup = {
           p: 'Builders and workers assigned to the site carry the material to it, {{haul.carry}} piece at a time. An experienced [[job:carrier|Carrier]] can bring {{haul.pair}} at once.',
         },
         {
+          p: 'An [[tribe:7|Egyptian]] Builder carries {{nation.egypt.builderPair}} pieces of one material at once, whatever his experience. The second comes from the same place or from a pile at most {{haul.pairReach}} hexes away, and only when the site needs it.',
+          when: 'nation.egypt.builderPair',
+        },
+        {
           h: 'What a Builder does first',
         },
         {

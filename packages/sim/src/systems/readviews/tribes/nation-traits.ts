@@ -13,6 +13,7 @@ interface NationLookup {
     { readonly every?: number; readonly byGood: ReadonlyMap<number, number> }
   >;
   readonly carryFree: ReadonlyMap<number, ReadonlySet<number>>;
+  readonly carryPairs: ReadonlySet<number>;
   readonly experienceMaxPct: ReadonlyMap<number, number>;
   readonly jobSightNodes: ReadonlyMap<number, number>;
   readonly houseAnyGround: ReadonlySet<number>;
@@ -41,6 +42,7 @@ function lookupOf(traits: NationTraits): NationLookup {
     carryFree: new Map(
       Object.entries(traits.carryFreeGoods).map(([job, goods]) => [Number(job), new Set(goods)]),
     ),
+    carryPairs: new Set(traits.carryPairs),
     experienceMaxPct: tableOf(traits.experienceMaxPct),
     jobSightNodes: tableOf(traits.jobSightNodes),
     houseAnyGround: new Set(traits.houseAnyGround),
@@ -75,6 +77,11 @@ export function workPacePctOf(
 /** Whether a settler of `job` carrying `good` walks without the carrying step tick. */
 export function carriesFree(content: ContentSet, tribe: number, job: number, good: number): boolean {
   return nationLookupOf(content, tribe)?.carryFree.get(job)?.has(good) ?? false;
+}
+
+/** Whether a settler of `job` may take two of one good on every trip, whatever his experience. */
+export function carriesPairs(content: ContentSet, tribe: number, job: number): boolean {
+  return nationLookupOf(content, tribe)?.carryPairs.has(job) ?? false;
 }
 
 /** The most `job`'s experience reads, in percent; 100 without the trait. */

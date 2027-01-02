@@ -252,7 +252,7 @@ export const WORLD: ArticleGroup = {
           list: [
             '"target" is the number of pieces you want in the hold. Targets can\'t sum past capacity.',
             '"by the carrier": a Carrier pulls the cart and picks the load himself on each trip. You can\'t set targets then.',
-            'Whoever loads carries {{haul.carry}} piece at a time, an experienced Carrier {{haul.pair}} pieces of one good. He looks for goods within {{vehicle.cargoSearch}} hexes of the cart first, then anywhere the signposts reach.',
+            'Whoever loads carries {{haul.carry}} piece at a time, an experienced Carrier or an Egyptian Builder {{haul.pair}} pieces of one good. He looks for goods within {{vehicle.cargoSearch}} hexes of the cart first, then anywhere the signposts reach.',
             'The good must lie on the same landmass as the cart or ship. Nobody takes food from dwellings.',
             'When you lower a target, the surplus goes to the nearest Warehouse or Headquarters with room, within {{vehicle.cargoSearch}} hexes of the cart. With none, it lands on the ground.',
           ],

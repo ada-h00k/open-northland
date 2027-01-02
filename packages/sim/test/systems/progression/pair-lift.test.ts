@@ -7,12 +7,15 @@ import {
   settleTrip,
   takeExtraUnits,
 } from '../../../src/systems/progression/index.js';
+import { withNationTraits } from '../../fixtures/content/nation.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { FULL_TRADE_XP } from '../../fixtures/pair-lift.js';
 import { settlerAt } from '../../fixtures/settler.js';
 import { setTrackXp } from '../../fixtures/skill.js';
 
+const VIKING = 1;
+const OTHER_TRIBE = 2;
 const CARRIER = 24;
 const CARRIER_TRACK = 6;
 const CARPENTER = 2;
@@ -60,6 +63,16 @@ describe('a practised pair of hands', () => {
   it('is a carrier’s and a trader’s alone', () => {
     const { sim, e } = worker(CARPENTER, CARPENTER_TRACK, FULL_TRADE_XP);
     expect(pairs(tripsOf(sim, e, TRIPS, always))).toBe(0);
+  });
+
+  it('is every man’s of a job his nation names in `carryPairs`, a novice’s too, on every trip', () => {
+    const content = withNationTraits(testContent(), VIKING, { carryPairs: [CARPENTER] });
+    const sim = new Simulation({ seed: 1, content });
+    const handsOf = (tribe: number, jobType: number): number =>
+      pairs(tripsOf(sim, settlerAt(sim, { jobType, tribe }), TRIPS, always));
+    expect(handsOf(VIKING, CARPENTER)).toBe(TRIPS);
+    expect(handsOf(VIKING, CARRIER)).toBe(0);
+    expect(handsOf(OTHER_TRIBE, CARPENTER)).toBe(0);
   });
 });
 
