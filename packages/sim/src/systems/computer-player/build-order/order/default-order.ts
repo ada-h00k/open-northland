@@ -599,7 +599,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
       ],
     },
     {
-      id: 'homes',
+      id: 'warehouses',
       steps: [
         // From the late game the warehouses run as a lane, one site out of the four the late game opens
         // (authored): a warehouse wherever a workshop or a work flag stands beyond every store's reach, so
@@ -857,6 +857,6 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
     'military',
     'coins',
     'healing',
-    'homes',
+    'warehouses',
   ],
 };

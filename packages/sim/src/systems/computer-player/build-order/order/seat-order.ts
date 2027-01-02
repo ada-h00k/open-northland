@@ -93,7 +93,7 @@ const CRAMPED: ArchetypeTuning = {
     'clothing',
     'weapons',
     'armory',
-    'homes',
+    'warehouses',
     'military',
     'coins',
     'healing',
@@ -300,11 +300,11 @@ function dressesFromHerd(play: NationPlay | undefined, holds: (side: EconomicSid
 }
 
 /** The lines a phase moves up right behind the opening (authored): from the mid game the army line, from
- *  the late game also the warehouse lane of the homes line. */
+ *  the late game also the warehouses. */
 const PHASE_RAISES: Readonly<Record<GamePhase, readonly BuildLineId[]>> = {
   opening: [],
   mid: ['military'],
-  late: ['military', 'homes'],
+  late: ['military', 'warehouses'],
 };
 
 /** The army, tower and weapon lines a seat raises right behind the opening while its defence comes first. */

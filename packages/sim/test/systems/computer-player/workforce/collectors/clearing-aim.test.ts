@@ -29,8 +29,8 @@ const FAR_STRIP = { x: 42, y: 20 } as const;
 const ANCHOR_WALK_BODY: [number, number, number, number] = [0, 0, 0, 1];
 
 const ORDER: BuildOrder = {
-  lines: [{ id: 'homes', steps: [{ kind: 'place', building: 'home_level_00', count: 1 }] }],
-  priority: ['homes'],
+  lines: [{ id: 'opening', steps: [{ kind: 'place', building: 'home_level_00', count: 1 }] }],
+  priority: ['opening'],
 };
 
 function stripSim(
@@ -68,8 +68,8 @@ function stripSim(
   const carrier = aiControlEntity(sim.world, SEAT);
   if (carrier === null) throw new Error('setup: no AI carrier');
   sim.world.add(carrier, StalledPlacements, {
-    retryTicks: new Map([['homes:0', Number.MAX_SAFE_INTEGER]]),
-    holding: new Map([['homes', 'homes:0']]),
+    retryTicks: new Map([['opening:0', Number.MAX_SAFE_INTEGER]]),
+    holding: new Map([['opening', 'opening:0']]),
   });
   return sim;
 }

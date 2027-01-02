@@ -7,7 +7,7 @@ import type { AttackLeash } from '../combat.js';
  *  waits for the step before it in its line, never for another line. */
 export type BuildLineId =
   | 'opening'
-  | 'homes'
+  | 'warehouses'
   | 'materials'
   | 'bread'
   | 'brewery'

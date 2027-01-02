@@ -63,7 +63,7 @@ const AI_CONTENT = aiContent();
 
 describe('build-order module (houseBuild)', () => {
   const module = buildOrderModule(DEFAULT_BUILD_ORDER);
-  /** The default opening alone: this content stops short of the homes line's tiers, so the default
+  /** The default opening alone: this content stops short of the upper homes' tiers, so the default
    *  order's lanes open at once and take sites of their own. Its homes stay at the lowest tier. */
   const opening = buildOrderModule(
     oneLine([
@@ -498,12 +498,12 @@ describe('build order - independent lines', () => {
   function twoLines(
     bread: readonly BuildOrderEntry[],
     homes: readonly BuildOrderEntry[],
-    priority: BuildOrder['priority'] = ['bread', 'homes'],
+    priority: BuildOrder['priority'] = ['bread', 'opening'],
   ): BuildOrder {
     return {
       lines: [
         { id: 'bread', steps: bread },
-        { id: 'homes', steps: homes },
+        { id: 'opening', steps: homes },
       ],
       priority,
     };
@@ -521,7 +521,7 @@ describe('build order - independent lines', () => {
       buildingType: MILL_TYPE,
     });
     expect(
-      typedPlacement(sim.content, decide(sim, twoLines([MILL_STEP], [HOME_STEP], ['homes', 'bread']))),
+      typedPlacement(sim.content, decide(sim, twoLines([MILL_STEP], [HOME_STEP], ['opening', 'bread']))),
     ).toMatchObject({
       buildingType: HOME_TYPE,
     });
@@ -574,7 +574,7 @@ describe('build order - independent lines', () => {
   }
 
   it('gives the free site to a food chain step ahead of a higher line while the seat makes no food', () => {
-    const order = twoLines([MILL_STEP], [HOME_STEP], ['homes', 'bread']);
+    const order = twoLines([MILL_STEP], [HOME_STEP], ['opening', 'bread']);
     const sim = aiSim();
     placeHq(sim);
     sim.step();
