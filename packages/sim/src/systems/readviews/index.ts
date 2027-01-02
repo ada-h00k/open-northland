@@ -89,6 +89,7 @@ export {
   houseHitpointsOf,
   houseLookOf,
   houseNationOf,
+  isFinishedHouse,
   NO_LOOK,
   placingHouse,
   type StandingHouseFields,

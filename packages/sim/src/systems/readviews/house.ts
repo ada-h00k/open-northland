@@ -1,4 +1,5 @@
 import type { ContentSet, GoodQuantity } from '@open-northland/data';
+import { Building, UnderConstruction } from '../../components/index.js';
 import {
   buildLook,
   type LookEntry,
@@ -7,6 +8,8 @@ import {
   upgradedLook,
 } from '../../core/content-index/looks.js';
 import { contentIndex } from '../../core/content-index.js';
+import { ONE } from '../../core/fixed.js';
+import type { Entity, World } from '../../ecs/world.js';
 
 /** A house as the identity accessors read it: a {@link Building} component, or a look a placement names.
  *  Every rule that depends on which house a building stands as reads it through this file or
@@ -19,6 +22,12 @@ export interface HouseKey {
 /** The identity fields of a `Building` component: its type and the look it stands as. */
 export interface StandingHouseFields extends HouseKey {
   readonly buildingType: number;
+}
+
+/** Whether `e` is a house that stands finished: neither still going up nor being upgraded. */
+export function isFinishedHouse(world: World, e: Entity): boolean {
+  const built = world.tryGet(e, Building)?.built;
+  return built !== undefined && built >= ONE && !world.has(e, UnderConstruction);
 }
 
 /** The look of no row, which a placement drops. */

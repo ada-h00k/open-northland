@@ -11,10 +11,9 @@ import {
 } from '@open-northland/data';
 import { Building, UnderConstruction } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
-import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
-import { houseNationOf, type StandingHouseFields } from './house.js';
+import { houseNationOf, isFinishedHouse, type StandingHouseFields } from './house.js';
 
 /** The content id of the seat's headquarters, the start building a fortress-style map opens with. */
 export const HEADQUARTERS_BUILDING_ID = 'headquarters';
@@ -113,9 +112,9 @@ export function isFinishedPrayerSite(
   building: Entity,
   site: PrayerSite,
 ): boolean {
-  if (world.has(building, UnderConstruction)) return false;
-  const b = world.tryGet(building, Building);
-  return b !== undefined && b.built >= ONE && prayerSiteOf(ctx, b.buildingType) === site;
+  return (
+    isFinishedHouse(world, building) && prayerSiteOf(ctx, world.get(building, Building).buildingType) === site
+  );
 }
 
 /** The store slot whose good a temple's priests bless with ({@link templeOilSlotOf}). */

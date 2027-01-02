@@ -1,6 +1,5 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import {
-  Building,
   Carrying,
   Chat,
   CurrentAtomic,
@@ -18,11 +17,11 @@ import {
   SupplyRun,
   writeMarketTrade,
 } from '../../components/index.js';
-import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeOfPosition } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { ContentContext } from '../context.js';
+import { isFinishedHouse } from '../readviews/index.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { marketOf } from '../stores/index.js';
 import { nextPurchase, nextSale } from './deals.js';
@@ -76,7 +75,7 @@ const NO_WORK: MarketWork = { agreed: 0, overdue: false, talk: 'nothing' };
 
 export function marketWorkOf(world: World, ctx: ContentContext, house: Entity): MarketWork {
   const market = marketOf(world, ctx, house);
-  if (market === undefined || world.get(house, Building).built < ONE) return NO_WORK;
+  if (market === undefined || !isFinishedHouse(world, house)) return NO_WORK;
   let open = 0;
   const sale = nextSale(world, house, market);
   if (sale !== null) open += sale.stocked;

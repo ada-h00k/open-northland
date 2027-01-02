@@ -7,14 +7,12 @@ import {
   isScriptedEconomySeat,
   Marriage,
   ownerOf,
-  UnderConstruction,
 } from '../../components/index.js';
-import { ONE } from '../../core/fixed.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { System, SystemContext } from '../context.js';
 import { houseRoster } from '../readviews/finished-houses.js';
-import { hasNoTrade, homeTaxOf, isFighterJob, personJobOf } from '../readviews/index.js';
+import { hasNoTrade, homeTaxOf, isFighterJob, isFinishedHouse, personJobOf } from '../readviews/index.js';
 import { accessibleStockAmounts, recordUnstaffedOutput, setAccessibleStockAmount } from '../stores/index.js';
 import { residentsOf } from './households.js';
 
@@ -22,11 +20,11 @@ import { residentsOf } from './households.js';
 // that live and work there, faster the more of them share the home. A home holds one unit, and nothing gathers
 // toward the next one until somebody takes it.
 
-const taxedHomes = houseRoster('taxedHomes', (world, ctx, e) => {
-  const home = world.tryGet(e, Building);
-  if (home === undefined || home.built < ONE || world.has(e, UnderConstruction)) return false;
-  return homeTaxOf(ctx.content, home) !== undefined;
-});
+const taxedHomes = houseRoster(
+  'taxedHomes',
+  (world, ctx, e) =>
+    isFinishedHouse(world, e) && homeTaxOf(ctx.content, world.get(e, Building)) !== undefined,
+);
 
 /** Once a second, fill the bar of every taxed home with no unit in it, and lay a unit where the bar is full.
  *  Moving in or out changes the pace from now on and leaves what the bar holds. */

@@ -6,8 +6,9 @@ import {
   writeMarketTrade,
 } from '../../components/index.js';
 import type { World } from '../../ecs/world.js';
-import { isBuilt, ownedBuildings } from '../ai-shared/seat-roster.js';
+import { ownedBuildings } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
+import { isFinishedHouse } from '../readviews/index.js';
 import { marketOf } from '../stores/index.js';
 import { type Fallen, spoilsValue, spoilsWorth } from './prices.js';
 import { purseRoom, tradeValueOf } from './purse.js';
@@ -20,7 +21,7 @@ import { purseRoom, tradeValueOf } from './purse.js';
 export function takeSpoils(world: World, ctx: SystemContext, player: number, fallen: Fallen): void {
   for (const house of ownedBuildings(world, player)) {
     const market = marketOf(world, ctx, house);
-    if (market?.spoils === undefined || !isBuilt(world, house)) continue;
+    if (market?.spoils === undefined || !isFinishedHouse(world, house)) continue;
     const paid = spoilsValue(market.spoils, fallen, spoilsGlutOf(world, player));
     addSpoilsGlut(world, player, spoilsWorth(market.spoils, fallen) * GLUT_PER_UNIT);
     const taken = Math.min(paid, purseRoom(world, house, market));

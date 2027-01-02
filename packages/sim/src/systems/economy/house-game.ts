@@ -1,18 +1,9 @@
 import type { HouseGame } from '@open-northland/data';
-import {
-  Building,
-  JobAssignment,
-  Position,
-  Resting,
-  Settler,
-  Stockpile,
-  UnderConstruction,
-} from '../../components/index.js';
+import { Building, JobAssignment, Position, Resting, Settler, Stockpile } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
-import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
-import { isHunterJob } from '../readviews/index.js';
+import { isFinishedHouse, isHunterJob } from '../readviews/index.js';
 import { mergedRecipeOf } from '../stores/index.js';
 import { batchWorkedBy } from './production/assignments.js';
 
@@ -21,12 +12,8 @@ import { batchWorkedBy } from './production/assignments.js';
 
 /** The game a finished `house` draws, or undefined for any other house. */
 export function finishedHouseGame(world: World, ctx: ContentContext, house: Entity): HouseGame | undefined {
-  const building = world.tryGet(house, Building);
-  if (building === undefined || building.built < ONE) return undefined;
-  const game = contentIndex(ctx.content).buildings.get(building.buildingType)?.game;
-  if (game === undefined || world.has(house, UnderConstruction) || !world.has(house, Position))
-    return undefined;
-  return game;
+  if (!isFinishedHouse(world, house) || !world.has(house, Position)) return undefined;
+  return contentIndex(ctx.content).buildings.get(world.get(house, Building).buildingType)?.game;
 }
 
 /** The finished hunters' house hunter `e` is posted at, or null for a hunter who plucks his kills where
