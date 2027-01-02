@@ -233,7 +233,6 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
       const spec = wanted[w] as GrantSpec;
       if (keepsPost(world, spec, post)) continue;
       if (spec.line !== null && !bearsLined(world, ctx, spec, e)) continue;
-      if (fighter && spec.forCompany) continue;
       const slot = grantSlotFor(ctx.content, spec, eq, taker, kept, upgrade);
       if (slot === null) continue;
       if (
@@ -552,9 +551,9 @@ function freeSlotFor(
 }
 
 /** The slot `spec` fills for a settler wearing `eq`, or null when it is not his: a tool for a `toolless`
- *  trade, a soldier's good for a man who is no `soldier`, an experience raise for one whose trade it does not
- *  help (`learner` false), a good `kept` from his group, or a want he already meets. With `upgrade`, a tool
- *  weaker than `spec` is a want too. */
+ *  trade, a soldier's good for a man who is no `soldier`, a company draught for a `fighter`, an experience
+ *  raise for one whose trade it does not help (`learner` false), a good `kept` from his group, or a want he
+ *  already meets. With `upgrade`, a tool weaker than `spec` is a want too. */
 function grantSlotFor(
   content: ContentSet,
   spec: GrantSpec,
@@ -563,9 +562,10 @@ function grantSlotFor(
   kept: readonly number[],
   upgrade: boolean,
 ): number | null {
-  const { toolless, soldier, learner } = taker;
+  const { toolless, soldier, fighter, learner } = taker;
   if (toolless && spec.category === 'tool') return null; // its boots and misc grants still apply
   if (spec.soldierOnly && !soldier) return null;
+  if (spec.forCompany && fighter) return null;
   if (spec.raisesExperience && !learner) return null;
   if (kept.includes(spec.goodType)) return null; // withheld from his group
   const free = freeSlotFor(content, eq, spec, soldier);
@@ -579,6 +579,8 @@ interface GrantTaker {
   /** His trade works with no tool ({@link toolHelpsJob} false). */
   readonly toolless: boolean;
   readonly soldier: boolean;
+  /** A soldier, a hero or a fighting monster. */
+  readonly fighter: boolean;
   /** A raise of experience helps his job ({@link experienceRaiseHelpsJob}). */
   readonly learner: boolean;
 }
@@ -597,6 +599,7 @@ function grantTakerOf(content: ContentSet, jobType: number): GrantTaker {
     taker = {
       toolless: !toolHelpsJob(content, jobType),
       soldier: isSoldierJob(content, jobType),
+      fighter: isFighterJob(content, jobType),
       learner: experienceRaiseHelpsJob(content, jobType),
     };
     byJob.set(jobType, taker);

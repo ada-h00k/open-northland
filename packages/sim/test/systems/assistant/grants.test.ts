@@ -1015,16 +1015,20 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect(carried(fighter)).toEqual([DEFENSE_AMULET]);
   });
 
-  it('sends no soldier for a company draught', () => {
+  it('sends no soldier for a company draught, nor lets one out for shoes bring it', () => {
     const sim = new Simulation({ seed: 1, content: beerContent(), map: grassMap(16, 6) });
     setNeedsEnabled(sim.world, false);
     const civilian = ownedSettler(sim, 2, 2);
     const soldier = ownedSettler(sim, 2, 4);
     enlist(sim, soldier);
     pileAt(sim, 12, 2, BEER, 2);
+    pileAt(sim, 12, 4, SHOES, 2);
     grant(sim, BEER);
+    grant(sim, SHOES);
 
     sim.run(3 * ERRAND_TICKS);
+
+    expect(sim.world.get(soldier, Equipment).boots?.goodType).toBe(SHOES);
 
     const mugs = (e: Entity): number =>
       (sim.world.tryGet(e, Equipment)?.misc ?? []).filter((s) => s?.goodType === BEER).length;
