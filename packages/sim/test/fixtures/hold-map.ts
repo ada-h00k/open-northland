@@ -51,9 +51,11 @@ function wonByDiamonds(player: number): MissionDefinition {
   };
 }
 
-/** A map that pays {@link SEAT}, and its rival {@link RIVAL}, one diamond at the corner for every timer check their men stand
- *  in the centre, and is won at ten: the repeating presence pattern the map intent reads as a hold. A rival's
- *  diamond sends the seat a man. */
+/**
+ * A map that pays {@link SEAT}, and its rival {@link RIVAL}, one diamond at the corner for every timer check
+ * their men stand in the centre, and is won at ten: the repeating presence pattern the map intent reads as a
+ * hold. A rival's diamond sends the seat a man.
+ */
 export const HOLD_SCRIPT: MissionScript = {
   missions: [
     {

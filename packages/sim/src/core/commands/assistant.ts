@@ -178,10 +178,9 @@ type AssistantUpgradeToolsCommand = {
 
 type AssistantPracticeCommand = {
   /**
-   * Switch `player`'s "send workers to practise" on or off, held on the per-player
-   * `AssistantPractisesTrades` carrier. While on, workers who know little of their trade yet are sent to its
-   * practice course at an own practice house with a seat to spare, idle ones first, and a graduate stays for
-   * it after his own course.
+   * Switch `player`'s "send workers to practise" on or off, held on the per-player `AssistantPractisesTrades`
+   * carrier. While on, workers who know little of their trade go to its practice course where a seat is to
+   * spare.
    */
   readonly kind: 'setAssistantPractice';
   /** The player slot (`[0, MAX_PLAYERS)`); an out-of-range slot skips the command. */

@@ -2,13 +2,12 @@ import { type DeepReadonly, defineComponent, type Entity, type World } from '../
 import type { HalfCellNode } from '../../nav/halfcell.js';
 import { aiControlEntity } from './control.js';
 
-/** What an operation is for. `assault` is the seat's marching wave (its mechanics live on the barracks'
- *  `WaveMarch`); `hold` is a band that takes and keeps an area the map rewards holding; `raid` is a small
- *  band sent at the enemy's workers and lone soldiers; `rescue` is a band the seat's ships carry to one of
- *  its colonies to fight an enemy band there; `landing` is a wave carried over the sea by the seat's ships
- *  at a rival's land; `seaScout` is one ship with one soldier aboard sailing round the rival's island for
- *  sight. A new kind is one more entry and one more handler
- *  (`systems/computer-player/military/operations`); kinds open in this order. */
+/**
+ * What an operation is for. `assault` is the seat's marching wave (its mechanics live on the barracks'
+ * `WaveMarch`); `hold` takes and keeps an area the map rewards; `raid` goes at workers and lone soldiers;
+ * `rescue` ships a band to a colony under attack; `landing` ships a wave to a rival's land; `seaScout` is one
+ * ship sailing for sight. Kinds open in this order.
+ */
 export const OPERATION_KINDS = ['assault', 'hold', 'raid', 'rescue', 'landing', 'seaScout'] as const;
 export type OperationKind = (typeof OPERATION_KINDS)[number];
 

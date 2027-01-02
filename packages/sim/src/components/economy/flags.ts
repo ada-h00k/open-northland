@@ -63,7 +63,7 @@ export const YardDeliveryRoute = defineComponent<{
 /**
  * The default work radius a newly placed gatherer flag gets: 32 half-cell nodes, about 16 tiles. Original
  * behavior, unconfirmed against the running original: a collector searches a walk flood of about 20 steps
- * around its work centre. This radius is deliberately wider (owner's balance choice).
+ * around its work centre. This radius is deliberately wider (authored).
  */
 export const DEFAULT_WORK_FLAG_RADIUS = 32;
 

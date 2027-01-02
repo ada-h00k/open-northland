@@ -94,10 +94,11 @@ export const Vehicle = defineComponent<{
   vehicleType: number;
   tribe: number;
   task: VehicleTask;
-  /** Its compass point, `0..COMPASS_POINTS - 1` clockwise from north. A ship lies on any of them, a land
-   *  vehicle on those of the eight walk headings ({@link headingOfFacing}). Deviation (owner's choice):
-   *  the original steers a vehicle through the six map-point directions only and shows its other frames
-   *  mid-turn. */
+  /**
+   * Its compass point, `0..COMPASS_POINTS - 1` clockwise from north. A ship lies on any of them, a land
+   * vehicle on those of the eight walk headings ({@link headingOfFacing}). Deviation: the original steers a
+   * vehicle through the six map-point directions only and shows its other frames mid-turn.
+   */
   heading: number;
   /** A ship lying at a shore; its door is then `mooring`, the shore point it docked at. A ship under
    *  the `docks` task carries the point it sails toward here before it moors. */
@@ -237,13 +238,10 @@ export type HaulingLift =
     };
 
 /**
- * A posted carrier's or a trader's hauling cart (named addition, owner's choice; the original's carrier
- * only ever serves a cart's hold from outside, and its trader commands the cart): the cart it pulls on its
- * hauls or its route, its lifts filling the cart's hold instead of its hands. `taken`, the cart leaves the
- * map (no `Position`) and travels with the puller, a carrier's load riding as its `Carrying` and a
- * trader's staying in the hold; `parked`, the puller has set it down for a `lift` beside a heap or a
- * shelf, a trader's stop or a break and comes back for it; neither from the order until the first take,
- * the puller walking to the cart where the order found it.
+ * The cart a posted carrier or a trader pulls on his hauls (our rule; the original's carrier serves a cart's
+ * hold only from outside). `taken`: it is off the map (no `Position`) and travels with the puller, a
+ * carrier's load riding as its `Carrying`, a trader's staying in the hold. `parked`: set down for a `lift`, a
+ * stop or a break. Neither: the puller walks to it where the order found it.
  */
 export const HaulingCart = defineComponent<{
   vehicle: Entity;
@@ -269,11 +267,10 @@ export function pullsHaulingCart(world: World, settler: Entity): boolean {
 export type TradeDeparture = 'onward' | 'round';
 
 /**
- * The ship a player pinned to a trader's sea route (owner's choice, not original behavior), the ship's
- * `Vehicle.hauler` naming the trader back so nobody boards or loads it but the carriers assigned to help
- * (`trade/helpers.ts`). The route owns the ship's hold. `dockRetryAt` is the tick before which a failed
- * voyage is not tried again, `failedDock` the mooring point the last voyage could not take, docking nowhere
- * or beside it, so a ship already on that shore stays where it lies.
+ * The ship a player pinned to a trader's sea route (our rule), the ship's `Vehicle.hauler` naming the trader
+ * back so only its assigned helpers (`trade/helpers.ts`) board or load it. The route owns the hold.
+ * `dockRetryAt` is the tick before which a failed voyage is not tried again, `failedDock` the mooring point
+ * the last one could not take.
  */
 export const TradeShip = defineComponent<{
   vehicle: Entity;
@@ -381,10 +378,10 @@ export const VehicleStock = defineComponent<{ lines: Map<number, VehicleStockLin
 export const VEHICLE_STOCK_BYTE_MAX = 255;
 
 /**
- * A carrier's booking on its vehicle's hold: `load` means `units` of `goodType` (the hold's canonical
- * good) are counted in `reserved` for the load on the carrier's back, `unload` that `units` were taken
- * off `reserved` for the load it is about to lift out. Cleared when the atomic at the door applies. A
- * pinned ship's helpers touch no `reserved`: on such a ship the run alone books the units (`ferryHoldOf`).
+ * A carrier's booking on its vehicle's hold: `load` counts `units` of `goodType` in `reserved` for the load
+ * on his back, `unload` took `units` off `reserved` for the load he is about to lift out. Cleared when the
+ * atomic at the door applies. A pinned ship's helpers touch no `reserved`: there the run alone books the
+ * units (`ferryHoldOf`).
  */
 export const CargoRun = defineComponent<{
   vehicle: Entity;

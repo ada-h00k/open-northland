@@ -23,12 +23,10 @@ import {
 } from '../../systems/readviews/index.js';
 import { RANGED_RATE_PCT_PER_REACH, UNARMED_KIT_POINTS } from './tuning.js';
 
-// A kit's strength, its weapon's damage rate times its armor's endurance, both read off the same inputs
-// a landed blow is: the weapon's damage column for the armor's material, and
-// the blows per attack clip the trade binds, at the weapon's swing pace. A weapon good is averaged over the
-// soldier rows of every nation that arm a man with it. Left out: hit direction, amulets, a shield's cut and
-// a nation's soldier traits, the match's damage and hitpoint rules, and the reach of a shot beyond
-// RANGED_RATE_PCT_PER_REACH.
+// A kit's strength: its weapon's damage rate against the armor's material times its armor's endurance, off
+// the inputs a landed blow reads. A weapon good is averaged over the soldier rows of every nation. Left out:
+// hit direction, amulets, a shield's cut, a nation's soldier traits, the match's damage and hitpoint rules,
+// and the reach of a shot beyond RANGED_RATE_PCT_PER_REACH.
 
 const PERCENT = 100;
 /** A kit's points are kept in tenths, so a kit between two whole points still weighs its difference. */

@@ -31,10 +31,10 @@ const WEAPON_SLOT: EquipCategory = 'weapon';
 const FIRST_MISC_PLACE = 0;
 
 /**
- * Our line, not the original's: give every living member of group `humanId` a fresh `good` in the slot its
- * equip class names (docs/formats/MAP-FORMAT.md, rule semantics 30). It replaces what the slot holds; a
- * carried good is lost on a person whose bag has no room, and a member who may not take it is left as he is.
- * With `sharePct` each member who could take it draws once, in member order; without it nobody draws.
+ * Our line: gives every living member of group `humanId` a fresh `good` by the rules a person takes goods by
+ * (docs/formats/MAP-FORMAT.md, rule semantics 30). It replaces what the slot holds; a carried good is lost
+ * where the bag has no room. With `sharePct` each candidate draws once, in member order; without it nobody
+ * draws.
  */
 export function equipScriptedHumans(
   pass: MissionPass,

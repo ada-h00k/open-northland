@@ -1,8 +1,8 @@
 export const combatContent = {
-  // A weapon for the viking woodcutter (tribe 1, job 1) - the CombatSystem resolves an attacker's
-  // weapon by (tribeType, jobType). maxRange 2 (the attacker can strike an enemy up to 2 cells away),
-  // damage 50 vs an unarmored target (material "0"), 60 vs leather (material 1) and 50 vs an animal (material 2, the column every beast takes). Only a
-  // Health-bearing settler ever fights, so this is inert in the golden slice.
+  // A weapon for the viking woodcutter (tribe 1, job 1): the CombatSystem resolves an attacker's weapon by
+  // (tribeType, jobType). maxRange 2 cells, damage 50 vs an unarmored target (material "0"), 60 vs leather
+  // (material 1) and 50 vs an animal (material 2, the column every beast takes). Only a Health-bearing
+  // settler ever fights, so this is inert in the golden slice.
   weapons: [
     // `hitSounds` mirrors the real `soundtype_Hit` shape: one impact group id per armor material.
     {

@@ -4,9 +4,8 @@ import { isPlainRecord } from '../core/plain-value.js';
 import { householdGoodPolicyView } from './household-policy.js';
 import { entityById, homeQualityView, type WorldSnapshot } from './snapshot.js';
 
-// Owner's design: a piece of furniture houses one family above a home's `homeSize`, up to its
-// `furnishedFamilies`. The sim's `homeFamilyCapacity` and the snapshot reader below decide it by the same
-// rules.
+// A piece of furniture houses one family above a home's `homeSize`, up to its `furnishedFamilies`. The sim's
+// `homeFamilyCapacity` and the snapshot reader below decide it by the same rules.
 
 type LodgingUse = Extract<HomeQualityUse, { readonly effect: 'lodging' }>;
 type HomeSlots = Pick<BuildingType, 'homeSize' | 'furnishedFamilies'>;

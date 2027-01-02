@@ -146,7 +146,7 @@ export function colonyContent(tradeShip = false): ContentSet {
       ...base,
       jobs: [...base.jobs, { typeId: TRADER, id: 'trader' }],
       // The warehouse chain a colony founds on, its first store raised straight at the top tier as the route
-      // asks (owner ruling).
+      // asks.
       buildings: base.buildings.map((b) =>
         b.typeId === STOCK_TYPE || b.typeId === STOCK_TOP_TYPE
           ? {

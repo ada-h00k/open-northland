@@ -11,10 +11,9 @@ export type BillsByType = ReadonlyMap<number, Bill>;
 /** What houses cost, by look id. */
 export interface LookBills {
   /**
-   * The from-scratch bill a newly placed site must be delivered. A leveled house sums every tier's own
-   * `construction` up to and including its own, so placing tier N costs tier 1 plus N-1 upgrades. The
-   * per-tier costs and the `upgradeTarget` chain are extracted; the merge is authored, because the original
-   * only ever places a chain's base tier.
+   * The from-scratch bill of a newly placed site: a leveled house sums every tier's `construction` up to its
+   * own. The per-tier costs and the `upgradeTarget` chain are extracted; the merge is authored, because the
+   * original only ever places a chain's base tier.
    */
   readonly construction: readonly Bill[];
   /** By target type, the bill of upgrading straight to each tier above: the raised tiers' own

@@ -40,12 +40,11 @@ export const PRACTICE_BELOW_PCT = 50;
 export const PRACTICE_FROM_WORK_AT_ONCE = 2;
 
 /**
- * The assistant's practice dispatch, for every seat with {@link AssistantPractisesTrades} on: every
- * {@link PRACTICE_DISPATCH_EVERY_BEATS}th beat it sends one owned worker who is {@link practiceWorthwhile} to
- * the practice course of his trade, at an own standing practice house that keeps {@link PRACTICE_SEATS_KEPT_FREE}
- * seats unclaimed after him. A man idle for {@link PRACTICE_IDLE_TICKS} goes before one at work, then the least
- * experienced, the one nearest a house and the lowest id. Never taken: a crew man of a building site, a man
- * carrying out an order or on an errand, and from work a man with a load in his hands. Our rule.
+ * Every {@link PRACTICE_DISPATCH_EVERY_BEATS}th beat, for every seat with {@link AssistantPractisesTrades}
+ * on, sends one {@link practiceWorthwhile} worker to an own practice house that keeps
+ * {@link PRACTICE_SEATS_KEPT_FREE} seats unclaimed after him: men idle for {@link PRACTICE_IDLE_TICKS} first,
+ * then the least experienced. Never a builder of a site, a man on an order or errand, or a worker with a load
+ * in his hands. Our rule.
  */
 export function dispatchPractice(world: World, ctx: SystemContext, beat: number): void {
   if (beat % PRACTICE_DISPATCH_EVERY_BEATS !== 0) return;

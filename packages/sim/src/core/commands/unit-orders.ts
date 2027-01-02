@@ -617,10 +617,9 @@ export type UnitOrderCommand =
   | {
       /**
        * Send one owned settler to the practice course of the trade he holds at `house`, a school his tribe
-       * lists as a `practiceHouse`: served once, it makes every later work in that trade teach more
-       * (`PRACTICE_GAIN_PCT`). He keeps his workplace meanwhile and goes back to it. Free; refused for a trade
-       * without experience, one mastered or already practised, or under the `learn` guards. Re-issuing it is
-       * a no-op.
+       * lists as a `practiceHouse`; it makes every later work in that trade teach more (`PRACTICE_GAIN_PCT`).
+       * He keeps his workplace meanwhile. Free; refused for a trade without experience, mastered or already
+       * practised, or under the `learn` guards. Re-issuing it is a no-op.
        */
       readonly kind: 'practiseTrade';
       readonly entity: Entity;
@@ -787,8 +786,10 @@ export type UnitOrderCommand =
       readonly building: Entity;
     }
   | {
-      /** Light or put out a temple's holy fire (owner ruling): put out, its priests take no
-       *  more oil and bless with what they carry. Refused for a house whose fire needs none. */
+      /**
+       * Light or put out a temple's holy fire: put out, its priests take no more oil and bless with what they
+       * carry. Refused for a house whose fire needs none.
+       */
       readonly kind: 'setTempleFire';
       readonly building: Entity;
       readonly lit: boolean;

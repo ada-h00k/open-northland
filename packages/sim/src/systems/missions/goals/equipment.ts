@@ -8,10 +8,9 @@ import { isLiving, someMissionMember } from '../targets.js';
 type CarryGoal = Extract<MissionGoalOp, { opcode: 'HumansCarryEquipment' }>;
 
 /**
- * Our condition: some living member of group `humanId` carries `good` in the slot its equip class names, any
- * of his misc places for a carried good, one packed in a bundle and the bundle itself included, or with
- * `every` each living member does. A group with no living member does not hold, and nobody carries a good no
- * slot takes. Stops at the first member that settles it, through the id index.
+ * Our condition: some living member of group `humanId` carries `good` in its slot or bag, packed in a bundle
+ * and the bundle itself included, or with `every` each living member does. A group with no living member does
+ * not hold, and nobody carries a good no slot takes.
  */
 export function groupCarriesEquipment(pass: MissionPass, op: CarryGoal): boolean {
   const { world } = pass;

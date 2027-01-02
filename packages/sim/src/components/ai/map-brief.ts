@@ -10,8 +10,7 @@ export interface BriefBuilding {
   hy: number;
 }
 
-/** Where one player slot started: every seat may know every other's (owner ruling on what a computer
- *  seat knows). */
+/** Where one player slot started: every seat may know every other's (our rule). */
 export interface BriefSeatStart {
   player: number;
   /** Its built headquarters' interaction node, else its most central storage's, else its settlers'

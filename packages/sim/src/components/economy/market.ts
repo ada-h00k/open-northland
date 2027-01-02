@@ -50,10 +50,9 @@ export function marketDealOf(world: World, house: Entity, goodType: number): Mar
 export const GLUT_PER_UNIT = 1000;
 
 /**
- * How far one player's trade has moved the market of each good, over all its market houses: above zero
- * after sales, which lowers the price, below zero after purchases, which raises it. Beside them the glut of
- * his spoils of war, which lowers what the next ones bring. One carrier entity per player, created with its
- * first deal or spoils and destroyed once everything is back at rest.
+ * How far one player's trade has moved the market of each good, over all his market houses: above zero after
+ * sales, which lowers the price, below zero after purchases. The glut of his spoils of war stands beside it.
+ * One carrier entity per player, destroyed once everything is back at rest.
  */
 export const MarketGluts = defineComponent<{
   /** The player slot the gluts belong to (`[0, MAX_PLAYERS)`). */

@@ -31,11 +31,9 @@ export interface TrackSkill {
 }
 
 /**
- * What one building produced and its people learned: every unit its own cycle, refill, tax or stock event
- * shelved, every unit a worker posted at it gathered off the map, the food a home's crockery adds to a
- * delivery, and the skill its staff earned. Written only on such an event or a finish, so a quiet building
- * costs nothing per tick. One that stood from the start counts as finished at tick 0; a site whose staff
- * already works keeps its record through the finish. An upgrade keeps it too and moves its standing tick.
+ * What one building produced and its people learned. Written only on a shelved unit, a learned work or a
+ * finish, so a quiet building costs nothing per tick. One that stood from the start counts as finished at
+ * tick 0; a site keeps its record through the finish, and an upgrade keeps it and moves its standing tick.
  */
 export interface BuildingOutputData {
   finishedTick: number;

@@ -14,11 +14,9 @@ type PacedActivity = 'walk' | 'attack' | 'work';
 export const FULL_PACE_PCT = 100;
 
 /**
- * How fast an entity walks, strikes and works, in percent of the full pace: 200 halves the ticks, 50
- * doubles them. An activity it does not name runs at the full pace, frost slows all three, tiredness the
- * swing, a rage draught quickens or slows walking and striking, an agility draught and leaving a hiding
- * quicken walking, and a sandstorm slows walking and striking. A step, a swing, a work action and a craft
- * batch each read it once as they start and keep that pace to their end.
+ * How fast an entity walks, strikes and works, in percent of the full pace: 200 halves the ticks, 50 doubles
+ * them. An activity it does not name runs at the full pace. A step, a swing, a work action and a craft batch
+ * each read it once as they start and keep that pace to their end.
  */
 export const ActionPace = defineComponent<ActionPaceState>('ActionPace', 'settlers', { simOnly: true });
 

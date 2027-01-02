@@ -376,11 +376,10 @@ export type SimEvent =
     }
   | {
       /**
-       * A projectile reached `target` at `at` and dealt its damage; the projectile entity is destroyed
-       * the same tick. `structure` marks a shot that struck a building rather than a body, and
-       * `soundType` names the impact as on `combatHit`. `shooterPlayer` is the side that loosed it, absent for an unowned one, which outlives a
-       * shooter reaped mid-flight; `collateral` marks a blow on a side not at war with that one, its own
-       * included.
+       * A projectile reached `target` at `at` and dealt its damage; it is destroyed the same tick.
+       * `structure` marks a shot that struck a building, `soundType` names the impact as on `combatHit`.
+       * `shooterPlayer` is absent for an unowned shooter and outlives one reaped mid-flight; `collateral`
+       * marks a blow on a side not at war with it, its own included.
        */
       readonly kind: 'projectileHit';
       /** Wounding hitpoints, pool size, critical and electric marks, with the same semantics as combatHit. */
@@ -407,9 +406,8 @@ export type SimEvent =
   | {
       /**
        * `target`'s shield or his nation's soldier trait blocked an arrow at `at`: no damage, nothing for the
-       * shooter, and no `projectileHit` or `projectileMissed` for it. `soundType` is the block's logic sound
-       * type, the weapon's `soundtype_ArrowBlock` or the nation's `soldierArrowBlockSound`; `shooterPlayer`
-       * as on `projectileHit`.
+       * shooter, and no `projectileHit` or `projectileMissed`. `soundType` is the weapon's
+       * `soundtype_ArrowBlock` or the nation's `soldierArrowBlockSound`.
        */
       readonly kind: 'arrowBlocked';
       readonly projectile: Entity;

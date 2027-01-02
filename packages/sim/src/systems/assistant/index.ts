@@ -232,15 +232,10 @@ function dispatchBirths(
 }
 
 /**
- * Book men for the four `train*` counters. Original behavior: every thirty seconds an armed class's counter
- * sends up to six of the player's bare-handed Viking soldiers, chosen at random, for the strongest weapon of
- * the class within his reach, with armour when he wears none, and each unit of the counter also drafts a
- * civilian as `trainSoldiers` does.
- * Our rules: every tribe's bare soldiers are armed, with their own tribe's weapons, and only while a barracks
- * stands to gather the armed at. While a bare soldier waits, the counter drafts no man in his place, and a
- * class drafts a civilian only for a weapon in store; a drilled recruit whose weapon is out moves to an order
- * that can arm him. Only an unmarried, trade-less civilian with no workplace that no other drive owns is
- * drafted. Intents take turns through a beat-rotated round robin, so an infinite counter cannot starve a
+ * Books men for the four `train*` counters. Original behavior: every thirty seconds a class's counter arms up
+ * to six random bare-handed Viking soldiers with the strongest weapon in reach, and each unit drafts a
+ * civilian. Our rules: every tribe's soldiers, only while a barracks stands, no draft while a bare soldier
+ * waits, and none without a weapon in store. Intents take turns, so an infinite counter cannot starve a
  * finite one.
  */
 function dispatchTraining(

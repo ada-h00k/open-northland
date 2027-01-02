@@ -360,10 +360,9 @@ export function removeCurrentAtomic(world: World, settler: Entity): void {
 }
 
 /**
- * Set `atomic`, about to start on `settler` with its unpaced `duration`, to the pace `settler` works or
- * fights at, a work atomic at his nation's pace for it too: the duration scales and the unpaced ticks stay
- * as the clip's span. The pace is read here once, so a change of pace reaches the next atomic, never one
- * in flight.
+ * Sets `atomic`, about to start on `settler` with its unpaced `duration`, to the pace he works or fights at:
+ * the duration scales and the unpaced ticks stay as the clip's span. Read here once, so a change of pace
+ * reaches the next atomic, never one in flight.
  */
 export function paceAtomic(world: World, settler: Entity, atomic: CurrentAtomicState): void {
   const activity = atomicActivity(atomic.effect.kind);
@@ -509,10 +508,9 @@ export const Age = defineComponent<{ ticks: number; asOf: number | null; stage: 
 );
 
 /**
- * The band a fighter marches in: those one order sent off together from one place share `band`, and with it
- * the pace of the slowest of them still on the march. His own rested pace is a step of `stepTicks` over plain
- * ground and `roughPct` percent of what rougher ground adds to it, both 0 for a man set out tired, whom
- * nobody waits for. Within a band a man may be given another's place to march to.
+ * The band a fighter marches in: those one order sent off together from one place share `band` and the pace
+ * of the slowest still on the march. His own rested pace is a step of `stepTicks` over plain ground and
+ * `roughPct` percent of what rougher ground adds, both 0 for a man set out tired, whom nobody waits for.
  */
 export interface March {
   readonly band: number;

@@ -103,8 +103,10 @@ export const HouseholdGoodPolicy = defineComponent<{
   piety: boolean;
 }>('HouseholdGoodPolicy', 'players');
 
-/** A player's household-good policy until it changes one: holy oil starts off, so its homes burn none
- *  unless the player allows it (owner rule). */
+/**
+ * A player's household-good policy until it changes one: holy oil starts off, so its homes burn none unless
+ * the player allows it (our rule).
+ */
 export const DEFAULT_HOUSEHOLD_GOOD_POLICY: Readonly<{ cooking: boolean; lodging: boolean; piety: boolean }> =
   {
     cooking: true,
@@ -113,10 +115,8 @@ export const DEFAULT_HOUSEHOLD_GOOD_POLICY: Readonly<{ cooking: boolean; lodging
   };
 
 /**
- * A wife currently making love with her husband - both inside their home, hearts over it (the original's
- * `HOUSE_ACTION_OVERLAY_TYPE_MAKE_LOVE = 2` overlay and `PARTICEL_EFFECT_HOUSE_BASE_POINT` in the make_love
- * animations, `logicdefines.inc`). Original behavior: every couple of a home has a session of its own,
- * whatever the others do. Its {@link WorkClock} counts the ticks the order drove it, and at
- * `workClockTicks >= duration` the baby is born.
+ * A wife making love with her husband inside their home (the original's `HOUSE_ACTION_OVERLAY_TYPE_MAKE_LOVE
+ * = 2` and `PARTICEL_EFFECT_HOUSE_BASE_POINT`, `logicdefines.inc`). Original behavior: every couple of a home
+ * has a session of its own. At `workClockTicks >= duration` the baby is born.
  */
 export const MakingLove = defineComponent<WorkClock & { duration: number }>('MakingLove', 'settlers');

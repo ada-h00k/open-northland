@@ -206,12 +206,10 @@ function ensureTradeRoute(world: World, e: Entity): void {
 }
 
 /**
- * Add a stop; refused for a house already on the route. The house takes the first free slot; on a full
- * route it takes the first slot's place (the original refuses a full route; this build replaces, owner's
- * choice), and the trader starts over from the first stop. A route trades with one foreign house at most:
- * another player's house takes the place of the foreign stop already on it. `stops` stays in slot order, so a full route
- * reads as `[first, second]`. The import flags of every stop are cleared, as the original does on any
- * route change.
+ * Add a stop; refused for a house already on the route. On a full route the house takes the first slot's
+ * place (the original refuses; our rule) and the trader starts over. At most one foreign house: another
+ * player's house replaces the foreign stop. `stops` stays in slot order, and every import flag is cleared, as
+ * the original does on any route change.
  */
 export function addTradeStop(world: World, e: Entity, house: Entity): boolean {
   ensureTradeRoute(world, e);

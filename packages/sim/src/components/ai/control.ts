@@ -29,9 +29,10 @@ export interface SeatBonus {
 
 const NO_BONUS: SeatBonus = { outputPct: 0, childhoodPct: 100 };
 
-/** Owner ruling: the computer plays by a player's rules, save that the extreme one has this declared edge, which
- *  the lobby and the Knowledge window tell the player. Authored figures: measured against hard seats of the same
- *  nations, they give 1.6 times the people as an hour of peace ends and twice a quarter of an hour later. */
+/**
+ * Our rule: the computer plays by a player's rules, save that the extreme one has this declared edge, which
+ * the lobby and the Knowledge window tell the player. The figures are authored.
+ */
 export const COMPUTER_BONUSES: Readonly<Record<ComputerDifficulty, SeatBonus>> = {
   easy: NO_BONUS,
   medium: NO_BONUS,
