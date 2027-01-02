@@ -1890,24 +1890,23 @@ export const enGame = {
       },
       orders: 'Orders',
       ordersTip:
-        'A counter goes down when a child is born and when a recruit finishes training, or for an armed class once he takes up his weapon. An order given to one person always comes before the assistant.',
+        'A counter goes down when a child is born, or when a soldier finishes training or takes up his weapon. Your own orders come first.',
       standing: 'Standing orders',
       standingTip:
-        'They apply while switched on. The assistant never takes anyone who already has a task, and your order to one person comes first.',
+        'Whoever lacks an item fetches it from the store. The assistant takes nobody off a task, and your own orders come first.',
       births: 'Births',
       birthsTip: 'Daughters first, then sons. A married woman with a home gives birth.',
       military: 'Military',
-      militaryTip: 'Only unmarried men without a profession go to the barracks. Nobody is taken from work.',
+      militaryTip: 'Only unmarried men without a profession go to the barracks.',
       equipment: 'Equipment',
       equipmentTip: 'Adult men receive it, soldiers too. Tools only go to those working in a profession.',
       work: 'Work',
-      workTip: 'Help with sharing out the work.',
+      workTip: 'The assistant gives these orders for you.',
       supplies: 'Supplies',
-      suppliesTip:
-        'Food, mead, potions and parchments. One of each kind per man, up to two of food; a man with a small potion is not sent for the big one. Only soldiers get food. Together with mead and spices it takes one slot in their bag, as provisions.',
+      suppliesTip: 'One of each kind per man. Only soldiers get food.',
       secondPiece: {
         label: 'A second piece',
-        tip: 'Every soldier carries two pieces of food instead of one. Both fit in one slot, as provisions. Works while food is handed out.',
+        tip: 'Soldiers carry two pieces of food. Works while food is handed out.',
       },
       charms: 'Amulets',
       charmsTip: 'One of each kind per man. An amulet is never used up.',
@@ -1920,7 +1919,7 @@ export const enGame = {
           workers: 'workers {count}',
           soldiers: 'soldiers {count}',
         },
-        short: 'Not enough for everyone: the rest wait for more.',
+        short: 'Not enough for everyone.',
         covered: 'Enough for everyone.',
       },
       weapons: {
@@ -1937,7 +1936,7 @@ export const enGame = {
       },
       draughtLine: {
         label: 'Weapon',
-        tip: 'Soldiers fetch it in the order of their weapons, from left to right: while the stock is short, those with an earlier weapon go first. Those with a crossed-out weapon never take it.',
+        tip: 'Soldiers get it in the order of their weapons, from left to right. Those with a crossed-out weapon get none.',
         chipOff: '{name} (soldiers with it take none)',
       },
       gearChip: {
@@ -1949,24 +1948,21 @@ export const enGame = {
       audience: {
         label: 'who receives it',
         civilians: 'Civilians',
-        civiliansTip:
-          'Adult men without a trade. On: each one without it fetches one from the store. Off: whoever carries one keeps it.',
+        civiliansTip: 'Adult men without a trade.',
         workers: 'Workers',
-        workersTip:
-          'Adult men with a trade who are not soldiers. On: each one without it fetches one from the store. Off: whoever carries one keeps it.',
+        workersTip: 'Adult men with a trade, soldiers aside.',
         soldiers: 'Soldiers',
-        soldiersTip:
-          'On: each soldier without it fetches one from the store. Off: whoever carries one keeps it.',
+        soldiersTip: 'Heroes get none.',
       },
       counters: {
         extraWomen: {
           label: 'Daughters',
-          tip: 'How many more daughters your couples should have. Daughters come before sons.',
+          tip: 'How many more daughters are to be born.',
         },
-        extraMen: { label: 'Sons', tip: 'How many more sons your couples should have. ∞: without end.' },
+        extraMen: { label: 'Sons', tip: 'How many more sons are to be born. ∞: without end.' },
         trainSoldiers: {
           label: 'Soldiers without weapons',
-          tip: 'Barracks training without handing out a weapon. The sword, spear and bow counters arm them, or you do.',
+          tip: 'Training without handing out a weapon. The sword, spear and bow counters arm them, or you do.',
         },
         trainSword: {
           label: 'Sword fighters',
@@ -1982,32 +1978,32 @@ export const enGame = {
         },
       },
       switches: {
-        giveBoots: { label: 'Shoes', tip: 'Every adult man without shoes fetches a pair from the store.' },
+        giveBoots: { label: 'Shoes', tip: 'Shoes make a man walk faster.' },
         giveIronTools: {
           label: 'Iron tools',
-          tip: 'Anyone working in a profession gets iron tools. They come before wooden ones.',
+          tip: 'They come before wooden ones.',
         },
-        giveWoodenTools: { label: 'Wooden tools', tip: 'Anyone working in a profession gets wooden tools.' },
+        giveWoodenTools: { label: 'Wooden tools', tip: 'For workers who have no tools at all.' },
         giveFood: {
           label: 'Food',
-          tip: 'A soldier without food fetches some from the store before he fetches mead. Food with mead or spices is provisions and takes one slot. Civilians and Workers never get food.',
+          tip: 'A soldier without food fetches some from the store.',
         },
-        giveMead: { label: 'Mead', tip: 'Every adult man without mead fetches some from the store.' },
+        giveMead: { label: 'Mead', tip: 'After a sip Energy and Stamina drop more slowly for a while.' },
         giveBeer: {
           label: 'Beer',
-          tip: 'Every adult man without beer, soldiers aside, fetches some from the store. A sip keeps Social Motivation from dropping.',
+          tip: 'A sip keeps Social Motivation from dropping for a while. Soldiers get no Beer.',
         },
         giveSpice: {
           label: 'Spices',
-          tip: 'Every adult man without spices fetches some from the store. A pinch with a meal gives more energy and stamina.',
+          tip: 'A pinch with a meal gives more Energy and Stamina.',
         },
         giveHealingPotions: {
           label: 'Healing potions',
-          tip: 'Every man without a healing potion fetches one from the store. The Healing Potion first, the small one when none is left.',
+          tip: 'One per man. The small potion only when the big ones run out.',
         },
         giveBerserkerBrew: {
           label: "Berserker's Brew",
-          tip: 'Every soldier without one fetches one from the store. Those who fight at range take none.',
+          tip: 'For soldiers who fight hand to hand.',
         },
         giveAgility: {
           label: 'Blur Potion',
@@ -2015,59 +2011,59 @@ export const enGame = {
         },
         giveGreekFire: {
           label: 'Greek Fire',
-          tip: 'Every archer without it fetches a jar from the store, in the order of the weapons below. Those who fight hand to hand take none.',
+          tip: 'For archers and crossbowmen.',
         },
         giveStrengthAmulet: {
           label: 'Amulet of Strength',
-          tip: 'Every man without one fetches one from the store. Its bearer strikes harder.',
+          tip: 'Its bearer strikes harder.',
         },
         giveDefenseAmulet: {
           label: 'Amulet of Defence',
-          tip: 'Every man without one fetches one from the store. Its bearer takes less damage.',
+          tip: 'Its bearer takes less damage.',
         },
         giveCriticalHitAmulet: {
           label: 'Amulet of Precision',
-          tip: 'Every man without one fetches one from the store. Some of its bearer’s blows land twice as hard.',
+          tip: "Some of its bearer's blows land twice as hard.",
         },
         giveSpeedAmulet: {
           label: 'Wind Amulet',
-          tip: 'Every man without one fetches one from the store. Its bearer walks faster.',
+          tip: 'Its bearer walks faster.',
         },
         giveWandererAmulet: {
           label: "Wanderer's Amulet",
-          tip: 'Every man without one fetches one from the store. Its bearer never loses Energy or Stamina.',
+          tip: 'Its bearer never loses Energy or Stamina.',
         },
         giveDesertCloak: {
           label: 'Desert Cloak',
-          tip: 'Every soldier without one fetches one from the store, in the order of the weapons below, bowmen first. Whoever stands still in it is hidden from enemies.',
+          tip: 'For soldiers. Whoever stands still in it is hidden from enemies.',
         },
         giveJavelins: {
           label: 'Javelins',
-          tip: 'Soldiers with a sword or a spear fetch a Javelin from the stores and throw it before closing in. Bowmen take one only once you turn their weapon on in the line.',
+          tip: 'A soldier throws it before closing in. Bowmen get one once you turn their weapon on in the line.',
         },
         giveThrowingAxes: {
           label: 'Throwing Axes',
-          tip: 'Soldiers with a sword or a spear fetch a Throwing Axe from the stores and throw it before closing in. A hit stuns the target. Bowmen take one only once you turn their weapon on in the line.',
+          tip: 'A soldier throws it before closing in, and a hit stuns the target. Bowmen get one once you turn their weapon on in the line.',
         },
         givePoison: {
           label: 'Poison',
-          tip: 'Every soldier without Poison fetches it from the store, in the order of the weapons below. Every blow and arrow of its bearer poisons the one it wounds.',
+          tip: 'For soldiers. Every blow and arrow of its bearer poisons the one it wounds.',
         },
         giveHealingBalm: {
           label: 'Healing Balm',
-          tip: 'The chosen groups fetch a Healing Balm from the store. A wounded bearer heals slowly over time.',
+          tip: 'A wounded bearer heals slowly.',
         },
         giveParchment: {
           label: 'Parchment',
-          tip: 'Men without a Parchment fetch one from the store. It raises the experience from work and from fighting until it wears out. It does not speed up the coin drill. Scouts take none.',
+          tip: 'Raises the experience from work and fighting until it wears out. Scouts get none.',
         },
         upgradeTools: {
           label: 'Replace wooden ones',
-          tip: 'A worker holding a wooden tool fetches an iron one from the store. The wooden one goes back to the store. Works while iron tools are handed out.',
+          tip: 'A worker returns his wooden tool to the store and takes an iron one. Works while iron tools are handed out.',
         },
         postGraduates: {
           label: 'School graduates assigned to workshops automatically',
-          tip: 'A school graduate goes to a free workplace in his profession: a finished one before a building site, an unstaffed one before a staffed one, then the nearest.',
+          tip: 'A graduate goes to the nearest free place in his profession. Finished buildings come first, and those where nobody works.',
         },
         moveFlags: {
           label: 'Extractors move their flag automatically',
@@ -2075,11 +2071,11 @@ export const enGame = {
         },
         practiseTrades: {
           label: 'Master course at school',
-          tip: 'Workshop and farm workers with less than {belowPct}% experience in their trade go to the Master course: idle ones first, then working ones, {atOnce} at a time. Whoever has just learned such a trade at school stays for it at once. School seats the assistant keeps free for your own orders: {freeSeats}.',
+          tip: 'Workshop and farm workers below {belowPct}% experience go to the Master course, working ones {atOnce} at a time. Seats kept free for your own orders: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Found families',
-          tip: 'A homeless woman moves into the nearest home with a free place. A woman who already has a home marries once a man is free. A family that had to move out for lack of Furniture moves into such a home too.',
+          tip: 'Homeless women and families that ran out of Furniture move into the nearest free home. Women with a home marry.',
         },
       },
       notes: {
@@ -2094,7 +2090,7 @@ export const enGame = {
             many: '{count} wait for a couple',
           },
           endless: 'waits for a couple',
-          tip: 'A married woman with a home who is not expecting gives birth. The order waits until such a couple turns up.',
+          tip: 'A married woman with a home who is not expecting gives birth.',
         },
         drilling: {
           counted: {
@@ -2118,7 +2114,7 @@ export const enGame = {
             few: '{count} wait for weapons',
             many: '{count} wait for weapons',
           },
-          tip: 'No weapon this class may take is in stock. The recruits wait for a delivery.',
+          tip: 'No weapon this class may take is in stock.',
         },
         needsMen: {
           counted: {
@@ -2127,7 +2123,7 @@ export const enGame = {
             many: '{count} wait for free men',
           },
           endless: 'waits for free men',
-          tip: 'An adult man with no profession and no errand goes to the barracks. Nobody is taken from work.',
+          tip: 'Only an unmarried man with no profession and no errand goes to the barracks.',
         },
         needsSoldierOrMan: {
           counted: {
@@ -2145,7 +2141,7 @@ export const enGame = {
             many: '{count} wait for weapons to recruit with',
           },
           endless: 'waits for weapons to recruit with',
-          tip: "Nobody goes to the barracks until a store within the barracks' reach holds a weapon of this class beyond those the recruits already wait for. Make weapons or move them closer to the barracks.",
+          tip: "No spare weapon of this class lies within the barracks' reach. Make one or move some closer.",
         },
       },
       outOfStock: 'None in stock. The order works again once the goods arrive.',

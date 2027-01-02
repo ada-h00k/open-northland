@@ -1907,26 +1907,24 @@ export const itGame = {
       },
       orders: 'Ordini',
       ordersTip:
-        "Un contatore scende quando nasce un bambino e quando una recluta finisce l'addestramento, oppure, per una classe armata, quando prende la sua arma. Un ordine dato a una singola persona ha sempre la precedenza sull'assistente.",
+        "Un contatore scende quando nasce un bambino, o quando un soldato finisce l'addestramento o prende la sua arma. I tuoi ordini hanno la precedenza.",
       standing: 'Ordini permanenti',
       standingTip:
-        "Valgono finché sono attivi. L'assistente non prende mai chi ha già un compito, e il tuo ordine a una singola persona ha la precedenza.",
+        "Chi è privo di qualcosa va a prenderlo in magazzino. L'assistente non distoglie nessuno da un compito, e i tuoi ordini hanno la precedenza.",
       births: 'Nascite',
       birthsTip: 'Prima le figlie, poi i figli. Partorisce una donna sposata che ha una casa.',
       military: 'Militare',
-      militaryTip:
-        'In caserma vanno solo gli uomini celibi senza professione. Nessuno viene tolto dal lavoro.',
+      militaryTip: 'In caserma vanno solo gli uomini celibi senza professione.',
       equipment: 'Equipaggiamento',
       equipmentTip:
         'Lo ricevono gli uomini adulti, anche i soldati. Gli attrezzi vanno solo a chi lavora in una professione.',
       work: 'Lavoro',
-      workTip: 'Aiuto nella distribuzione del lavoro.',
+      workTip: "L'assistente dà questi ordini al posto tuo.",
       supplies: 'Scorte',
-      suppliesTip:
-        "Cibo, idromele, pozioni e pergamene. Uno di ogni tipo per uomo, fino a due di cibo; chi ha una pozione piccola non viene mandato a prendere quella grande. Il cibo va solo ai soldati. Insieme all'idromele e alle spezie occupa un solo spazio nella loro bisaccia, come provviste.",
+      suppliesTip: 'Uno di ogni tipo per uomo. Il cibo va solo ai soldati.',
       secondPiece: {
         label: 'Un secondo pezzo',
-        tip: 'Ogni soldato porta due pezzi di cibo invece di uno. Stanno entrambi in un solo spazio, come provviste. Funziona finché si distribuisce cibo.',
+        tip: 'I soldati portano due pezzi di cibo. Funziona finché si distribuisce cibo.',
       },
       charms: 'Amuleti',
       charmsTip: 'Uno di ogni tipo per uomo. Un amuleto non si consuma mai.',
@@ -1939,7 +1937,7 @@ export const itGame = {
           workers: 'lavoratori {count}',
           soldiers: 'soldati {count}',
         },
-        short: 'Non basta per tutti: gli altri aspettano nuove scorte.',
+        short: 'Non basta per tutti.',
         covered: 'Basta per tutti.',
       },
       weapons: {
@@ -1956,7 +1954,7 @@ export const itGame = {
       },
       draughtLine: {
         label: 'Arma',
-        tip: "I soldati prelevano questa merce nell'ordine delle loro armi, da sinistra a destra: quando le scorte sono poche, vanno prima quelli con un'arma che viene prima. Chi porta un'arma barrata non la prende mai.",
+        tip: "I soldati ricevono questa merce nell'ordine delle loro armi, da sinistra a destra. Chi porta un'arma barrata non la riceve.",
         chipOff: '{name} (i soldati che la portano non ne prendono)',
       },
       gearChip: {
@@ -1968,23 +1966,20 @@ export const itGame = {
       audience: {
         label: 'chi lo riceve',
         civilians: 'Civili',
-        civiliansTip:
-          'Uomini adulti senza un mestiere. Attivo: chi ne è privo ne preleva uno dal magazzino. Disattivato: chi ne porta uno lo tiene.',
+        civiliansTip: 'Uomini adulti senza un mestiere.',
         workers: 'Lavoratori',
-        workersTip:
-          'Uomini adulti con un mestiere che non sono soldati. Attivo: chi ne è privo ne preleva uno dal magazzino. Disattivato: chi ne porta uno lo tiene.',
+        workersTip: 'Uomini adulti con un mestiere, soldati esclusi.',
         soldiers: 'Soldati',
-        soldiersTip:
-          'Attivo: ogni soldato che ne è privo ne preleva uno dal magazzino. Disattivato: chi ne porta uno lo tiene.',
+        soldiersTip: 'Eroi esclusi.',
       },
       counters: {
         extraWomen: {
           label: 'Figlie',
-          tip: 'Quante figlie in più devono avere le tue coppie. Le figlie vengono prima dei figli.',
+          tip: 'Quante figlie devono ancora nascere.',
         },
         extraMen: {
           label: 'Figli',
-          tip: 'Quanti figli maschi in più devono avere le tue coppie. ∞: senza fine.',
+          tip: 'Quanti figli maschi devono ancora nascere. ∞: senza fine.',
         },
         trainSoldiers: {
           label: 'Soldati senza armi',
@@ -2006,36 +2001,39 @@ export const itGame = {
       switches: {
         giveBoots: {
           label: 'Scarpe',
-          tip: 'Ogni uomo adulto senza scarpe ne preleva un paio dal magazzino.',
+          tip: 'Con le scarpe si cammina più in fretta.',
         },
         giveIronTools: {
           label: 'Attrezzi di ferro',
-          tip: 'Chiunque lavori in una professione riceve attrezzi di ferro. Hanno la precedenza su quelli di legno.',
+          tip: 'Hanno la precedenza su quelli di legno.',
         },
         giveWoodenTools: {
           label: 'Attrezzi di legno',
-          tip: 'Chiunque lavori in una professione riceve attrezzi di legno.',
+          tip: 'Per i lavoratori che non hanno alcun attrezzo.',
         },
         giveFood: {
           label: 'Cibo',
-          tip: "Un soldato senza cibo ne preleva dal magazzino prima di andare a prendere l'idromele. Cibo con idromele o spezie è provviste e occupa uno spazio. Civili e Lavoratori non ricevono cibo.",
+          tip: 'Un soldato senza cibo ne preleva dal magazzino.',
         },
-        giveMead: { label: 'Idromele', tip: 'Ogni uomo adulto senza idromele ne preleva dal magazzino.' },
+        giveMead: {
+          label: 'Idromele',
+          tip: "Dopo un sorso Energia e Resistenza calano più lentamente per un po'.",
+        },
         giveBeer: {
           label: 'Birra',
-          tip: 'Ogni uomo adulto senza birra, tranne i soldati, ne preleva dal magazzino. Dopo un sorso la Socialità non cala per un po’.',
+          tip: "Dopo un sorso la Socialità non cala per un po'. I soldati non ricevono Birra.",
         },
         giveSpice: {
           label: 'Spezie',
-          tip: 'Ogni uomo adulto senza spezie ne preleva dal magazzino. Un pizzico a pasto dà più energia e resistenza.',
+          tip: 'Un pizzico a pasto dà più Energia e Resistenza.',
         },
         giveHealingPotions: {
           label: 'Pozioni di guarigione',
-          tip: 'Ogni uomo senza pozione di guarigione ne preleva una dal magazzino. Prima la Pozione di guarigione, la piccola quando sono finite.',
+          tip: 'Una per uomo. La piccola solo quando le grandi sono finite.',
         },
         giveBerserkerBrew: {
           label: 'Infuso del berserker',
-          tip: 'Ogni soldato che ne è privo ne preleva uno dal magazzino. Chi combatte a distanza non lo prende.',
+          tip: 'Per i soldati che combattono corpo a corpo.',
         },
         giveAgility: {
           label: 'Pozione della sfocatura',
@@ -2043,59 +2041,59 @@ export const itGame = {
         },
         giveGreekFire: {
           label: 'Fuoco greco',
-          tip: "Ogni arciere che ne è privo ne preleva un vaso dal magazzino, nell'ordine delle armi qui sotto. Chi combatte corpo a corpo non lo prende.",
+          tip: 'Per arcieri e balestrieri.',
         },
         giveStrengthAmulet: {
           label: 'Amuleto della forza',
-          tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Chi lo porta colpisce più forte.',
+          tip: 'Chi lo porta colpisce più forte.',
         },
         giveDefenseAmulet: {
           label: 'Amuleto della difesa',
-          tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Chi lo porta subisce meno danni.',
+          tip: 'Chi lo porta subisce meno danni.',
         },
         giveCriticalHitAmulet: {
           label: 'Amuleto della precisione',
-          tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Alcuni colpi di chi lo porta vanno a segno con forza doppia.',
+          tip: 'Alcuni colpi di chi lo porta vanno a segno con forza doppia.',
         },
         giveSpeedAmulet: {
           label: 'Amuleto del vento',
-          tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Chi lo porta cammina più veloce.',
+          tip: 'Chi lo porta cammina più in fretta.',
         },
         giveWandererAmulet: {
           label: 'Amuleto del viandante',
-          tip: 'Ogni uomo che ne è privo ne preleva uno dal magazzino. Energia e resistenza di chi lo porta non calano.',
+          tip: 'Energia e Resistenza di chi lo porta non calano.',
         },
         giveDesertCloak: {
           label: 'Mantello del deserto',
-          tip: "Ogni soldato che ne è privo ne preleva uno dal magazzino, nell'ordine delle armi qui sotto, prima gli arcieri. Chi lo indossa e sta fermo è invisibile ai nemici.",
+          tip: 'Per i soldati. Chi lo indossa e sta fermo è invisibile ai nemici.',
         },
         giveJavelins: {
           label: 'Giavellotti',
-          tip: 'I soldati con spada o lancia prendono un Giavellotto dal magazzino e lo lanciano prima del corpo a corpo. Gli arcieri ne prendono uno solo se attivi la loro arma nella lista.',
+          tip: 'Il soldato lo lancia prima del corpo a corpo. Gli arcieri ne ricevono uno se attivi la loro arma nella lista.',
         },
         giveThrowingAxes: {
           label: 'Asce da lancio',
-          tip: "I soldati con spada o lancia prendono un'Ascia da lancio dal magazzino e la lanciano prima del corpo a corpo. Chi viene colpito resta stordito. Gli arcieri ne prendono una solo se attivi la loro arma nella lista.",
+          tip: 'Il soldato la lancia prima del corpo a corpo e chi viene colpito resta stordito. Gli arcieri ne ricevono una se attivi la loro arma nella lista.',
         },
         givePoison: {
           label: 'Veleno',
-          tip: 'Ogni soldato senza Veleno lo preleva dal magazzino, nell’ordine delle armi qui sotto. Ogni colpo e ogni freccia di chi lo porta avvelena chi viene ferito.',
+          tip: 'Per i soldati. Ogni colpo e ogni freccia di chi lo porta avvelena chi viene ferito.',
         },
         giveHealingBalm: {
           label: 'Balsamo curativo',
-          tip: 'I gruppi scelti prendono un Balsamo curativo dal magazzino. Chi lo porta, se ferito, guarisce lentamente nel tempo.',
+          tip: 'Chi lo porta, se ferito, guarisce lentamente.',
         },
         giveParchment: {
           label: 'Pergamena',
-          tip: "Gli uomini senza Pergamena ne prendono una dal magazzino. Aumenta l'esperienza del lavoro e del combattimento finché non si consuma. Non accelera l'addestramento a monete. Gli esploratori non la ricevono.",
+          tip: "Aumenta l'esperienza del lavoro e del combattimento finché non si consuma. Gli esploratori non la ricevono.",
         },
         upgradeTools: {
           label: 'Sostituisci quelli di legno',
-          tip: 'Un lavoratore con un attrezzo di legno ne preleva uno di ferro dal magazzino. Quello di legno torna in magazzino. Funziona finché si distribuiscono attrezzi di ferro.',
+          tip: "Il lavoratore rende al magazzino l'attrezzo di legno e ne prende uno di ferro. Funziona finché si distribuiscono attrezzi di ferro.",
         },
         postGraduates: {
           label: 'Diplomati della scuola assegnati automaticamente alle botteghe',
-          tip: 'Un diplomato della scuola va a un luogo di lavoro libero della sua professione: uno finito prima di un cantiere, uno vuoto prima di uno occupato, poi il più vicino.',
+          tip: 'Un diplomato va al posto libero più vicino della sua professione. Hanno la precedenza gli edifici finiti e quelli dove non lavora nessuno.',
         },
         moveFlags: {
           label: 'Gli estrattori spostano la bandierina automaticamente',
@@ -2103,11 +2101,11 @@ export const itGame = {
         },
         practiseTrades: {
           label: 'Corso da maestro a scuola',
-          tip: "I lavoratori delle botteghe e delle fattorie con meno del {belowPct}% di esperienza nel loro mestiere vanno al Corso da maestro: prima gli inattivi, poi chi lavora, {atOnce} alla volta. Chi ha appena imparato a scuola un mestiere simile resta subito per seguirlo. Posti a scuola che l'assistente lascia liberi per i tuoi ordini: {freeSeats}.",
+          tip: 'I lavoratori delle botteghe e delle fattorie sotto il {belowPct}% di esperienza vanno al Corso da maestro, chi lavora {atOnce} alla volta. Posti lasciati liberi per i tuoi ordini: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Fonda famiglie',
-          tip: 'Una donna senza casa si trasferisce nella casa più vicina con un posto libero. Una donna che ha già una casa si sposa appena un uomo è libero. Anche una famiglia che ha dovuto traslocare per mancanza di Mobilio si trasferisce in una casa così.',
+          tip: 'Le donne senza casa e le famiglie rimaste senza Mobilio si trasferiscono nella casa libera più vicina. Le donne con una casa si sposano.',
         },
       },
       notes: {
@@ -2122,7 +2120,7 @@ export const itGame = {
             many: '{count} attendono una coppia',
           },
           endless: 'attende una coppia',
-          tip: "Partorisce una donna sposata con una casa che non è già in attesa. L'ordine aspetta finché una coppia così si presenta.",
+          tip: 'Partorisce una donna sposata con una casa che non è già in attesa.',
         },
         drilling: {
           counted: {
@@ -2146,7 +2144,7 @@ export const itGame = {
             few: '{count} attendono armi',
             many: '{count} attendono armi',
           },
-          tip: "In magazzino non c'è nessuna arma adatta a questa classe. Le reclute attendono una consegna.",
+          tip: "In magazzino non c'è nessuna arma adatta a questa classe.",
         },
         needsMen: {
           counted: {
@@ -2155,7 +2153,7 @@ export const itGame = {
             many: '{count} attendono uomini liberi',
           },
           endless: 'attende uomini liberi',
-          tip: 'Va in caserma un uomo adulto senza professione e senza incarichi. Nessuno viene tolto dal lavoro.',
+          tip: 'In caserma va solo un uomo celibe senza professione e senza incarichi.',
         },
         needsSoldierOrMan: {
           counted: {
@@ -2173,7 +2171,7 @@ export const itGame = {
             many: '{count} attendono armi per le reclute',
           },
           endless: 'attende armi per le reclute',
-          tip: "Nessuno va in caserma finché un magazzino alla portata della caserma non ha un'arma di questa classe oltre a quelle che le reclute già attendono. Fabbrica armi o portale più vicino alla caserma.",
+          tip: "Alla portata della caserma non c'è un'arma libera di questa classe. Fabbricane una o avvicina le armi.",
         },
       },
       outOfStock: "Esaurito. L'ordine riprende quando arrivano le merci.",

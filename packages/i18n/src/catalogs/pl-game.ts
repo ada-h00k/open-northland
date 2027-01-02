@@ -1869,25 +1869,24 @@ export const plGame = {
       },
       orders: 'Zamówienia',
       ordersTip:
-        'Licznik maleje, gdy dziecko się urodzi i gdy rekrut skończy szkolenie, a w oddziale z bronią dopiero gdy ją weźmie. Rozkaz wydany jednej osobie ma pierwszeństwo przed asystentem.',
+        'Licznik maleje, gdy urodzi się dziecko, a przy żołnierzach po szkoleniu albo gdy wezmą broń. Twoje rozkazy mają pierwszeństwo.',
       standing: 'Stałe polecenia',
       standingTip:
-        'Działają, dopóki są włączone. Asystent nie zabiera nikogo, kto ma już zadanie, a twój rozkaz dla jednej osoby ma pierwszeństwo.',
+        'Kto czegoś nie ma, sam idzie po to do magazynu. Asystent nikogo nie odrywa od zadania, a twoje rozkazy mają pierwszeństwo.',
       births: 'Narodziny',
       birthsTip: 'Najpierw córki, potem synowie. Rodzi mężatka, która ma dom.',
       military: 'Wojsko',
-      militaryTip: 'Do koszar idą tylko nieżonaci mężczyźni bez zawodu. Nikt nie jest zabierany z pracy.',
+      militaryTip: 'Do koszar idą tylko nieżonaci mężczyźni bez zawodu.',
       equipment: 'Dodatki',
       equipmentTip:
         'Dostają dorośli mężczyźni, także żołnierze. Narzędzia tylko ci, którzy pracują w zawodzie.',
       work: 'Praca',
-      workTip: 'Pomoc w rozdzielaniu pracy.',
+      workTip: 'Asystent wydaje te rozkazy za ciebie.',
       supplies: 'Zapasy',
-      suppliesTip:
-        'Żywność, miód pitny, mikstury i pergamin. Po jednej sztuce każdego rodzaju na osobę, żywności do dwóch; kto ma małą miksturę, nie idzie po dużą. Żywność dostają tylko żołnierze. Razem z miodem pitnym i przyprawami zajmuje w ich ekwipunku jedno miejsce jako prowiant.',
+      suppliesTip: 'Po jednej sztuce każdego rodzaju na osobę. Żywność dostają tylko żołnierze.',
       secondPiece: {
         label: 'Druga sztuka',
-        tip: 'Każdy żołnierz nosi dwie sztuki żywności zamiast jednej. Obie mieszczą się w jednym miejscu, w prowiancie. Działa, gdy żywność jest rozdawana.',
+        tip: 'Żołnierze noszą dwie sztuki żywności. Działa, gdy żywność jest rozdawana.',
       },
       charms: 'Amulety',
       charmsTip: 'Po jednym każdego rodzaju na osobę. Amulet się nie zużywa.',
@@ -1900,7 +1899,7 @@ export const plGame = {
           workers: 'pracownicy {count}',
           soldiers: 'żołnierze {count}',
         },
-        short: 'Nie starczy dla wszystkich: reszta poczeka na dostawę.',
+        short: 'Nie starczy dla wszystkich.',
         covered: 'Starczy dla wszystkich.',
       },
       weapons: {
@@ -1917,7 +1916,7 @@ export const plGame = {
       },
       draughtLine: {
         label: 'Broń',
-        tip: 'Żołnierze idą po ten towar w kolejności swoich broni, od lewej do prawej: gdy brakuje sztuk, pierwsi dostają ci z wcześniejszą bronią. Z przekreśloną bronią nie biorą go nigdy.',
+        tip: 'Żołnierze dostają ten towar w kolejności broni, od lewej do prawej. Z przekreśloną bronią nie dostają go wcale.',
         chipOff: '{name} (żołnierze z nią nie biorą)',
       },
       gearChip: {
@@ -1929,24 +1928,21 @@ export const plGame = {
       audience: {
         label: 'kto dostaje',
         civilians: 'Cywile',
-        civiliansTip:
-          'Dorośli mężczyźni bez zawodu. Włączone: każdy bez tego pójdzie po to do magazynu. Wyłączone: kto już ma, zachowuje.',
+        civiliansTip: 'Dorośli mężczyźni bez zawodu.',
         workers: 'Pracownicy',
-        workersTip:
-          'Dorośli mężczyźni z zawodem, którzy nie są żołnierzami. Włączone: każdy bez tego pójdzie po to do magazynu. Wyłączone: kto już ma, zachowuje.',
+        workersTip: 'Dorośli mężczyźni z zawodem, bez żołnierzy.',
         soldiers: 'Żołnierze',
-        soldiersTip:
-          'Włączone: każdy żołnierz bez tego pójdzie po to do magazynu. Wyłączone: kto już ma, zachowuje.',
+        soldiersTip: 'Bez bohaterów.',
       },
       counters: {
         extraWomen: {
           label: 'Córki',
-          tip: 'Ile jeszcze córek mają urodzić twoje pary. Córki idą przed synami.',
+          tip: 'Ile córek ma się jeszcze urodzić.',
         },
-        extraMen: { label: 'Synowie', tip: 'Ilu jeszcze synów mają urodzić twoje pary. ∞: bez końca.' },
+        extraMen: { label: 'Synowie', tip: 'Ilu synów ma się jeszcze urodzić. ∞: bez końca.' },
         trainSoldiers: {
           label: 'Żołnierze bez broni',
-          tip: 'Szkolenie w koszarach bez wydawania broni. Uzbroją ich liczniki mieczników, włóczników i łuczników albo ty.',
+          tip: 'Szkolenie bez wydawania broni. Uzbroją ich liczniki mieczników, włóczników i łuczników albo ty.',
         },
         trainSword: {
           label: 'Miecznicy',
@@ -1962,38 +1958,38 @@ export const plGame = {
         },
       },
       switches: {
-        giveBoots: { label: 'Buty', tip: 'Każdy dorosły mężczyzna bez butów pójdzie po parę do magazynu.' },
+        giveBoots: { label: 'Buty', tip: 'W butach chodzi się szybciej.' },
         giveIronTools: {
           label: 'Żelazne Narzędzia',
-          tip: 'Pracujący w zawodzie dostaje żelazne narzędzia. Mają pierwszeństwo przed drewnianymi.',
+          tip: 'Mają pierwszeństwo przed drewnianymi.',
         },
         giveWoodenTools: {
           label: 'Drewniane Narzędzia',
-          tip: 'Pracujący w zawodzie dostaje drewniane narzędzia.',
+          tip: 'Dla pracowników, którzy nie mają żadnych narzędzi.',
         },
         giveFood: {
           label: 'Żywność',
-          tip: 'Żołnierz bez żywności idzie po nią do magazynu, zanim pójdzie po miód pitny. Żywność z miodem pitnym lub przyprawami to prowiant i zajmuje jedno miejsce. Cywile i Pracownicy żywności nie dostają.',
+          tip: 'Żołnierz bez żywności idzie po nią do magazynu.',
         },
         giveMead: {
           label: 'Miód Pitny',
-          tip: 'Każdy dorosły mężczyzna bez miodu pitnego pójdzie po niego do magazynu.',
+          tip: 'Po łyku Energia i Wytrzymałość przez jakiś czas spadają wolniej.',
         },
         giveBeer: {
           label: 'Piwo',
-          tip: 'Każdy dorosły mężczyzna bez piwa, poza żołnierzami, pójdzie po nie do magazynu. Po łyku Towarzystwo przez jakiś czas nie spada.',
+          tip: 'Po łyku Towarzystwo przez jakiś czas nie spada. Żołnierze Piwa nie dostają.',
         },
         giveSpice: {
           label: 'Przyprawy',
-          tip: 'Każdy dorosły mężczyzna bez przypraw pójdzie po nie do magazynu. Szczypta przy posiłku daje więcej energii i wytrzymałości.',
+          tip: 'Szczypta przy posiłku daje więcej Energii i Wytrzymałości.',
         },
         giveHealingPotions: {
           label: 'Mikstury Lecznicze',
-          tip: 'Każdy bez Mikstury Leczniczej pójdzie po nią do magazynu. Najpierw Mikstura Lecznicza, Mała dopiero gdy tamtych nie ma.',
+          tip: 'Jedna na osobę. Mała Mikstura Lecznicza dopiero, gdy dużych zabraknie.',
         },
         giveBerserkerBrew: {
           label: 'Wywar Berserkera',
-          tip: 'Każdy żołnierz bez niego pójdzie po niego do magazynu. Walczący na dystans go nie biorą.',
+          tip: 'Dla żołnierzy walczących wręcz.',
         },
         giveAgility: {
           label: 'Mikstura Rozmycia',
@@ -2001,59 +1997,59 @@ export const plGame = {
         },
         giveGreekFire: {
           label: 'Ogień Grecki',
-          tip: 'Każdy łucznik bez niego pójdzie po niego do magazynu, w kolejności broni poniżej. Walczący wręcz go nie biorą.',
+          tip: 'Dla łuczników i kuszników.',
         },
         giveStrengthAmulet: {
           label: 'Amulet Siły',
-          tip: 'Każdy bez niego pójdzie po niego do magazynu. Noszący uderza mocniej.',
+          tip: 'Noszący uderza mocniej.',
         },
         giveDefenseAmulet: {
           label: 'Amulet Obrony',
-          tip: 'Każdy bez niego pójdzie po niego do magazynu. Noszący odbiera mniej obrażeń.',
+          tip: 'Noszący otrzymuje mniej obrażeń.',
         },
         giveCriticalHitAmulet: {
           label: 'Amulet Precyzji',
-          tip: 'Każdy bez niego pójdzie po niego do magazynu. Część ciosów noszącego trafia dwa razy mocniej.',
+          tip: 'Część ciosów noszącego trafia dwa razy mocniej.',
         },
         giveSpeedAmulet: {
           label: 'Amulet Wiatru',
-          tip: 'Każdy bez niego pójdzie po niego do magazynu. Noszący chodzi szybciej.',
+          tip: 'Noszący chodzi szybciej.',
         },
         giveWandererAmulet: {
           label: 'Amulet Wędrowca',
-          tip: 'Każdy bez niego pójdzie po niego do magazynu. Energia i Wytrzymałość noszącego nie spadają.',
+          tip: 'Energia i Wytrzymałość noszącego nie spadają.',
         },
         giveDesertCloak: {
           label: 'Płaszcz Pustyni',
-          tip: 'Każdy żołnierz bez niego pójdzie po niego do magazynu, w kolejności broni poniżej, najpierw łucznicy. Kto stoi w nim bez ruchu, jest niewidoczny dla wrogów.',
+          tip: 'Dla żołnierzy. Kto stoi w nim bez ruchu, jest niewidoczny dla wrogów.',
         },
         giveJavelins: {
           label: 'Oszczepy',
-          tip: 'Żołnierze z mieczem lub włócznią biorą Oszczep z magazynu i rzucają nim, zanim ruszą do walki wręcz. Łucznicy biorą go dopiero, gdy włączysz ich broń na liście.',
+          tip: 'Żołnierz rzuca nim przed walką wręcz. Łucznicy dostają go, gdy włączysz ich broń na liście.',
         },
         giveThrowingAxes: {
           label: 'Toporki',
-          tip: 'Żołnierze z mieczem lub włócznią biorą Toporek z magazynu i rzucają nim, zanim ruszą do walki wręcz. Trafiony stoi ogłuszony. Łucznicy biorą go dopiero, gdy włączysz ich broń na liście.',
+          tip: 'Żołnierz rzuca nim przed walką wręcz i ogłusza trafionego. Łucznicy dostają go, gdy włączysz ich broń na liście.',
         },
         givePoison: {
           label: 'Trucizna',
-          tip: 'Każdy żołnierz bez Trucizny pójdzie po nią do magazynu, w kolejności broni poniżej. Każdy cios i każda strzała noszącego zatruwa trafionego.',
+          tip: 'Dla żołnierzy. Każdy cios i każda strzała noszącego zatruwa rannego.',
         },
         giveHealingBalm: {
           label: 'Balsam Leczniczy',
-          tip: 'Wybrane grupy biorą Balsam Leczniczy z magazynu. Ranny noszący powoli odzyskuje zdrowie.',
+          tip: 'Ranny noszący powoli odzyskuje Zdrowie.',
         },
         giveParchment: {
           label: 'Pergamin',
-          tip: 'Mężczyźni bez Pergaminu biorą go z magazynu. Zwiększa doświadczenie z pracy i z walki, aż się zużyje. Musztry nie przyspiesza. Nie dostają go zwiadowcy.',
+          tip: 'Zwiększa doświadczenie z pracy i z walki, aż się zużyje. Zwiadowcy go nie dostają.',
         },
         upgradeTools: {
           label: 'Wymieniaj drewniane',
-          tip: 'Pracownik z drewnianym narzędziem pójdzie do magazynu po żelazne. Drewniane wraca do magazynu. Działa, gdy żelazne narzędzia są rozdawane.',
+          tip: 'Pracownik oddaje drewniane do magazynu i bierze żelazne. Działa, gdy żelazne narzędzia są rozdawane.',
         },
         postGraduates: {
           label: 'Absolwenci szkół automatycznie przydzielani do warsztatów',
-          tip: 'Absolwent szkoły idzie do wolnego miejsca pracy w swoim zawodzie: gotowego przed placem budowy, nieobsadzonego przed obsadzonym, a potem najbliższego.',
+          tip: 'Absolwent idzie na najbliższe wolne miejsce w swoim zawodzie. Pierwszeństwo mają budynki gotowe i te, w których nikt nie pracuje.',
         },
         moveFlags: {
           label: 'Zbieracze automatycznie przenoszą flagę',
@@ -2061,11 +2057,11 @@ export const plGame = {
         },
         practiseTrades: {
           label: 'Kurs mistrzowski w szkole',
-          tip: 'Ludzie z warsztatów i farm, którzy mają mniej niż {belowPct}% doświadczenia w zawodzie, idą na Kurs mistrzowski: najpierw bezczynni, potem po {atOnce} naraz pracujący. Kto w szkole nauczył się takiego zawodu, zostaje na kursie od razu. Miejsca w szkole, które asystent zostawia wolne dla twoich rozkazów: {freeSeats}.',
+          tip: 'Ludzie z warsztatów i farm z doświadczeniem poniżej {belowPct}% idą na Kurs mistrzowski, pracujący po {atOnce} naraz. Miejsca wolne dla twoich rozkazów: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Zakładaj rodziny',
-          tip: 'Bezdomna kobieta wprowadza się do najbliższego domu z wolnym miejscem. Kobieta, która ma już dom, wychodzi za mąż, gdy jest wolny mężczyzna. Rodzina, która musiała się wyprowadzić z braku Mebli, też wprowadza się do takiego domu.',
+          tip: 'Bezdomne kobiety i rodziny, którym zabrakło Mebli, wprowadzają się do najbliższego wolnego domu. Kobiety z domem wychodzą za mąż.',
         },
       },
       notes: {
@@ -2080,7 +2076,7 @@ export const plGame = {
             many: '{count} czeka na parę',
           },
           endless: 'czeka na parę',
-          tip: 'Rodzi mężatka z domem, która nie czeka już na inne dziecko. Zamówienie poczeka, aż taka para się znajdzie.',
+          tip: 'Rodzi mężatka z domem, która nie czeka już na inne dziecko.',
         },
         drilling: {
           counted: { one: '{count} w koszarach', few: '{count} w koszarach', many: '{count} w koszarach' },
@@ -2100,7 +2096,7 @@ export const plGame = {
             few: '{count} czekają na broń',
             many: '{count} czeka na broń',
           },
-          tip: 'W magazynie nie ma broni, którą ten oddział może wziąć. Rekruci poczekają na dostawę.',
+          tip: 'W magazynie nie ma broni, którą ten oddział może wziąć.',
         },
         needsMen: {
           counted: {
@@ -2109,7 +2105,7 @@ export const plGame = {
             many: '{count} czeka na wolnych mężczyzn',
           },
           endless: 'czeka na wolnych mężczyzn',
-          tip: 'Do koszar idzie dorosły mężczyzna bez zawodu i bez zajęcia. Nikt nie jest zabierany z pracy.',
+          tip: 'Do koszar idzie tylko nieżonaty mężczyzna bez zawodu i bez zajęcia.',
         },
         needsSoldierOrMan: {
           counted: {
@@ -2127,7 +2123,7 @@ export const plGame = {
             many: '{count} czeka na broń dla rekrutów',
           },
           endless: 'czeka na broń dla rekrutów',
-          tip: 'Nikt nie idzie do koszar, dopóki magazyn w zasięgu koszar nie ma broni tej klasy ponad tę, na którą czekają już rekruci. Zrób broń albo przenieś ją bliżej koszar.',
+          tip: 'W zasięgu koszar nie ma wolnej broni tej klasy. Zrób ją albo przenieś bliżej koszar.',
         },
       },
       outOfStock: 'Brak w magazynie. Polecenie zadziała, gdy towar się pojawi.',
@@ -2138,7 +2134,7 @@ export const plGame = {
       lessEndlessTip: 'Mniej. Shift: o {step}. Ctrl: do zera. Poniżej zera: bez końca, z ∞ na {max}.',
       moreTip: 'Więcej. Shift: o {step}. Ctrl: do {max}.',
       moreEndlessTip: 'Więcej. Shift: o {step}. Ctrl: bez końca. Z ∞ na zero.',
-      watching: 'Podgląd asystenta obserwowanego gracza. Tylko do odczytu.',
+      watching: 'Asystent obserwowanego gracza. Tylko podgląd.',
       noSeat: 'Wybierz gracza, by zobaczyć jego asystenta.',
     },
     papers: {

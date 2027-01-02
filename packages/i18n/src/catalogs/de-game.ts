@@ -2008,26 +2008,24 @@ export const deGame = {
       },
       orders: 'Aufträge',
       ordersTip:
-        'Ein Zähler sinkt bei der Geburt eines Kindes und nach Abschluss der Rekrutenausbildung, bei bewaffneten Truppentypen erst beim Aufnehmen der Waffe. Dein Auftrag an eine einzelne Person hat immer Vorrang vor dem Assistenten.',
+        'Ein Zähler sinkt, wenn ein Kind geboren wird oder ein Soldat die Ausbildung beendet oder seine Waffe aufnimmt. Deine eigenen Befehle haben Vorrang.',
       standing: 'Daueraufträge',
       standingTip:
-        'Sie gelten, solange sie eingeschaltet sind. Der Assistent zieht niemanden von einer bestehenden Aufgabe ab, und dein Auftrag an eine einzelne Person hat Vorrang.',
+        'Wem etwas fehlt, der holt es sich aus dem Lager. Der Assistent zieht niemanden von einer Aufgabe ab, und deine eigenen Befehle haben Vorrang.',
       births: 'Geburten',
       birthsTip: 'Zuerst Töchter, dann Söhne. Eine verheiratete Frau mit Zuhause bekommt ein Kind.',
       military: 'Militär',
-      militaryTip:
-        'Nur unverheiratete Männer ohne Beruf gehen in die Kaserne. Niemand wird von der Arbeit abgezogen.',
+      militaryTip: 'Nur unverheiratete Männer ohne Beruf gehen in die Kaserne.',
       equipment: 'Ausrüstung',
       equipmentTip:
         'Erwachsene Männer erhalten sie, auch Soldaten. Werkzeug bekommen nur Männer, die in einem Beruf arbeiten.',
       work: 'Arbeit',
-      workTip: 'Hilfe beim Verteilen der Arbeit.',
+      workTip: 'Der Assistent gibt diese Befehle für dich.',
       supplies: 'Vorräte',
-      suppliesTip:
-        'Nahrung, Met, Tränke und Pergament. Eines jeder Art pro Mann, Nahrung bis zu zwei; wer einen kleinen Trank hat, holt keinen großen. Nahrung bekommen nur Soldaten. Zusammen mit Met und Gewürzen belegt sie in ihrem Gepäck als Proviant einen Platz.',
+      suppliesTip: 'Eines jeder Art pro Mann. Nahrung bekommen nur Soldaten.',
       secondPiece: {
         label: 'Ein zweites Stück',
-        tip: 'Jeder Soldat trägt zwei Stück Nahrung statt einem. Beide passen als Proviant auf einen Platz. Wirkt, solange Nahrung ausgegeben wird.',
+        tip: 'Soldaten tragen zwei Stück Nahrung. Wirkt, solange Nahrung ausgegeben wird.',
       },
       charms: 'Amulette',
       charmsTip: 'Eines jeder Art pro Mann. Ein Amulett nutzt sich nie ab.',
@@ -2040,7 +2038,7 @@ export const deGame = {
           workers: 'Arbeiter {count}',
           soldiers: 'Soldaten {count}',
         },
-        short: 'Reicht nicht für alle: der Rest wartet auf Nachschub.',
+        short: 'Reicht nicht für alle.',
         covered: 'Reicht für alle.',
       },
       weapons: {
@@ -2057,7 +2055,7 @@ export const deGame = {
       },
       draughtLine: {
         label: 'Waffe',
-        tip: 'Soldaten holen die Ware in der Reihenfolge ihrer Waffen, von links nach rechts: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst. Wer eine durchgestrichene Waffe trägt, nimmt nie davon.',
+        tip: 'Soldaten bekommen die Ware in der Reihenfolge ihrer Waffen, von links nach rechts. Mit einer durchgestrichenen Waffe bekommen sie keine.',
         chipOff: '{name} (Soldaten damit nehmen nichts davon)',
       },
       gearChip: {
@@ -2069,23 +2067,20 @@ export const deGame = {
       audience: {
         label: 'wer es bekommt',
         civilians: 'Zivilisten',
-        civiliansTip:
-          'Erwachsene Männer ohne Beruf. An: Jeder ohne eines holt sich eines aus dem Lager. Aus: Wer eines hat, behält es.',
+        civiliansTip: 'Erwachsene Männer ohne Beruf.',
         workers: 'Arbeiter',
-        workersTip:
-          'Erwachsene Männer mit Beruf, die keine Soldaten sind. An: Jeder ohne eines holt sich eines aus dem Lager. Aus: Wer eines hat, behält es.',
+        workersTip: 'Erwachsene Männer mit Beruf, ohne Soldaten.',
         soldiers: 'Soldaten',
-        soldiersTip:
-          'An: Jeder Soldat ohne eines holt sich eines aus dem Lager. Aus: Wer eines hat, behält es.',
+        soldiersTip: 'Ohne Helden.',
       },
       counters: {
         extraWomen: {
           label: 'Töchter',
-          tip: 'Wie viele weitere Töchter deine Paare bekommen sollen. Töchter haben Vorrang vor Söhnen.',
+          tip: 'Wie viele Töchter noch geboren werden sollen.',
         },
         extraMen: {
           label: 'Söhne',
-          tip: 'Wie viele weitere Söhne deine Paare bekommen sollen. ∞: unbegrenzt.',
+          tip: 'Wie viele Söhne noch geboren werden sollen. ∞: unbegrenzt.',
         },
         trainSoldiers: {
           label: 'Unbewaffnete Soldaten',
@@ -2107,39 +2102,39 @@ export const deGame = {
       switches: {
         giveBoots: {
           label: 'Schuhe',
-          tip: 'Jeder erwachsene Mann ohne Schuhe holt sich ein Paar aus dem Lager.',
+          tip: 'Mit Schuhen geht man schneller.',
         },
         giveIronTools: {
           label: 'Eisenwerkzeug',
-          tip: 'Wer in einem Beruf arbeitet, erhält Eisenwerkzeug. Es hat Vorrang vor Holzwerkzeug.',
+          tip: 'Es hat Vorrang vor Holzwerkzeug.',
         },
         giveWoodenTools: {
           label: 'Holzwerkzeug',
-          tip: 'Wer in einem Beruf arbeitet, erhält Holzwerkzeug.',
+          tip: 'Für Arbeiter, die gar kein Werkzeug haben.',
         },
         giveFood: {
           label: 'Nahrung',
-          tip: 'Ein Soldat ohne Nahrung holt sich welche aus dem Lager, bevor er Met holt. Nahrung mit Met oder Gewürzen ist Proviant und belegt einen Platz. Zivilisten und Arbeiter bekommen keine Nahrung.',
+          tip: 'Ein Soldat ohne Nahrung holt sich welche aus dem Lager.',
         },
         giveMead: {
           label: 'Met',
-          tip: 'Jeder erwachsene Mann ohne Met holt sich welchen aus dem Lager.',
+          tip: 'Nach einem Schluck sinken Energie und Kondition eine Weile langsamer.',
         },
         giveBeer: {
           label: 'Bier',
-          tip: 'Jeder erwachsene Mann ohne Bier, außer Soldaten, holt sich welches aus dem Lager. Nach einem Schluck sinkt die Soziale Motivation eine Weile nicht.',
+          tip: 'Nach einem Schluck sinkt die Soziale Motivation eine Weile nicht. Soldaten bekommen kein Bier.',
         },
         giveSpice: {
           label: 'Gewürze',
-          tip: 'Jeder erwachsene Mann ohne Gewürze holt sich welche aus dem Lager. Eine Prise zur Mahlzeit gibt mehr Energie und Kondition.',
+          tip: 'Eine Prise zur Mahlzeit gibt mehr Energie und Kondition.',
         },
         giveHealingPotions: {
           label: 'Heiltränke',
-          tip: 'Jeder Mann ohne Heiltrank holt sich einen aus dem Lager. Zuerst den Heiltrank, den kleinen erst, wenn keiner mehr da ist.',
+          tip: 'Einer pro Mann. Der kleine Trank erst, wenn die großen ausgehen.',
         },
         giveBerserkerBrew: {
           label: 'Berserkertrank',
-          tip: 'Jeder Soldat ohne einen holt sich einen aus dem Lager. Fernkämpfer nehmen keinen.',
+          tip: 'Für Soldaten im Nahkampf.',
         },
         giveAgility: {
           label: 'Trank des Verschwimmens',
@@ -2147,59 +2142,59 @@ export const deGame = {
         },
         giveGreekFire: {
           label: 'Griechisches Feuer',
-          tip: 'Jeder Bogenschütze ohne es holt sich einen Krug aus dem Lager, in der Reihenfolge der Waffen darunter. Nahkämpfer nehmen keinen.',
+          tip: 'Für Bogen- und Armbrustschützen.',
         },
         giveStrengthAmulet: {
           label: 'Stärkeamulett',
-          tip: 'Jeder Mann ohne eines holt sich eines aus dem Lager. Sein Träger schlägt härter.',
+          tip: 'Sein Träger schlägt härter.',
         },
         giveDefenseAmulet: {
           label: 'Verteidigungsamulett',
-          tip: 'Jeder Mann ohne eines holt sich eines aus dem Lager. Sein Träger nimmt weniger Schaden.',
+          tip: 'Sein Träger nimmt weniger Schaden.',
         },
         giveCriticalHitAmulet: {
           label: 'Trefferamulett',
-          tip: 'Jeder Mann ohne eines holt sich eines aus dem Lager. Manche Schläge seines Trägers treffen doppelt so hart.',
+          tip: 'Manche Schläge seines Trägers treffen doppelt so hart.',
         },
         giveSpeedAmulet: {
           label: 'Windamulett',
-          tip: 'Jeder Mann ohne eines holt sich eines aus dem Lager. Sein Träger geht schneller.',
+          tip: 'Sein Träger geht schneller.',
         },
         giveWandererAmulet: {
           label: 'Amulett des Wanderers',
-          tip: 'Jeder Mann ohne eines holt sich eines aus dem Lager. Energie und Kondition seines Trägers sinken nicht.',
+          tip: 'Energie und Kondition seines Trägers sinken nicht.',
         },
         giveDesertCloak: {
           label: 'Wüstenumhang',
-          tip: 'Jeder Soldat ohne einen holt sich einen aus dem Lager, in der Reihenfolge der Waffen unten, Bogenschützen zuerst. Wer darin stillsteht, ist für Feinde unsichtbar.',
+          tip: 'Für Soldaten. Wer darin stillsteht, ist für Feinde unsichtbar.',
         },
         giveJavelins: {
           label: 'Wurfspeere',
-          tip: 'Soldaten mit Schwert oder Speer holen einen Wurfspeer aus dem Lager und werfen ihn vor dem Nahkampf. Bogenschützen nehmen erst einen, wenn du ihre Waffe in der Liste einschaltest.',
+          tip: 'Ein Soldat wirft ihn vor dem Nahkampf. Bogenschützen bekommen einen, wenn du ihre Waffe in der Liste einschaltest.',
         },
         giveThrowingAxes: {
           label: 'Wurfbeile',
-          tip: 'Soldaten mit Schwert oder Speer holen ein Wurfbeil aus dem Lager und werfen es vor dem Nahkampf. Ein Treffer betäubt. Bogenschützen nehmen erst eines, wenn du ihre Waffe in der Liste einschaltest.',
+          tip: 'Ein Soldat wirft es vor dem Nahkampf, ein Treffer betäubt. Bogenschützen bekommen eines, wenn du ihre Waffe in der Liste einschaltest.',
         },
         givePoison: {
           label: 'Gift',
-          tip: 'Jeder Soldat ohne Gift holt sich welches aus dem Lager, in der Reihenfolge der Waffen darunter. Jeder Hieb und jeder Pfeil des Trägers vergiftet den Getroffenen.',
+          tip: 'Für Soldaten. Jeder Hieb und jeder Pfeil des Trägers vergiftet den Verwundeten.',
         },
         giveHealingBalm: {
           label: 'Heilbalsam',
-          tip: 'Die gewählten Gruppen holen Heilbalsam aus dem Lager. Ein verwundeter Träger heilt langsam über längere Zeit.',
+          tip: 'Ein verwundeter Träger heilt langsam.',
         },
         giveParchment: {
           label: 'Pergament',
-          tip: 'Männer ohne Pergament holen eines aus dem Lager. Es steigert die Erfahrung aus Arbeit und Kampf, bis es verbraucht ist. Den Münzdrill beschleunigt es nicht. Kundschafter bekommen keins.',
+          tip: 'Steigert die Erfahrung aus Arbeit und Kampf, bis es verbraucht ist. Kundschafter bekommen keins.',
         },
         upgradeTools: {
           label: 'Holzwerkzeug ersetzen',
-          tip: 'Ein Arbeiter mit Holzwerkzeug holt sich ein eisernes aus dem Lager. Das hölzerne kommt zurück ins Lager. Wirkt, solange Eisenwerkzeug ausgegeben wird.',
+          tip: 'Ein Arbeiter gibt sein Holzwerkzeug im Lager ab und nimmt ein eisernes. Wirkt, solange Eisenwerkzeug ausgegeben wird.',
         },
         postGraduates: {
           label: 'Schulabgänger automatisch Werkstätten zuweisen',
-          tip: 'Ein Schulabgänger geht zu einem freien Arbeitsplatz seines Berufs: einem fertigen vor einer Baustelle, einem unbesetzten vor einem besetzten, dann zum nächsten.',
+          tip: 'Ein Schulabgänger geht zum nächsten freien Platz in seinem Beruf. Vorrang haben fertige Gebäude und solche, in denen niemand arbeitet.',
         },
         moveFlags: {
           label: 'Abbauer versetzen ihre Fahne automatisch',
@@ -2207,11 +2202,11 @@ export const deGame = {
         },
         practiseTrades: {
           label: 'Meisterkurs in der Schule',
-          tip: 'Arbeiter aus Werkstätten und von Farmen mit weniger als {belowPct}% Erfahrung in ihrem Beruf gehen in den Meisterkurs: zuerst untätige, dann arbeitende, {atOnce} zugleich. Wer in der Schule gerade einen solchen Beruf gelernt hat, bleibt gleich dafür. Schulplätze, die der Assistent für deine Befehle frei hält: {freeSeats}.',
+          tip: 'Arbeiter aus Werkstätten und von Farmen mit weniger als {belowPct}% Erfahrung gehen in den Meisterkurs, arbeitende {atOnce} zugleich. Plätze, die für deine Befehle frei bleiben: {freeSeats}.',
         },
         foundFamilies: {
           label: 'Familien gründen',
-          tip: 'Eine obdachlose Frau zieht in das nächste Haus mit einem freien Platz. Eine Frau, die schon ein Haus hat, heiratet, sobald ein Mann frei ist. Eine Familie, die mangels Möbeln ausziehen musste, zieht ebenfalls in ein solches Haus.',
+          tip: 'Obdachlose Frauen und Familien, denen die Möbel ausgingen, ziehen in das nächste freie Haus. Frauen mit Haus heiraten.',
         },
       },
       notes: {
@@ -2230,7 +2225,7 @@ export const deGame = {
             many: '{count} warten auf ein Paar',
           },
           endless: 'wartet auf ein Paar',
-          tip: 'Eine verheiratete Frau mit Zuhause, die kein Kind erwartet, bekommt ein Kind. Der Auftrag wartet, bis sich ein solches Paar findet.',
+          tip: 'Ein Kind bekommt nur eine verheiratete Frau mit Zuhause, die noch keins erwartet.',
         },
         drilling: {
           counted: {
@@ -2254,7 +2249,7 @@ export const deGame = {
             few: '{count} warten auf Waffen',
             many: '{count} warten auf Waffen',
           },
-          tip: 'Keine für diesen Truppentyp erlaubte Waffe ist vorrätig. Die Rekruten warten auf eine Lieferung.',
+          tip: 'Keine für diesen Truppentyp erlaubte Waffe ist vorrätig.',
         },
         needsMen: {
           counted: {
@@ -2263,7 +2258,7 @@ export const deGame = {
             many: '{count} warten auf freie Männer',
           },
           endless: 'wartet auf freie Männer',
-          tip: 'Ein erwachsener Mann ohne Beruf und ohne Auftrag geht in die Kaserne. Niemand wird von der Arbeit abgezogen.',
+          tip: 'In die Kaserne geht nur ein unverheirateter Mann ohne Beruf und ohne Auftrag.',
         },
         needsSoldierOrMan: {
           counted: {
@@ -2281,7 +2276,7 @@ export const deGame = {
             many: '{count} warten auf Waffen für Rekruten',
           },
           endless: 'wartet auf Waffen für Rekruten',
-          tip: 'Niemand geht in die Kaserne, solange kein Lager in Reichweite der Kaserne eine Waffe dieser Klasse über die hinaus hat, auf die Rekruten schon warten. Stelle Waffen her oder bringe sie näher an die Kaserne.',
+          tip: 'In Reichweite der Kaserne liegt keine freie Waffe dieser Klasse. Stelle eine her oder bringe Waffen näher heran.',
         },
       },
       outOfStock: 'Nichts vorrätig. Der Auftrag wird fortgesetzt, sobald die Waren eintreffen.',
