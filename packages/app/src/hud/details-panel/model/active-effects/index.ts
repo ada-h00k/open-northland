@@ -17,14 +17,13 @@ import { PRACTISED_LEARNING_TIMES } from '../../../experience-gain.js';
 import { type Comp, playedJobIn, type UnitPanelModelContext } from '../context.js';
 import { blessesUnfed, kneelsToBless } from '../temple-fire.js';
 import { bodyEffects } from './body.js';
-import { ACTIVE_EFFECT_ORDER, type ActiveEffect, type ActiveEffectKind, effect } from './effect.js';
+import { ACTIVE_EFFECT_ORDER, type ActiveEffect, type ActiveEffectKind, effect, PERCENT } from './effect.js';
 import { hidingEffect } from './hiding.js';
 import { energySpent, needEffects } from './needs.js';
 import { nodeOf, walkSpeedChangePct } from './person.js';
 
 export { ACTIVE_EFFECT_ORDER, type ActiveEffect, type ActiveEffectKind } from './effect.js';
 
-const PERCENT = 100;
 /** The states of the body that take Health or give it back. */
 const HEALTH_MOVERS: readonly ActiveEffectKind[] = [
   'poisoned',

@@ -15,8 +15,7 @@ import {
   seatInvulnerable,
 } from '@open-northland/world/game/snapshot/index';
 import type { Comp } from '../context.js';
-
-const PERCENT = 100;
+import { PERCENT } from './effect.js';
 
 /** Whether nothing takes Health off the person: a script's word, or a rule over his whole seat. */
 export function isUnharmed(snapshot: WorldSnapshot, ent: SnapshotEntity): boolean {

@@ -1,5 +1,7 @@
 import type { EffectIcon } from '@open-northland/ui/parts/effect-icon';
 
+export const PERCENT = 100;
+
 /** The states the panel shows acting on a person, in the strip's fixed order: the harmful ones first, the
  *  gravest ahead, then the helpful ones, then what the map set on the person. */
 export const ACTIVE_EFFECT_ORDER = [

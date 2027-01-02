@@ -2,9 +2,8 @@ import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import { isHiding, num, type SnapshotEntity } from '@open-northland/world/game/snapshot/index';
 import type { UnitPanelModelContext } from '../context.js';
-import { type ActiveEffect, effect } from './effect.js';
+import { type ActiveEffect, effect, PERCENT } from './effect.js';
 
-const PERCENT = 100;
 const FACTOR_DIGITS = 1;
 
 /** What a good that hides its bearer (`Hiding`) does to him: he is hidden, or he has come out a moment ago and

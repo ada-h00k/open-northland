@@ -18,10 +18,8 @@ import {
 } from '@open-northland/world/game/snapshot/index';
 import { countdownText } from '../../../countdown.js';
 import { type Comp, goodDef, type UnitPanelModelContext } from '../context.js';
-import { type ActiveEffect, effect } from './effect.js';
+import { type ActiveEffect, effect, PERCENT } from './effect.js';
 import { isUnharmed, walkSpeedChangePct } from './person.js';
-
-const PERCENT = 100;
 
 /** Starving, tiredness, a spent faith and what a draught holds or eases, off the person's stored needs.
  *  `healthMoves` when something besides hunger changes his Health. */

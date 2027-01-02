@@ -12,10 +12,8 @@ import {
 } from '@open-northland/world/game/snapshot/index';
 import { countdownText } from '../../../countdown.js';
 import type { Comp } from '../context.js';
-import { type ActiveEffect, effect } from './effect.js';
+import { type ActiveEffect, effect, PERCENT } from './effect.js';
 import { isUnharmed, nodeOf } from './person.js';
-
-const PERCENT = 100;
 
 /** What is at work in the person's body, whoever looks: what holds or slows it, wounds it or heals it. */
 export function bodyEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): readonly ActiveEffect[] {
