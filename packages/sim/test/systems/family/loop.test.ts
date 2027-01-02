@@ -42,10 +42,8 @@ import { fx, ONE, playerCommand, type SimEvent, Simulation } from '../../../src/
 import { nodeOfPosition, nodesAdjacent, positionOfNode } from '../../../src/nav/halfcell.js';
 import { ownedSettlers } from '../../../src/systems/ai-shared/seat-roster.js';
 import { runFromBlow } from '../../../src/systems/conflict/flee.js';
-import {
-  FOOD_SEARCH_RETRY_TICKS,
-  WALK_WAIT_CHECK_TICKS,
-} from '../../../src/systems/family/children/order.js';
+import { FOOD_SEARCH_RETRY_TICKS } from '../../../src/systems/family/children/food-errand.js';
+import { WALK_WAIT_CHECK_TICKS } from '../../../src/systems/family/children/order.js';
 import { stampResourceFootprintData } from '../../../src/systems/footprint/index.js';
 import {
   ADULT_AGE_TICKS,

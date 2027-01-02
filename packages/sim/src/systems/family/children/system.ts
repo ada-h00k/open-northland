@@ -17,7 +17,8 @@ import { wakeHumanIdler } from '../../settlers/planner/idle-replan.js';
 import { collectSupplyTally } from '../../stores/index.js';
 import { ExternalFoodIndex } from '../food-search.js';
 import { ExternalQualityIndex } from '../quality-search.js';
-import { type ChildOrderPass, DutyClaims, driveOrder, waitsOnWalk } from './order.js';
+import { type ChildOrderPass, DutyClaims } from './duty.js';
+import { driveOrder, waitsOnWalk } from './order.js';
 
 /**
  * The child-making half of the FamilySystem: drive every married woman's standing {@link ChildOrder} one

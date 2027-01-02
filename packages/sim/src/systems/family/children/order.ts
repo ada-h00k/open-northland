@@ -1,29 +1,21 @@
 import {
   AnimalForm,
-  Carrying,
   ChildOrder,
   type ChildOrderBlocker,
-  Engagement,
   FamilyDuty,
-  Fleeing,
-  HaulingCart,
   isAboardVehicle,
-  JobAssignment,
   MakingLove,
   Marriage,
   MoveGoal,
   ownerOf,
   PathFollow,
   PathRequest,
-  PlayerOrder,
   Position,
   Residence,
   removeCurrentAtomic,
   Settler,
-  Stranded,
   startWorkClock,
   Upgrading,
-  Wedding,
   workClockTicks,
 } from '../../../components/index.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
@@ -33,44 +25,22 @@ import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { interactionNodeId } from '../../footprint/interaction.js';
 import { zoneBinding } from '../../forbidden-zone/index.js';
-import { isTravelling, redirectRoute } from '../../movement/nav-state.js';
-import { leavesWorkForMeal } from '../../orders/meal-break.js';
-import { cookingWareOf, isFood, jobIgnoresHomeHouse, settlerIdentity } from '../../readviews/index.js';
-import { atomicHoldsSettler } from '../../settlers/atomics/busy.js';
-import { startDrop } from '../../settlers/atomics/start.js';
+import { isTravelling } from '../../movement/nav-state.js';
+import { jobIgnoresHomeHouse } from '../../readviews/index.js';
 import { serveOnComingHome } from '../../settlers/drives/at-home.js';
 import { isServedAtHome } from '../../settlers/drives/home-errands.js';
 import { anyNeedPressing } from '../../settlers/drives/needs.js';
 import { enterBuilding } from '../../settlers/enter-building.js';
 import { isInside, stepIn, stepOut } from '../../settlers/indoors.js';
-import { interactionCell, releaseBushClaim, unreachableCellVeto } from '../../settlers/targets/index.js';
-import { landReachAt, navigationLimitFor, rankFromSpot } from '../../signposts/index.js';
-import { manhattan } from '../../spatial/metric.js';
-import { heldMoverNode } from '../../spatial/node-moves.js';
-import type { SupplyTally } from '../../stores/index.js';
-import { parkHaulingCart } from '../../vehicles/hauling-cart.js';
-import { deliverHome, fetchFrom, HAUL_LIFT_UNITS } from '../food-haul.js';
-import type { ExternalFoodIndex } from '../food-search.js';
-import {
-  demandedHomeQualityGoods,
-  homeQualityAllowed,
-  homeQualityRoom,
-  homeQualityUse,
-  homeQualityValue,
-} from '../home-quality.js';
+import { interactionCell, unreachableCellVeto } from '../../settlers/targets/index.js';
 import { builtHomeType, isMinor, storedFoodUnits } from '../households.js';
 import { wearLodging } from '../lodging.js';
-import type { ExternalQualityIndex } from '../quality-search.js';
+import { settlesCartFirst } from './cart-settling.js';
+import { type ChildOrderPass, claimDuty, isDrivable, nodeUnder } from './duty.js';
 import { childFoodCostAt, payChildFood } from './food-cost.js';
+import { haulFood } from './food-errand.js';
 import { birth, makeLoveDuration } from './make-love.js';
 import { populationFull } from './population-limit.js';
-
-/**
- * Ticks between the food searches of a wife whose last one found nothing, staggered by entity id. An
- * authored cost bound, not original behavior: her order resumes up to this long after food reaches a
- * store.
- */
-export const FOOD_SEARCH_RETRY_TICKS = TICKS_PER_SECOND;
 
 /**
  * Ticks between the checks of an order whose awaited spouse is walking, staggered by the wife's id. An
@@ -78,60 +48,6 @@ export const FOOD_SEARCH_RETRY_TICKS = TICKS_PER_SECOND;
  * cost, a pressing need or a voided order is acted on up to this long after it arises.
  */
 export const WALK_WAIT_CHECK_TICKS = TICKS_PER_SECOND;
-
-/**
- * Settlers a child-order pass is driving; their {@link FamilyDuty} fences them off the planner's economy
- * drives, while needs still fire until the couple makes love. Whatever a pass does not re-claim, it
- * strips at its end. Each claim is stamped with its pass number, so the same couples claimed tick after
- * tick rewrite entries in place.
- */
-export class DutyClaims {
-  private readonly stamps = new Map<Entity, number>();
-  private pass = 0;
-  private claimed = 0;
-
-  /** Start a pass: every earlier claim lapses. */
-  begin(): void {
-    this.pass += 1;
-    this.claimed = 0;
-  }
-
-  claim(e: Entity): void {
-    if (this.stamps.get(e) === this.pass) return;
-    this.stamps.set(e, this.pass);
-    this.claimed += 1;
-  }
-
-  has(e: Entity): boolean {
-    return this.stamps.get(e) === this.pass;
-  }
-
-  /** Forget `e`'s lapsed claim, keeping the stamps to the settlers still on duty. */
-  forget(e: Entity): void {
-    this.stamps.delete(e);
-  }
-
-  /** Drop the lapsed claims {@link forget} never saw, such as a claimed settler that died, once they
-   *  outnumber this pass's own. */
-  end(): void {
-    if (this.stamps.size <= LAPSED_CLAIMS_SWEEP_RATIO * this.claimed + LAPSED_CLAIMS_SLACK) return;
-    for (const [e, pass] of this.stamps) if (pass !== this.pass) this.stamps.delete(e);
-  }
-}
-
-/** Lapsed claims are swept once the stamps hold this many times the live ones, plus the slack. */
-const LAPSED_CLAIMS_SWEEP_RATIO = 2;
-const LAPSED_CLAIMS_SLACK = 64;
-
-/** The state one child-order pass shares across its orders. */
-export type ChildOrderPass = {
-  readonly dutyClaimed: DutyClaims;
-  readonly externalFood: ExternalFoodIndex;
-  readonly externalQuality: ExternalQualityIndex;
-  readonly supply: SupplyTally;
-  /** The wives whose {@link MakingLove} session their order advanced this pass. */
-  readonly sessionsDriven: Set<Entity>;
-};
 
 /** Drive one standing {@link ChildOrder} a tick through its stages: stock the larder, wait inside, hearts,
  *  birth. At most one stage runs per tick. */
@@ -325,12 +241,6 @@ function hasWayHome(world: World, ctx: SystemContext, e: Entity, home: Entity): 
   );
 }
 
-/** `e`'s mover node: on a column step the step's start or destination, never the row it passes between. */
-function nodeUnder(world: World, terrain: TerrainGraph, e: Entity): NodeId {
-  const node = heldMoverNode(world, e);
-  return terrain.nodeAtClamped(node.hx, node.hy);
-}
-
 /** Drop an order that can never complete, and let its holder out of the house. */
 function dropOrder(world: World, woman: Entity): void {
   world.remove(woman, ChildOrder);
@@ -344,163 +254,10 @@ function standDown(world: World, woman: Entity, husband: Entity, home: Entity): 
   world.remove(woman, MakingLove);
 }
 
-/** Larder short of the child cost: the woman hauls food home, or with none in reach the crockery that
- *  pays part of it; the husband keeps working until she waits inside. */
-function haulFood(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph | undefined,
-  woman: Entity,
-  home: Entity,
-  missed: boolean,
-  pass: ChildOrderPass,
-): void {
-  claimDuty(world, woman, pass);
-  // Out of whatever house she waited in: the family may have moved since.
-  if (!isServedAtHome(world, woman)) stepOut(world, woman);
-  const load = world.tryGet(woman, Carrying);
-  const loaded = load !== undefined && load.amount > 0;
-  // Empty-handed between retries she has nothing to do, whether or not she is free.
-  if (!loaded && missed && (ctx.tick + woman) % FOOD_SEARCH_RETRY_TICKS !== 0) return;
-  if (!isDrivable(world, woman)) return;
-  // The needs drive runs after this system, so a haul issued now would walk her past her meal, the food in
-  // her own hands included.
-  if (leavesWorkForMeal(world, ctx, woman)) return;
-  const womanView = settlerIdentity(world, ctx.content, woman);
-  const p = world.get(woman, Position);
-  const hereNode = nodeOfPosition(p.x, p.y);
-  if (loaded) {
-    if (!isFood(ctx, load.goodType) && !homeTakesCrockery(world, ctx, home, load.goodType)) {
-      startDrop(world, ctx, woman); // free her hands of a load that pays for no child first
-      return;
-    }
-    removeCurrentAtomic(world, woman); // see enterHome
-    deliverHome(world, ctx, terrain, woman, womanView, home, hereNode);
-    return;
-  }
-  // This pass runs before the planner releases her last trip's claim, which must not hide its unit from her.
-  pass.supply.releasePickupClaim(woman);
-  // Her signpost area, else her own land: never a source across water.
-  const limit =
-    terrain !== undefined
-      ? (navigationLimitFor(world, ctx.content, terrain, woman) ??
-        landReachAt(terrain, terrain.nodeAtClamped(hereNode.hx, hereNode.hy)))
-      : null;
-  const here = terrain?.nodeAtClamped(hereNode.hx, hereNode.hy);
-  const owner = ownerOf(world, woman);
-  const rank = here === undefined ? undefined : rankFromSpot(limit, here);
-  const avoid =
-    terrain === undefined || here === undefined
-      ? undefined
-      : unreachableCellVeto(world, ctx, terrain, woman, here);
-  const crockery = cookingWareOf(ctx.content);
-  const source =
-    pass.externalFood.nearest(hereNode, owner, home, limit, rank, avoid) ??
-    (crockery !== undefined && demandedHomeQualityGoods(world, ctx, woman, home).has(crockery)
-      ? pass.externalQuality.nearest(hereNode, owner, new Set([crockery]), limit, rank, avoid)
-      : null);
-  if (source === null) {
-    // Neither lies in reach outside homes, so she waits and the order stands.
-    if (!missed) world.mut(woman, ChildOrder).foodSearchMissed = true;
-    return;
-  }
-  if (missed) world.mut(woman, ChildOrder).foodSearchMissed = undefined;
-  pass.supply.stampPickupClaim(woman, {
-    source: source.store,
-    goodType: source.goodType,
-    amount: HAUL_LIFT_UNITS,
-  });
-  removeCurrentAtomic(world, woman); // see enterHome
-  fetchFrom(world, ctx, terrain, woman, womanView, source, hereNode);
-}
-
-/** Whether `good` is crockery that `home`, a finished one, may use and has room for. */
-function homeTakesCrockery(world: World, ctx: SystemContext, home: Entity, good: number): boolean {
-  const use = homeQualityUse(ctx, good);
-  const type = builtHomeType(world, ctx, home);
-  return (
-    use?.effect === 'cooking' &&
-    type !== undefined &&
-    homeQualityAllowed(world, home, 'cooking') &&
-    homeQualityRoom(use, type, homeQualityValue(world, home, 'cooking')) > 0
-  );
-}
-
 /** Release `e` from waiting inside `home`, but never mid-sleep, mid-prayer or mid-meal there: this system
  *  runs before the planner, so popping it out each tick would leave it finishing the errand at the door. */
 function leaveHome(world: World, e: Entity, home: Entity): void {
   if (isInside(world, e, home) && !isServedAtHome(world, e)) stepOut(world, e);
-}
-
-/** Claim `e` for family duty this tick (idempotent). Taking a settler ends the economy errand it carried;
- *  the planner no longer releases a duty-bound settler's errands on the owner's account, only at its own
- *  re-plan, so the fetch this order stamps survives her walk. */
-function claimDuty(world: World, e: Entity, pass: ChildOrderPass): void {
-  if (!world.has(e, FamilyDuty)) {
-    world.add(e, FamilyDuty, { duty: true });
-    pass.supply.releaseErrands(e);
-    releaseBushClaim(world, e);
-  }
-  pass.dutyClaimed.claim(e);
-}
-
-/**
- * What a husband called home does with his hauling cart (owner's rule). On the road he turns for home at
- * once: with the cart when the home lies nearer to where he was driving than he does, else on foot, the
- * cart parked where he left it, his own and loaded until he is back. A lift, or a load he stands with, he
- * works on first (the planner's load-first rung), which unloads him at the door he has reached. True while
- * he does either, or is on his way with it.
- */
-function settlesCartFirst(
-  world: World,
-  ctx: SystemContext,
-  terrain: TerrainGraph,
-  husband: Entity,
-  home: Entity,
-): boolean {
-  const cart = world.tryGet(husband, HaulingCart);
-  if (cart === undefined || isInside(world, husband, home) || !isUnclaimed(world, husband)) return false;
-  const door = interactionNodeId(world, ctx, terrain, home);
-  if (door === null) return false;
-  const here = nodeUnder(world, terrain, husband);
-  if (isTravelling(world, husband)) {
-    const goal = world.tryGet(husband, MoveGoal)?.cell;
-    if (!cart.taken || goal === undefined || goal === door) return false;
-    if (!liesOnTheWay(terrain, here, door, goal)) parkHaulingCart(world, ctx, husband);
-    redirectRoute(world, husband, door);
-    world.remove(husband, Stranded);
-    return true;
-  }
-  if (here === door) return false;
-  if (cart.lift !== null || (cart.taken && world.has(husband, Carrying))) return true;
-  const post = world.tryGet(husband, JobAssignment)?.workplace;
-  const postDoor = post === undefined ? null : interactionNodeId(world, ctx, terrain, post);
-  if (cart.taken && (postDoor === null || !liesOnTheWay(terrain, here, door, postDoor)))
-    parkHaulingCart(world, ctx, husband);
-  return false;
-}
-
-/** Whether `stop` lies nearer to `goal` than `here` does. */
-function liesOnTheWay(terrain: TerrainGraph, here: NodeId, stop: NodeId, goal: NodeId): boolean {
-  return manhattan(terrain, stop, goal) < manhattan(terrain, here, goal);
-}
-
-/** Whether the pass may issue actions on `e` right now: {@link isUnclaimed} and at rest. */
-function isDrivable(world: World, e: Entity): boolean {
-  return isUnclaimed(world, e) && !isTravelling(world, e);
-}
-
-/** Whether no clip and no drive that outranks family duty holds `e`. A rider seated aboard is off the map
- *  until its vehicle sets it down. */
-function isUnclaimed(world: World, e: Entity): boolean {
-  return (
-    !isAboardVehicle(world, e) &&
-    !atomicHoldsSettler(world, e) &&
-    !world.has(e, PlayerOrder) &&
-    !world.has(e, Engagement) &&
-    !world.has(e, Fleeing) &&
-    !world.has(e, Wedding)
-  );
 }
 
 /**
