@@ -34,6 +34,7 @@ import {
   wholeText,
 } from '../../../knowledge/entry-format.js';
 import { nationHas, nationHasGood, ownHouses } from '../../../knowledge/nations.js';
+import { fireFacts } from './fire-table.js';
 import {
   articleLinks,
   buildingLink,
@@ -274,6 +275,7 @@ function effectBlock(good: KnowledgeGood): EntryBlock | null {
       ...parts,
       rows.length === 0 ? null : factList(rows),
       equip?.thrown === undefined ? null : throwTable(equip.thrown.damage),
+      ...fireFacts(equip?.fireOnHit ?? equip?.shotFire),
     ),
   };
 }

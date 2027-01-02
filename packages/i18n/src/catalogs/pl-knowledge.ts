@@ -176,6 +176,18 @@ export const plKnowledge = {
       mealHome: 'W domu',
       seeAlso: 'Zobacz też',
     },
+    fire: {
+      title: 'Podpala',
+      chance: 'Szansa',
+      small: 'Lekki ogień',
+      big: 'Duży ogień',
+      bare: 'Bez zbroi, tunika, skóra, zwierzęta',
+      metal: 'Kolczuga, płyta',
+      house: 'Budynek',
+      vehicle: 'Pojazd',
+      amount: '{burn} w {seconds} s',
+      note: 'Mocniejszy cios podpala częściej. Palisady i bramy nie płoną.',
+    },
     equip: {
       energy: '+{pct}% Energii',
       company: '+{pct}% Towarzystwa',

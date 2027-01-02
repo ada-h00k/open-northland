@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Provenance, TypeId } from '../record.js';
+import { EquipFire } from './equipment.js';
 
 /** `passengervector <direction> <distance>`: the door lies `distance` steps from the vehicle at
  *  facing offset `direction`; `distance` is also the ring a dock click searches. Ships author it. */
@@ -76,6 +77,9 @@ export const VehicleType = z.strictObject({
   tribes: z.record(z.string(), VehicleTribeTraits).default({}),
   /** Its shots fly alight. Not an `.ini` key: a vehicle Open Northland adds sets it. */
   burningShots: z.literal(true).optional(),
+  /** The fire each of its burning shots strikes with, beside the one it leaves on the ground. Not an `.ini`
+   *  key. */
+  shotFire: EquipFire.optional(),
   /** Its drive pace in percent of the original's; absent drives at full. Not an `.ini` key. */
   drivePct: z.number().int().positive().optional(),
   /** `fullcrewspeedpct`: its speed in percent of its own while every seat is taken by someone aboard. The

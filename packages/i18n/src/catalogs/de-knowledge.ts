@@ -194,6 +194,18 @@ export const deKnowledge = {
       mealHome: 'Zu Hause',
       seeAlso: 'Siehe auch',
     },
+    fire: {
+      title: 'Setzt in Brand',
+      chance: 'Chance',
+      small: 'Kleines Feuer',
+      big: 'Großes Feuer',
+      bare: 'Ohne Rüstung, Tunika, Leder, Tiere',
+      metal: 'Kette, Platte',
+      house: 'Gebäude',
+      vehicle: 'Fahrzeug',
+      amount: '{burn} in {seconds} s',
+      note: 'Ein schwererer Hieb setzt öfter in Brand. Palisaden und Tore brennen nicht.',
+    },
     equip: {
       energy: '+{pct}% Energie',
       company: '+{pct}% Soziale Motivation',

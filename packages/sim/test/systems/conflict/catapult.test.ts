@@ -1,5 +1,6 @@
 import {
   type ContentSet,
+  type EquipFire,
   HOUSE_BEHAVIOUR,
   hexDistanceBetween,
   MISSION_BEHAVIOUR,
@@ -7,6 +8,7 @@ import {
 } from '@open-northland/data';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  Ablaze,
   addPerson,
   Building,
   CurrentAtomic,
@@ -140,6 +142,16 @@ const TOUGH_HOUSE = 1_000_000;
 /** A strength amulet: a person's blow deals 3/2. */
 const AMULET_STRENGTH = 25;
 
+/** The fire of a burning stone, which lights whatever it strikes. */
+const STONE_FIRE: EquipFire = {
+  damage: 0,
+  ignite: { bare: 100, metal: 100, structure: 100 },
+  small: { burn: 40, seconds: 4 },
+  big: { burn: 400, seconds: 4 },
+  house: { small: { burn: 80, seconds: 4 }, big: { burn: 800, seconds: 4 } },
+  vehicle: { small: { burn: 20, seconds: 4 }, big: { burn: 200, seconds: 4 } },
+};
+
 function siegeContent(): ContentSet {
   return parseContentSet(
     withLooks({
@@ -193,6 +205,7 @@ function siegeContent(): ContentSet {
           logicSize: 1,
           passengerJobs: [SOLDIER],
           hitpoints: 3000,
+          shotFire: STONE_FIRE,
         },
       ],
       weapons: [
@@ -425,6 +438,15 @@ describe('catapult stances and scans', () => {
     expect(reported).toBe(pulses);
     expect(s.world.isAlive(fire)).toBe(false);
     expect(s.world.get(outside, Health).hitpoints).toBe(s.world.get(outside, Health).max);
+  });
+
+  it.each([true, false])('sets the house it strikes alight when its stones burn: %s', (burning) => {
+    const s = sim(grass(40, 10));
+    setBurningShots(s.world, catapultAt(s, 6, 8, P1), burning);
+    const house = houseAt(s, 22, 8, P2, TOUGH_HOUSE);
+    while (s.world.get(house, Health).hitpoints === TOUGH_HOUSE && s.tick < SHOT_TICKS) s.step();
+    expect(s.world.get(house, Health).hitpoints).toBeLessThan(TOUGH_HOUSE);
+    expect(s.world.has(house, Ablaze)).toBe(burning);
   });
 
   it('in the attack stance, backs off from a house that stands inside the near reach and then fires', () => {

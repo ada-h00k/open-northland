@@ -348,7 +348,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:ablaze|Lekko lub mocno płonie]]',
-                'Lekki ogień zabiera mu {{fire.small}} zdrowia w {{fire.smallSeconds}} s, duży {{fire.big}} w {{fire.bigSeconds}} s, a bez zbroi, w tunice i w skórze {{fire.unmailedSmall}} albo {{fire.unmailedBig}}. Im więcej zdrowia zabrał cios, tym częściej wybucha duży.',
+                'Lekki ogień zabiera mu {{fire.small}} zdrowia w {{fire.seconds}} s, duży {{fire.big}}. Więcej: [[article:draughts|Podpalenie]].',
                 '[[good:amulet_fire|Amulet Ognia]], [[good:greek_fire|Ogień Grecki]]',
               ],
               [
@@ -1036,10 +1036,71 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Łucznik albo kusznik, który go niesie, strzela płonącymi strzałami. Zadają ludziom o {{greekFire.bodyPct}}% więcej obrażeń, a budynkom i pojazdom o {{greekFire.structurePct}}% więcej.',
-            'Czasem podpalają też to, w co trafią: człowieka, zwierzę, budynek albo pojazd, ale {{greekFire.rarerTimes}} razy rzadziej niż [[good:amulet_fire|Amulet Ognia]]. Mury nie płoną.',
-            'Podpalony budynek traci {{fire.houseSmall}} albo {{fire.houseBig}} zdrowia w {{fire.houseSeconds}} s, a pojazd {{fire.vehicleSmall}} albo {{fire.vehicleBig}} w {{fire.vehicleSeconds}} s. Im bardziej jest zniszczony, tym częściej wybucha duży ogień.',
+            'Mogą też podpalić to, w co trafią.',
             'Gdy cel zginie, zanim strzała wyleci, strzał się nie liczy.',
             'Bizantyjczycy zamiast zwykłej katapulty budują [[building:catapult_byzantine|Bizantyjską Katapultę]]. Kosztuje dodatkowo {{catapultByzantine.greekFire}} szt. Ognia Greckiego, strzela płonącymi kamieniami i jeździ szybciej.',
+          ],
+        },
+        {
+          h: 'Podpalenie',
+        },
+        {
+          table: {
+            head: [
+              'Szansa na podpalenie',
+              '[[good:amulet_fire|Amulet Ognia]]',
+              '[[good:greek_fire|Ogień Grecki]]',
+              '[[building:catapult_byzantine|Bizantyjska Katapulta]]',
+            ],
+            rows: [
+              [
+                'Bez zbroi, w tunice, w skórze, zwierzęta',
+                '{{fire.amuletBare}}%',
+                '{{fire.jarBare}}%',
+                '{{fire.stoneBare}}%',
+              ],
+              [
+                'W kolczudze i w płycie',
+                '{{fire.amuletMetal}}%',
+                '{{fire.jarMetal}}%',
+                '{{fire.stoneMetal}}%',
+              ],
+              [
+                'Budynek i pojazd',
+                '{{fire.amuletStructure}}%',
+                '{{fire.jarStructure}}%',
+                '{{fire.stoneStructure}}%',
+              ],
+            ],
+          },
+        },
+        {
+          table: {
+            head: ['Zabiera zdrowia', 'Lekki ogień', 'Duży ogień'],
+            rows: [
+              [
+                'Człowiek i zwierzę',
+                '{{fire.small}} w {{fire.seconds}} s',
+                '{{fire.big}} w {{fire.seconds}} s',
+              ],
+              [
+                'Pojazd',
+                '{{fire.vehicleSmall}} w {{fire.vehicleSeconds}} s',
+                '{{fire.vehicleBig}} w {{fire.vehicleSeconds}} s',
+              ],
+              [
+                'Budynek',
+                '{{fire.houseSmall}} w {{fire.houseSeconds}} s',
+                '{{fire.houseBig}} w {{fire.houseSeconds}} s',
+              ],
+            ],
+          },
+        },
+        {
+          list: [
+            'Mocny cios podpala częściej. Gdy zabiera {{fire.doublesPct}}% zdrowia, szansa jest dwa razy większa.',
+            'Ludzi i zwierzęta duży ogień obejmuje tym częściej, im więcej zdrowia zabrał cios, a budynki i pojazdy, im bardziej są zniszczone.',
+            'Naraz pali się jeden ogień. Palisady i bramy nie płoną.',
           ],
         },
         {

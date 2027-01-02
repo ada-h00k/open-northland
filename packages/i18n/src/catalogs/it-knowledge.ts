@@ -194,6 +194,18 @@ export const itKnowledge = {
       mealHome: 'A casa',
       seeAlso: 'Vedi anche',
     },
+    fire: {
+      title: 'Incendia',
+      chance: 'Probabilità',
+      small: 'Fuoco piccolo',
+      big: 'Fuoco grande',
+      bare: 'Senza armatura, tunica, cuoio, animali',
+      metal: 'Maglia, piastre',
+      house: 'Edificio',
+      vehicle: 'Veicolo',
+      amount: '{burn} in {seconds} s',
+      note: 'Un colpo più forte incendia più spesso. Palizzate e cancelli non bruciano.',
+    },
     equip: {
       energy: '+{pct}% energia',
       company: '+{pct}% socialità',

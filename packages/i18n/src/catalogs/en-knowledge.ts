@@ -176,6 +176,18 @@ export const enKnowledge = {
       mealHome: 'At home',
       seeAlso: 'See also',
     },
+    fire: {
+      title: 'Sets alight',
+      chance: 'Chance',
+      small: 'Small fire',
+      big: 'Big fire',
+      bare: 'No armour, tunic, leather, animals',
+      metal: 'Chain, plate',
+      house: 'Building',
+      vehicle: 'Vehicle',
+      amount: '{burn} in {seconds} s',
+      note: 'A heavier blow sets alight more often. Stockades and gates do not burn.',
+    },
     equip: {
       energy: '+{pct}% Energy',
       company: '+{pct}% Social Motivation',

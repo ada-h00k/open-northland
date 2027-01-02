@@ -1332,8 +1332,7 @@ export const itGame = {
       lightning: '{chance}% di probabilità di un fulmine per ogni 10% di Salute tolto dal colpo',
       bolt: 'Il fulmine aggiunge il {pct}% di danni, il {metal}% contro maglia e piastre',
       boltHold: 'Il fulmine paralizza il colpito per {seconds} s',
-      burning:
-        'Incendia frecce e dardi: +{body}% danni a persone e animali, +{structure}% a edifici, mura e veicoli',
+      burning: 'Frecce infuocate: +{body}% danni, +{structure}% a edifici e veicoli',
       rage: 'Furia {seconds} s: velocità di attacco +{attack}%, marcia +{walk}%, danno subito -{taken}%',
       rageSpent: 'Poi indebolito per {seconds} s',
       rageMelee: 'Solo per chi combatte corpo a corpo',
@@ -1344,16 +1343,8 @@ export const itGame = {
       stun: 'Stordisce il colpito per {seconds} s',
       aim: "Mira migliore di {points} punti percentuali rispetto all'arco",
       companyHold: 'La Socialità non cala per {minutes} min',
-      fire: 'Brucia persone e animali: +{hit} danni subito',
-      fireIgnites: 'Può incendiarli, un colpo forte più spesso',
-      fireBurns:
-        'Un fuoco piccolo toglie {small} di Salute in {smallSeconds} s, uno grande {big} in {bigSeconds} s',
-      fireUnmailed:
-        'Animali e persone senza armatura, con tunica o cuoio: +{hit} subito, {small} o {big} dalle fiamme',
-      shotFire:
-        'Di rado incendia chi colpisce: {small} o {big} di Salute in {seconds} s, {unmailedSmall} o {unmailedBig} ad animali e persone senza armatura, con tunica o cuoio',
-      fireStructures:
-        'Un edificio in fiamme perde {houseSmall} o {houseBig} di Salute in {houseSeconds} s, un veicolo {vehicleSmall} o {vehicleBig} in {vehicleSeconds} s',
+      fire: 'I colpi bruciano: +{hit} danni',
+      ignites: 'Possono incendiare il bersaglio',
       poison: 'Avvelena: {pct}% del colpo di nuovo in {seconds} s',
       poisonHealing: 'Pozioni e balsamo curano l’avvelenato il {pct}% in meno',
       mend: 'Cura il {pct}% di Salute in {seconds} s',

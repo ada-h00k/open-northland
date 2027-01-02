@@ -7,6 +7,7 @@ import {
   hasFieldFarmAtomics,
   type JobType,
   parseGeneratedContentSet,
+  type VehicleType,
   withOverlaidLanes,
 } from '@open-northland/data';
 import { diag } from '@open-northland/platform/log';
@@ -15,7 +16,7 @@ import { VIKING_BUILDINGS } from './catalog/buildings.js';
 import { shelterCapacityFor } from './catalog/defence.js';
 import { FARMING_BALANCE_BY_ID } from './catalog/farming.js';
 import { GATHERING_BALANCE_BY_ID } from './catalog/gathering.js';
-import { EQUIP_CLASS_BY_SLUG } from './catalog/ids/economy/goods.js';
+import { BURNING_STONE_FIRE, EQUIP_CLASS_BY_SLUG } from './catalog/ids/economy/goods.js';
 import { NAV_LANDSCAPE_TYPES } from './catalog/terrain.js';
 import { loadIrRaw } from './ir/load.js';
 import { fetchJsonOrNull, onceServed } from './net.js';
@@ -97,6 +98,11 @@ function withHeroArmor(job: JobType): JobType {
   return fixedArmorType === undefined ? job : { ...job, fixedArmorType };
 }
 
+/** Give a vehicle whose stones fly alight the fire they strike with, whose numbers are our balance. */
+function withShotFire(vehicle: VehicleType): VehicleType {
+  return vehicle.burningShots === true ? { ...vehicle, shotFire: BURNING_STONE_FIRE } : vehicle;
+}
+
 /** Overlay the garrison size: the flag decides who offers the mode, so an unflagged row is zeroed whatever
  *  it arrived with. */
 export function withShelterCapacity(building: BuildingType): BuildingType {
@@ -142,6 +148,7 @@ export function mergeRealContent(real: ContentSet): RealContentMerge {
     .map((g) => g.id);
   const buildings = real.buildings.map(withShelterCapacity);
   const jobs = real.jobs.map(withHeroArmor);
+  const vehicles = real.vehicles.map(withShotFire);
   const cataloged = new Set(VIKING_BUILDINGS.map((b) => b.id));
   // A vehicle is commanded, never built from the menu, so the catalog does not list it.
   const uncatalogedBuildings = real.buildings
@@ -163,7 +170,7 @@ export function mergeRealContent(real: ContentSet): RealContentMerge {
     .map((g) => g.id);
   // Re-validate so a bad overlay or injected row fails at the app boundary, not deep in the sim.
   return {
-    content: withOverlaidLanes(real, { goods, jobs, buildings, landscape }),
+    content: withOverlaidLanes(real, { goods, jobs, buildings, vehicles, landscape }),
     unbalancedGoods,
     unfarmedFieldGoods,
     uncatalogedBuildings,

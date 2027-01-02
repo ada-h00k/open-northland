@@ -100,16 +100,12 @@ function soldierContent(): ContentSet {
         misc(LIGHTING_JAR, {
           burningShots: true,
           shotFire: {
-            chancePct: 20,
-            fire: {
-              damage: 0,
-              ignitePct: 30,
-              small: { burn: 150, seconds: 4 },
-              big: { burn: 1500, seconds: 4 },
-              unmailedPct: 200,
-              house: { small: { burn: 80, seconds: 4 }, big: { burn: 800, seconds: 4 } },
-              vehicle: { small: { burn: 20, seconds: 4 }, big: { burn: 200, seconds: 4 } },
-            },
+            damage: 0,
+            ignite: { bare: 45, metal: 15, structure: 30 },
+            small: { burn: 150, seconds: 4 },
+            big: { burn: 1500, seconds: 4 },
+            house: { small: { burn: 80, seconds: 4 }, big: { burn: 800, seconds: 4 } },
+            vehicle: { small: { burn: 20, seconds: 4 }, big: { burn: 200, seconds: 4 } },
           },
         }),
         misc(BERSERKER_BREW, {
@@ -139,10 +135,9 @@ function soldierContent(): ContentSet {
         misc(FIRE_AMULET, {
           fireOnHit: {
             damage: 15,
-            ignitePct: 30,
+            ignite: { bare: 45, metal: 15, structure: 30 },
             small: { burn: 150, seconds: 4 },
             big: { burn: 1500, seconds: 4 },
-            unmailedPct: 200,
             house: { small: { burn: 80, seconds: 4 }, big: { burn: 800, seconds: 4 } },
             vehicle: { small: { burn: 20, seconds: 4 }, big: { burn: 200, seconds: 4 } },
           },

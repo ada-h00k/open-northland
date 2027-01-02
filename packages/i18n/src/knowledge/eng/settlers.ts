@@ -353,7 +353,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:ablaze|Burning lightly or fiercely]]',
-                'A small fire takes {{fire.small}} health in {{fire.smallSeconds}} s, a big one {{fire.big}} in {{fire.bigSeconds}} s, or {{fire.unmailedSmall}} and {{fire.unmailedBig}} in no armour, a tunic or leather. The more health the blow took, the more often it lights the big one.',
+                'A small fire takes {{fire.small}} health in {{fire.seconds}} s, a big one {{fire.big}}. More: [[article:draughts|Setting alight]].',
                 '[[good:amulet_fire|Amulet of Fire]], [[good:greek_fire|Greek Fire]]',
               ],
               [
@@ -1048,10 +1048,66 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'A bowman or crossbowman who carries it shoots burning arrows. They deal {{greekFire.bodyPct}}% more damage to people and {{greekFire.structurePct}}% more to buildings and vehicles.',
-            'Now and then they also set what they hit alight, a person, an animal, a building or a vehicle, but {{greekFire.rarerTimes}} times less often than the [[good:amulet_fire|Amulet of Fire]]. Walls do not burn.',
-            'A building set alight loses {{fire.houseSmall}} or {{fire.houseBig}} health in {{fire.houseSeconds}} s, a vehicle {{fire.vehicleSmall}} or {{fire.vehicleBig}} in {{fire.vehicleSeconds}} s. The more damaged it is, the more often the big fire breaks out.',
+            'They can also set what they hit alight.',
             'If the target dies before the arrow leaves the bow, the shot does not count.',
             'The Byzantines build the [[building:catapult_byzantine|Byzantine Catapult]] instead of the ordinary one. It costs {{catapultByzantine.greekFire}} Greek Fire more, shoots burning stones and drives faster.',
+          ],
+        },
+        {
+          h: 'Setting alight',
+        },
+        {
+          table: {
+            head: [
+              'Chance to set alight',
+              '[[good:amulet_fire|Amulet of Fire]]',
+              '[[good:greek_fire|Greek Fire]]',
+              '[[building:catapult_byzantine|Byzantine Catapult]]',
+            ],
+            rows: [
+              [
+                'No armour, tunic, leather, animals',
+                '{{fire.amuletBare}}%',
+                '{{fire.jarBare}}%',
+                '{{fire.stoneBare}}%',
+              ],
+              ['Chain and plate', '{{fire.amuletMetal}}%', '{{fire.jarMetal}}%', '{{fire.stoneMetal}}%'],
+              [
+                'Building and vehicle',
+                '{{fire.amuletStructure}}%',
+                '{{fire.jarStructure}}%',
+                '{{fire.stoneStructure}}%',
+              ],
+            ],
+          },
+        },
+        {
+          table: {
+            head: ['Health it takes', 'Small fire', 'Big fire'],
+            rows: [
+              [
+                'Person and animal',
+                '{{fire.small}} in {{fire.seconds}} s',
+                '{{fire.big}} in {{fire.seconds}} s',
+              ],
+              [
+                'Vehicle',
+                '{{fire.vehicleSmall}} in {{fire.vehicleSeconds}} s',
+                '{{fire.vehicleBig}} in {{fire.vehicleSeconds}} s',
+              ],
+              [
+                'Building',
+                '{{fire.houseSmall}} in {{fire.houseSeconds}} s',
+                '{{fire.houseBig}} in {{fire.houseSeconds}} s',
+              ],
+            ],
+          },
+        },
+        {
+          list: [
+            'A heavy blow sets alight more often. One that takes {{fire.doublesPct}}% of the health doubles the chance.',
+            'People and animals catch the big fire the more often, the more health the blow took, buildings and vehicles the more damaged they are.',
+            'Only one fire burns at a time. Stockades and gates do not burn.',
           ],
         },
         {

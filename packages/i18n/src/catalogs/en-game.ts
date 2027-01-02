@@ -1319,8 +1319,7 @@ export const enGame = {
       lightning: '{chance}% chance of lightning for every 10% of Health the blow takes',
       bolt: 'Lightning adds {pct}% damage, {metal}% against mail and plate',
       boltHold: 'Lightning shocks the one it hits for {seconds} s',
-      burning:
-        'Sets arrows and bolts alight: +{body}% damage to people and animals, +{structure}% to buildings, walls and vehicles',
+      burning: 'Burning arrows: +{body}% damage, +{structure}% to buildings and vehicles',
       rage: 'Rage {seconds} s: attack speed +{attack}%, walk +{walk}%, damage taken -{taken}%',
       rageSpent: 'Then weakened for {seconds} s',
       rageMelee: 'Hand-to-hand fighters only',
@@ -1331,15 +1330,8 @@ export const enGame = {
       stun: 'Stuns whom it hits for {seconds} s',
       aim: 'Aims {points} percentage points better than a bow',
       companyHold: 'Social Motivation does not drop for {minutes} min',
-      fire: 'Burns people and animals: +{hit} damage at once',
-      fireIgnites: 'May set them alight, a heavy blow more often',
-      fireBurns: 'A small fire takes {small} Health in {smallSeconds} s, a big one {big} in {bigSeconds} s',
-      fireUnmailed:
-        'Against animals, no armour, tunic and leather: +{hit} at once, {small} or {big} from burning',
-      shotFire:
-        'Rarely sets the one it hits alight: {small} or {big} Health in {seconds} s, {unmailedSmall} or {unmailedBig} against animals, no armour, tunic and leather',
-      fireStructures:
-        'A building set alight loses {houseSmall} or {houseBig} Health in {houseSeconds} s, a vehicle {vehicleSmall} or {vehicleBig} in {vehicleSeconds} s',
+      fire: 'Blows burn: +{hit} damage',
+      ignites: 'Can set the target alight',
       poison: 'The poison deals another {pct}% of the blow over {seconds} s',
       poisonHealing: 'Potions and balms heal the poisoned {pct}% less',
       mend: 'Heals {pct}% Health over {seconds} s',

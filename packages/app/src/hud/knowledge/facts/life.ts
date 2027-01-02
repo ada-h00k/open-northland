@@ -9,7 +9,7 @@ import {
   JOB_SOLDIER_UNARMED,
   JOB_WOMAN,
 } from '@open-northland/content/catalog/jobs';
-import type { BlazeSize, LodgingWear } from '@open-northland/data';
+import type { LodgingWear } from '@open-northland/data';
 import { components, systems, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { CRITICAL_CHANCE_PCT, HUMAN_HITPOINTS, STRENGTH_PCT } from '../combat.js';
@@ -112,11 +112,9 @@ const agilityPotionOf = (base: KnowledgeBase) => equipOf(base, 'potion_agility')
 /** What a pace or damage percent adds to, or takes off, the whole. */
 const gainPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : pct - PERCENT);
 const fireOf = (base: KnowledgeBase) => equipOf(base, 'amulet_fire')?.fireOnHit;
-/** What a fire of `size` lit by the fire amulet takes from a man of armor `material`. */
-const burnOf = (base: KnowledgeBase, size: BlazeSize, material: number): FactValue => {
-  const fire = fireOf(base);
-  return fire === undefined ? undefined : systems.fireVs(fire, material)[size];
-};
+const jarFireOf = (base: KnowledgeBase) => equipOf(base, 'greek_fire')?.shotFire;
+const stoneFireOf = (base: KnowledgeBase) =>
+  base.content.vehicles.find((row) => row.burningShots === true)?.shotFire;
 const lossPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : PERCENT - pct);
 
 /** The hitpoints one use of a healing good gives back. */
@@ -261,18 +259,25 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'draught.cakeWalk': whole(() => systems.CANDY_INSTEAD_OF_BAG_NODES),
   'draught.foodPotionPct': whole((base) => equipOf(base, 'potion_food_small')?.restorePct?.hunger),
   'draught.staminaPotionPct': whole((base) => equipOf(base, 'potion_stamina_small')?.restorePct?.fatigue),
+  'fire.small': whole((base) => fireOf(base)?.small.burn),
+  'fire.big': whole((base) => fireOf(base)?.big.burn),
+  'fire.seconds': whole((base) => fireOf(base)?.small.seconds),
+  'fire.doublesPct': whole(PERCENT / systems.IGNITE_GAIN_PCT),
+  'fire.amuletBare': whole((base) => fireOf(base)?.ignite.bare),
+  'fire.amuletMetal': whole((base) => fireOf(base)?.ignite.metal),
+  'fire.amuletStructure': whole((base) => fireOf(base)?.ignite.structure),
+  'fire.jarBare': whole((base) => jarFireOf(base)?.ignite.bare),
+  'fire.jarMetal': whole((base) => jarFireOf(base)?.ignite.metal),
+  'fire.jarStructure': whole((base) => jarFireOf(base)?.ignite.structure),
+  'fire.stoneBare': whole((base) => stoneFireOf(base)?.ignite.bare),
+  'fire.stoneMetal': whole((base) => stoneFireOf(base)?.ignite.metal),
+  'fire.stoneStructure': whole((base) => stoneFireOf(base)?.ignite.structure),
   'fire.houseSmall': whole((base) => fireOf(base)?.house.small.burn),
   'fire.houseBig': whole((base) => fireOf(base)?.house.big.burn),
   'fire.houseSeconds': whole((base) => fireOf(base)?.house.small.seconds),
   'fire.vehicleSmall': whole((base) => fireOf(base)?.vehicle.small.burn),
   'fire.vehicleBig': whole((base) => fireOf(base)?.vehicle.big.burn),
   'fire.vehicleSeconds': whole((base) => fireOf(base)?.vehicle.small.seconds),
-  'fire.small': whole((base) => burnOf(base, 'small', systems.ARMOR_MATERIAL.PLATE)),
-  'fire.smallSeconds': whole((base) => fireOf(base)?.small.seconds),
-  'fire.unmailedSmall': whole((base) => burnOf(base, 'small', systems.ARMOR_MATERIAL.NONE)),
-  'fire.big': whole((base) => burnOf(base, 'big', systems.ARMOR_MATERIAL.PLATE)),
-  'fire.bigSeconds': whole((base) => fireOf(base)?.big.seconds),
-  'fire.unmailedBig': whole((base) => burnOf(base, 'big', systems.ARMOR_MATERIAL.NONE)),
   'poison.uses': whole((base) => equipOf(base, 'poison')?.uses),
   'poison.pct': whole((base) => equipOf(base, 'poison')?.poisonOnHit?.damagePct),
   'poison.seconds': whole((base) => equipOf(base, 'poison')?.poisonOnHit?.seconds),
@@ -326,10 +331,6 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'agility.walkPct': whole((base) => gainPct(agilityPotionOf(base)?.agility?.walkPacePct)),
   'greekFire.uses': whole((base) => equipOf(base, 'greek_fire')?.uses),
   'greekFire.bodyPct': whole(components.BURNING_ARROW_VS_BODY_PCT - PERCENT),
-  'greekFire.rarerTimes': whole((base) => {
-    const chancePct = equipOf(base, 'greek_fire')?.shotFire?.chancePct;
-    return chancePct === undefined ? undefined : PERCENT / chancePct;
-  }),
   'greekFire.structurePct': whole(components.BURNING_ARROW_VS_STRUCTURE_PCT - PERCENT),
 };
 

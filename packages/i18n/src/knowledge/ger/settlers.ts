@@ -366,7 +366,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:ablaze|Brennt leicht oder heftig]]',
-                'Kleines Feuer nimmt ihm {{fire.small}} Gesundheit in {{fire.smallSeconds}} s, großes {{fire.big}} in {{fire.bigSeconds}} s, ohne Rüstung, in Tunika oder Leder {{fire.unmailedSmall}} und {{fire.unmailedBig}}. Je mehr Gesundheit der Hieb nahm, desto öfter entfacht er das große.',
+                'Kleines Feuer nimmt ihm {{fire.small}} Gesundheit in {{fire.seconds}} s, großes {{fire.big}}. Mehr: [[article:draughts|In Brand setzen]].',
                 '[[good:amulet_fire|Feueramulett]], [[good:greek_fire|Griechisches Feuer]]',
               ],
               [
@@ -1054,10 +1054,66 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Ein Bogen- oder Armbrustschütze, der es trägt, schießt brennende Pfeile. Sie richten an Menschen {{greekFire.bodyPct}}% mehr Schaden an, an Gebäuden und Fahrzeugen {{greekFire.structurePct}}% mehr.',
-            'Manchmal setzen sie auch ihr Ziel in Brand, ob Mensch, Tier, Gebäude oder Fahrzeug, aber {{greekFire.rarerTimes}}-mal seltener als das [[good:amulet_fire|Feueramulett]]. Mauern brennen nicht.',
-            'Ein brennendes Gebäude verliert {{fire.houseSmall}} oder {{fire.houseBig}} Gesundheit in {{fire.houseSeconds}} s, ein Fahrzeug {{fire.vehicleSmall}} oder {{fire.vehicleBig}} in {{fire.vehicleSeconds}} s. Je stärker es beschädigt ist, desto öfter bricht das große Feuer aus.',
+            'Sie können ihr Ziel auch in Brand setzen.',
             'Stirbt das Ziel, bevor der Pfeil losfliegt, zählt der Schuss nicht.',
             'Die Byzantiner bauen statt des gewöhnlichen Katapults das [[building:catapult_byzantine|Byzantinische Katapult]]. Es kostet {{catapultByzantine.greekFire}} Griechisches Feuer mehr, schießt brennende Steine und fährt schneller.',
+          ],
+        },
+        {
+          h: 'In Brand setzen',
+        },
+        {
+          table: {
+            head: [
+              'Chance auf einen Brand',
+              '[[good:amulet_fire|Feueramulett]]',
+              '[[good:greek_fire|Griechisches Feuer]]',
+              '[[building:catapult_byzantine|Byzantinisches Katapult]]',
+            ],
+            rows: [
+              [
+                'Ohne Rüstung, Tunika, Leder, Tiere',
+                '{{fire.amuletBare}}%',
+                '{{fire.jarBare}}%',
+                '{{fire.stoneBare}}%',
+              ],
+              ['Kette und Platte', '{{fire.amuletMetal}}%', '{{fire.jarMetal}}%', '{{fire.stoneMetal}}%'],
+              [
+                'Gebäude und Fahrzeug',
+                '{{fire.amuletStructure}}%',
+                '{{fire.jarStructure}}%',
+                '{{fire.stoneStructure}}%',
+              ],
+            ],
+          },
+        },
+        {
+          table: {
+            head: ['Kostet Gesundheit', 'Kleines Feuer', 'Großes Feuer'],
+            rows: [
+              [
+                'Mensch und Tier',
+                '{{fire.small}} in {{fire.seconds}} s',
+                '{{fire.big}} in {{fire.seconds}} s',
+              ],
+              [
+                'Fahrzeug',
+                '{{fire.vehicleSmall}} in {{fire.vehicleSeconds}} s',
+                '{{fire.vehicleBig}} in {{fire.vehicleSeconds}} s',
+              ],
+              [
+                'Gebäude',
+                '{{fire.houseSmall}} in {{fire.houseSeconds}} s',
+                '{{fire.houseBig}} in {{fire.houseSeconds}} s',
+              ],
+            ],
+          },
+        },
+        {
+          list: [
+            'Ein schwerer Hieb setzt öfter in Brand. Nimmt er {{fire.doublesPct}}% der Gesundheit, ist die Chance doppelt so groß.',
+            'Menschen und Tiere trifft das große Feuer umso öfter, je mehr Gesundheit der Hieb nahm, Gebäude und Fahrzeuge, je stärker sie beschädigt sind.',
+            'Es brennt immer nur ein Feuer. Palisaden und Tore brennen nicht.',
           ],
         },
         {

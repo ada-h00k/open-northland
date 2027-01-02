@@ -167,11 +167,10 @@ const AMULET_SHOCK_ON_HIT = {
  *  its big fire with a heavy blow. A house and a vehicle bear one fire at a time, so it helps few men far more
  *  than many. */
 const AMULET_FIRE_ON_HIT = {
-  damage: 15,
-  ignitePct: 30,
-  small: { burn: 150, seconds: 4 },
-  big: { burn: 1500, seconds: 4 },
-  unmailedPct: 200,
+  damage: 20,
+  ignite: { bare: 45, metal: 15, structure: 30 },
+  small: { burn: 250, seconds: 4 },
+  big: { burn: 2500, seconds: 4 },
   house: { small: { burn: 1000, seconds: 10 }, big: { burn: 4000, seconds: 10 } },
   vehicle: { small: { burn: 500, seconds: 10 }, big: { burn: 2000, seconds: 10 } },
 } as const;
@@ -225,9 +224,20 @@ const BEER_COMPANY_HOLD_SECONDS = 720;
 
 /** The shots a jar of Greek fire lights, one use each. Our balance. */
 const GREEK_FIRE_SHOTS = 60;
-/** The fire a jar's shots may light: the fire amulet's, a quarter as often and without its damage at once. Our
- *  balance: all a jar gives a bowman stays below the strength amulet. */
-const GREEK_FIRE_SHOT_FIRE = { chancePct: 25, fire: { ...AMULET_FIRE_ON_HIT, damage: 0 } } as const;
+/** The fire of a jar's shots: the fire amulet's, a third as often and without its damage at once. Our balance:
+ *  all a jar gives a bowman stays below the strength amulet. */
+const GREEK_FIRE_SHOT_FIRE = {
+  ...AMULET_FIRE_ON_HIT,
+  damage: 0,
+  ignite: { bare: 15, metal: 5, structure: 10 },
+} as const;
+/** The fire a burning stone of the Byzantine catapult strikes with: the fire amulet's, twice as often. Our
+ *  balance: it tells at a siege, and little in a field, where few outlive the stone. */
+export const BURNING_STONE_FIRE = {
+  ...AMULET_FIRE_ON_HIT,
+  damage: 0,
+  ignite: { bare: 90, metal: 30, structure: 60 },
+} as const;
 
 /**
  * The throwing javelin, our item and our balance. A soldier throws it outside his own weapon's reach, then

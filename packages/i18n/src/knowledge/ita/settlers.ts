@@ -358,7 +358,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:ablaze|Brucia appena o forte]]',
-                'Un fuoco piccolo toglie {{fire.small}} di salute in {{fire.smallSeconds}} s, uno grande {{fire.big}} in {{fire.bigSeconds}} s; senza armatura, con tunica o cuoio {{fire.unmailedSmall}} e {{fire.unmailedBig}}. Più salute ha tolto il colpo, più spesso divampa quello grande.',
+                'Un fuoco piccolo toglie {{fire.small}} di salute in {{fire.seconds}} s, uno grande {{fire.big}}. Di più: [[article:draughts|Incendiare]].',
                 '[[good:amulet_fire|Amuleto del fuoco]], [[good:greek_fire|Fuoco greco]]',
               ],
               [
@@ -1063,10 +1063,66 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Un arciere o un balestriere che lo porta scocca frecce infuocate. Infliggono il {{greekFire.bodyPct}}% di danni in più alle persone e il {{greekFire.structurePct}}% in più a edifici e veicoli.',
-            "Ogni tanto incendiano anche ciò che colpiscono, che sia una persona, un animale, un edificio o un veicolo, ma {{greekFire.rarerTimes}} volte meno spesso dell'[[good:amulet_fire|Amuleto del fuoco]]. Le mura non bruciano.",
-            'Un edificio in fiamme perde {{fire.houseSmall}} o {{fire.houseBig}} di salute in {{fire.houseSeconds}} s, un veicolo {{fire.vehicleSmall}} o {{fire.vehicleBig}} in {{fire.vehicleSeconds}} s. Più è danneggiato, più spesso divampa il fuoco grande.',
+            'Possono anche incendiare ciò che colpiscono.',
             'Se il bersaglio muore prima che la freccia parta, il tiro non conta.',
             'I Bizantini costruiscono la [[building:catapult_byzantine|Catapulta bizantina]] al posto di quella comune. Costa {{catapultByzantine.greekFire}} Fuoco greco in più, tira pietre infuocate e si muove più veloce.',
+          ],
+        },
+        {
+          h: 'Incendiare',
+        },
+        {
+          table: {
+            head: [
+              'Probabilità di incendiare',
+              '[[good:amulet_fire|Amuleto del fuoco]]',
+              '[[good:greek_fire|Fuoco greco]]',
+              '[[building:catapult_byzantine|Catapulta bizantina]]',
+            ],
+            rows: [
+              [
+                'Senza armatura, tunica, cuoio, animali',
+                '{{fire.amuletBare}}%',
+                '{{fire.jarBare}}%',
+                '{{fire.stoneBare}}%',
+              ],
+              ['Maglia e piastre', '{{fire.amuletMetal}}%', '{{fire.jarMetal}}%', '{{fire.stoneMetal}}%'],
+              [
+                'Edificio e veicolo',
+                '{{fire.amuletStructure}}%',
+                '{{fire.jarStructure}}%',
+                '{{fire.stoneStructure}}%',
+              ],
+            ],
+          },
+        },
+        {
+          table: {
+            head: ['Salute che toglie', 'Fuoco piccolo', 'Fuoco grande'],
+            rows: [
+              [
+                'Persona e animale',
+                '{{fire.small}} in {{fire.seconds}} s',
+                '{{fire.big}} in {{fire.seconds}} s',
+              ],
+              [
+                'Veicolo',
+                '{{fire.vehicleSmall}} in {{fire.vehicleSeconds}} s',
+                '{{fire.vehicleBig}} in {{fire.vehicleSeconds}} s',
+              ],
+              [
+                'Edificio',
+                '{{fire.houseSmall}} in {{fire.houseSeconds}} s',
+                '{{fire.houseBig}} in {{fire.houseSeconds}} s',
+              ],
+            ],
+          },
+        },
+        {
+          list: [
+            'Un colpo forte incendia più spesso. Se toglie il {{fire.doublesPct}}% della salute, la probabilità raddoppia.',
+            'Il fuoco grande avvolge persone e animali tanto più spesso quanta più salute ha tolto il colpo, edifici e veicoli quanto più sono danneggiati.',
+            'Arde un solo fuoco alla volta. Palizzate e cancelli non bruciano.',
           ],
         },
         {

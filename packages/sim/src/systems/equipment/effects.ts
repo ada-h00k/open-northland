@@ -175,21 +175,19 @@ export function spendPoisonUse(
   return vial.value;
 }
 
-/** A shot a carried good set alight, with the fire it may light on its victim, if this one carries it. */
+/** A shot a carried good set alight, with the fire it strikes with. */
 export interface LitShot {
-  readonly fire?: EquipFire;
+  readonly fire: EquipFire | undefined;
 }
 
 /** Spend one use of the good `shooter` carries that sets a shot alight and answer the shot, or undefined
- *  when he has none live; a dead shooter's sets none. Draws once whether the shot carries the good's fire. */
+ *  when he has none live; a dead shooter's sets none. */
 export function spendBurningShotUse(world: World, ctx: SystemContext, shooter: Entity): LitShot | undefined {
   if (isFallen(world, shooter)) return undefined;
   const jar = carriedGoodWith(world, ctx.content, shooter, 'burningShots');
   if (jar === null) return undefined;
   applyEquipWear(world, shooter, 'misc', jar.slot, wearStepOf(ctx, jar.goodType));
-  const shotFire = contentIndex(ctx.content).goods.get(jar.goodType)?.equip?.shotFire;
-  if (shotFire === undefined || ctx.rng.int(PERCENT) >= shotFire.chancePct) return {};
-  return { fire: shotFire.fire };
+  return { fire: contentIndex(ctx.content).goods.get(jar.goodType)?.equip?.shotFire };
 }
 
 /** Ticks `e`'s carried items take off each walked step (the speed amulet's 2). `equipment` is `e`'s

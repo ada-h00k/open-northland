@@ -357,7 +357,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:ablaze|Слабо или сильно горит]]',
-                'Слабый огонь отнимает {{fire.small}} здоровья за {{fire.smallSeconds}} с, сильный {{fire.big}} за {{fire.bigSeconds}} с, а без брони, в тунике и в коже {{fire.unmailedSmall}} и {{fire.unmailedBig}}. Чем больше здоровья отнял удар, тем чаще вспыхивает сильный.',
+                'Слабый огонь отнимает {{fire.small}} здоровья за {{fire.seconds}} с, сильный {{fire.big}}. Подробнее: [[article:draughts|Поджог]].',
                 '[[good:amulet_fire|Амулет Огня]], [[good:greek_fire|Греческий огонь]]',
               ],
               [
@@ -1043,10 +1043,66 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Лучник или арбалетчик, который его несёт, стреляет горящими стрелами. Они наносят людям на {{greekFire.bodyPct}}% больше урона, а зданиям и повозкам на {{greekFire.structurePct}}% больше.',
-            'Иногда они поджигают и то, во что попали: человека, животное, здание или повозку, но в {{greekFire.rarerTimes}} раза реже, чем [[good:amulet_fire|Амулет Огня]]. Стены не горят.',
-            'Подожжённое здание теряет {{fire.houseSmall}} или {{fire.houseBig}} здоровья за {{fire.houseSeconds}} с, повозка {{fire.vehicleSmall}} или {{fire.vehicleBig}} за {{fire.vehicleSeconds}} с. Чем сильнее оно разрушено, тем чаще вспыхивает сильный огонь.',
+            'Они могут и поджечь то, во что попали.',
             'Если цель погибла до того, как стрела вылетела, выстрел не считается.',
             'Византийцы строят вместо обычной катапульты [[building:catapult_byzantine|Византийскую катапульту]]. Она стоит на {{catapultByzantine.greekFire}} ед. Греческого огня больше, стреляет горящими камнями и ездит быстрее.',
+          ],
+        },
+        {
+          h: 'Поджог',
+        },
+        {
+          table: {
+            head: [
+              'Шанс поджечь',
+              '[[good:amulet_fire|Амулет Огня]]',
+              '[[good:greek_fire|Греческий огонь]]',
+              '[[building:catapult_byzantine|Византийская катапульта]]',
+            ],
+            rows: [
+              [
+                'Без брони, в тунике, в коже, животные',
+                '{{fire.amuletBare}}%',
+                '{{fire.jarBare}}%',
+                '{{fire.stoneBare}}%',
+              ],
+              ['В кольчуге и латах', '{{fire.amuletMetal}}%', '{{fire.jarMetal}}%', '{{fire.stoneMetal}}%'],
+              [
+                'Здание и повозка',
+                '{{fire.amuletStructure}}%',
+                '{{fire.jarStructure}}%',
+                '{{fire.stoneStructure}}%',
+              ],
+            ],
+          },
+        },
+        {
+          table: {
+            head: ['Отнимает здоровья', 'Слабый огонь', 'Сильный огонь'],
+            rows: [
+              [
+                'Человек и животное',
+                '{{fire.small}} за {{fire.seconds}} с',
+                '{{fire.big}} за {{fire.seconds}} с',
+              ],
+              [
+                'Повозка',
+                '{{fire.vehicleSmall}} за {{fire.vehicleSeconds}} с',
+                '{{fire.vehicleBig}} за {{fire.vehicleSeconds}} с',
+              ],
+              [
+                'Здание',
+                '{{fire.houseSmall}} за {{fire.houseSeconds}} с',
+                '{{fire.houseBig}} за {{fire.houseSeconds}} с',
+              ],
+            ],
+          },
+        },
+        {
+          list: [
+            'Сильный удар поджигает чаще. Если он отнимает {{fire.doublesPct}}% здоровья, шанс вдвое больше.',
+            'Людей и животных сильный огонь охватывает тем чаще, чем больше здоровья отнял удар, а здания и повозки, чем сильнее они разрушены.',
+            'Одновременно горит только один огонь. Частоколы и ворота не горят.',
           ],
         },
         {

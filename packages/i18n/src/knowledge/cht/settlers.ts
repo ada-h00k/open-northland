@@ -327,7 +327,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:ablaze|輕微或猛烈燃燒]]',
-                '小火在{{fire.smallSeconds}}秒內奪去{{fire.small}}點生命，大火在{{fire.bigSeconds}}秒內奪去{{fire.big}}點；無甲、穿束腰外衣或皮甲時為{{fire.unmailedSmall}}和{{fire.unmailedBig}}點。攻擊奪去的生命越多，越容易燃起大火。',
+                '小火在{{fire.seconds}}秒內奪去{{fire.small}}點生命，大火奪去{{fire.big}}點。詳見[[article:draughts|點燃]]。',
                 '[[good:amulet_fire|火焰護符]]、[[good:greek_fire|希臘火]]',
               ],
               [
@@ -934,10 +934,62 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             '攜帶它的弓箭手或弩手射出火箭，對人的傷害提高{{greekFire.bodyPct}}%，對建築和載具提高{{greekFire.structurePct}}%。',
-            '它們偶爾還會點燃射中的目標，無論是人、動物、建築還是載具，但機率只有[[good:amulet_fire|火焰護符]]的{{greekFire.rarerTimes}}分之一。城牆不會著火。',
-            '著火的建築在{{fire.houseSeconds}}秒內失去{{fire.houseSmall}}或{{fire.houseBig}}點生命，載具在{{fire.vehicleSeconds}}秒內失去{{fire.vehicleSmall}}或{{fire.vehicleBig}}點。受損越重，越容易燃起大火。',
+            '它們還可能點燃射中的目標。',
             '如果目標在箭射出前已經死亡，這一箭不計。',
             '拜占庭人建造[[building:catapult_byzantine|拜占庭投石機]]代替普通投石機。它多花{{catapultByzantine.greekFire}}份希臘火，發射燃燒的石彈，行駛也更快。',
+          ],
+        },
+        {
+          h: '點燃',
+        },
+        {
+          table: {
+            head: [
+              '點燃機率',
+              '[[good:amulet_fire|火焰護符]]',
+              '[[good:greek_fire|希臘火]]',
+              '[[building:catapult_byzantine|拜占庭投石機]]',
+            ],
+            rows: [
+              [
+                '無甲、束腰外衣、皮甲、動物',
+                '{{fire.amuletBare}}%',
+                '{{fire.jarBare}}%',
+                '{{fire.stoneBare}}%',
+              ],
+              ['鎖子甲和板甲', '{{fire.amuletMetal}}%', '{{fire.jarMetal}}%', '{{fire.stoneMetal}}%'],
+              [
+                '建築和載具',
+                '{{fire.amuletStructure}}%',
+                '{{fire.jarStructure}}%',
+                '{{fire.stoneStructure}}%',
+              ],
+            ],
+          },
+        },
+        {
+          table: {
+            head: ['奪去的生命', '小火', '大火'],
+            rows: [
+              ['人和動物', '{{fire.seconds}}秒內{{fire.small}}', '{{fire.seconds}}秒內{{fire.big}}'],
+              [
+                '載具',
+                '{{fire.vehicleSeconds}}秒內{{fire.vehicleSmall}}',
+                '{{fire.vehicleSeconds}}秒內{{fire.vehicleBig}}',
+              ],
+              [
+                '建築',
+                '{{fire.houseSeconds}}秒內{{fire.houseSmall}}',
+                '{{fire.houseSeconds}}秒內{{fire.houseBig}}',
+              ],
+            ],
+          },
+        },
+        {
+          list: [
+            '攻擊越重，越容易點燃。奪去{{fire.doublesPct}}%生命的攻擊，機率翻倍。',
+            '攻擊奪去的生命越多，人和動物越容易燃起大火；建築和載具則是受損越重越容易。',
+            '同一時間只有一處火在燒。木柵欄與柵門不會著火。',
           ],
         },
         {

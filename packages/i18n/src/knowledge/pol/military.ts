@@ -856,7 +856,7 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          p: 'Bizantyjczycy budują zamiast niej [[building:catapult_byzantine|Bizantyjską Katapultę]]. Kosztuje tyle co Katapulta i dodatkowo {{catapultByzantine.greekFire}} szt. [[good:greek_fire|Ognia Greckiego]], jeździ o {{catapultByzantine.fasterPct}}% szybciej, jej kamień zadaje o {{catapultByzantine.strongerPct}}% więcej obrażeń i strzela tak samo często, ale płonącymi kamieniami: tam, gdzie kamień spadnie, przez {{groundFire.seconds}} s pali się ogień. Kto w nim stoi, także swój, traci co sekundę do {{groundFire.perSecond}} zdrowia, a w zbroi mniej.',
+          p: 'Bizantyjczycy budują zamiast niej [[building:catapult_byzantine|Bizantyjską Katapultę]]. Kosztuje tyle co Katapulta i dodatkowo {{catapultByzantine.greekFire}} szt. [[good:greek_fire|Ognia Greckiego]], jeździ o {{catapultByzantine.fasterPct}}% szybciej, jej kamień zadaje o {{catapultByzantine.strongerPct}}% więcej obrażeń i strzela tak samo często, ale płonącymi kamieniami: tam, gdzie kamień spadnie, przez {{groundFire.seconds}} s pali się ogień. Kto w nim stoi, także swój, traci co sekundę do {{groundFire.perSecond}} zdrowia, a w zbroi mniej. Taki kamień może też [[article:draughts|podpalić]] tych, w których trafi, budynki i pojazdy.',
         },
         {
           h: 'Kamień',

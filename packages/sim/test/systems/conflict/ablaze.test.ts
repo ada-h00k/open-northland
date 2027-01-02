@@ -33,6 +33,7 @@ import {
 import {
   ablazeSystem,
   type Blaze,
+  fireTargetOf,
   ignitionChances,
   setAblaze,
 } from '../../../src/systems/conflict/ablaze.js';
@@ -59,9 +60,8 @@ const AMULET = 999;
 const GUARD = 998;
 /** A thunder amulet whose bolt never fails to come, and the percents it adds to a blow. */
 const THUNDER = 997;
-/** A jar that sets every shot alight and gives half of them {@link JAR_FIRE}. */
+/** A jar that sets every shot alight, to strike with {@link JAR_FIRE}. */
 const JAR = 996;
-const JAR_CHANCE_PCT = 50;
 const SHOCK_PCT = 20;
 const BOLT_PCT = 30;
 const GUARDED_PCT = 50;
@@ -72,10 +72,9 @@ const SECONDS = 4;
 /** Lights a fire with every blow. */
 const FIRE: EquipFire = {
   damage: 20,
-  ignitePct: 100,
+  ignite: { bare: 100, metal: 100, structure: 100 },
   small: { burn: 40, seconds: SECONDS },
   big: { burn: 400, seconds: SECONDS },
-  unmailedPct: 200,
   house: { small: { burn: 80, seconds: 4 }, big: { burn: 800, seconds: 4 } },
   vehicle: { small: { burn: 20, seconds: 4 }, big: { burn: 200, seconds: 4 } },
 };
@@ -133,7 +132,7 @@ function fireContent() {
       wears: true,
       uses: 100,
       burningShots: true as const,
-      shotFire: { chancePct: JAR_CHANCE_PCT, fire: JAR_FIRE },
+      shotFire: JAR_FIRE,
     },
   };
   return { ...base, goods: [...base.goods, amulet, guard, thunder, jar] };
@@ -181,18 +180,19 @@ const blaze = (size: BlazeSize, hitpoints: number): Blaze => ({ size, hitpoints,
 
 describe('a fiery blow', () => {
   it.each([
-    ['chain', ARMOR_MATERIAL.CHAIN, 1],
-    ['plate', ARMOR_MATERIAL.PLATE, 1],
-    ['leather', ARMOR_MATERIAL.LEATHER, 2],
-    ['a tunic', ARMOR_MATERIAL.WOOL, 2],
-    ['no armor', ARMOR_MATERIAL.NONE, 2],
-  ])('burns a man in %s for the same amounts whatever the blow deals', (_, armorClass, times) => {
+    ['chain', ARMOR_MATERIAL.CHAIN, 'metal'],
+    ['plate', ARMOR_MATERIAL.PLATE, 'metal'],
+    ['leather', ARMOR_MATERIAL.LEATHER, 'bare'],
+    ['a tunic', ARMOR_MATERIAL.WOOL, 'bare'],
+    ['no armor', ARMOR_MATERIAL.NONE, 'bare'],
+  ] as const)('burns a man in %s for the same amounts, by the chance of his armor', (_, armorClass, by) => {
+    expect(fireTargetOf(armorClass)).toBe(by);
     for (const damage of [1, BLOW / 2]) {
       const { sim, striker, victim, lost } = duel();
       if (armorClass !== ARMOR_MATERIAL.NONE) sim.world.add(victim, Armor, { armorClass });
       resolveCombatHit(sim.world, ctxOf(sim), striker, victim, { damage }, [], 'melee');
-      expect(lost()).toBe(damage + times * FIRE.damage);
-      const burn = times * FIRE.small.burn;
+      expect(lost()).toBe(damage + FIRE.damage);
+      const { burn } = FIRE.small;
       expect(sim.world.get(victim, Ablaze)).toMatchObject({
         size: 'small',
         pending: burn,
@@ -202,11 +202,12 @@ describe('a fiery blow', () => {
   });
 
   it('lights more often the more health the blow took, and more of those fires are big', () => {
-    const fire = { ...FIRE, ignitePct: 30 };
-    expect(ignitionChances(fire, POOL / 10, POOL)).toEqual({ big: 4, small: 36 });
-    expect(ignitionChances(fire, POOL / 2, POOL)).toEqual({ big: 40, small: 40 });
-    expect(ignitionChances(fire, (POOL * 9) / 10, POOL)).toEqual({ big: 90, small: 10 });
-    expect(ignitionChances(fire, 2 * POOL, POOL)).toEqual({ big: 100, small: 0 });
+    const fire = { ...FIRE, ignite: { bare: 30, metal: 10, structure: 20 } };
+    expect(ignitionChances(fire, 'bare', 0, POOL)).toEqual({ big: 0, small: 30 });
+    expect(ignitionChances(fire, 'metal', 0, POOL)).toEqual({ big: 0, small: 10 });
+    expect(ignitionChances(fire, 'bare', POOL / 10, POOL)).toEqual({ big: 3, small: 36 });
+    expect(ignitionChances(fire, 'metal', POOL / 2, POOL)).toEqual({ big: 12, small: 13 });
+    expect(ignitionChances(fire, 'bare', 2 * POOL, POOL)).toEqual({ big: 100, small: 0 });
 
     const sizes = new Set<string>();
     const { sim, striker, victim } = duel();
@@ -235,9 +236,9 @@ describe('a fiery blow', () => {
   );
 
   it('lights the big fire on a building the more often the more of its health is gone', () => {
-    const fire = { ...FIRE, ignitePct: 30 };
-    expect(ignitionChances(fire, 1, POOL, 0)).toEqual({ big: 0, small: 30 });
-    expect(ignitionChances(fire, 1, POOL, POOL / 2)).toEqual({ big: 15, small: 15 });
+    const fire = { ...FIRE, ignite: { bare: 90, metal: 90, structure: 30 } };
+    expect(ignitionChances(fire, 'structure', 1, POOL, 0)).toEqual({ big: 0, small: 30 });
+    expect(ignitionChances(fire, 'structure', 1, POOL, POOL / 2)).toEqual({ big: 15, small: 15 });
 
     const { sim, striker } = duel();
     const house = structureAt(sim, 'house');
@@ -282,7 +283,7 @@ describe('a fiery blow', () => {
     looseSettlerShot(sim.world, ctxOf(sim), striker, striker, victim, ARROW, null, 0);
     sim.world.destroy(striker);
     while ([...sim.world.query(Projectile)].length > 0) sim.step();
-    expect(lost()).toBeGreaterThanOrEqual(BLOW + 2 * FIRE.damage);
+    expect(lost()).toBeGreaterThanOrEqual(BLOW + FIRE.damage);
     expect(sim.world.has(victim, Ablaze)).toBe(true);
   });
 
@@ -290,7 +291,7 @@ describe('a fiery blow', () => {
     const { sim, striker, victim, lost } = duel();
     carry(sim, striker, AMULET, THUNDER);
     resolveCombatHit(sim.world, ctxOf(sim), striker, victim, { damage: BLOW }, [], 'melee');
-    expect(lost()).toBe((BLOW * (100 + SHOCK_PCT + BOLT_PCT)) / 100 + 2 * FIRE.damage);
+    expect(lost()).toBe((BLOW * (100 + SHOCK_PCT + BOLT_PCT)) / 100 + FIRE.damage);
     expect(sim.world.has(victim, Ablaze)).toBe(true);
   });
 
@@ -301,8 +302,8 @@ describe('a fiery blow', () => {
     addWildlife(sim.world, beast, WOLF);
     sim.world.add(beast, Health, { hitpoints: POOL, max: POOL });
     resolveCombatHit(sim.world, ctxOf(sim), striker, beast, { damage: BLOW }, [], 'melee');
-    expect(POOL - sim.world.get(beast, Health).hitpoints).toBe(BLOW + 2 * FIRE.damage);
-    expect(sim.world.get(beast, Ablaze).pending).toBe(2 * FIRE.small.burn);
+    expect(POOL - sim.world.get(beast, Health).hitpoints).toBe(BLOW + FIRE.damage);
+    expect(sim.world.get(beast, Ablaze).pending).toBe(FIRE.small.burn);
   });
 
   const firesOfShots = (...carried: readonly number[]) => {
@@ -313,12 +314,8 @@ describe('a fiery blow', () => {
     return [...sim.world.query(Projectile)].map((p) => sim.world.get(p, Projectile).fireOnHit);
   };
 
-  it('flies with only some of the arrows a jar of Greek fire sets alight', () => {
-    const fires = firesOfShots(JAR);
-    const carrying = fires.filter((fire) => fire !== undefined);
-    expect(carrying.length).toBeGreaterThan(0);
-    expect(carrying.length).toBeLessThan(fires.length);
-    for (const fire of carrying) expect(fire).toEqual(JAR_FIRE);
+  it('flies with every arrow a jar of Greek fire sets alight', () => {
+    for (const fire of firesOfShots(JAR)) expect(fire).toEqual(JAR_FIRE);
   });
 
   it("is the amulet's on every arrow of a man who carries both", () => {
@@ -351,7 +348,7 @@ describe('a fiery blow', () => {
       sim.step();
       for (const ev of sim.snapshot().events) if (ev.kind === 'projectileHit') dealt.push(ev.damage);
     }
-    expect(dealt).toEqual([BLOW + 2 * FIRE.damage]);
+    expect(dealt).toEqual([BLOW + FIRE.damage]);
   });
 
   it("is cut once by the victim's defence amulet and scaled once by the damage rule of its side", () => {
@@ -360,8 +357,8 @@ describe('a fiery blow', () => {
     setCustomRules(sim.world, { playerDamagePct: RULED_PCT });
     resolveCombatHit(sim.world, ctxOf(sim), striker, victim, { damage: BLOW }, [], 'melee');
     const share = (GUARDED_PCT / 100) * (RULED_PCT / 100);
-    expect(lost()).toBe((BLOW + 2 * FIRE.damage) * share);
-    expect(sim.world.get(victim, Ablaze).pending).toBe(2 * FIRE.small.burn * share);
+    expect(lost()).toBe((BLOW + FIRE.damage) * share);
+    expect(sim.world.get(victim, Ablaze).pending).toBe(FIRE.small.burn * share);
   });
 
   it('chills and poisons no more for its fire', () => {
@@ -377,12 +374,18 @@ describe('a fiery blow', () => {
     expect(marks(true)).toEqual(marks(false));
   });
 
-  it('burns no one with a siege stone its bearer commands', () => {
-    const { sim, striker, victim, lost } = duel();
-    const stone = { damage: BLOW, side: STRIKER_PLAYER, vehicleShot: true, fireOnHit: FIRE };
-    resolveCombatHit(sim.world, ctxOf(sim), striker, victim, stone, [], 'projectile');
-    expect(lost()).toBe(BLOW);
-    expect(sim.world.has(victim, Ablaze)).toBe(false);
+  it('gives a siege stone the fire it carries itself, never that of its commander', () => {
+    for (const fireOnHit of [undefined, FIRE]) {
+      const { sim, striker, victim } = duel();
+      const stone = {
+        damage: BLOW,
+        side: STRIKER_PLAYER,
+        vehicleShot: true,
+        ...(fireOnHit && { fireOnHit }),
+      };
+      resolveCombatHit(sim.world, ctxOf(sim), striker, victim, stone, [], 'projectile');
+      expect(sim.world.has(victim, Ablaze)).toBe(fireOnHit !== undefined);
+    }
   });
 
   it('leaves a man Divine Care saved from it unburnt', () => {

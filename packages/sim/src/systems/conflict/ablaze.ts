@@ -13,33 +13,41 @@ export function ownFire(fire: EquipFire): EquipFire {
     small: { ...small },
     big: { ...big },
   });
-  return { ...fire, ...own(fire), house: own(fire.house), vehicle: own(fire.vehicle) };
+  return {
+    ...fire,
+    ignite: { ...fire.ignite },
+    ...own(fire),
+    house: own(fire.house),
+    vehicle: own(fire.vehicle),
+  };
 }
 
-/** The hitpoints `fire` is worth against a victim of armor `material`: `hit` at once, and each size of fire
- *  once it burns on him. */
-export function fireVs(
-  fire: EquipFire,
-  material: number,
-): { readonly hit: number } & Readonly<Record<BlazeSize, number>> {
-  const sharePct = METAL_ARMOR_MATERIALS.has(material) ? PERCENT : fire.unmailedPct;
-  const worth = (amount: number): number => Math.floor((amount * sharePct) / PERCENT);
-  return { hit: worth(fire.damage), small: worth(fire.small.burn), big: worth(fire.big.burn) };
+/** Percent of its own that the chance of a fire grows by for each percent of the victim's hitpoints the blow
+ *  takes: one that takes a third of them lights him twice as often as a scratch. Our balance. */
+export const IGNITE_GAIN_PCT = 3;
+
+/** What a fiery blow strikes, as its chance to set it alight reads it. */
+export type FireTarget = keyof EquipFire['ignite'];
+
+/** The chance a body of armor `material` catches fire by. */
+export function fireTargetOf(material: number): FireTarget {
+  return METAL_ARMOR_MATERIALS.has(material) ? 'metal' : 'bare';
 }
 
-/** The chances in percent that a fiery blow which took `damage` of a victim's `maxHealth` lights each size of
- *  fire on him. The share it took, rounded down, raises the chance of any fire, as it does a critical hit's
- *  stun, and is the big one's part of it, so a heavier blow lights both more often and the big one ever more.
+/** The chances in percent that a fiery blow which took `damage` of `target`'s `maxHealth` lights each size of
+ *  fire on it. The share it took, rounded down, raises the chance of any fire and is the big one's part of it.
  *  A single blow hardly dents a building, so there the big fire's part is the share already `missing`. */
 export function ignitionChances(
   fire: EquipFire,
+  target: FireTarget,
   damage: number,
   maxHealth: number,
   missing = damage,
 ): Readonly<Record<BlazeSize, number>> {
   const shareOf = (hitpoints: number): number =>
     Math.min(PERCENT, Math.floor((hitpoints * PERCENT) / maxHealth));
-  const any = Math.min(PERCENT, fire.ignitePct + shareOf(damage));
+  const grown = PERCENT + IGNITE_GAIN_PCT * shareOf(damage);
+  const any = Math.min(PERCENT, Math.floor((fire.ignite[target] * grown) / PERCENT));
   const big = Math.floor((any * shareOf(missing)) / PERCENT);
   return { big, small: any - big };
 }

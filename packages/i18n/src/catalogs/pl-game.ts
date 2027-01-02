@@ -1297,8 +1297,7 @@ export const plGame = {
       lightning: 'Za każde 10% Zdrowia, które zabiera cios, {chance}% szans na piorun',
       bolt: 'Piorun dodaje {pct}% obrażeń, a przeciw kolczudze i płycie {metal}%',
       boltHold: 'Piorun poraża trafionego na {seconds} s',
-      burning:
-        'Podpala strzały i bełty: +{body}% obrażeń ludziom i zwierzętom, +{structure}% budynkom, murom i pojazdom',
+      burning: 'Płonące strzały: +{body}% obrażeń, budynkom i pojazdom +{structure}%',
       rage: 'Szał {seconds} s: prędkość ataku +{attack}%, marsz +{walk}%, otrzymywane obrażenia -{taken}%',
       rageSpent: 'Potem {seconds} s osłabienia',
       rageMelee: 'Tylko dla walczących wręcz',
@@ -1309,15 +1308,8 @@ export const plGame = {
       stun: 'Ogłusza trafionego na {seconds} s',
       aim: 'Celność większa o {points} pkt proc. niż z łuku',
       companyHold: 'Towarzystwo nie spada przez {minutes} min',
-      fire: 'Pali ludzi i zwierzęta: +{hit} obrażeń od razu',
-      fireIgnites: 'Może podpalić, mocny cios łatwiej',
-      fireBurns: 'Lekki ogień zabiera {small} Zdrowia w {smallSeconds} s, duży {big} w {bigSeconds} s',
-      fireUnmailed:
-        'Zwierzęta i ludzie bez zbroi, w tunice i w skórze: +{hit} od razu, {small} albo {big} z płonięcia',
-      shotFire:
-        'Rzadko podpala trafionego: {small} albo {big} Zdrowia w {seconds} s, zwierzęta i ludzi bez zbroi, w tunice i w skórze {unmailedSmall} albo {unmailedBig}',
-      fireStructures:
-        'Podpalony budynek traci {houseSmall} albo {houseBig} Zdrowia w {houseSeconds} s, pojazd {vehicleSmall} albo {vehicleBig} w {vehicleSeconds} s',
+      fire: 'Ciosy palą: +{hit} obrażeń',
+      ignites: 'Mogą podpalić cel',
       poison: 'Trucizna zadaje jeszcze {pct}% obrażeń ciosu w ciągu {seconds} s',
       poisonHealing: 'Mikstury i balsam leczą zatrutego o {pct}% słabiej',
       mend: 'Leczy {pct}% Zdrowia w ciągu {seconds} s',

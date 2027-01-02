@@ -192,31 +192,24 @@ export type BlazeSize = (typeof BLAZE_SIZES)[number];
 
 const EquipBlazes = z.strictObject({ small: EquipBlaze, big: EquipBlaze });
 
+const IgnitePct = z.number().int().min(0).max(100);
+
 /**
- * The fire of a bearer's blow or shot, our rule: `damage` at once on a blow that wounds a living victim, and
- * `ignitePct` percent plus the share of his full hitpoints the blow took to set him alight. The same share is
- * the chance of the `big` fire over the `small`. Anyone without mail or plate takes `unmailedPct` percent.
- * A building and a vehicle catch fire by the same chance and burn for amounts of their own; there the share
- * of its health already gone is the chance of the big fire.
+ * The fire of a blow or shot, our rule: `damage` at once on a blow that wounds a living victim, and the
+ * chance in percent to set what it strikes alight (`ignite`): a man in mail or plate by `metal`, anyone else
+ * and a beast by `bare`, a building or a vehicle by `structure`. The share of the full hitpoints the blow took
+ * raises the chance, and is the chance of the `big` fire over the `small`; on a building and a vehicle that
+ * is the share already gone. Every body burns for the same, `house` and `vehicle` for amounts of their own.
  */
 export const EquipFire = z.strictObject({
   damage: z.number().int().nonnegative(),
-  ignitePct: z.number().int().min(0).max(100),
+  ignite: z.strictObject({ bare: IgnitePct, metal: IgnitePct, structure: IgnitePct }),
   small: EquipBlaze,
   big: EquipBlaze,
-  unmailedPct: z.number().int().min(100),
   house: EquipBlazes,
   vehicle: EquipBlazes,
 });
 export type EquipFire = z.infer<typeof EquipFire>;
-
-/** The fire some of a bearer's burning shots carry, our rule: `chancePct` percent of them strike with `fire`,
- *  which still draws its own chances on the body it wounds. */
-export const EquipShotFire = z.strictObject({
-  chancePct: z.number().int().min(1).max(100),
-  fire: EquipFire,
-});
-export type EquipShotFire = z.infer<typeof EquipShotFire>;
 
 /** The kinds of healing a carried good starts. A body runs one use of each kind at a time, both kinds at once. */
 export const MEND_KINDS = ['potion', 'balm'] as const;
@@ -354,8 +347,8 @@ export const EquipClass = z
     poisonOnHit: EquipPoison.optional(),
     /** The bearer's shots fly alight, each one a use of the good. Our addition. */
     burningShots: z.literal(true).optional(),
-    /** The chance that a shot the good sets alight sets its victim alight too (Greek fire). Our rule. */
-    shotFire: EquipShotFire.optional(),
+    /** The fire every shot the good sets alight strikes with (Greek fire). Our rule. */
+    shotFire: EquipFire.optional(),
     /** Seconds one sip keeps the bearer's company bar from falling (beer). Our rule. */
     companyHoldSeconds: z.number().int().positive().optional(),
     /** What a meal the bearer eats gains from one use of it (spices). */

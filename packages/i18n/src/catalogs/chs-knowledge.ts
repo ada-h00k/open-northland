@@ -176,6 +176,18 @@ export const chsKnowledge = {
       mealHome: '在家',
       seeAlso: '另见',
     },
+    fire: {
+      title: '点燃',
+      chance: '概率',
+      small: '小火',
+      big: '大火',
+      bare: '无甲、束腰外衣、皮甲、动物',
+      metal: '锁子甲、板甲',
+      house: '建筑',
+      vehicle: '载具',
+      amount: '{seconds} 秒内 {burn}',
+      note: '攻击越重，越容易点燃。木栅栏与栅门不会着火。',
+    },
     equip: {
       energy: '体力+{pct}%',
       company: '社交+{pct}%',

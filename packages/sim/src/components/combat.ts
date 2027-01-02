@@ -198,7 +198,7 @@ export const Projectile = defineComponent<{
   blowShare?: BlowShare | undefined;
   /** Frost-on-hit scaling carried from the shooter at release (`FrostBlows` or a frost amulet). */
   frostOnHitPct?: number | undefined;
-  /** The fire the shot strikes with, from the shooter's amulet or jar of Greek fire at release. */
+  /** The fire the shot strikes with: the shooter's amulet's or jar's at release, or a burning stone's own. */
   fireOnHit?: EquipFire | undefined;
   /** Percent of its damage the shot deals, loosed as its shooter's first blow from hiding (`equip.ambush`). */
   ambushPct?: number | undefined;

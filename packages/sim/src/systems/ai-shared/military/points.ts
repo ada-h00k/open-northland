@@ -20,7 +20,7 @@ import {
 } from '../../../components/index.js';
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { fireVs, ignitionChances } from '../../conflict/ablaze.js';
+import { fireTargetOf, ignitionChances } from '../../conflict/ablaze.js';
 import { TOWER_SHOT_PACE_PCT } from '../../conflict/tower-post.js';
 import { armedWith, attackClipTiming, targetMaterial } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
@@ -335,10 +335,10 @@ function fireGainPct(fire: EquipFire, weapon: WeaponType): number {
   let fiery = 0;
   for (const material of REFERENCE_ARMOUR_MATERIALS) {
     const blow = weaponDamageVsMaterial(weapon, material);
-    const { hit, small, big } = fireVs(fire, material);
-    const chances = ignitionChances(fire, blow + hit, HUMAN_HITPOINTS);
+    const chances = ignitionChances(fire, fireTargetOf(material), blow + fire.damage, HUMAN_HITPOINTS);
     plain += blow;
-    fiery += hit + pctOf(pctOf(small, chances.small) + pctOf(big, chances.big), LINGERING_LANDED_PCT);
+    const burnt = pctOf(fire.small.burn, chances.small) + pctOf(fire.big.burn, chances.big);
+    fiery += fire.damage + pctOf(burnt, LINGERING_LANDED_PCT);
   }
   return plain <= 0 ? 0 : Math.floor((PERCENT * fiery) / plain);
 }
@@ -413,8 +413,7 @@ function fighterBuffsOf(
     dealtPct = pctOf(dealtPct, BURNING_ARROW_VS_BODY_PCT);
     // The fire amulet's own fire takes the place of the jar's.
     if (goods.shotFire !== undefined && goods.fire === undefined && weapon !== null) {
-      const gainPct = pctOf(fireGainPct(goods.shotFire.fire, weapon), goods.shotFire.chancePct);
-      dealtPct = pctOf(dealtPct, PERCENT + gainPct);
+      dealtPct = pctOf(dealtPct, PERCENT + fireGainPct(goods.shotFire, weapon));
     }
   }
   if (rage !== undefined) {

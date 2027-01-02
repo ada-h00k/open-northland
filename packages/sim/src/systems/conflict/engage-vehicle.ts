@@ -46,6 +46,7 @@ import { commanderAboard, endMarch, neverFalls, readyToGo } from '../vehicles/he
 import { facingOfStep } from '../vehicles/helm.js';
 import { freeGoal } from '../vehicles/route.js';
 import { exploreAround, SIEGE_SHOT_SIGHT_NODES } from '../vision/index.js';
+import { ownFire } from './ablaze.js';
 import type { CombatPass } from './pass.js';
 import { mapPointDistance, shotFlightTicks, shotLandDelay } from './shot-aim.js';
 import { combatTargetNode } from './target-node.js';
@@ -540,20 +541,19 @@ function fire(
   const impactAt = scatter(ctx, terrain, here, aim, skill, weapon.maxRange);
   const impact = positionOfNode(impactAt.hx, impactAt.hy);
   const burning = world.has(e, BurningShots);
+  const type = contentIndex(ctx.content).vehicles.get(state.vehicleType);
   const shot = world.create();
   world.add(shot, Projectile, {
     source: commander,
     target: attack.target.kind === 'entity' ? attack.target.entity : null,
     player: ownerOf(world, e) ?? null,
     // Resolved per victim on landing: the burst strikes whatever stands there.
-    damage: shotDamage(
-      weapon.damage,
-      contentIndex(ctx.content).vehicles.get(state.vehicleType)?.shotDamagePct,
-    ),
+    damage: shotDamage(weapon.damage, type?.shotDamagePct),
     hitSounds: { ...weapon.hitSounds },
     weaponMainType: weapon.mainType ?? null,
     blowTicks: clipTicks,
     ...(burning ? { burning: true as const } : {}),
+    ...(burning && type?.shotFire !== undefined ? { fireOnHit: ownFire(type.shotFire) } : {}),
     missSounds: { ...weapon.missSounds },
     munitionType: weapon.munitionType,
     hitSelf: weapon.hitSelf,

@@ -176,6 +176,18 @@ export const chtKnowledge = {
       mealHome: '在家',
       seeAlso: '另見',
     },
+    fire: {
+      title: '點燃',
+      chance: '機率',
+      small: '小火',
+      big: '大火',
+      bare: '無甲、束腰外衣、皮甲、動物',
+      metal: '鎖子甲、板甲',
+      house: '建築',
+      vehicle: '載具',
+      amount: '{seconds} 秒內 {burn}',
+      note: '攻擊越重，越容易點燃。木柵欄與柵門不會著火。',
+    },
     equip: {
       energy: '體力+{pct}%',
       company: '社交+{pct}%',

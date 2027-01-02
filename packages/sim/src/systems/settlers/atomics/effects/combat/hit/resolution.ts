@@ -22,7 +22,8 @@ import { TICKS_PER_SECOND } from '../../../../../../core/loop.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
 import {
   type Blaze,
-  fireVs,
+  type FireTarget,
+  fireTargetOf,
   ignitionChances,
   setAblaze,
   structureFires,
@@ -414,10 +415,12 @@ function markSurvivor(
     if (!saved) {
       poisonStruck(world, ctx, attacker, target, blow, source, dealt, side);
       if (fire !== null) {
-        const missing = fire.structure
-          ? unhurtHitpoints(world, target) - world.get(target, Health).hitpoints
-          : undefined;
-        const size = drawnBlaze(ctx, ignitionChances(fire.fire, wound.damage, maxHealth, missing));
+        const missing =
+          fire.target === 'structure'
+            ? unhurtHitpoints(world, target) - world.get(target, Health).hitpoints
+            : undefined;
+        const chances = ignitionChances(fire.fire, fire.target, wound.damage, maxHealth, missing);
+        const size = drawnBlaze(ctx, chances);
         if (size !== null) setAblaze(world, target, blazeOf(fire, size), attacker, side ?? null);
       }
     }
@@ -467,11 +470,12 @@ function poisonStruck(
 }
 
 /** The fire of one blow, in hitpoints its victim takes: at once, and from each size of fire it may light. */
-interface BlowFire extends ReturnType<typeof fireVs> {
+interface BlowFire extends Readonly<Record<BlazeSize, number>> {
   readonly fire: EquipFire;
+  readonly target: FireTarget;
+  readonly hit: number;
   /** The seconds each size of fire burns. */
   readonly seconds: Readonly<Record<BlazeSize, number>>;
-  readonly structure: boolean;
 }
 
 /** The size of fire a blow lights, in one draw, or null for none. */
@@ -488,9 +492,9 @@ const blazeOf = (fire: BlowFire, size: BlazeSize): Blaze => ({
 });
 
 /**
- * The fire a wounding blow strikes a living body, a building or a vehicle with: its melee striker's, or what
- * a shot carries. A vehicle's stone and a siege burst carry none. The victim's armor, guard and amulets and
- * the damage rule of the blow's `side` count against it as against the blow.
+ * The fire a wounding blow strikes a living body, a building or a vehicle with: its melee striker's, or what a
+ * shot carries, a burning stone its vehicle's. A siege burst on a side at peace carries none. The victim's
+ * armor, guard and amulets and the damage rule of the blow's `side` count against it as against the blow.
  */
 function fireOfBlow(
   world: World,
@@ -502,31 +506,33 @@ function fireOfBlow(
   from: { readonly x: Fixed; readonly y: Fixed } | undefined,
   side: number | undefined,
 ): BlowFire | null {
-  if (source === 'collateral' || blow.vehicleShot === true) return null;
-  const fire = source === 'projectile' ? blow.fireOnHit : fireOnHitOf(world, ctx.content, attacker);
+  if (source === 'collateral') return null;
+  const fire =
+    source === 'projectile' || blow.vehicleShot === true
+      ? blow.fireOnHit
+      : fireOnHitOf(world, ctx.content, attacker);
   if (fire === undefined) return null;
   const structure = structureFires(world, fire, target);
   if (structure !== undefined) {
     return {
       fire,
+      target: 'structure',
       hit: 0,
       small: ruledBlowDamage(world, side, structure.small.burn),
       big: ruledBlowDamage(world, side, structure.big.burn),
       seconds: { small: structure.small.seconds, big: structure.big.seconds },
-      structure: true,
     };
   }
   if (!isLivingBody(world, target)) return null;
   const taken = (amount: number): number =>
     ruledBlowDamage(world, side, fireTakenBy(world, ctx, target, amount, from));
-  const { hit, small, big } = fireVs(fire, targetMaterial(world, ctx, target));
   return {
     fire,
-    hit: taken(hit),
-    small: taken(small),
-    big: taken(big),
+    target: fireTargetOf(targetMaterial(world, ctx, target)),
+    hit: taken(fire.damage),
+    small: taken(fire.small.burn),
+    big: taken(fire.big.burn),
     seconds: { small: fire.small.seconds, big: fire.big.seconds },
-    structure: false,
   };
 }
 

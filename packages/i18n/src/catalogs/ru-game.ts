@@ -1386,8 +1386,7 @@ export const ruGame = {
       lightning: 'Шанс {chance}% вызвать молнию за каждые 10% Здоровья, отнятые ударом',
       bolt: 'Молния добавляет {pct}% урона, против кольчуги и лат {metal}%',
       boltHold: 'Молния сковывает поражённого на {seconds} с',
-      burning:
-        'Поджигает стрелы и болты: +{body}% урона людям и животным, +{structure}% зданиям, стенам и повозкам',
+      burning: 'Горящие стрелы: +{body}% урона, зданиям и повозкам +{structure}%',
       rage: 'Ярость {seconds} с: скорость атаки +{attack}%, скорость ходьбы +{walk}%, получаемый урон -{taken}%',
       rageSpent: 'Затем ослаблен на {seconds} с',
       rageMelee: 'Только для бойцов ближнего боя',
@@ -1398,16 +1397,8 @@ export const ruGame = {
       stun: 'Оглушает цель на {seconds} с',
       aim: 'Меткость на {points} п.п. выше, чем у лука',
       companyHold: 'Социальная Мотивация не убывает {minutes} мин',
-      fire: 'Обжигает людей и животных: +{hit} урона сразу',
-      fireIgnites: 'Может поджечь, сильный удар чаще',
-      fireBurns:
-        'Слабый огонь отнимает {small} Здоровья за {smallSeconds} с, сильный {big} за {bigSeconds} с',
-      fireUnmailed:
-        'Животные и люди без брони, в тунике и в коже: +{hit} сразу, {small} или {big} от горения',
-      shotFire:
-        'Изредка поджигает того, в кого попал: {small} или {big} Здоровья за {seconds} с, животных и людей без брони, в тунике и в коже {unmailedSmall} или {unmailedBig}',
-      fireStructures:
-        'Подожжённое здание теряет {houseSmall} или {houseBig} Здоровья за {houseSeconds} с, повозка {vehicleSmall} или {vehicleBig} за {vehicleSeconds} с',
+      fire: 'Удары жгут: +{hit} урона',
+      ignites: 'Могут поджечь цель',
       poison: 'Отравляет: {pct}% урона удара ещё раз за {seconds} с',
       poisonHealing: 'Зелья и бальзам лечат отравленного на {pct}% слабее',
       mend: 'Лечит {pct}% Здоровья за {seconds} с',

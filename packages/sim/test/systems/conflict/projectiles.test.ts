@@ -153,10 +153,9 @@ function content(): ContentSet {
             wears: false,
             fireOnHit: {
               damage: 5,
-              ignitePct: 15,
+              ignite: { bare: 15, metal: 15, structure: 15 },
               small: { burn: 8, seconds: 4 },
               big: { burn: 40, seconds: 4 },
-              unmailedPct: 200,
               house: { small: { burn: 80, seconds: 4 }, big: { burn: 800, seconds: 4 } },
               vehicle: { small: { burn: 20, seconds: 4 }, big: { burn: 200, seconds: 4 } },
             },

@@ -75,6 +75,7 @@ const OverlaidLanes = z.strictObject({
   goods: ContentSet.shape.goods,
   jobs: ContentSet.shape.jobs,
   buildings: ContentSet.shape.buildings,
+  vehicles: ContentSet.shape.vehicles,
   landscape: ContentSet.shape.landscape,
 });
 

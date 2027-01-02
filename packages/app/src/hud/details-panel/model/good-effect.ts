@@ -1,4 +1,4 @@
-import type { EquipClass, EquipFire, WeaponType } from '@open-northland/data';
+import type { EquipClass, WeaponType } from '@open-northland/data';
 import {
   countText,
   currentLocale,
@@ -87,17 +87,6 @@ const copyOf = () => messages().hud.goodEffect;
 export const stepSavedClause = (seconds: number): string =>
   formatMessage(copyOf().walk, { seconds: formatNumber(seconds, STEP_DIGITS, STEP_DIGITS) });
 
-/** What a building and a vehicle lose to each size of fire. */
-const fireStructuresClause = ({ house, vehicle }: EquipFire): string =>
-  formatMessage(copyOf().fireStructures, {
-    houseSmall: house.small.burn,
-    houseBig: house.big.burn,
-    houseSeconds: house.small.seconds,
-    vehicleSmall: vehicle.small.burn,
-    vehicleBig: vehicle.big.burn,
-    vehicleSeconds: vehicle.small.seconds,
-  });
-
 /** What each field of a good says to the player, one clause a fact, in the order they are shown. The item
  *  tooltip and the Knowledge card both read it. */
 const EFFECT_CLAUSES: {
@@ -162,18 +151,8 @@ const EFFECT_CLAUSES: {
       seconds: components.FROZEN_TICKS / TICKS_PER_SECOND,
     }),
   ],
-  // The amounts against a man in metal armour, then those against everyone else.
-  fireOnHit: (fire) => {
-    const { hit, small, big } = systems.fireVs(fire, systems.ARMOR_MATERIAL.PLATE);
-    const burning = { small, smallSeconds: fire.small.seconds, big, bigSeconds: fire.big.seconds };
-    return [
-      formatMessage(copyOf().fire, { hit }),
-      copyOf().fireIgnites,
-      formatMessage(copyOf().fireBurns, burning),
-      formatMessage(copyOf().fireUnmailed, { ...systems.fireVs(fire, systems.ARMOR_MATERIAL.NONE) }),
-      fireStructuresClause(fire),
-    ];
-  },
+  // By what chance a fire lights whom, and what burning takes, is a table on the good's Knowledge page.
+  fireOnHit: ({ damage }) => [formatMessage(copyOf().fire, { hit: damage }), copyOf().ignites],
   shockOnHit: ({ damagePct, metalFactor, bolt }) => [
     formatMessage(copyOf().shock, { pct: damagePct, metal: damagePct * metalFactor }),
     formatMessage(copyOf().lightning, { chance: bolt.chancePctPerTenth }),
@@ -186,21 +165,7 @@ const EFFECT_CLAUSES: {
       structure: components.BURNING_ARROW_VS_STRUCTURE_PCT - WHOLE_PCT,
     }),
   ],
-  // As with the fire amulet's: a man in metal armour first.
-  shotFire: ({ fire }) => {
-    const mailed = systems.fireVs(fire, systems.ARMOR_MATERIAL.PLATE);
-    const unmailed = systems.fireVs(fire, systems.ARMOR_MATERIAL.NONE);
-    return [
-      formatMessage(copyOf().shotFire, {
-        small: mailed.small,
-        big: mailed.big,
-        seconds: fire.small.seconds,
-        unmailedSmall: unmailed.small,
-        unmailedBig: unmailed.big,
-      }),
-      fireStructuresClause(fire),
-    ];
-  },
+  shotFire: () => [copyOf().ignites],
   thrown: ({ stunSeconds }) => [
     copyOf().thrown,
     ...(stunSeconds === undefined ? [] : [formatMessage(copyOf().stun, { seconds: stunSeconds })]),

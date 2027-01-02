@@ -1403,8 +1403,7 @@ export const deGame = {
       lightning: '{chance}% Chance auf einen Blitz je 10% der Gesundheit, die der Hieb nimmt',
       bolt: 'Der Blitz gibt {pct}% mehr Schaden, gegen Kette und Platte {metal}%',
       boltHold: 'Der Blitz lähmt den Getroffenen für {seconds} s',
-      burning:
-        'Setzt Pfeile und Bolzen in Brand: +{body}% Schaden an Menschen und Tieren, +{structure}% an Gebäuden, Mauern und Fahrzeugen',
+      burning: 'Brennende Pfeile: +{body}% Schaden, +{structure}% an Gebäuden und Fahrzeugen',
       rage: 'Raserei {seconds} s: Angriffstempo +{attack}%, Marsch +{walk}%, erlittener Schaden -{taken}%',
       rageSpent: 'Danach {seconds} s geschwächt',
       rageMelee: 'Nur für Nahkämpfer',
@@ -1415,15 +1414,8 @@ export const deGame = {
       stun: 'Betäubt den Getroffenen für {seconds} s',
       aim: 'Zielt um {points} Prozentpunkte besser als ein Bogen',
       companyHold: 'Soziale Motivation sinkt {minutes} min lang nicht',
-      fire: 'Verbrennt Menschen und Tiere: +{hit} Schaden sofort',
-      fireIgnites: 'Kann sie in Brand setzen, ein schwerer Hieb eher',
-      fireBurns: 'Kleines Feuer nimmt {small} Gesundheit in {smallSeconds} s, großes {big} in {bigSeconds} s',
-      fireUnmailed:
-        'Tiere und Menschen ohne Rüstung, in Tunika und Leder: +{hit} sofort, {small} oder {big} durch Brennen',
-      shotFire:
-        'Setzt Getroffene selten in Brand: {small} oder {big} Gesundheit in {seconds} s, Tiere und Menschen ohne Rüstung, in Tunika und Leder {unmailedSmall} oder {unmailedBig}',
-      fireStructures:
-        'Ein brennendes Gebäude verliert {houseSmall} oder {houseBig} Gesundheit in {houseSeconds} s, ein Fahrzeug {vehicleSmall} oder {vehicleBig} in {vehicleSeconds} s',
+      fire: 'Hiebe verbrennen: +{hit} Schaden',
+      ignites: 'Können das Ziel in Brand setzen',
       poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
       poisonHealing: 'Tränke und Balsam heilen den Vergifteten um {pct}% weniger',
       mend: 'Heilt {pct}% Gesundheit über {seconds} s',
