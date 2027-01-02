@@ -92,7 +92,7 @@ export const GOOD_OXCART = 160;
 export const GOOD_SHIP_SMALL = 161;
 export const GOOD_CATAPULT = 163;
 /** The catapult Byzantines build in its place, which the pipeline adds after the shipped goods. */
-export const GOOD_CATAPULT_BYZANTINE = 184;
+export const GOOD_CATAPULT_BYZANTINE = 193;
 export const GOOD_AMULET_FIRE = 190;
 
 /** The classification only; the good itself, with its name and icon, lives once in the global catalog. */

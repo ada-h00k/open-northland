@@ -11,6 +11,7 @@
 import type { HomeQualityUse } from '@open-northland/data';
 import {
   GOOD_AMULET_FIRE,
+  GOOD_AMULET_THUNDER,
   GOOD_AMULET_WANDERER,
   GOOD_BALM_HEAL,
   GOOD_BEER,
@@ -183,7 +184,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   { typeId: 155, id: 'amulet_speed', name: 'Amulet of Speed', storable: true },
   { typeId: 166, id: 'amulet_frost', name: 'Amulet of Frost', storable: true },
   { typeId: GOOD_AMULET_FIRE, id: 'amulet_fire', name: 'Amulet of Fire', storable: true },
-  { typeId: 191, id: 'amulet_thunder', name: 'Amulet of Thunder', storable: true },
+  { typeId: GOOD_AMULET_THUNDER, id: 'amulet_thunder', name: 'Amulet of Thunder', storable: true },
   // Formed in a soldier's bag and kept only there.
   { typeId: GOOD_PROVISIONS, id: 'provisions', name: 'Provisions', storable: false },
   { typeId: GOOD_AMULET_WANDERER, id: 'amulet_wanderer', name: "Wanderer's Amulet", storable: true },
