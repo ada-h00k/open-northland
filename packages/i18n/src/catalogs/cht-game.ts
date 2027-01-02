@@ -1399,6 +1399,13 @@ export const chtGame = {
       furnitureIdle: '{pieces} 件 · 沒有多住的家庭',
       furnitureInUse: '使用中：{left}',
       furniturePieceLeft: '{percent}%',
+      homeTax: {
+        title: '稅收',
+        next: '{minutes}分鐘後',
+        nobodyPays: '無人納稅',
+        tooltip:
+          '在此納稅的家庭：{payers}/{families}。丈夫有職業且不是士兵的夫婦才納稅。\n同一民居裡納稅的家庭越多，金幣來得越快。民居只放得下一枚，搬運工取走後才開始計算下一枚的時間。',
+      },
       furnitureTip:
         '一件傢俱可多住一戶家庭。每戶多住的家庭消耗自己的那件，用完後從民居的存貨裡取下一件。沒有存貨時，這戶家庭就會搬走。',
       allowed: '{good} · 所有民居皆允許 · 點擊：禁止',

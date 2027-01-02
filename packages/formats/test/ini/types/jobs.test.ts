@@ -258,6 +258,16 @@ describe('extractTribes', () => {
     expect(() => read(`${grace}divineCareRite 120 10\n${age}`)).toThrow();
   });
 
+  it('reads the home tax of a tribe, and refuses a part of it or a fuller home that pays less', () => {
+    const read = (body: string) =>
+      extractTribes(parseIniSections(`[tribetype]\ntype 3\n${body}`), { file: 'f.ini' })[0]?.homeTax;
+    expect(read('homeTax 8 120 50 30\n')).toEqual({ goodType: 8, seconds: [120, 50, 30] });
+    expect(read('')).toBeUndefined();
+    expect(() => read('homeTax 8\n')).toThrow();
+    expect(() => read('homeTax 8 120\nhomeTax 8 120\n')).toThrow();
+    expect(() => read('homeTax 8 120 61\n')).toThrow();
+  });
+
   it('maps `setatomic` triples to (jobType, atomicId, animation) bindings in file order', () => {
     const tribes = extractTribes(parseIniSections(TRIBETYPES_INI), {
       file: 'DataCnmd/tribetypes12/tribetypes.ini',

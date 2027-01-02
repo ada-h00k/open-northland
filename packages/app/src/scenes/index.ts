@@ -164,6 +164,7 @@ import { assistantFamiliesScene } from './settlers/assistant-families.js';
 import { assistantReminderScene } from './settlers/assistant-reminder.js';
 import { byzantinePracticeScene } from './settlers/byzantine-practice.js';
 import { byzantineRitesScene } from './settlers/byzantine-rites.js';
+import { byzantineTaxScene } from './settlers/byzantine-tax.js';
 import { childrenScene } from './settlers/children.js';
 import { everydayGesturesScene } from './settlers/everyday-gestures.js';
 import { familyScene } from './settlers/family.js';
@@ -411,6 +412,7 @@ export const SCENES: readonly SceneDefinition[] = [
   schoolQueueScene,
   byzantinePracticeScene,
   byzantineRitesScene,
+  byzantineTaxScene,
   gathererFlagFollowScene,
   toolUpgradeScene,
   parchmentScene,

@@ -10,6 +10,7 @@ import { createConstructionSection } from './construction.js';
 import { createGraceSection } from './grace.js';
 import { buildingHead } from './head.js';
 import { createHomeSection } from './home.js';
+import { createHomeTaxSection } from './home-tax.js';
 import { createMarketSection } from './market.js';
 import { createOffersSection } from './offers.js';
 import { createPortraitSection } from './portrait.js';
@@ -96,6 +97,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     refit = true;
   });
   const market = createMarketSection(deps);
+  const homeTax = createHomeTaxSection(deps);
   const home = createHomeSection(deps);
   const offers = createOffersSection(deps);
   frame.body.append(
@@ -107,6 +109,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     production.element,
     stormCharge.element,
     grace.element,
+    homeTax.element,
     home.element,
     offers.element,
     market.element,
@@ -137,6 +140,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     production.element,
     stormCharge.element,
     grace.element,
+    homeTax.element,
     home.element,
     offers.element,
   ]) {
@@ -153,6 +157,7 @@ export function createBuildingPanel(deps: BuildingPanelDeps): BuildingPanel {
     production.update(model);
     stormCharge.update(model);
     grace.update(model);
+    homeTax.update(model);
     home.update(model);
     offers.update(model);
     market.update(model, fresh);

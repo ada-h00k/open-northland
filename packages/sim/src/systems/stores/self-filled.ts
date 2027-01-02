@@ -14,8 +14,9 @@ export function givesWithoutEnd(
   return refillingGoodsOf(world, ctx, store).includes(goodType);
 }
 
-/** Count `units` a self-filling house made as its owner's and its own output. */
-export function recordSelfFilled(
+/** Count `units` a house brought with nobody at work in it, a self-filling shelf's or a home's tax, as its
+ *  owner's and its own output. */
+export function recordUnstaffedOutput(
   world: World,
   ctx: Pick<SystemContext, 'tick'>,
   house: Entity,
@@ -36,7 +37,7 @@ export function takeOffShelf(
   units: number,
 ): void {
   if (givesWithoutEnd(world, ctx, store, goodType)) {
-    recordSelfFilled(world, ctx, store, goodType, units);
+    recordUnstaffedOutput(world, ctx, store, goodType, units);
     return;
   }
   const have = accessibleStockAmounts(world, store)?.get(goodType) ?? 0;

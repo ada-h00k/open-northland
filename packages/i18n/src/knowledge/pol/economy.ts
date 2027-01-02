@@ -551,13 +551,13 @@ export const ECONOMY: ArticleGroup = {
           h: 'Priorytet',
         },
         {
-          p: 'Priorytet ustawiasz w magazynie, Kwaterze głównej, Koszarach lub wieży. Tragarze tego budynku zwożą wtedy dany towar z innych magazynów, warsztatów i stosów, dopóki jest na niego miejsce. Nowo zbudowane Koszary mają od razu priorytet na [[good:coin|Monety]]; gdy zdejmiesz go w którychkolwiek swoich Koszarach, kolejne Koszary do końca meczu startują bez niego.',
+          p: 'Priorytet ustawiasz w magazynie, Kwaterze głównej, Koszarach lub wieży. Tragarze tego budynku zwożą wtedy dany towar z innych magazynów, warsztatów, bizantyjskich domów i stosów, dopóki jest na niego miejsce. Nowo zbudowane Koszary mają od razu priorytet na [[good:coin|Monety]]; gdy zdejmiesz go w którychkolwiek swoich Koszarach, kolejne Koszary do końca meczu startują bez niego.',
         },
         {
           h: 'Minimum',
         },
         {
-          p: 'Minimum, do {{haul.minimumMax}} sztuk towaru, liczy razem wszystkie magazyny i Kwaterę główną. Dopóki suma jest niższa, Tragarze zwożą ten towar z warsztatów, Studni, Uli i stosów, a nikt nie weźmie go z magazynu.',
+          p: 'Minimum, do {{haul.minimumMax}} sztuk towaru, liczy razem wszystkie magazyny i Kwaterę główną. Dopóki suma jest niższa, Tragarze zwożą ten towar z warsztatów, Studni, Uli, bizantyjskich domów i stosów, a nikt nie weźmie go z magazynu.',
         },
         {
           p: 'Dotyczy to też jedzenia: jeśli całe jedzenie mieści się w minimum, nikt nie zje go z magazynu. Magazyn z priorytetem dostanie z innego magazynu tylko to, co jest ponad minimum.',

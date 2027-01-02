@@ -564,13 +564,13 @@ export const ECONOMY: ArticleGroup = {
           h: 'Priorità',
         },
         {
-          p: "Imposti la priorità in un magazzino, nel quartier generale, in una caserma o in una torre. I trasportatori di quell'edificio portano allora il bene da altri magazzini, botteghe e mucchi finché c'è spazio. Una caserma appena costruita ha subito la priorità sulle [[good:coin|Monete]]; se la togli in una qualsiasi delle tue caserme, quelle costruite dopo partono senza fino alla fine della partita.",
+          p: "Imposti la priorità in un magazzino, nel quartier generale, in una caserma o in una torre. I trasportatori di quell'edificio portano allora il bene da altri magazzini, botteghe, abitazioni bizantine e mucchi finché c'è spazio. Una caserma appena costruita ha subito la priorità sulle [[good:coin|Monete]]; se la togli in una qualsiasi delle tue caserme, quelle costruite dopo partono senza fino alla fine della partita.",
         },
         {
           h: 'Scorta minima',
         },
         {
-          p: 'Il minimo, fino a {{haul.minimumMax}} pezzi di un bene, conta tutti i magazzini e il quartier generale insieme. Finché il totale è più basso, i trasportatori portano il bene da botteghe, pozzi, alveari e mucchi, e nessuno lo preleva da un magazzino.',
+          p: 'Il minimo, fino a {{haul.minimumMax}} pezzi di un bene, conta tutti i magazzini e il quartier generale insieme. Finché il totale è più basso, i trasportatori portano il bene da botteghe, pozzi, alveari, abitazioni bizantine e mucchi, e nessuno lo preleva da un magazzino.',
         },
         {
           p: 'Questo vale anche per il cibo: se tutto il tuo cibo rientra nel minimo, nessuno lo mangia dal magazzino. Un magazzino con priorità riceve da un altro magazzino solo quello che supera il minimo.',

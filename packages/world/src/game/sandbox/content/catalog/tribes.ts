@@ -101,7 +101,7 @@ const MAKE_LOVE_ATOMIC = 78;
 
 export interface SandboxTribe
   extends Pick<TribeRecord, 'monster'>,
-    Partial<Pick<TribeRecord, 'practiceHouses' | 'templeRites'>> {
+    Partial<Pick<TribeRecord, 'homeTax' | 'practiceHouses' | 'templeRites'>> {
   readonly typeId: number;
   readonly id: string;
   readonly kind: TribeKind;
@@ -114,7 +114,7 @@ export interface SandboxTribe
 /** The data pack's Byzantine `tribetypes.ini` record: its people practise their trade at the school
  *  (`practiceHouse`), drilling the civilian exercise its `setatomic 6 89` row binds, here with the
  *  transcribed viking clip, and its priests hold rites (`templeGrace`, `divineCareRite`,
- *  `goldenAgeRite`). */
+ *  `goldenAgeRite`), and its homes pay a tax (`homeTax`). */
 const BYZANTINE_TRAITS = {
   templeRites: {
     goodType: GOOD_COIN,
@@ -123,6 +123,7 @@ const BYZANTINE_TRAITS = {
     divineCare: { seconds: 120, leftPct: 10, graceAtTen: 80 },
     goldenAge: { seconds: 240, bonusTenths: 5, graceAtTen: 50 },
   },
+  homeTax: { goodType: GOOD_COIN, seconds: [6300, 2700, 1620, 1080, 810, 660, 540] },
   practiceHouses: [BUILDING_SCHOOL],
   atomicBindings: [
     { jobType: JOB_CIVILIST, atomicId: EXERCISE_ATOMIC, animation: CIVILIST_EXERCISE_ANIMATION },

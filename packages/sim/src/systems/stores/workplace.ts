@@ -12,7 +12,7 @@ import { contentIndex, type WorkerPost } from '../../core/content-index.js';
 import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
-import { isTempleSupply } from '../readviews/buildings.js';
+import { homeTaxOf, isTempleSupply } from '../readviews/buildings.js';
 import { exportedGoodForm, isFoodKeptAtHome } from '../readviews/food.js';
 import { type HouseKey, houseLookOf, houseNationOf, type StandingHouseFields } from '../readviews/house.js';
 import { livestockTribeOfGood } from '../readviews/tribes/livestock.js';
@@ -119,10 +119,10 @@ const EMPTY_PRODUCES: readonly number[] = [];
 
 /**
  * Whether `building` turns `goodType` out rather than keeping it: a good its type either produces
- * (`logicproduction`) or makes by a recipe. The `produces` half is wider than the recipes on purpose -
- * the animal farm's wool, leather and meat come off the breeder's slaughter clip, not from a recipe of
- * its own - and the recipe half covers a synthetic catalog that declares recipes alone. A species good
- * is neither: its row counts the animals grazing outside, so nobody may carry one off a shelf.
+ * (`logicproduction`), makes by a recipe or, a home, pays as its tax. The `produces` half is wider than the
+ * recipes on purpose - the animal farm's wool, leather and meat come off the breeder's slaughter clip, not
+ * from a recipe of its own - and the recipe half covers a synthetic catalog that declares recipes alone. A
+ * species good is neither: its row counts the animals grazing outside, so nobody may carry one off a shelf.
  */
 export function isWorkplaceOutput(
   world: World,
@@ -132,7 +132,15 @@ export function isWorkplaceOutput(
 ): boolean {
   if (livestockTribeOfGood(ctx.content, goodType) !== null) return false;
   if (buildingProduces(world, ctx, building).includes(goodType)) return true;
+  if (homeTaxGoodOf(world, ctx, building) === goodType) return true;
   return mergedRecipeOf(world, ctx, building)?.outputs.some((o) => o.goodType === goodType) === true;
+}
+
+/** The good the families of `building`, a home, pay its owner, which carriers take out like a workshop's wares;
+ *  undefined for any other house. */
+export function homeTaxGoodOf(world: World, ctx: ContentContext, building: Entity): number | undefined {
+  const b = world.tryGet(building, Building);
+  return b === undefined ? undefined : homeTaxOf(ctx.content, b)?.goodType;
 }
 
 /** Whether a building type is a storehouse or the headquarters, the houses a storage minimum binds. */

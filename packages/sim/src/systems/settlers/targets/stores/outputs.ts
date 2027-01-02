@@ -8,6 +8,7 @@ import { goodsSearchLimitAt } from '../../../signposts/reach.js';
 import type { RankFrom } from '../../../spatial/walk-rank.js';
 import {
   accessibleStockAmounts,
+  homeTaxGoodOf,
   isWorkplaceOutput,
   mergedRecipeOf,
   refillsOwnStock,
@@ -20,15 +21,21 @@ import { type InteractionCellIndex, qualifiedGood } from '../cell-index.js';
  * {@link nearestWorkplaceOutput}. It applies the same "holds an output" test as that scan's inner loop,
  * so a false here means every per-settler scan would return null. It is deliberately weaker (no claim or
  * "a store can take it" check), so a true still runs the real scan and only a provably empty scan is
- * elided. Only a building carries a recipe or fills itself, so `buildings` are every store that can hold
- * one and the loose piles are never read.
+ * elided. Only a building carries a recipe, fills itself or is a home that pays a tax, so `buildings` are
+ * every store that can hold one and the loose piles are never read.
  */
 export function hasHaulableOutput(world: World, ctx: SystemContext, buildings: readonly Entity[]): boolean {
   for (let i = 0; i < buildings.length; i++) {
     const e = buildings[i] as Entity;
-    if (isPassiveStore(world, ctx, e) || !world.has(e, Stockpile)) continue;
-    const stock = accessibleStockAmounts(world, e);
+    const tax = homeTaxGoodOf(world, ctx, e);
+    if (tax === undefined && isPassiveStore(world, ctx, e)) continue;
+    const stock = world.has(e, Stockpile) ? accessibleStockAmounts(world, e) : undefined;
     if (stock === undefined) continue;
+    if (tax !== undefined) {
+      // A town's many homes stock food, which is never their output.
+      if ((stock.get(tax) ?? 0) > 0) return true;
+      continue;
+    }
     // An existence test is order-free, so it reads the stock in its own order, unsorted.
     for (const goodType of stock.keys()) {
       if ((stock.get(goodType) ?? 0) > 0 && isWorkplaceOutput(world, ctx, e, goodType)) return true;
@@ -40,7 +47,7 @@ export function hasHaulableOutput(world: World, ctx: SystemContext, buildings: r
 /**
  * The nearest workplace with a finished output good a carrier should haul away, with the good to haul,
  * or null when nothing needs hauling. A candidate is a building whose type carries a recipe or fills
- * itself, so a stocked good is finished output rather than a passive store's reserve. The `deliverable` check keeps
+ * itself, or a home that pays a tax, so a stocked good is finished output rather than a passive store's reserve. The `deliverable` check keeps
  * the carrier from picking up a good it could never deliver and would shuttle back and forth. Units other
  * settlers already walk to are not offered again. Only a building carries a recipe, so the search skips
  * the loose piles.
@@ -108,5 +115,9 @@ export function haulableOutputGood(
 }
 
 function isPassiveStore(world: World, ctx: SystemContext, e: Entity): boolean {
-  return mergedRecipeOf(world, ctx, e) === undefined && !refillsOwnStock(world, ctx, e);
+  return (
+    mergedRecipeOf(world, ctx, e) === undefined &&
+    !refillsOwnStock(world, ctx, e) &&
+    homeTaxGoodOf(world, ctx, e) === undefined
+  );
 }

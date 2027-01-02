@@ -896,6 +896,14 @@ export const enContent = {
       summary:
         'A Byzantine settlement with a school, a baker at work and a smith with no iron. Select the baker or the smith, right-click the school and pick "Master course": he goes to learn, and after the course the settler panel shows a new state.',
     },
+    'byzantine-tax': {
+      title: 'Tax from Byzantine dwellings',
+      summary:
+        'The more families live in a dwelling, the more often a coin falls there. Golden stars show where. A carrier takes it to the warehouse.',
+      stages: {
+        homes: 'Dwellings and warehouse',
+      },
+    },
     'byzantine-rites': {
       title: 'Rites in the Byzantine temple',
       summary:

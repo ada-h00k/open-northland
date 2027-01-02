@@ -28,7 +28,7 @@ export interface PlayerLedger extends PlayerTally {
   settlersTrained: Map<number, number>;
   /** Buildings raised from a site; an upgrade is no new building. */
   buildingsFinished: number;
-  /** Units a workshop, farm, self-filling house or gatherer brought into the economy. */
+  /** Units a workshop, farm, self-filling house, gatherer or a home's tax brought into the economy. */
   goodsProduced: Map<number, number>;
   /** Units that left the economy: eaten, spent on a recipe, a building, a drill or a tribute, burnt in
    *  a temple, slaughtered, or gear worn out or thrown away nearly spent. Gear a settler wears is still

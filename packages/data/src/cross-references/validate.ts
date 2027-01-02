@@ -284,6 +284,9 @@ function checkTribes(set: ContentSet, ids: IdSets): string[] {
       if (!ids[target.idSet].has(e.targetId))
         errors.push(`tribe "${t.id}" job ${e.jobType} enables unknown ${target.label} ${e.targetId}`);
     }
+    const taxGood = t.homeTax?.goodType;
+    if (taxGood !== undefined && !ids.goodIds.has(taxGood))
+      errors.push(`tribe "${t.id}" homes pay unknown goodType ${taxGood}`);
     const riteGood = t.templeRites?.goodType;
     if (riteGood !== undefined) {
       if (!ids.goodIds.has(riteGood)) errors.push(`tribe "${t.id}" rites burn unknown goodType ${riteGood}`);

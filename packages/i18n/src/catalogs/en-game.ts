@@ -1473,6 +1473,13 @@ export const enGame = {
       furnitureIdle: '{pieces} pcs · no extra family',
       furnitureInUse: 'in use: {left}',
       furniturePieceLeft: '{percent}%',
+      homeTax: {
+        title: 'Tax',
+        next: 'in {minutes} min',
+        nobodyPays: 'nobody pays',
+        tooltip:
+          'Families paying here: {payers} of {families}. A couple pays while the husband has a profession and is no soldier.\nThe more families pay in one dwelling, the sooner a coin falls. A dwelling holds one. The time to the next starts only once a carrier takes it.',
+      },
       furnitureTip:
         "One piece of Furniture is room for one extra family. Each such family wears its own piece and, when it is gone, takes the next from the dwelling's store. With none in store the family moves out.",
       allowed: '{good} · allowed in every dwelling · click: prohibit',

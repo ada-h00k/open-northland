@@ -2,6 +2,7 @@ import {
   BUILDING_KIND,
   type BuildingType,
   type ContentSet,
+  type HomeTax,
   PRAYER_SITE,
   type PrayerSite,
   type StockSlot,
@@ -136,6 +137,15 @@ export function templeRitesOf(content: ContentSet, house: StandingHouseFields): 
   if (index.buildings.get(house.buildingType)?.prayerSite !== PRAYER_SITE.temple) return undefined;
   const nation = houseNationOf(content, house);
   return nation === undefined ? undefined : index.tribes.get(nation)?.templeRites;
+}
+
+/** What the families of `house` pay its owner, by the nation it is built as; undefined for any other house and
+ *  nation. */
+export function homeTaxOf(content: ContentSet, house: StandingHouseFields): HomeTax | undefined {
+  const index = contentIndex(content);
+  if (index.buildings.get(house.buildingType)?.kind !== BUILDING_KIND.home) return undefined;
+  const nation = houseNationOf(content, house);
+  return nation === undefined ? undefined : index.tribes.get(nation)?.homeTax;
 }
 
 /** Whether `goodType` is what `building`, a temple, holds for its priests, oil or the good of its rites,

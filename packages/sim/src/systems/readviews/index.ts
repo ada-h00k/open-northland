@@ -20,6 +20,7 @@ export {
   type BuildingCombatClass,
   buildingCombatClass,
   HEADQUARTERS_BUILDING_ID,
+  homeTaxOf,
   isBarracks,
   isBarracksOrFoundation,
   isBarracksType,

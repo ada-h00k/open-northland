@@ -147,6 +147,20 @@ export const TempleRites = z.strictObject({
 });
 export type TempleRites = z.infer<typeof TempleRites>;
 
+/** `homeTax <goodType> <seconds> ...`: the good the working families of a nation's home pay. `seconds[i]` is how
+ *  long a home where `i + 1` of them live takes to bring a unit, the last one for any more. A family pays no less
+ *  in a fuller home, or spreading people over homes would raise what they pay. Our rule. */
+export const HomeTax = z
+  .strictObject({
+    goodType: TypeId,
+    seconds: z.array(z.number().int().positive()).min(1),
+  })
+  .refine(
+    ({ seconds }) => seconds.every((time, i) => i === 0 || time * (i + 1) <= (seconds[i - 1] ?? 0) * i),
+    { message: 'a family of a fuller home pays less of the home tax' },
+  );
+export type HomeTax = z.infer<typeof HomeTax>;
+
 /** What a playable nation does differently from the others. Our rule. Records are keyed by the job,
  *  good or house type in string form. */
 export const NationTraits = z.strictObject({
@@ -238,6 +252,8 @@ export const TribeRecord = z.strictObject({
   practiceHouses: z.array(TypeId).default([]),
   /** The rites its priests hold; absent for a tribe whose priests only bless. */
   templeRites: TempleRites.optional(),
+  /** What the families of its homes pay; absent for a tribe that takes no tax. */
+  homeTax: HomeTax.optional(),
   /** The building set the tribe builds with; absent for a tribe that builds nothing. */
   buildingSet: BuildingLookId.optional(),
   source: Provenance.optional(),

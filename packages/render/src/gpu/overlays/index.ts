@@ -61,4 +61,5 @@ export { SandstormLayer } from './sandstorm-layer.js';
 export { ShipWakeLayer } from './ship-wake-layer.js';
 export { ShotLayer } from './shot-layer.js';
 export { StunStarLayer } from './stun-star-layer.js';
+export { TaxGlintLayer } from './tax-glint-layer.js';
 export { WindTrailLayer } from './wind-trail-layer.js';

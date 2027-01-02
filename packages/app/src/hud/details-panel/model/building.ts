@@ -68,6 +68,7 @@ import {
   type StoreSharingPartner,
   type UnitPanelModelContext,
 } from './context.js';
+import { type HomeTaxModel, homeTaxModel } from './home-tax.js';
 import { dealUnderway, type MarketModel, marketModel } from './market.js';
 import type { RefusableOrders, SeatControl } from './settler-household.js';
 import { type StormChargeModel, stormChargeModel } from './storm-charge.js';
@@ -227,6 +228,8 @@ export interface BuildingPanelModel extends RefusableOrders {
   readonly stock: readonly StockRow[];
   readonly stockLayout: StockLayout;
   readonly homeQuality: HomeQualityModel | null;
+  /** What the families of an own finished home pay, null for any house without the tax. */
+  readonly homeTax: HomeTaxModel | null;
   readonly storageMinimum: StorageMinimumModel | null;
   readonly storePriority: StorePriorityModel | null;
   /** An own finished storehouse's allies, each open or closed; null with nobody to share it with. */
@@ -808,6 +811,7 @@ export function buildingPanelModel(
     stockLayout: stockLayoutOf(def, stock),
     homeQuality:
       foreign || def === undefined || !finished ? null : homeQuality(ctx, snapshot, def, ent, level),
+    homeTax: foreign || !finished ? null : homeTaxModel(ctx, snapshot, def, ent),
     storageMinimum:
       foreign || def === undefined || !finished ? null : storageMinimum(ctx, snapshot, def, ent),
     storePriority: foreign || def === undefined || !finished ? null : storePriority(ctx, def, ent),

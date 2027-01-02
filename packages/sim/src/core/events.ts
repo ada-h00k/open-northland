@@ -528,6 +528,11 @@ export type SimEvent =
       readonly entity: Entity;
     }
   | {
+      /** The families of `home` brought their owner a unit of the home tax, which lies there now. */
+      readonly kind: 'homeTaxPaid';
+      readonly home: Entity;
+    }
+  | {
       /** `temple`'s owner may call `rite`: his grace has come to cover its cost, or the one it covers has
        *  ended. */
       readonly kind: 'riteReady';

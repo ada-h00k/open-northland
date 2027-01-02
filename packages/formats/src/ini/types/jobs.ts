@@ -1,5 +1,6 @@
 import {
   GOOD_SLOTS_PER_TRACK,
+  HomeTax,
   type HouseWorks,
   HumanJobExperienceType,
   type JobEnables,
@@ -340,6 +341,15 @@ function extractTempleRites(sec: RuleSection, src: SourceRef): TempleRites | und
   });
 }
 
+/** A record's `homeTax <goodType> <seconds> ...` line; undefined for a record without one. */
+function extractHomeTax(sec: RuleSection, src: SourceRef): HomeTax | undefined {
+  const [tax, ...repeated] = nationLines(sec, 'homeTax', src, ([goodType, ...seconds]) =>
+    goodType === undefined || seconds.length === 0 ? undefined : { goodType, seconds },
+  );
+  if (repeated.length > 0) throw new Error(`ini: \`homeTax\` repeated in ${src.file}`);
+  return tax === undefined ? undefined : HomeTax.parse(tax);
+}
+
 /** The readable mod `tribetypes.ini` covers the playable tribes and the animal tribes alike. */
 export function extractTribes(sections: readonly RuleSection[], src: SourceRef): TribeRecord[] {
   const tribes: TribeRecord[] = [];
@@ -381,6 +391,7 @@ export function extractTribes(sections: readonly RuleSection[], src: SourceRef):
         jobRequirements: extractJobRequirements(sec),
         practiceHouses: idList(sec, 'practiceHouse', src),
         templeRites: extractTempleRites(sec, src),
+        homeTax: extractHomeTax(sec, src),
         source: makeSource(src, 'tribetype'),
       }),
     );

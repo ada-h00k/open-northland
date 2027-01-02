@@ -896,6 +896,14 @@ export const itContent = {
       summary:
         'Un insediamento bizantino con una scuola, un fornaio al lavoro e un fabbro senza ferro. Seleziona il fornaio o il fabbro, fai clic destro sulla scuola e scegli "Corso da maestro": va a imparare e dopo il corso il pannello del colono mostra un nuovo stato.',
     },
+    'byzantine-tax': {
+      title: 'Tassa dalle abitazioni bizantine',
+      summary:
+        "Più famiglie vivono in un'abitazione, più spesso vi cade una moneta. Delle stelle dorate mostrano dove. Un trasportatore la porta al magazzino.",
+      stages: {
+        homes: 'Abitazioni e magazzino',
+      },
+    },
     'byzantine-rites': {
       title: 'Riti nel tempio bizantino',
       summary:

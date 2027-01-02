@@ -554,13 +554,13 @@ export const ECONOMY: ArticleGroup = {
           h: 'Vorrang',
         },
         {
-          p: 'Vorrang stellst du in einem Lagerhaus, Hauptquartier, einer Kaserne oder einem Turm ein. Die Träger dieses Gebäudes holen die Ware dann aus anderen Lagern, Werkstätten und Haufen, solange Platz für sie ist. Eine neu gebaute Kaserne hat von Anfang an Vorrang für [[good:coin|Münzen]]; nimmst du ihn in einer deiner Kasernen weg, starten später gebaute Kasernen bis zum Ende der Partie ohne ihn.',
+          p: 'Vorrang stellst du in einem Lagerhaus, Hauptquartier, einer Kaserne oder einem Turm ein. Die Träger dieses Gebäudes holen die Ware dann aus anderen Lagern, Werkstätten, byzantinischen Häusern und Haufen, solange Platz für sie ist. Eine neu gebaute Kaserne hat von Anfang an Vorrang für [[good:coin|Münzen]]; nimmst du ihn in einer deiner Kasernen weg, starten später gebaute Kasernen bis zum Ende der Partie ohne ihn.',
         },
         {
           h: 'Minimum',
         },
         {
-          p: 'Das Minimum, bis {{haul.minimumMax}} Stück einer Ware, zählt alle Lagerhäuser und das Hauptquartier zusammen. Solange die Summe darunter liegt, holen die Träger die Ware aus Werkstätten, Brunnen, Bienenstöcken und Haufen, und niemand nimmt sie aus dem Lager.',
+          p: 'Das Minimum, bis {{haul.minimumMax}} Stück einer Ware, zählt alle Lagerhäuser und das Hauptquartier zusammen. Solange die Summe darunter liegt, holen die Träger die Ware aus Werkstätten, Brunnen, Bienenstöcken, byzantinischen Häusern und Haufen, und niemand nimmt sie aus dem Lager.',
         },
         {
           p: 'Das gilt auch fürs Essen: Liegt alles Essen innerhalb des Minimums, isst niemand davon aus dem Lager. Ein Lager mit Vorrang bekommt aus einem anderen Lager nur, was über dem Minimum liegt.',

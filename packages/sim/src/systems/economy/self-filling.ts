@@ -2,7 +2,7 @@ import { Building, Stockpile, setStockAmount, UnderConstruction, Upgrading } fro
 import { includesSortedId, insertSortedById, removeSortedById } from '../../core/sorted-id.js';
 import type { ChangeFeed, Entity, World } from '../../ecs/world.js';
 import type { System, SystemContext } from '../context.js';
-import { buildingProduces, recordSelfFilled, refillingGoodsOf, stockCapacity } from '../stores/index.js';
+import { buildingProduces, recordUnstaffedOutput, refillingGoodsOf, stockCapacity } from '../stores/index.js';
 
 const byId = (e: Entity): number => e;
 
@@ -19,7 +19,7 @@ export const selfFillingStockSystem: System = (world, ctx) => {
       const missing = stockCapacity(world, ctx, e, good) - (amounts.get(good) ?? 0);
       if (missing <= 0) continue;
       setStockAmount(world, e, good, (amounts.get(good) ?? 0) + missing);
-      recordSelfFilled(world, ctx, e, good, missing);
+      recordUnstaffedOutput(world, ctx, e, good, missing);
     }
   }
 };

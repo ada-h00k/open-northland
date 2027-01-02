@@ -175,6 +175,8 @@ export { CARRYING_WEAR_FACTOR, KEPT_USES_PCT, keepsUses, usesLeftOf } from './eq
 export { CHILD_FOOD_TIERS, CROCKERY_CHILD_FOOD_SAVING } from './family/children/food-cost.js';
 export { makeLoveCompanyUnits, makeLoveDuration } from './family/children/make-love.js';
 export { isOnMission } from './family/eligibility.js';
+// A home's tax pace, which its panel turns into the minutes left.
+export { taxPerSecond } from './family/home-tax.js';
 export { houseFootprintOf } from './footprint/geometry.js';
 export {
   createResourceNode,

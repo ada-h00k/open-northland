@@ -4,6 +4,7 @@ import { drainHolyOil } from './home-quality.js';
 import { driveWeddings } from './weddings.js';
 
 export { findPartnerFor, mayMarry } from './eligibility.js';
+export { homeTaxSystem } from './home-tax.js';
 export { familiesOf, familyCountOf, familyOf } from './households.js';
 export { KISS_ATOMIC_ID, KISSED_ATOMIC_ID } from './weddings.js';
 

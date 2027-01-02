@@ -1398,6 +1398,13 @@ export const chsGame = {
       furnitureIdle: '{pieces} 件 · 没有多住的家庭',
       furnitureInUse: '使用中：{left}',
       furniturePieceLeft: '{percent}%',
+      homeTax: {
+        title: '税收',
+        next: '{minutes}分钟后',
+        nobodyPays: '无人纳税',
+        tooltip:
+          '在此纳税的家庭：{payers}/{families}。丈夫有职业且不是士兵的夫妇才纳税。\n同一民居里纳税的家庭越多，金币来得越快。民居只放得下一枚，搬运工取走后才开始计算下一枚的时间。',
+      },
       furnitureTip:
         '一件家具可多住一户家庭。每户多住的家庭消耗自己的那件，用完后从民居的存货里取下一件。没有存货时，这户家庭就会搬走。',
       allowed: '{good} · 所有民居均允许使用 · 点击：禁止',

@@ -554,13 +554,13 @@ export const ECONOMY: ArticleGroup = {
           h: 'Priority',
         },
         {
-          p: "You set priority in a warehouse, Headquarters, Barracks or tower. That building's Carriers then bring the good in from other warehouses, workshops and piles as long as there is room for it. A newly built Barracks starts with priority on [[good:coin|Coins]]; once you take it off in any of your Barracks, Barracks you build later start without it until the end of the match.",
+          p: "You set priority in a warehouse, Headquarters, Barracks or tower. That building's Carriers then bring the good in from other warehouses, workshops, Byzantine homes and piles as long as there is room for it. A newly built Barracks starts with priority on [[good:coin|Coins]]; once you take it off in any of your Barracks, Barracks you build later start without it until the end of the match.",
         },
         {
           h: 'Storage minimum',
         },
         {
-          p: 'The minimum, up to {{haul.minimumMax}} pieces of a good, counts all warehouses and Headquarters together. While the total is lower, Carriers bring the good in from workshops, Wells, Beehives and piles, and nobody takes it from a store.',
+          p: 'The minimum, up to {{haul.minimumMax}} pieces of a good, counts all warehouses and Headquarters together. While the total is lower, Carriers bring the good in from workshops, Wells, Beehives, Byzantine homes and piles, and nobody takes it from a store.',
         },
         {
           p: 'That goes for food too: if all your food fits inside the minimum, nobody eats it from the store. A priority store gets only what is above the minimum from another store.',

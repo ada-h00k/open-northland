@@ -352,18 +352,20 @@ original has none of them; without a key the nation plays the standard rule.
 | `templeGrace <good> <grace> <max>` | the good the priests of its temples burn, the grace a unit gives, and the most the owner's temples hold together |
 | `divineCareRite <seconds> <percent> <grace>` | how long each soldier may survive one deadly blow, the share of his hitpoints it leaves him, and what the rite costs up to ten people; the cost grows by the power of three quarters of the started tens |
 | `goldenAgeRite <seconds> <tenths> <grace>` | how long every workshop cycle adds tenths of a piece, of any good but the one the priests burn, and the cost, which grows the same way |
+| `homeTax <good> <seconds> ...` | the good the families of its homes pay: how long a home takes to bring a unit where one of them pays, where two do, and so on, the last time for any more; a couple pays while the husband holds a trade that is no soldier's or hero's |
 
 A key of one value given twice, an id repeated in a keyed table (`experienceMaxPct`, `jobSightNodes`),
 a job's `workPacePct` given twice for one good or for all its work, or a line without its whole numbers
 fails the content build. The three rite lines come together, and the temple needs an input shelf for their
-good after its oil. The pack gives:
+good after its oil. The `homeTax` times must fall at least as fast as the families grow, or spreading people over
+homes would raise what they pay. The pack gives:
 
 - the Vikings (1) `workPacePct 22 125` (fisher), `workPacePct 8 125 5` (collector on wood),
   `carryFreeGoods 22 16` (the catch), `carryFreeGoods 8 5` and `fightExperiencePct 150`;
 - the Franks (2) `huntCadaverPct 150`, `slaughterYieldPct 60` and `experienceMaxPct <job> 125` for every
   workshop trade but the breeder's;
 - the Byzantines (3) `soldierDrillLimit 100`, `fightExperiencePct 50`, `templeGrace 8 25 2500`,
-  `divineCareRite 120 10 80` and `goldenAgeRite 240 5 50`;
+  `divineCareRite 120 10 80`, `goldenAgeRite 240 5 50` and `homeTax 8 6300 2700 1620 1080 810 660 540`;
 - the Saracens (4) `jobSightNodes 27 31` (scout) and `houseAnyGround 10` (well);
 - the Egyptians (7) `workPacePct 7 125` and `carryPairs 7` (builder), `workPacePct 8 125 3 6 7` and
   `carryFreeGoods 8 3 6 7` (collector on stone, iron and gold) and `houseAnyGround 10`.

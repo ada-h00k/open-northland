@@ -891,6 +891,14 @@ export const plContent = {
       summary:
         'Bizantyjska osada ze szkołą, piekarzem przy pracy i kowalem bez żelaza. Zaznacz piekarza lub kowala, kliknij szkołę prawym przyciskiem i wybierz "Kurs mistrzowski": pójdzie się uczyć, a po kursie w panelu osadnika pojawi się nowy stan.',
     },
+    'byzantine-tax': {
+      title: 'Podatek z bizantyjskich domów',
+      summary:
+        'Im więcej rodzin w domu, tym częściej wpada w nim moneta. Złote gwiazdki pokazują, gdzie. Zanosi ją do magazynu tragarz.',
+      stages: {
+        homes: 'Domy i magazyn',
+      },
+    },
     'byzantine-rites': {
       title: 'Obrzędy w świątyni bizantyjskiej',
       summary:

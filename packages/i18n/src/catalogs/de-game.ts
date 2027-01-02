@@ -1561,6 +1561,13 @@ export const deGame = {
       furnitureIdle: '{pieces} Stk. · keine weitere Familie',
       furnitureInUse: 'in Gebrauch: {left}',
       furniturePieceLeft: '{percent}%',
+      homeTax: {
+        title: 'Steuer',
+        next: 'in {minutes} Min.',
+        nobodyPays: 'niemand zahlt',
+        tooltip:
+          'Hier zahlende Familien: {payers} von {families}. Ein Paar zahlt, solange der Mann einen Beruf hat und kein Soldat ist.\nJe mehr Familien in einem Haus zahlen, desto früher fällt eine Münze. Ein Haus fasst eine. Die Zeit bis zur nächsten läuft erst, wenn ein Träger sie geholt hat.',
+      },
       furnitureTip:
         'Ein Stück Möbel gibt Platz für eine weitere Familie. Jede dieser Familien nutzt ihr eigenes Stück ab und nimmt danach das nächste aus dem Vorrat des Hauses. Ohne Vorrat zieht die Familie aus.',
       allowed: '{good} · in allen Wohnhäusern erlaubt · Klicken: verbieten',

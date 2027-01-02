@@ -26,7 +26,7 @@ import { productionSystem } from './economy/production.js';
 import { regrowthSystem } from './economy/regrowth.js';
 import { selfFillingStockSystem } from './economy/self-filling.js';
 import { treeGrowthSystem } from './economy/tree-growth.js';
-import { familySystem } from './family/index.js';
+import { familySystem, homeTaxSystem } from './family/index.js';
 import { growthSystem } from './lifecycle/ageclass.js';
 import { cleanupSystem } from './lifecycle/cleanup.js';
 import { mendingSystem } from './lifecycle/mending.js';
@@ -193,6 +193,8 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   // that atomic completes, before any drive could see the freed settler.
   { name: 'deferredOrder', system: deferredOrderSystem },
   { name: 'production', system: productionSystem },
+  // After the atomics that take a unit out of a home, so the next one's time starts in the same second.
+  { name: 'homeTax', system: homeTaxSystem },
   // After the atomics that strike the tick's deals, so a price moves back from where they left it.
   { name: 'marketRecovery', system: marketRecoverySystem },
   { name: 'fieldReclaim', system: fieldReclaimSystem },

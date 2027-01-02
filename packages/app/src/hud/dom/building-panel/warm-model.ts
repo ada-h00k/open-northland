@@ -206,6 +206,15 @@ export function warmBuildingModel(goodIds: readonly string[]): BuildingPanelMode
       player: 0,
       control: true,
     },
+    homeTax: {
+      ...good(0),
+      label: 'Warm',
+      lies: false,
+      pct: 50,
+      minutesLeft: 5,
+      families: 2,
+      payers: 1,
+    },
     storageMinimum: {
       player: 0,
       minimums: { 0: 1 },

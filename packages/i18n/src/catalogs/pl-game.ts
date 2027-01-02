@@ -1454,6 +1454,13 @@ export const plGame = {
       furnitureIdle: '{pieces} szt. · bez dodatkowej rodziny',
       furnitureInUse: 'w użyciu: {left}',
       furniturePieceLeft: '{percent}%',
+      homeTax: {
+        title: 'Podatek',
+        next: 'za {minutes} min',
+        nobodyPays: 'nikt nie płaci',
+        tooltip:
+          'Płaci tu rodzin: {payers} z {families}. Płaci małżeństwo, w którym mąż ma zawód i nie jest żołnierzem.\nIm więcej rodzin płaci w jednym domu, tym szybciej wpada moneta. Dom mieści jedną. Odliczanie do następnej rusza dopiero, gdy tragarz ją zabierze.',
+      },
       furnitureTip:
         'Jedna sztuka Mebli to miejsce dla jednej dodatkowej rodziny. Każda taka rodzina zużywa swoją sztukę, a gdy ta się skończy, bierze następną z zapasu domu. Bez zapasu rodzina się wyprowadza.',
       allowed: '{good} · dozwolone we wszystkich domach · kliknij: zabroń',

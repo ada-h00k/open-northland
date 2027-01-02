@@ -83,6 +83,7 @@ export {
   type GroupSiegeModel,
   type GroupStance,
 } from './group.js';
+export { type HomeTaxModel, homeTaxModel } from './home-tax.js';
 export {
   type DefenceRowModel,
   EXPERIENCE_FOLDED_MAX,

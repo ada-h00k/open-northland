@@ -1489,6 +1489,13 @@ export const itGame = {
       furnitureIdle: '{pieces} pz · nessuna famiglia in più',
       furnitureInUse: 'in uso: {left}',
       furniturePieceLeft: '{percent}%',
+      homeTax: {
+        title: 'Tassa',
+        next: 'tra {minutes} min',
+        nobodyPays: 'nessuno paga',
+        tooltip:
+          "Famiglie che pagano qui: {payers} su {families}. Una coppia paga finché il marito ha una professione e non è un soldato.\nPiù famiglie pagano nella stessa abitazione, prima cade una moneta. Un'abitazione ne tiene una. Il tempo per la prossima parte solo quando un trasportatore la ritira.",
+      },
       furnitureTip:
         "Un pezzo di Mobilio dà posto a una famiglia in più. Ognuna di queste famiglie consuma il proprio pezzo e, finito quello, prende il successivo dalla scorta dell'abitazione. Senza scorta la famiglia trasloca.",
       allowed: '{good} · consentito in ogni abitazione · clic: vieta',

@@ -897,6 +897,14 @@ export const deContent = {
       summary:
         'Eine byzantinische Siedlung mit einer Schule, einem Bäcker bei der Arbeit und einem Schmied ohne Eisen. Wähle den Bäcker oder den Schmied, klicke mit der rechten Maustaste auf die Schule und wähle "Meisterkurs": Er geht lernen, und nach dem Kurs erscheint im Siedlerfenster ein neuer Zustand.',
     },
+    'byzantine-tax': {
+      title: 'Steuer aus byzantinischen Häusern',
+      summary:
+        'Je mehr Familien in einem Haus leben, desto öfter fällt dort eine Münze. Goldene Sterne zeigen, wo. Ein Träger bringt sie ins Lager.',
+      stages: {
+        homes: 'Häuser und Lager',
+      },
+    },
     'byzantine-rites': {
       title: 'Riten im byzantinischen Tempel',
       summary:

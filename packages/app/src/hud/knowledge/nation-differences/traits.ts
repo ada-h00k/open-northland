@@ -9,7 +9,7 @@ import { riteWords } from '../../rite-words.js';
 import { CAP_POINTS, COMBAT_TARGETS, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
 import { numberText, preciseSecondsText, stepsText, ticksText } from '../entry-format.js';
 import { workDrainPerMinutePct } from '../facts/life.js';
-import { PERCENT, seconds } from '../facts/reader.js';
+import { durationText, PERCENT, seconds } from '../facts/reader.js';
 import { CARRY_STEP_EXTRA_SECONDS } from '../facts/work.js';
 import { differencesOf, mergeAlike, modifierText, type NationDifference } from './model.js';
 import { armourSubject, goodSubject, houseSubject, jobSubject, plainSubject } from './subjects.js';
@@ -261,67 +261,93 @@ const SOLDIER_ROWS: RowsPerTrait<SoldierTraits> = {
 const mixedHerdOfTribe = (base: KnowledgeBase, tribe: number) =>
   base.content.tribes.find((row) => row.typeId === tribe)?.mixedHerd;
 
-const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'mixedHerd' | 'practiceHouses' | 'templeRites'>> = {
-  practiceHouses: (base) => {
-    const houses = [...new Set(base.content.tribes.flatMap((tribe) => tribe.practiceHouses))];
-    return houses.flatMap((house) =>
-      differencesOf(base, {
-        group: 'experience',
-        label: copy().rows.practice,
-        holder: houseSubject(base, house),
-        standard: 1,
-        read: (tribe) =>
-          systems.tribePractisesAt(base.content, tribe, house) ? PRACTISED_LEARNING_TIMES : 1,
-        write: (times) =>
-          times === 1 ? '' : formatMessage(copy().values.learning, { value: numberText(times) }),
-        note: () =>
-          formatMessage(copy().notes.practice, {
-            seconds: numberText(seconds(systems.PRACTICE_COURSE_TICKS)),
-          }),
-      }),
-    );
-  },
-  templeRites: (base) => {
-    const ritesOf = (tribe: number) => base.content.tribes.find((row) => row.typeId === tribe)?.templeRites;
-    return base.content.buildings
-      .filter((house) => house.prayerSite === PRAYER_SITE.temple)
-      .flatMap((house) =>
+const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'homeTax' | 'mixedHerd' | 'practiceHouses' | 'templeRites'>> =
+  {
+    homeTax: (base) => {
+      const taxOf = (tribe: number) => base.content.tribes.find((row) => row.typeId === tribe)?.homeTax;
+      const goods = new Set(base.content.tribes.flatMap((tribe) => tribe.homeTax?.goodType ?? []));
+      return [...goods].flatMap((good) =>
         differencesOf(base, {
-          group: 'buildings',
-          label: copy().rows.rites,
-          article: 'rites',
-          holder: houseSubject(base, house.typeId),
+          group: 'economy',
+          label: copy().rows.homeTax,
+          holder: goodSubject(base, good),
           standard: 0,
-          read: (tribe) => numberOf(ritesOf(tribe) !== undefined),
-          write: (held) => (held > 0 ? copy().values.yes : copy().values.none),
+          read: (tribe) => numberOf(taxOf(tribe)?.goodType === good),
+          write: (taxed) => (taxed > 0 ? copy().values.yes : copy().values.none),
           note: (tribe) => {
-            const rites = ritesOf(tribe);
-            if (rites === undefined) return undefined;
-            const good = base.goodByType.get(rites.goodType)?.name ?? '';
-            return components.RITES.map((rite) => riteWords(rite, rites, good)).join(' ');
+            const seconds = taxOf(tribe)?.seconds ?? [];
+            const [slow, fast] = [seconds[0], seconds.at(-1)];
+            return slow === undefined || fast === undefined
+              ? undefined
+              : formatMessage(copy().notes.homeTax, {
+                  slow: durationText(slow),
+                  fast: durationText(fast),
+                  count: numberText(seconds.length),
+                });
           },
         }),
       );
-  },
-  mixedHerd: (base) =>
-    differencesOf(base, {
-      group: 'economy',
-      label: copy().rows.mixedHerd,
-      holder: jobSubject(base, JOB_BREEDER),
-      standard: 0,
-      read: (tribe) => numberOf(mixedHerdOfTribe(base, tribe) !== undefined),
-      write: (mixed) => (mixed > 0 ? copy().values.severalSpecies : copy().values.oneSpecies),
-      note: (tribe) => {
-        const mixed = mixedHerdOfTribe(base, tribe);
-        return mixed === undefined
-          ? undefined
-          : formatMessage(copy().notes.mixedHerd, {
-              chances: mixed.alongPct.map(pctText).join(', '),
-              limit: numberText(mixed.limit),
-            });
-      },
-    }),
-};
+    },
+    practiceHouses: (base) => {
+      const houses = [...new Set(base.content.tribes.flatMap((tribe) => tribe.practiceHouses))];
+      return houses.flatMap((house) =>
+        differencesOf(base, {
+          group: 'experience',
+          label: copy().rows.practice,
+          holder: houseSubject(base, house),
+          standard: 1,
+          read: (tribe) =>
+            systems.tribePractisesAt(base.content, tribe, house) ? PRACTISED_LEARNING_TIMES : 1,
+          write: (times) =>
+            times === 1 ? '' : formatMessage(copy().values.learning, { value: numberText(times) }),
+          note: () =>
+            formatMessage(copy().notes.practice, {
+              seconds: numberText(seconds(systems.PRACTICE_COURSE_TICKS)),
+            }),
+        }),
+      );
+    },
+    templeRites: (base) => {
+      const ritesOf = (tribe: number) => base.content.tribes.find((row) => row.typeId === tribe)?.templeRites;
+      return base.content.buildings
+        .filter((house) => house.prayerSite === PRAYER_SITE.temple)
+        .flatMap((house) =>
+          differencesOf(base, {
+            group: 'buildings',
+            label: copy().rows.rites,
+            article: 'rites',
+            holder: houseSubject(base, house.typeId),
+            standard: 0,
+            read: (tribe) => numberOf(ritesOf(tribe) !== undefined),
+            write: (held) => (held > 0 ? copy().values.yes : copy().values.none),
+            note: (tribe) => {
+              const rites = ritesOf(tribe);
+              if (rites === undefined) return undefined;
+              const good = base.goodByType.get(rites.goodType)?.name ?? '';
+              return components.RITES.map((rite) => riteWords(rite, rites, good)).join(' ');
+            },
+          }),
+        );
+    },
+    mixedHerd: (base) =>
+      differencesOf(base, {
+        group: 'economy',
+        label: copy().rows.mixedHerd,
+        holder: jobSubject(base, JOB_BREEDER),
+        standard: 0,
+        read: (tribe) => numberOf(mixedHerdOfTribe(base, tribe) !== undefined),
+        write: (mixed) => (mixed > 0 ? copy().values.severalSpecies : copy().values.oneSpecies),
+        note: (tribe) => {
+          const mixed = mixedHerdOfTribe(base, tribe);
+          return mixed === undefined
+            ? undefined
+            : formatMessage(copy().notes.mixedHerd, {
+                chances: mixed.alongPct.map(pctText).join(', '),
+                limit: numberText(mixed.limit),
+              });
+        },
+      }),
+  };
 
 /** What the nations' own clips set, with no trait to name it. */
 const CLIP_ROWS: readonly RuleRows[] = [

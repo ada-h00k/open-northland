@@ -41,7 +41,7 @@ export { liftStorePriority, markStorePriority } from './priority.js';
 export { recipeTablesOf } from './recipe-cost.js';
 export { heapReach, type SeatStock } from './seat-stock.js';
 export { catchUpSeatStock, openedUnitsHeld, seatStockOf, stockAtBuildings } from './seat-stock-ledger.js';
-export { givesWithoutEnd, recordSelfFilled, takeOffShelf } from './self-filled.js';
+export { givesWithoutEnd, recordUnstaffedOutput, takeOffShelf } from './self-filled.js';
 export {
   buildingRowIsShareableStore,
   canShareStoreWith,
@@ -55,6 +55,7 @@ export {
   buildingProduces,
   buildingRowKeepsPriority,
   buildingWorkerJobs,
+  homeTaxGoodOf,
   isCarrierJob,
   isStorageBuildingType,
   isStorehouseType,

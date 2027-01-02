@@ -56,6 +56,7 @@ import {
   ShipWakeLayer,
   ShotLayer,
   StunStarLayer,
+  TaxGlintLayer,
   WindTrailLayer,
 } from '../overlays/index.js';
 import { LightningLayer } from '../overlays/lightning-layer.js';
@@ -169,6 +170,7 @@ export class WorldMarks {
   private readonly draughtGlows: DraughtGlowLayer;
   private readonly blessings: BlessingGlowLayer;
   private readonly riteLights: RiteLightLayer;
+  private readonly taxGlints: TaxGlintLayer;
   private readonly amuletArcs: AmuletArcLayer;
   private readonly stunStars: StunStarLayer;
   private readonly mendingGlows: MendingGlowLayer;
@@ -224,6 +226,7 @@ export class WorldMarks {
     this.draughtGlows = new DraughtGlowLayer(spriteLayer);
     this.blessings = new BlessingGlowLayer(spriteLayer);
     this.riteLights = new RiteLightLayer(spriteLayer);
+    this.taxGlints = new TaxGlintLayer(spriteLayer);
     this.amuletArcs = new AmuletArcLayer(spriteLayer);
     this.stunStars = new StunStarLayer(spriteLayer);
     this.mendingGlows = new MendingGlowLayer(spriteLayer);
@@ -269,6 +272,7 @@ export class WorldMarks {
     this.draughtGlows.ingest(events, tick);
     this.blessings.ingest(events, tick);
     this.riteLights.ingest(events, tick);
+    this.taxGlints.ingest(events, tick);
     this.ice.ingest(events, tick);
     this.lightning.ingest(events, tick);
   }
@@ -400,6 +404,7 @@ export class WorldMarks {
       viewport,
       renderTime,
     });
+    this.taxGlints.draw({ drawn, viewport, renderTime, shown: detail.overheadIcons });
     this.amuletArcs.draw({
       snapshot: frame.snapshot,
       walkers: this.equipmentEffects && detail.amuletArcs ? frame.walkers : NO_WALKERS,
@@ -500,6 +505,7 @@ export class WorldMarks {
     this.draughtGlows.destroy();
     this.blessings.destroy();
     this.riteLights.destroy();
+    this.taxGlints.destroy();
     this.amuletArcs.destroy();
     this.stunStars.destroy();
     this.mendingGlows.destroy();
