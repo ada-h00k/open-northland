@@ -39,7 +39,7 @@ Losing or silently changing an author's work is the worst fault here.
 - A new layout of a stored version or fragment record adds a step to `VERSION_RECORD_STEPS` or
   `FRAGMENT_RECORD_STEPS`.
 
-## Owner decisions on the interface
+## Rules of the interface
 
 - `Esc` unwinds one layer at a time: the focused control, a popover or armed pick, the active tool, then
   the menu.

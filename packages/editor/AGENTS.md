@@ -35,7 +35,7 @@ writes here: steps and problems carry catalogue keys.
   past it may still shrink.
 - A saved fragment is itself a map (`terrain/region/fragment.ts`), so any map reads back as one.
 
-## Owner decisions
+## Rules
 
 - Only the game's own refusals block play. The editor adds warnings, never a blocking rule.
 - Any seat may place any nation's building look. What a person may be comes from what his people

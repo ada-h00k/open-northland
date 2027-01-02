@@ -27,7 +27,7 @@ simulation behavior. Bound the implementation to one measured bottleneck:
   down a cell, about 1.85 texels per pixel along the row axis, so at zoom 1 every ground pixel takes the
   four-tap minification. On a Radeon Vega 7 at 1920x1080 in the densest `magiczny_las` town the ground
   costs 1.7 ms of a 4.9 ms frame at zoom 1 and 2.0 of 8.0 ms at zoom 0.5, the enhanced sampling 0.5 and
-  0.6 ms of that. Fewer taps change the picture, so a change needs an owner ruling on comparison shots.
+  0.6 ms of that. Fewer taps change the picture, so a change is accepted on comparison shots.
 - **Per-frame allocations** (`gpu/sprite-pool`, `data/scene`). Allocation sampling with collected
   objects at tick 80000, ×3, before the still-frame and combat-mark changes measured about 600 KB per
   dense-view frame and 770 KB in the widest view. Pool reconciliation accounted for 25/145 KB,
@@ -36,8 +36,7 @@ simulation behavior. Bound the implementation to one measured bottleneck:
   stamps correct: mutating a retained layer record must not make a changed layer look unchanged.
 
 The existing `SINGLE_TAP_FOOTPRINT` branch already avoids nearly coincident minification taps. Do not
-repeat that optimization; any wider threshold is a visual change requiring an owner ruling on the
-comparison pictures.
+repeat that optimization; any wider threshold is a visual change, accepted on comparison pictures.
 
 ## Verify
 

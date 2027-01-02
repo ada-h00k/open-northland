@@ -19,8 +19,8 @@ The other searches outside the budget do not reproduce: on the six-AI `magiczny_
 - Profile the remaining cost of the seed-7 tick before adding another cache; keep exported overlay
   behaviour and fresh answers after blocker changes. Cross-search reuse needs a proven invalidation
   boundary.
-- Charging the search to the routing budget, or deferring a vehicle to a later tick, changes behaviour
-  and needs the owner's ruling.
+- Charging the search to the routing budget, or deferring a vehicle to a later tick, changes behaviour,
+  so agree on it first.
 
 ## Verify
 

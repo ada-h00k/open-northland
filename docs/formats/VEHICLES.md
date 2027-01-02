@@ -13,7 +13,7 @@ IR carries the type table as `vehicles` (`VehicleType`, with `jobId`, the slug `
 
 ## Type table (`Data/logic/vehicletypes.ini`)
 
-Seven records, ids 1..6 (0 is "none"). `logicdefines.inc` names them `CART_HAND 1`, `CART_OX 2`,
+Six records, ids 1..6 (0 is "none"). `logicdefines.inc` names them `CART_HAND 1`, `CART_OX 2`,
 `SHIP_SMALL 3`, `SHIP_BIG 4`, `CATAPULT 5`, `CART_NO_OX 6`. A vehicle also has a job id
 `type + 49` (50..55): 52 and 53 are the ship jobs, 54 the catapult job.
 
@@ -634,7 +634,7 @@ any rider. Message id 0x35 is the goto refusal above.
   and `sethouse`, with no `player >= 20` bypass), and a dropped row also drops
   its trailing modifiers. 633 rows in 57 of 123 maps: catapult 386, ship small 140, ox cart 58,
   handcart 41, ship big 8; 62 rows carry a mission id and 53 an `addgoods` run. The type is a
-  `name` resolved against the seven `[vehicletype]` records in type-id order, so `oxcart` is the ox
+  `name` resolved against the six `[vehicletype]` records in type-id order, so `oxcart` is the ox
   cart (2), never the ox-less cart (6); a name nothing matches is type 0 and places nothing.
 - `addgoods "<good>" <n>` after `setvehicle`: books `n` units, then stows them, and the stow sets
   the good's wanted amount to the new actual one while no carrier is attached, which at load is

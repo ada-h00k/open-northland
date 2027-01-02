@@ -2,7 +2,7 @@
 
 **Area:** sim · **Focus:** computer-player/military/operations/landing · **Priority:** P2
 
-Owner ruling: a computer seat with a big army attacks, sails back and attacks again instead of hoarding.
+A computer seat with a big army should attack, sail back and attack again instead of hoarding.
 On island maps its headquarters landings stop early. A landing sails only on a course whose water stays out
 of reach of every tower and shelter the seat believes stands (the flood and dock routes in
 `landing/course.ts`). A rival home island ringed by known towers has no such course, so its land goes into
