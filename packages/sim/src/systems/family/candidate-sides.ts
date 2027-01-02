@@ -1,6 +1,27 @@
-import { MAX_PLAYERS, mayUseStore, ownerOf, playerBit, storeSharedWith } from '../../components/index.js';
+import {
+  Building,
+  MAX_PLAYERS,
+  MarketTrade,
+  mayUseStore,
+  Owner,
+  ownerOf,
+  Position,
+  playerBit,
+  Stockpile,
+  StoreSharing,
+  storeSharedWith,
+  UnderConstruction,
+  Upgrading,
+} from '../../components/index.js';
 import { insertSortedById, removeSortedById } from '../../core/sorted-id.js';
+import type { CaptureInputs } from '../../ecs/journaled-captures.js';
 import type { Entity, World } from '../../ecs/world.js';
+
+/** What decides which stores a family may fetch a good from, and on whose side each stands. */
+export const LENDING_STORE_INPUTS: CaptureInputs = {
+  membership: [Stockpile, Position, Building, Upgrading, UnderConstruction, Owner, StoreSharing, MarketTrade],
+  values: [Stockpile, Building, Upgrading, Owner, StoreSharing, MarketTrade],
+};
 
 const byId = (e: Entity): number => e;
 

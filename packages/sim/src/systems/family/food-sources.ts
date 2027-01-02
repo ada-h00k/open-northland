@@ -1,17 +1,5 @@
 import type { ContentSet } from '@open-northland/data';
-import {
-  Building,
-  MarketTrade,
-  Owner,
-  ownerOf,
-  Position,
-  Stockpile,
-  StoreSharing,
-  storeSharedWith,
-  UnderConstruction,
-  Upgrading,
-} from '../../components/index.js';
-import { contentIndex } from '../../core/content-index.js';
+import { Building, ownerOf, Position, Stockpile, storeSharedWith } from '../../components/index.js';
 import { JournaledCaptures } from '../../ecs/journaled-captures.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
@@ -19,7 +7,8 @@ import type { ContentContext } from '../context.js';
 import { isCandyMeal, isEdibleFoodIn, isLivestockWorkplaceType } from '../readviews/index.js';
 import { NodeBuckets } from '../spatial/nodes.js';
 import { accessibleStockAmounts, mergedRecipeOf, recipeConsumes } from '../stores/index.js';
-import { SidedCandidates, sidesMatch } from './candidate-sides.js';
+import { LENDING_STORE_INPUTS, SidedCandidates, sidesMatch } from './candidate-sides.js';
+import { isHome } from './households.js';
 
 /**
  * Meat on an animal farm's shelf, the food women fetch for their larders before any other (owner ruling):
@@ -60,19 +49,7 @@ export class FoodSources {
     this.nodeBuckets = new NodeBuckets(world, []);
     this.captures = new JournaledCaptures<SourceNode>(
       world,
-      {
-        membership: [
-          Stockpile,
-          Position,
-          Building,
-          Upgrading,
-          UnderConstruction,
-          Owner,
-          StoreSharing,
-          MarketTrade,
-        ],
-        values: [Stockpile, Building, Upgrading, Owner, StoreSharing, MarketTrade],
-      },
+      LENDING_STORE_INPUTS,
       () => world.canonicalQuery(Stockpile, Position),
       {
         capture: (e) => (isFoodSource(world, this.ctx, e) ? sourceNode(world, content, e) : null),
@@ -192,13 +169,7 @@ function holdsFarmMeat(world: World, content: ContentSet, e: Entity): boolean {
 
 function isFoodSource(world: World, ctx: ContentContext, e: Entity): boolean {
   if (!world.has(e, Stockpile) || !world.has(e, Position)) return false;
-  const building = world.tryGet(e, Building);
-  if (
-    building !== undefined &&
-    contentIndex(ctx.content).buildings.get(building.buildingType)?.kind === 'home'
-  ) {
-    return false;
-  }
+  if (isHome(world, ctx, e)) return false;
   return stockedMealGood(world, ctx, e) !== null;
 }
 

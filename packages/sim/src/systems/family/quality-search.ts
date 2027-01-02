@@ -1,16 +1,11 @@
 import type { ContentSet } from '@open-northland/data';
 import {
   Building,
-  MarketTrade,
   mayUseStore,
-  Owner,
   ownerOf,
   Position,
   Stockpile,
-  StoreSharing,
   storeSharedWith,
-  UnderConstruction,
-  Upgrading,
 } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import { JournaledCaptures } from '../../ecs/journaled-captures.js';
@@ -25,7 +20,8 @@ import { interactionCell, unclaimedGoodsAt } from '../settlers/targets/index.js'
 import { NodeBuckets } from '../spatial/nodes.js';
 import { type RankFrom, rankWalk } from '../spatial/walk-rank.js';
 import { accessibleStockAmounts, mergedRecipeOf, recipeConsumes, type SupplyTally } from '../stores/index.js';
-import { SidedCandidates, sidesMatch } from './candidate-sides.js';
+import { LENDING_STORE_INPUTS, SidedCandidates, sidesMatch } from './candidate-sides.js';
+import { isHome } from './households.js';
 import { type HaulSource, liftMayLieIn, nearestSourceByWalk, sourceDistance } from './walk-nearest.js';
 
 /**
@@ -169,13 +165,7 @@ function lowestQualityGood(
  *  only its own residents. */
 function isQualitySource(world: World, ctx: ContentContext, e: Entity): boolean {
   if (!world.has(e, Stockpile) || !world.has(e, Position)) return false;
-  const building = world.tryGet(e, Building);
-  if (
-    building !== undefined &&
-    contentIndex(ctx.content).buildings.get(building.buildingType)?.kind === 'home'
-  ) {
-    return false;
-  }
+  if (isHome(world, ctx, e)) return false;
   return lowestQualityGood(world, ctx, e) !== null;
 }
 
@@ -202,19 +192,7 @@ class QualitySources {
     this.buckets = new NodeBuckets(world, []);
     this.captures = new JournaledCaptures<SourceSide>(
       world,
-      {
-        membership: [
-          Stockpile,
-          Position,
-          Building,
-          Upgrading,
-          UnderConstruction,
-          Owner,
-          StoreSharing,
-          MarketTrade,
-        ],
-        values: [Stockpile, Building, Upgrading, Owner, StoreSharing, MarketTrade],
-      },
+      LENDING_STORE_INPUTS,
       () => world.canonicalQuery(Stockpile, Position),
       {
         capture: (e) =>

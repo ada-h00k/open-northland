@@ -13,7 +13,7 @@ import {
 import { contentIndex } from '../../core/content-index.js';
 import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
-import type { SystemContext } from '../context.js';
+import type { ContentContext, SystemContext } from '../context.js';
 import { heldJobOf, isFood, jobIgnoresHomeHouse } from '../readviews/index.js';
 import { EntityReferences } from '../spatial/entity-references.js';
 import { countFoodUse } from '../statistics/food.js';
@@ -21,17 +21,17 @@ import { accessibleStockAmounts, setAccessibleStockAmount } from '../stores/inde
 import { homeFamilyCapacity } from './home-quality.js';
 
 /** Whether `house` is a home building, built or not. */
-export function isHome(world: World, ctx: SystemContext, house: Entity): boolean {
+export function isHome(world: World, ctx: ContentContext, house: Entity): boolean {
   return homeTypeOf(world, ctx, house) !== undefined;
 }
 
 /** The `home`-kind {@link BuildingType} of a house entity, including one still under construction. */
-export function homeTypeOf(world: World, ctx: SystemContext, house: Entity): BuildingType | undefined {
+export function homeTypeOf(world: World, ctx: ContentContext, house: Entity): BuildingType | undefined {
   const b = world.isAlive(house) ? world.tryGet(house, Building) : undefined;
   return b === undefined ? undefined : homeKindOf(ctx, b.buildingType);
 }
 
-function homeKindOf(ctx: SystemContext, buildingType: number): BuildingType | undefined {
+function homeKindOf(ctx: ContentContext, buildingType: number): BuildingType | undefined {
   const type = contentIndex(ctx.content).buildings.get(buildingType);
   return type?.kind === 'home' ? type : undefined;
 }
