@@ -4,6 +4,7 @@ import type { KnowledgeContext } from '@open-northland/world-view/knowledge/cont
 import type { EntryRef, KnowledgeGood } from '@open-northland/world-view/knowledge/model';
 import { shownJobName } from '../../../knowledge/entry-blocks.js';
 import {
+  DIFFERENCE_GROUPS,
   type DifferenceGroup,
   type DifferenceSubject,
   type DifferenceValue,
@@ -168,7 +169,7 @@ function loneRow(context: KnowledgeContext, row: NationDifference, table: RuleTa
 }
 
 /** One group's rules in reading order, those with one lead gathered where the first of them stands. */
-export function ruleRows(
+function ruleRows(
   context: KnowledgeContext,
   rows: readonly NationDifference[],
   table: RuleTable,
@@ -218,6 +219,20 @@ export function groupRow(title: string, columns: number): HTMLElement {
   cell.colSpan = columns;
   cell.scope = 'rowgroup';
   return node('tr', 'kn-table__group', cell);
+}
+
+/** `rows` in reading order, each group that holds any under its title. */
+export function groupedRows(
+  context: KnowledgeContext,
+  rows: readonly NationDifference[],
+  table: RuleTable,
+): readonly HTMLElement[] {
+  return DIFFERENCE_GROUPS.flatMap((group) => {
+    const held = rows.filter((row) => row.group === group);
+    return held.length === 0
+      ? []
+      : [groupRow(copy().groups[group], table.columns), ...ruleRows(context, held, table)];
+  });
 }
 
 export const tableOf = (

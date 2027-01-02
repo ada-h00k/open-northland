@@ -3,17 +3,13 @@ import { button, setReadout, setTip } from '@open-northland/ui/parts/dom';
 import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
-import {
-  DIFFERENCE_GROUPS,
-  type NationDifference,
-  nationDifferences,
-} from '../../../knowledge/nation-differences/index.js';
+import { type NationDifference, nationDifferences } from '../../../knowledge/nation-differences/index.js';
 import { nationGoods, type ScopedEntry, scopedWorks } from '../../../knowledge/nations.js';
 import { node } from '../entries/parts.js';
 import { goodEffects } from './effects.js';
 import { houseFold, towersSection } from './houses.js';
 import { nationDomains } from './page.js';
-import { entryLink, groupRow, mechanicLink, ruleRows, tableOf, valueCell } from './table.js';
+import { entryLink, groupedRows, groupRow, mechanicLink, tableOf, valueCell } from './table.js';
 
 const HAS = '✓';
 
@@ -86,13 +82,7 @@ export function nationsBlock(context: KnowledgeContext): HTMLElement {
     compact: true,
     cells: (row: NationDifference) => base.tribes.map(({ typeId }) => notedCell(context, row, typeId)),
   };
-  const rows = nationDifferences(base);
-  const body = DIFFERENCE_GROUPS.flatMap((group) => {
-    const held = rows.filter((row) => row.group === group);
-    return held.length === 0
-      ? []
-      : [groupRow(text.groups[group], columns), ...ruleRows(context, held, table)];
-  });
+  const body = groupedRows(context, nationDifferences(base), table);
   const head = [node('th', '', text.rule), ...base.tribes.map((tribe) => headLink(tribe))];
   return node(
     'div',

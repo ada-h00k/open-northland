@@ -8,7 +8,6 @@ import { COMBAT_TARGETS, clipSeconds, landed, perSecond } from '../../../knowled
 import { tribeWeapons } from '../../../knowledge/entry-blocks.js';
 import { perSecondText, preciseSecondsText, wholeText } from '../../../knowledge/entry-format.js';
 import {
-  DIFFERENCE_GROUPS,
   type HouseMeasure,
   type NationDifference,
   nationDifferences,
@@ -32,7 +31,7 @@ import {
 } from '../entries/parts.js';
 import { goodEffects } from './effects.js';
 import { houseFold, towersSection } from './houses.js';
-import { entryLink, groupRow, mechanicLink, plainCell, ruleRows, tableOf, valueCell } from './table.js';
+import { entryLink, groupedRows, mechanicLink, plainCell, tableOf, valueCell } from './table.js';
 
 const TABLE_COLUMNS = 3;
 
@@ -84,19 +83,13 @@ function differencesBlock(context: KnowledgeContext, { name, typeId }: Knowledge
     note: (row: NationDifference) => row.notes.get(typeId),
     folded: (row: NationDifference) => targetsFold(row, typeId),
   };
-  const body = DIFFERENCE_GROUPS.flatMap((group) => {
-    const held = rows.filter((row) => row.group === group);
-    return held.length === 0
-      ? []
-      : [groupRow(text.groups[group], TABLE_COLUMNS), ...ruleRows(context, held, table)];
-  });
   const head = [
     node('th', '', text.rule),
     node('th', 'kn-num', viking?.name ?? text.others),
     node('th', 'kn-num', name),
   ];
   return {
-    node: section(text.differences, tableOf('kn-nations--page', head, body)),
+    node: section(text.differences, tableOf('kn-nations--page', head, groupedRows(context, rows, table))),
   };
 }
 
