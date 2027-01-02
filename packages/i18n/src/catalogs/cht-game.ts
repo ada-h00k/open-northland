@@ -1247,7 +1247,7 @@ export const chtGame = {
       thrown: '近戰前投向逼近的敵人',
       stun: '命中後使目標暈眩 {seconds} 秒',
       aim: '命中率比弓高 {points} 個百分點',
-      companyHold: '{minutes} 分鐘內社交需求不下降',
+      companyHold: '{minutes} 分鐘內社交不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
       fire: '灼燒人和動物：立即 +{hit} 傷害',
@@ -1903,7 +1903,7 @@ export const chtGame = {
         giveMead: { label: '蜂蜜酒', tip: '每位沒有蜂蜜酒的成年男性都會去倉庫領一些。' },
         giveBeer: {
           label: '啤酒',
-          tip: '每位沒有啤酒的成年男性（士兵除外）都會去倉庫領一些。喝一口可暫停社交需求下降。',
+          tip: '每位沒有啤酒的成年男性（士兵除外）都會去倉庫領一些。喝一口後，社交在一段時間內不會下降。',
         },
         giveSpice: {
           label: '香料',

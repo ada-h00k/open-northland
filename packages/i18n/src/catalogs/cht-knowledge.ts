@@ -197,7 +197,7 @@ export const chtKnowledge = {
       critical: '{chance}%機率造成×{factor}傷害，可能暈眩{seconds}秒',
       step: '每步縮短{time}',
       stepPenalty: '步行懲罰×{factor}',
-      companyHold: '{minutes} 分鐘內社交需求不下降',
+      companyHold: '{minutes} 分鐘內社交不下降',
       barefoot: '赤腳走路消耗更多體力',
       usesBoots: '{count}點',
       usesTool: '可用{count}次',

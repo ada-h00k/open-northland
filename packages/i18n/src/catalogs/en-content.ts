@@ -149,7 +149,7 @@ export const enContent = {
       "Whoever stands still in it vanishes from the eyes of everyone but his own side and his allies. Only somebody right beside him sees him. Walking, working, striking or being struck gives him away at once. His first blow from hiding is stronger. Only the Saracen Tailor makes it, in the Tailor's Workshop 3, and it can be bought at the Bazaar too. It never wears out.",
     poison:
       'Only the Egyptian Druid brews it. Every blow and shot its bearer lands poisons: the victim goes on losing health for a few seconds, and potions and balms heal him less meanwhile. It does nothing to buildings and vehicles.',
-    beer: "Only the Franks brew it. After a sip a settler's company does not drop for a good while, so he leaves his work for a talk less often. Soldiers do not drink it.",
+    beer: "Only the Franks brew it. After a sip a settler's Social Motivation does not drop for a good while, so he leaves his work for a talk less often. Soldiers do not drink it.",
     greek_fire:
       'Only the Byzantine Druid makes it. Archers and crossbowmen who carry it shoot burning arrows, which wound people more and harm buildings and vehicles even more. The Byzantine Catapult needs it too.',
     crossbow:

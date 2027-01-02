@@ -1293,7 +1293,7 @@ export const plGame = {
       thrown: 'Rzucany we wroga przed starciem',
       stun: 'Ogłusza trafionego na {seconds} s',
       aim: 'Celność większa o {points} pkt proc. niż z łuku',
-      companyHold: 'Wstrzymuje spadek towarzystwa na {minutes} min',
+      companyHold: 'Towarzystwo nie spada przez {minutes} min',
       uses: 'Łyków: {count}',
       throws: 'Rzutów: {count}',
       fire: 'Pali ludzi i zwierzęta: +{hit} obrażeń od razu',
@@ -1981,7 +1981,7 @@ export const plGame = {
         },
         giveBeer: {
           label: 'Piwo',
-          tip: 'Każdy dorosły mężczyzna bez piwa, poza żołnierzami, pójdzie po nie do magazynu. Łyk wstrzymuje spadek towarzystwa.',
+          tip: 'Każdy dorosły mężczyzna bez piwa, poza żołnierzami, pójdzie po nie do magazynu. Po łyku Towarzystwo przez jakiś czas nie spada.',
         },
         giveSpice: {
           label: 'Przyprawy',

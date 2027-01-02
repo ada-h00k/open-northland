@@ -1397,7 +1397,7 @@ export const deGame = {
       thrown: 'Wird auf nahende Feinde geworfen',
       stun: 'Betäubt den Getroffenen für {seconds} s',
       aim: 'Zielt um {points} Prozentpunkte besser als ein Bogen',
-      companyHold: 'Hält das Geselligkeitsbedürfnis {minutes} min an',
+      companyHold: 'Soziale Motivation sinkt {minutes} min lang nicht',
       uses: 'Schlucke: {count}',
       throws: 'Würfe: {count}',
       fire: 'Verbrennt Menschen und Tiere: +{hit} Schaden sofort',
@@ -2127,7 +2127,7 @@ export const deGame = {
         },
         giveBeer: {
           label: 'Bier',
-          tip: 'Jeder erwachsene Mann ohne Bier, außer Soldaten, holt sich welches aus dem Lager. Ein Schluck hält sein Geselligkeitsbedürfnis an.',
+          tip: 'Jeder erwachsene Mann ohne Bier, außer Soldaten, holt sich welches aus dem Lager. Nach einem Schluck sinkt die Soziale Motivation eine Weile nicht.',
         },
         giveSpice: {
           label: 'Gewürze',

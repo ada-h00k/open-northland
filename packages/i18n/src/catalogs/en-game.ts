@@ -1313,7 +1313,7 @@ export const enGame = {
       thrown: 'Thrown at an enemy closing in',
       stun: 'Stuns whom it hits for {seconds} s',
       aim: 'Aims {points} percentage points better than a bow',
-      companyHold: 'Holds the company need for {minutes} min',
+      companyHold: 'Social Motivation does not drop for {minutes} min',
       uses: '{count} sips',
       throws: '{count} throws',
       fire: 'Burns people and animals: +{hit} damage at once',
@@ -1995,7 +1995,7 @@ export const enGame = {
         giveMead: { label: 'Mead', tip: 'Every adult man without mead fetches some from the store.' },
         giveBeer: {
           label: 'Beer',
-          tip: 'Every adult man without beer, soldiers aside, fetches some from the store. A sip holds his company need.',
+          tip: 'Every adult man without beer, soldiers aside, fetches some from the store. A sip keeps Social Motivation from dropping.',
         },
         giveSpice: {
           label: 'Spices',

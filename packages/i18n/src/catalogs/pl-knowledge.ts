@@ -199,7 +199,7 @@ export const plKnowledge = {
       critical: '{chance}% szans na cios ×{factor}, który może ogłuszyć na {seconds} s',
       step: 'Krok krótszy o {time}',
       stepPenalty: 'Kary kroku ×{factor}',
-      companyHold: 'Wstrzymuje spadek towarzystwa na {minutes} min',
+      companyHold: 'Towarzystwo nie spada przez {minutes} min',
       barefoot: 'Bez butów chodzenie kosztuje więcej Energii',
       usesBoots: '{count} punktów',
       usesTool: '{count} użyć',

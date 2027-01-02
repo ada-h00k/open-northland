@@ -145,7 +145,7 @@ export const itContent = {
       'Chi lo indossa e sta fermo sparisce agli occhi di tutti, tranne i suoi e gli alleati. Lo vede solo chi gli arriva accanto. Camminare, lavorare, colpire o essere colpito lo tradisce subito. Il suo primo colpo dal nascondiglio è più forte. Lo cuce solo il Sarto saraceno nella Bottega del sarto 3, e si compra anche al Bazar. Non si consuma mai.',
     poison:
       'Lo prepara solo il druido egizio. Ogni colpo e ogni tiro andato a segno di chi lo porta avvelena: la vittima continua a perdere salute per qualche secondo, e intanto pozioni e balsamo la curano di meno. A edifici e veicoli non fa nulla.',
-    beer: 'La producono solo i Franchi. Dopo un sorso la socialità non cala per un bel po’, così il colono lascia meno spesso il lavoro per parlare con qualcuno. I soldati non la bevono.',
+    beer: 'La producono solo i Franchi. Dopo un sorso la Socialità non cala per un bel po’, così il colono lascia meno spesso il lavoro per parlare con qualcuno. I soldati non la bevono.',
     greek_fire:
       'Lo prepara solo il druido bizantino. Arcieri e balestrieri che lo portano tirano frecce infuocate, che feriscono di più le persone e danneggiano ancora di più edifici e veicoli. Serve anche per la Catapulta bizantina.',
     crossbow:

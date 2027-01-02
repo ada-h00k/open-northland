@@ -198,7 +198,7 @@ export const enKnowledge = {
       critical: '{chance}% chance of a ×{factor} blow that may stun for {seconds} s',
       step: 'Step shorter by {time}',
       stepPenalty: 'Step penalties ×{factor}',
-      companyHold: 'Holds the company need for {minutes} min',
+      companyHold: 'Social Motivation does not drop for {minutes} min',
       barefoot: 'Walking barefoot costs more Energy',
       usesBoots: '{count} points',
       usesTool: '{count} uses',

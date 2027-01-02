@@ -1246,7 +1246,7 @@ export const chsGame = {
       thrown: '近战前投向逼近的敌人',
       stun: '命中后使目标眩晕 {seconds} 秒',
       aim: '命中率比弓高 {points} 个百分点',
-      companyHold: '{minutes} 分钟内社交需求不下降',
+      companyHold: '{minutes} 分钟内社交不下降',
       uses: '{count} 口',
       throws: '可投 {count} 次',
       fire: '灼烧人和动物：立即 +{hit} 伤害',
@@ -1902,7 +1902,7 @@ export const chsGame = {
         giveMead: { label: '蜂蜜酒', tip: '每个没有蜂蜜酒的成年男人都会去仓库领取。' },
         giveBeer: {
           label: '啤酒',
-          tip: '每个没有啤酒的成年男人（士兵除外）都会去仓库领取。喝一口可暂停社交需求下降。',
+          tip: '每个没有啤酒的成年男人（士兵除外）都会去仓库领取。喝一口后，社交在一段时间内不会下降。',
         },
         giveSpice: {
           label: '香料',

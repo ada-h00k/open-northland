@@ -217,7 +217,7 @@ export const deKnowledge = {
       critical: '{chance}% Chance auf ×{factor}, kann {seconds} s betäuben',
       step: 'Schritt {time} kürzer',
       stepPenalty: 'Schrittaufschläge ×{factor}',
-      companyHold: 'Hält das Geselligkeitsbedürfnis {minutes} min an',
+      companyHold: 'Soziale Motivation sinkt {minutes} min lang nicht',
       barefoot: 'Barfuß kostet Gehen mehr Energie',
       usesBoots: '{count} Punkte',
       usesTool: '{count} Einsätze',

@@ -216,7 +216,7 @@ export const itKnowledge = {
       critical: '{chance}% di probabilità di un colpo ×{factor} che può stordire per {seconds} s',
       step: 'Passo più breve di {time}',
       stepPenalty: 'Penalità del passo ×{factor}',
-      companyHold: 'Blocca il bisogno di compagnia per {minutes} min',
+      companyHold: 'La Socialità non cala per {minutes} min',
       barefoot: 'Camminare scalzi costa più energia',
       usesBoots: '{count} punti',
       usesTool: '{count} usi',

@@ -1327,7 +1327,7 @@ export const itGame = {
       thrown: 'Lanciato sul nemico che si avvicina',
       stun: 'Stordisce il colpito per {seconds} s',
       aim: "Mira migliore di {points} punti percentuali rispetto all'arco",
-      companyHold: 'Blocca il bisogno di compagnia per {minutes} min',
+      companyHold: 'La Socialità non cala per {minutes} min',
       uses: '{count} sorsi',
       throws: '{count} lanci',
       fire: 'Brucia persone e animali: +{hit} danni subito',
@@ -2023,7 +2023,7 @@ export const itGame = {
         giveMead: { label: 'Idromele', tip: 'Ogni uomo adulto senza idromele ne preleva dal magazzino.' },
         giveBeer: {
           label: 'Birra',
-          tip: 'Ogni uomo adulto senza birra, tranne i soldati, ne preleva dal magazzino. Un sorso blocca il suo bisogno di compagnia.',
+          tip: 'Ogni uomo adulto senza birra, tranne i soldati, ne preleva dal magazzino. Dopo un sorso la Socialità non cala per un po’.',
         },
         giveSpice: {
           label: 'Spezie',
