@@ -30,7 +30,8 @@ import {
 } from '../../vehicles/crew.js';
 import { endDrive } from '../../vehicles/drive.js';
 import { vehicleSpawnAnchor } from '../../vehicles/evict.js';
-import { dropHeldGoal, endMarch, moveVehicle } from '../../vehicles/movement.js';
+import { dropHeldGoal, endMarch } from '../../vehicles/held-orders.js';
+import { moveVehicle } from '../../vehicles/movement.js';
 import { vehicleIndex } from '../../vehicles/registry.js';
 import { removeVehicle } from '../../vehicles/remove.js';
 import type { MissionPass } from '../pass.js';

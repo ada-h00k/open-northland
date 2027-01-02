@@ -46,7 +46,7 @@ import {
 } from './crew.js';
 import { startDock } from './dock.js';
 import { endDrive, refuseMove, startHeldDrive, startVehicleDrive } from './drive.js';
-import { dropHeldGoal, endMarch, leavesWithCommander } from './movement.js';
+import { dropHeldGoal, endMarch, leavesWithCommander } from './held-orders.js';
 import { type VehicleWorkFilter, vehiclesAtWork } from './registry.js';
 import { snapVehicleTarget } from './route.js';
 import { cargoHandHasWork } from './stock.js';

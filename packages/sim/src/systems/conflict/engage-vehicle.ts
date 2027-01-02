@@ -42,8 +42,8 @@ import {
   startVehicleDrive,
   startVehicleDriveToNearest,
 } from '../vehicles/drive.js';
+import { commanderAboard, endMarch, neverFalls, readyToGo } from '../vehicles/held-orders.js';
 import { facingOfStep } from '../vehicles/helm.js';
-import { commanderAboard, endMarch, neverFalls, readyToGo } from '../vehicles/movement.js';
 import { freeGoal } from '../vehicles/route.js';
 import { exploreAround, SIEGE_SHOT_SIGHT_NODES } from '../vision/index.js';
 import type { CombatPass } from './pass.js';

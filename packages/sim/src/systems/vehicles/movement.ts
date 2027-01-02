@@ -1,23 +1,16 @@
 import type { VehicleType } from '@open-northland/data';
 import type { AiOrderOrigin } from '../../components/ai/order.js';
 import {
-  anyoneInside,
   Chat,
   facingOfHeading,
   headingOfFacing,
-  isIndestructible,
   NODE_PROGRESS_FULL,
   Owner,
   Position,
-  Rider,
   supersedeVehicleOrders,
-  unseatPassenger,
   Vehicle,
-  type VehicleAttackTarget,
   VehicleDrive,
-  VehicleMarchRoute,
   VehicleRoute,
-  type VehicleStateView,
   VehicleStock,
   vehicleCommander,
   vehicleLoad,
@@ -59,16 +52,17 @@ import { nodeOf, otherVehicleCovers, vehicleGroundBlocks, vehicleWalkBlocks } fr
 import { leaveCarrier } from './boarding.js';
 import { pinnedTraderAshore, turnToVehicle } from './crew.js';
 import { cartDragTicks, cartSpeedLossPercent } from './drag.js';
-import {
-  cutRoute,
-  endDrive,
-  keepMarchRoute,
-  reanchorGuard,
-  refuseMove,
-  routeAhead,
-  startVehicleDrive,
-} from './drive.js';
+import { cutRoute, endDrive, reanchorGuard, refuseMove, startVehicleDrive } from './drive.js';
 import { lookOut, SeaTraffic, SHIP_PATIENCE_TICKS } from './give-way.js';
+import {
+  commanderAboard,
+  dropAttack,
+  dropHeldGoal,
+  endMarch,
+  neverFalls,
+  readyToGo,
+  stopAskingCrewIn,
+} from './held-orders.js';
 import {
   facingOfStep,
   sailLeg,
@@ -268,10 +262,6 @@ export function isOpenLand(terrain: TerrainGraph, blocked: BlockOverlay, point: 
   return terrain.isWalkable(node) && !blocked.has(node);
 }
 
-export function commanderAboard(state: VehicleStateView): boolean {
-  return state.passengers[state.passengers.length - 1]?.inside === true;
-}
-
 /** A dock drive that lost its way forgets the shore it aimed at, the way the original's task 1 falls
  *  back to idle behind its `vehicleNoPath` note. */
 function abandonDock(world: World, vehicle: Entity): void {
@@ -357,12 +347,6 @@ function shootsAtUnitOrHouse(world: World, e: Entity): boolean {
   return attack !== null && attackClipStart !== null && !neverFalls(world, attack.target);
 }
 
-/** Whether an ordered attack on `target` goes on until another order: a battered map point never falls, nor
- *  a house a script made indestructible. No other order waits for such a fight. */
-export function neverFalls(world: World, target: VehicleAttackTarget): boolean {
-  return target.kind === 'ground' || isIndestructible(world, target.entity);
-}
-
 /**
  * Drive `vehicle` to `goal`, a snapped node, or hold the goal under `waitsForHuman` while the crew or
  * the pinned trader is outside, the trader turning to its ship at once. The route is judged now in either
@@ -409,101 +393,6 @@ function sendVehicleTo(
   return true;
 }
 
-/**
- * Free `rider`'s seat on `vehicle`. A land vehicle left with no commander stops after the leg under way,
- * since no commander means no drive, and its march and target lapse with it; the drive's end still
- * settles it out of a gap. One whose last man inside left a comrade still outside holds its order for him
- * ({@link holdOrderForCrew}). Its own drive into a ship goes on, as the load order needs no crew. A ship
- * sails on: nobody can board one at sea, so stopping it there would strand it for good.
- */
-export function vacateSeat(world: World, vehicle: Entity, rider: Entity): void {
-  unseatPassenger(world, vehicle, rider);
-  const state = world.get(vehicle, Vehicle);
-  if (state.task === 'boardsShip') return;
-  const helm = world.tryGet(vehicle, VehicleDrive)?.helm;
-  if (helm !== undefined && helm !== null) return;
-  if (vehicleCommander(state) !== null) {
-    if (!anyoneInside(state)) holdOrderForCrew(world, vehicle);
-    return;
-  }
-  dropAttack(world, vehicle);
-  cutRoute(world, vehicle);
-}
-
-/**
- * Stop a land vehicle nobody is left inside of after the leg under way, and hold what it was doing, a goto,
- * a march or an ordered attack, under `waitsForHuman` for the man who boards it next. A target its own
- * scan picked is let go.
- */
-export function holdOrderForCrew(world: World, vehicle: Entity): void {
-  const state = world.get(vehicle, Vehicle);
-  const { attack, march, heldGoal } = state;
-  const drive = world.tryGet(vehicle, VehicleDrive);
-  const goto = attack === null && march === null && routeAhead(world, vehicle) > 0 && !drive?.chaseLost;
-  if (heldGoal === null && (goto || march !== null || attack?.ordered === true)) {
-    const live = world.mut(vehicle, Vehicle);
-    if (goto && drive !== undefined) live.heldGoal = { hx: drive.goal.hx, hy: drive.goal.hy };
-    live.task = 'waitsForHuman';
-  }
-  if (drive === undefined) return;
-  keepMarchRoute(world, vehicle);
-  cutRoute(world, vehicle);
-  // The chase of a target let go leaves the guard position where it was.
-  if (attack?.ordered === false) world.mut(vehicle, VehicleDrive).chaseLost = true;
-}
-
-/** A player's goto or stop supersedes whatever the vehicle was firing at and its march; the stance
- *  stays. */
-function dropAttack(world: World, e: Entity): void {
-  endMarch(world, e);
-  if (world.get(e, Vehicle).attack === null) return;
-  world.mut(e, Vehicle).attack = null;
-  settleAttackTask(world, e);
-}
-
-/** A vehicle whose target changed stops reading as attacking unless a clip still plays out; the combat
- *  pass ends that one. A drive's own start clears the task, so a clip goes on as a bare reload there. */
-export function settleAttackTask(world: World, e: Entity): void {
-  const state = world.get(e, Vehicle);
-  if (state.task === 'attacks' && state.attackClipStart === null) world.mut(e, Vehicle).task = 'none';
-}
-
-/** End an attack-move, the route a fight kept for it with it. */
-export function endMarch(world: World, e: Entity): void {
-  if (world.get(e, Vehicle).march !== null) world.mut(e, Vehicle).march = null;
-  world.remove(e, VehicleMarchRoute);
-}
-
-/** Drop a goto or dock point held for the crew, and the route a held goto was judged by; a drive under
- *  way keeps its own. */
-export function dropHeldGoal(world: World, e: Entity): void {
-  const held = world.get(e, Vehicle);
-  if (held.heldGoal !== null || held.heldDock !== null) {
-    const live = world.mut(e, Vehicle);
-    live.heldGoal = null;
-    live.heldDock = null;
-  }
-  if (!world.has(e, VehicleDrive)) world.remove(e, VehicleRoute);
-}
-
-/** Whether the crew an order waits for is inside: every seated rider, the commander among them, but one out
- *  for a meal while another man is aboard. */
-export function crewInside(state: VehicleStateView): boolean {
-  const manned = anyoneInside(state);
-  return state.passengers.every((seat) => seat === null || seat.inside || (manned && seat.away === true));
-}
-
-/** Whether an order starts at once instead of waiting for the crew. */
-export function readyToGo(ctx: ContentContext, state: VehicleStateView): boolean {
-  return crewInside(state) || leavesWithCommander(ctx, state);
-}
-
-/** Whether `state` is a land vehicle with its commander aboard, which leaves a second man to catch up. */
-export function leavesWithCommander(ctx: ContentContext, state: VehicleStateView): boolean {
-  const type = contentIndex(ctx.content).vehicles.get(state.vehicleType);
-  return type !== undefined && !isShipVehicle(type) && commanderAboard(state);
-}
-
 /** The stop order (`p`): the drive ends on the node it is crossing, a goto, dock or attack held for
  *  boarding is dropped and its riders still outside are no longer asked in, a dock under way forgets its
  *  shore, and the task reads `interrupted`. */
@@ -529,23 +418,6 @@ export function stopVehicle(world: World, command: Extract<Command, { kind: 'sto
   const live = world.mut(e, Vehicle);
   live.task = 'interrupted';
   if (!live.moored) live.mooring = null;
-}
-
-/** Drop an order held for boarding that nobody can answer, with the no-commander note. */
-export function lapseHeldOrder(world: World, ctx: SystemContext, e: Entity): void {
-  stopAskingCrewIn(world, world.get(e, Vehicle));
-  dropHeldGoal(world, e);
-  world.mut(e, Vehicle).task = 'none';
-  refuseMove(world, ctx, e, 'noCommander');
-}
-
-/** Clear the boarding request on every rider still outside, so a lapsed order stops pulling them in. */
-function stopAskingCrewIn(world: World, state: VehicleStateView): void {
-  for (const seat of state.passengers) {
-    if (seat === null || seat.inside) continue;
-    const rider = world.tryGet(seat.entity, Rider);
-    if (rider?.boarding === true) world.mut(seat.entity, Rider).boarding = false;
-  }
 }
 
 /**

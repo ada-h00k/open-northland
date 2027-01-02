@@ -20,7 +20,7 @@ import type { PlannerContext } from '../settlers/planner/context.js';
 import { isUnreachableGoal, unreachableGoals } from '../settlers/unreachable-goals.js';
 import { boardingNode, pinnedTraderAshore } from '../vehicles/crew.js';
 import { haulingCartLiftTicks, parkHaulingCart } from '../vehicles/hauling-cart.js';
-import { lapseHeldOrder } from '../vehicles/movement.js';
+import { lapseHeldOrder } from '../vehicles/held-orders.js';
 import {
   cartStands,
   type FerryHold,

@@ -25,7 +25,7 @@ import {
 import { loadIntoVehicle } from './boarding.js';
 import { unloadPeople } from './crew.js';
 import { dockVehicle } from './dock.js';
-import { neverFalls } from './movement.js';
+import { neverFalls } from './held-orders.js';
 import { attackWithVehicle } from './orders.js';
 import { extendsVehiclePatrol, orderVehicleMove } from './route-march.js';
 

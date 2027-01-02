@@ -60,8 +60,8 @@ import {
 } from '../../../../../../src/systems/computer-player/workforce/craft-fleet.js';
 import { startMealBreak } from '../../../../../../src/systems/orders/meal-break.js';
 import { spawnSettler } from '../../../../../../src/systems/spawn/index.js';
+import { crewInside } from '../../../../../../src/systems/vehicles/held-orders.js';
 import { createVehicle } from '../../../../../../src/systems/vehicles/index.js';
-import { crewInside } from '../../../../../../src/systems/vehicles/movement.js';
 import { aiContent } from '../../../../../fixtures/ai-content.js';
 import { placing } from '../../../../../fixtures/buildings.js';
 import { blankColony } from '../../../../../fixtures/colony-islands.js';

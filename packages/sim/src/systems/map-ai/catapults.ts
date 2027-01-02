@@ -13,7 +13,7 @@ import { anchorNodeOf } from '../ai-shared/node-geometry.js';
 import type { SystemContext } from '../context.js';
 import { vehicleAnchor } from '../footprint/index.js';
 import { canAttachToVehicle } from '../vehicles/crew.js';
-import { crewInside } from '../vehicles/movement.js';
+import { crewInside } from '../vehicles/held-orders.js';
 
 // The seat's catapults, as the scripted handler keeps its vehicles (`docs/formats/MISSIONS.md`, AI data):
 // a listed man crews each one without a commander, and a crewed one guards its own spot.

@@ -53,7 +53,7 @@ import { endChat } from '../social/gossip/drive.js';
 import { isCarrierJob } from '../stores/workplace.js';
 import { abandonCargoRun } from './cargo.js';
 import { isCartType } from './drag.js';
-import { dropHeldGoal, endMarch, vacateSeat } from './movement.js';
+import { dropHeldGoal, endMarch, vacateSeat } from './held-orders.js';
 import { snapVehicleTarget } from './route.js';
 
 // The crew of docs/formats/VEHICLES.md "Crew": who may attach, where a rider boards and leaves, and what

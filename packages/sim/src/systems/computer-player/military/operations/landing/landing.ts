@@ -25,7 +25,7 @@ import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../../nav
 import { onErrand, spokenFor } from '../../../../ai-shared/military/errand.js';
 import { unitPoints } from '../../../../ai-shared/military/points.js';
 import { anchorNodeOf } from '../../../../ai-shared/node-geometry.js';
-import { crewInside } from '../../../../vehicles/movement.js';
+import { crewInside } from '../../../../vehicles/held-orders.js';
 import { computerProfileOf } from '../../../difficulty.js';
 import { minutesToTicks } from '../../../game-phase.js';
 import { landOfPoint } from '../../../sea-route.js';

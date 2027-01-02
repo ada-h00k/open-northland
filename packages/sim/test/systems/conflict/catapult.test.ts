@@ -68,8 +68,8 @@ import {
 import { ARMOR_MATERIAL, MILITARY_MODE, settlerIdentity } from '../../../src/systems/readviews/index.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { landRider } from '../../../src/systems/vehicles/crew.js';
+import { holdOrderForCrew } from '../../../src/systems/vehicles/held-orders.js';
 import { boardRider, createVehicle } from '../../../src/systems/vehicles/index.js';
-import { holdOrderForCrew } from '../../../src/systems/vehicles/movement.js';
 import { FogState, SIEGE_SHOT_SIGHT_NODES } from '../../../src/systems/vision/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';

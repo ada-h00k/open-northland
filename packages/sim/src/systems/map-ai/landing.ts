@@ -24,7 +24,7 @@ import type { SystemContext } from '../context.js';
 import { isShipVehicle } from '../readviews/index.js';
 import { canAttachToVehicle } from '../vehicles/crew.js';
 import { mooringSpotsOf } from '../vehicles/dock.js';
-import { crewInside } from '../vehicles/movement.js';
+import { crewInside } from '../vehicles/held-orders.js';
 import { vehicleIndex } from '../vehicles/registry.js';
 
 type Landing = Extract<MapAiTask, { kind: 'landing' }>;

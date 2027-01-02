@@ -3,7 +3,7 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { isSiegeVehicle } from '../../readviews/index.js';
-import { neverFalls } from '../../vehicles/movement.js';
+import { neverFalls } from '../../vehicles/held-orders.js';
 import { vehicleIndex } from '../../vehicles/registry.js';
 
 /** The seat's siege vehicles standing on the map, ascending id. Read off the vehicle index, so the cost

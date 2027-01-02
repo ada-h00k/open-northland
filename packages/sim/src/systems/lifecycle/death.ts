@@ -46,7 +46,7 @@ import {
 } from '../statistics/casualties.js';
 import { abandonCargoRun } from '../vehicles/cargo.js';
 import { abandonHaulingCart, releaseHaulingCart, releaseTradeShip } from '../vehicles/hauling-cart.js';
-import { vacateSeat } from '../vehicles/movement.js';
+import { vacateSeat } from '../vehicles/held-orders.js';
 import { mutNeeds, needLevel } from './needs/levels.js';
 
 // A settler's death and silent removal: a leaf below the cleanup system, so a vehicle sinking its crew

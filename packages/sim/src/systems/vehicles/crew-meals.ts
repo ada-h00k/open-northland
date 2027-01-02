@@ -34,7 +34,7 @@ import { chooseMeal, collectTargets } from '../settlers/targets/index.js';
 import { navigationLimitFrom, rankFromSpot } from '../signposts/index.js';
 import { collectSupplyTally } from '../stores/index.js';
 import { landingOf, landRider } from './crew.js';
-import { holdOrderForCrew } from './movement.js';
+import { holdOrderForCrew } from './held-orders.js';
 import { type VehicleWorkFilter, vehiclesAtWork } from './registry.js';
 
 /** How often each man inside a siege engine is asked about his hunger, phased by his id. */
