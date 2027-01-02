@@ -778,6 +778,15 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
+          h: 'Forbidden zone',
+        },
+        {
+          p: 'The button beside the "Signposts" overlay at the minimap takes up a brush: the left button closes ground, the right button opens it again. Settlers do not enter the zone and walk around it. Work inside stops, and whoever was there walks out.',
+        },
+        {
+          p: 'Soldiers and heroes walk and fight in the zone as anywhere else, but the [[article:assistant|Assistant]] does not send them there for equipment. On your order anyone enters it. Only you see the zone.',
+        },
+        {
           h: 'Road',
         },
         {

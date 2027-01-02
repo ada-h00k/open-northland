@@ -898,6 +898,9 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   color: var(--bronze-hi);
   stroke-width: 1.8;
 }
+.on-hud .on-strip__keys > [hidden] {
+  display: none;
+}
 .on-hud .on-strip b {
   color: var(--bronze-hi);
 }

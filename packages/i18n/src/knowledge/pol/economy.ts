@@ -775,6 +775,15 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
+          h: 'Zakazana strefa',
+        },
+        {
+          p: 'Przycisk obok nakładki "Drogowskazy" przy minimapie włącza pędzel: lewym przyciskiem zamykasz teren, prawym go otwierasz. Osadnicy nie wchodzą do strefy i obchodzą ją dookoła. Praca w środku staje, a kto tam był, wychodzi.',
+        },
+        {
+          p: 'Żołnierze i bohaterowie chodzą i walczą w strefie jak wszędzie, tylko [[article:assistant|Asystent]] nie wysyła ich tam po ekwipunek. Na twój rozkaz wejdzie do niej każdy. Strefę widzisz tylko ty.',
+        },
+        {
           h: 'Droga',
         },
         {

@@ -547,7 +547,8 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
     const { forbiddenZone } = toolPanel.controller;
     loop.zoneOverlay.update(
       forbiddenZone.shown(snap),
-      forbiddenZone.aim(worldPointer === null ? null : { x: worldPointer.clientX, y: worldPointer.clientY }),
+      // The held brush claims the pointer itself, so the world pointer is none.
+      forbiddenZone.aim(pointer === null ? null : { x: pointer.clientX, y: pointer.clientY }),
       drawnCamera,
       app.screen,
     );
