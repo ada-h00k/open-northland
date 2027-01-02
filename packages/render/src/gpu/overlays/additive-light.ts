@@ -1,7 +1,17 @@
 import { BufferImageSource, Texture } from 'pixi.js';
+import { frac } from '../../data/effects/index.js';
 
 const RGBA = 4;
 const OPAQUE = 255;
+/** The random stream that sets a light's place in its period. */
+const SEED_PHASE = 0;
+
+/** How far a slow light has swelled at `renderTime`, 0..1; each `seed` runs out of step with its
+ *  neighbours, so a group does not pulse as one. */
+export function swell(renderTime: number, periodTicks: number, seed: number): number {
+  const turn = (renderTime / periodTicks + frac(seed, SEED_PHASE)) * Math.PI * 2;
+  return (1 + Math.sin(turn)) / 2;
+}
 
 /** A white light `width` x `height` px whose strength `strengthAt` gives, across from -1 to 1 and down from 0 to
  *  1. `cover` is the share of its strength that hides what it lies on: at 0 it only adds to it. */

@@ -1,11 +1,12 @@
 import { entityById } from '@open-northland/sim';
 import { type Container, Sprite } from 'pixi.js';
-import { frac } from '../../data/effects/index.js';
+import { lerp } from '../../data/math.js';
 import { TILE_HALF_H, TILE_HALF_W } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import { readsMending } from '../../data/scene/snapshot-readers/index.js';
 import { PaintedSheet } from '../textures/painted-sheet.js';
 import { worldBatched } from '../world-batch/batcher.js';
+import { swell } from './additive-light.js';
 import { type BodyMarksFrame, BodyNodes, standingBody } from './body-marks.js';
 import { WalkerHits } from './walker-hits.js';
 
@@ -23,14 +24,6 @@ const GLOW_FRAME_PX = 64;
 const GLOW_FALLOFF = 1.6;
 const RGBA = 4;
 const OPAQUE = 255;
-/** The random stream that sets a body's place in the period, so a group does not pulse as one. */
-const SEED_PHASE = 0;
-
-/** The glow's opacity for the body `seed` at `renderTime`. */
-function glowAlpha(renderTime: number, seed: number): number {
-  const turn = (renderTime / GLOW_PERIOD_TICKS + frac(seed, SEED_PHASE)) * Math.PI * 2;
-  return GLOW_MIN_ALPHA + ((GLOW_MAX_ALPHA - GLOW_MIN_ALPHA) * (1 + Math.sin(turn))) / 2;
-}
 
 /** A round soft light as premultiplied RGBA. */
 function glowFrame(): Uint8Array {
@@ -79,7 +72,7 @@ export class MendingGlowLayer {
       if (body === undefined) continue;
       const glow = this.nodes.of(ref);
       glow.position.set(body.feet.x, body.feet.y);
-      glow.alpha = glowAlpha(frame.renderTime, ref);
+      glow.alpha = lerp(GLOW_MIN_ALPHA, GLOW_MAX_ALPHA, swell(frame.renderTime, GLOW_PERIOD_TICKS, ref));
       glow.zIndex = body.depth - SHADOW_DEPTH_EPS;
     }
     this.nodes.end();

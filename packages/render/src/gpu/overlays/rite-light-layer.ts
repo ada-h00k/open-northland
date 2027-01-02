@@ -6,7 +6,7 @@ import { isVisible } from '../../data/projection/index.js';
 import { SHADOW_DEPTH_EPS, SIGN_DEPTH_EPS, screenDepth } from '../../data/scene/index.js';
 import type { ElevationField } from '../../data/terrain/index.js';
 import { worldBatched } from '../world-batch/batcher.js';
-import { softLight } from './additive-light.js';
+import { softLight, swell } from './additive-light.js';
 import { type BodyMarksFrame, BodyNodes, standingBody } from './body-marks.js';
 import { badgeAnchor, type DoorBadge } from './building-signs/door-badge.js';
 import { SIGN_BAND_BOTTOM, SIGN_STEP } from './building-signs/sign-gfx.js';
@@ -109,7 +109,6 @@ const DISC_FRAME_PX = 64;
 const SEED_DELAY = 0;
 const SEED_X = 1;
 const SEED_STREAMS = 2;
-const SEED_PHASE = 0;
 
 interface Shaft {
   readonly spawnTick: number;
@@ -346,10 +345,9 @@ const SHAFT_OPENS_FROM = 0.45;
 
 const smooth = (share: number): number => share * share * (3 - 2 * share);
 
-/** A halo's strength for the body `seed`: a slow swell, out of step with its neighbours'. */
+/** A halo's strength for the body `seed`. */
 function haloAlpha(renderTime: number, seed: number): number {
-  const turn = (renderTime / HALO_PERIOD_TICKS + frac(seed, SEED_PHASE)) * Math.PI * 2;
-  return lerp(HALO_MIN_ALPHA, HALO_MAX_ALPHA, (1 + Math.sin(turn)) / 2);
+  return lerp(HALO_MIN_ALPHA, HALO_MAX_ALPHA, swell(renderTime, HALO_PERIOD_TICKS, seed));
 }
 
 /** The light of a shaft: narrow and faint in the sky, wide and strong toward the ground, soft at its sides. */
