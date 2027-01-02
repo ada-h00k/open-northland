@@ -45,15 +45,7 @@ import { PalettedQuad, PalettedSprite } from '../paletted-sprite/index.js';
 import type { PlanRoadTextures } from '../placement/plan-road.js';
 import type { PlanStakeTextures } from '../placement/plan-stake.js';
 import type { SelectionSprite } from '../selection/sprite-effect.js';
-import {
-  DRIVERLESS_OUTLINE,
-  type SelectionStyle,
-  TARGET_MARK_LIFT,
-  TARGET_MARK_STYLE,
-  type TargetFlash,
-  type TargetTone,
-  targetMarkBreath,
-} from '../selection/style.js';
+import type { SelectionStyle, TargetFlash, TargetTone } from '../selection/style.js';
 import type { ErasedRegion } from '../textures/erased-frame-cache.js';
 import { type SpriteSheet, sceneLookupsOf, sheetRevision } from '../textures/sprite-sheet.js';
 import type { TextureCache } from '../textures/texture-cache.js';
@@ -64,8 +56,9 @@ import { entityTint, hullDamageSeed, LayerBinder } from './bind-layers.js';
 import { FrameEpoch } from './bind-stamp.js';
 import { clearBloodCoat, coatBody } from './blood-coats.js';
 import { type ChimneyHouse, ChimneySmoke } from './chimney-smoke.js';
-import { cullBox, type KindReach, type KindReaches, kindReaches } from './cull-reach.js';
+import { emphasisOf } from './emphasis.js';
 import { attachFronts, destroyPooled, detachPooled, placeFronts } from './front-parts.js';
+import { type FramedView, InsetCull } from './inset-cull.js';
 import { damageScaffoldLayers } from './layers/building.js';
 import { resolvesWithoutClock } from './layers/resolve.js';
 import type { ResolvedLayer } from './layers/resolved-layer.js';
@@ -93,7 +86,7 @@ import {
   type PooledEntity,
 } from './pooled-entity.js';
 import { PortraitSubject } from './portrait-subject.js';
-import { atRest, SNAP_DISTANCE } from './presentation/motion.js';
+import { atRest } from './presentation/motion.js';
 import { presentEntity } from './presentation/present-entity.js';
 import { presentAtRest, repeatsInTick, repeatWithinTick } from './presentation/present-item.js';
 import { loopStepOf, walkPose } from './presentation/presentation.js';
@@ -132,9 +125,6 @@ function standsFinished(item: DrawItem): boolean {
 function* drawnMarksOf(marks: ReadonlyMap<number, TargetTone> | undefined): Iterable<number> {
   for (const [ref, tone] of marks ?? []) if (tone !== 'refused') yield ref;
 }
-
-/** A target mark's lift that lights nothing and leaves only the wide outline band. */
-const UNLIT_WIDE_BAND = 0;
 
 /** A pooled entity's container names its entity, so the sprite layer's still mesh asks about a child
  *  without a map lookup. */
@@ -262,85 +252,6 @@ export interface MapViewPassFrame extends PortraitView {
  *  it stays unpickable on the main map. */
 const MAP_VIEW_BOUNDS_FRAME = -1;
 
-/** Whether `item`'s drawn feet, its anchor raised by its lift, stand inside one of `boxes`. */
-function shows(boxes: readonly Viewport[], item: DrawItem, slack: number): boolean {
-  const y = item.y - (item.lift ?? 0);
-  for (const box of boxes) {
-    if (
-      item.x >= box.minX - slack &&
-      item.x <= box.maxX + slack &&
-      y >= box.minY - slack &&
-      y <= box.maxY + slack
-    )
-      return true;
-  }
-  return false;
-}
-
-/** World px a unit drawn larger than its look reaches past its kind's cull box: its art grows about the
- *  feet by `visualScale - 1` of the kind's farthest reach. */
-function scaledSlack(reach: KindReach | undefined, item: DrawItem): number {
-  const factor = item.visualScale;
-  if (factor === undefined || factor <= 1 || reach === undefined) return 0;
-  const { up, down, left, right } = reach.art;
-  return Math.max(up, down, left, right) * (factor - 1);
-}
-
-/** World px a portrait inset's view may move between two frames that frame the same subjects: a
- *  subject that moves farther snaps, as a teleport does. */
-const INSET_FOLLOW_SLACK = SNAP_DISTANCE;
-
-/** World px around its feet a subject's inset is taken to show until it has framed once: a person's fixed
- *  window, and a house's or a vehicle's drawing with its margin. Approximation; it stands for one frame. */
-const UNFRAMED_PERSON_REACH = 64;
-const UNFRAMED_HOUSE_REACH = 600;
-
-/** The world box one portrait inset framed, and the subjects it framed. */
-interface FramedInset {
-  readonly subjects: readonly number[];
-  readonly view: Viewport;
-  readonly zoom: number;
-}
-
-/** One view a pass re-places the paletted quads for, and the cull box of each kind met so far in it. */
-interface FramedView {
-  readonly view: Viewport;
-  readonly zoom: number;
-  readonly boxes: Partial<Record<DrawItem['kind'], Viewport>>;
-}
-
-/** The refs this frame's portrait insets frame. */
-function portraitSubjectsOf(frame: PoolFrame): number[] {
-  const subjects = [...(frame.insetRefs ?? [])];
-  if (frame.portraitRef !== undefined) subjects.push(frame.portraitRef);
-  if (frame.portraitHouse !== undefined) subjects.push(frame.portraitHouse);
-  return subjects;
-}
-
-/** Whether `framed` framed each of `subjects` and nothing else. */
-function framesSubjects(framed: readonly FramedInset[], subjects: readonly number[]): boolean {
-  const seen = new Set<number>();
-  for (const inset of framed) for (const ref of inset.subjects) seen.add(ref);
-  return seen.size === new Set(subjects).size && subjects.every((ref) => seen.has(ref));
-}
-
-/** What the insets of `subjects` may show before they have framed. */
-function unframedInsets(
-  subjects: readonly number[],
-  items: readonly DrawItem[],
-): Pick<FramedInset, 'view' | 'zoom'>[] {
-  return items
-    .filter((item) => subjects.includes(item.ref))
-    .map((item) => {
-      const reach = item.kind === 'settler' ? UNFRAMED_PERSON_REACH : UNFRAMED_HOUSE_REACH;
-      const y = item.y - (item.lift ?? 0);
-      return {
-        view: { minX: item.x - reach, minY: y - reach, maxX: item.x + reach, maxY: y + reach },
-        zoom: 1,
-      };
-    });
-}
-
 export class SpritePool {
   readonly groundContainer = new Container({ sortableChildren: true });
   private readonly teamTintOf: ((pe: PooledEntity) => number) | undefined;
@@ -406,8 +317,6 @@ export class SpritePool {
   /** The selected, flagged and flashing refs the last full pass saw: it gave each its emphasis, or
    *  found it off the draw list or drawn plain, so a still frame owes it nothing new. */
   private readonly passNamed = new Set<number>();
-  /** Whether the last full pass culled by guessed boxes because no inset had framed its portrait subjects. */
-  private passUnframed = false;
   /** The portrait subject the last frame named, which a detail tier leaves its shadows. */
   private shadowedSubject: PoolFrame['portraitRef'];
   /** Whether an entity must bind again on a frame that otherwise repeats the last pass. */
@@ -595,18 +504,9 @@ export class SpritePool {
   private readonly nightBearers = new NightBearers();
   private readonly bloodCoats = new BloodCoats();
   private readonly epoch = new FrameEpoch();
-  /** What each kind can draw around its anchor; a kind absent here is culled by the scene's box alone. */
-  private reaches: KindReaches;
-  /** The sheet's revision {@link reaches} and the overlay lists were read at. */
+  private readonly cull: InsetCull;
+  /** The sheet's revision {@link cull} and the overlay lists were last read at. */
   private artRevision: number;
-  /** Whether this pass culls by the same boxes as the last one: the screen's alone, the camera, screen
-   *  and cast shear unchanged. */
-  private cullsStand = false;
-  private cullScreenOnly = false;
-  private cullShear = Number.NaN;
-  /** The insets the last frame framed, and those this frame frames so far. */
-  private framed: FramedInset[] = [];
-  private framing: FramedInset[] = [];
   /** Last {@link reconcile}'s device grid, so the portrait pass re-places the meshes the way it drew
    *  them. */
   private snapResolution: number | undefined;
@@ -676,7 +576,7 @@ export class SpritePool {
     this.frameOf = (pe) => this.currentFrameOf(pe);
     this.portrait = new PortraitSubject(spriteLayer);
     this.binder = new LayerBinder(textures, sheet, stakes, roads);
-    this.reaches = kindReaches(sheet);
+    this.cull = new InsetCull(sheet);
     this.artRevision = sheetRevision(sheet);
     this.sinkings = new ShipSinkLayer(
       spriteLayer,
@@ -697,8 +597,7 @@ export class SpritePool {
    * and reap the ones that left the snapshot.
    */
   reconcile(frame: PoolFrame): void {
-    [this.framed, this.framing] = [this.framing, this.framed];
-    this.framing.length = 0;
+    this.cull.beginFrame();
     const scene = this.sceneFor(frame);
     const artRevision = sheetRevision(this.sheet);
     this.epoch.advance(frame, this.textures.textureRevision, artRevision);
@@ -725,9 +624,7 @@ export class SpritePool {
     const grew = artRevision !== this.artRevision;
     if (grew) {
       this.artRevision = artRevision;
-      this.reaches = kindReaches(this.sheet);
-      // What the last pass kept by the old reaches is tested again.
-      this.cullScreenOnly = false;
+      this.cull.grow(this.sheet);
     }
     // The cached build of an unchanged scene: last frame's entities, damage and ships all still hold.
     const repeated = scene.items === this.lastItems && !grew;
@@ -742,8 +639,8 @@ export class SpritePool {
     this.rebindPending = false;
     const kept = scene.kept;
     const generation = this.holdGeneration;
-    const culls = this.cullBoxes(frame, scene.items);
-    const cullsStand = this.cullsStand;
+    const cull = this.cull;
+    cull.aim(frame, scene.items, this.epoch.viewMoved);
     // A new list per full pass: a reader keying on the list sees a rebuild as a new one.
     const drawn: SpriteDrawItem[] = [];
     for (let i = 0; i < scene.items.length; i++) {
@@ -753,18 +650,13 @@ export class SpritePool {
       const held =
         kept !== undefined && kept[i] === 1 && (item as unknown as HoldMarked)[HELD] === generation;
       // A held item passed every cull since its hold began, so under the last pass's boxes it still does.
-      if (held && cullsStand) {
+      if (held && cull.stands) {
         drawn.push(item);
         this.lastPooled[i] = undefined;
         continue;
       }
       // An item drawing nothing on screen stays detached, and out of the drawn list the pickers read.
-      const boxes = culls[item.kind];
-      if (
-        boxes !== undefined &&
-        item.portraitOnly !== true &&
-        !shows(boxes, item, scaledSlack(this.reaches[item.kind], item))
-      ) {
+      if (cull.culls(item)) {
         this.lastPooled[i] = undefined;
         this.release(item);
         continue;
@@ -914,45 +806,6 @@ export class SpritePool {
     return this.bloodCoats.packed(item.ref, frame.tick + frame.alpha) === 0 ? repeat : 'moves';
   }
 
-  /**
-   * Per kind with a reach, where an item's drawn feet must stand to show this frame. An item shows on
-   * screen or in a portrait inset, which frames the world around its subjects off the main screen too.
-   * The insets frame after this reconcile, so their views are the last frame's; until the insets have
-   * framed the frame's subjects once, a box around each subject among `items` stands for its view.
-   */
-  private cullBoxes(
-    frame: PoolFrame,
-    items: readonly DrawItem[],
-  ): Partial<Record<DrawItem['kind'], Viewport[]>> {
-    const subjects = portraitSubjectsOf(frame);
-    const castShear = frame.shadowStyle?.castShear ?? 0;
-    const screenOnly = subjects.length === 0;
-    this.cullsStand =
-      screenOnly && this.cullScreenOnly && !this.epoch.viewMoved && castShear === this.cullShear;
-    this.cullScreenOnly = screenOnly;
-    this.cullShear = castShear;
-    this.passUnframed = !screenOnly && !framesSubjects(this.framed, subjects);
-    const insets = this.passUnframed ? unframedInsets(subjects, items) : screenOnly ? [] : this.framed;
-    const screen = cameraViewport(frame.camera, frame.screenW, frame.screenH);
-    const boxes: Partial<Record<DrawItem['kind'], Viewport[]>> = {};
-    for (const kind of Object.keys(this.reaches) as (keyof KindReaches)[]) {
-      const reach = this.reaches[kind];
-      if (reach === undefined) continue;
-      const kindBoxes = [cullBox(screen, reach, castShear, frame.camera.scale ?? 1)];
-      for (const inset of insets) {
-        const box = cullBox(inset.view, reach, castShear, inset.zoom);
-        kindBoxes.push({
-          minX: box.minX - INSET_FOLLOW_SLACK,
-          minY: box.minY - INSET_FOLLOW_SLACK,
-          maxX: box.maxX + INSET_FOLLOW_SLACK,
-          maxY: box.maxY + INSET_FOLLOW_SLACK,
-        });
-      }
-      boxes[kind] = kindBoxes;
-    }
-    return boxes;
-  }
-
   /** Bind the old and the new portrait subject again when a detail tier draws them unlike the rest. */
   private reviseShadowedSubject(frame: PoolFrame): void {
     const subject = frame.portraitRef;
@@ -1024,55 +877,16 @@ export class SpritePool {
 
   /** Apply `item`'s emphasis to `pe`; `fits` lets an outline laid over the same bind stand. */
   private applySelection(pe: PooledEntity, item: DrawItem, frame: PoolFrame, fits: boolean): boolean {
-    const ref = item.ref;
-    // Ghosts and portrait insets never take an emphasis.
-    const plain = item.ghost === true || item.portraitOnly === true;
-    const flagged = !plain && frame.flagged?.has(ref) === true;
-    const selected = !plain && frame.selection?.has(ref) === true;
-    const flash = plain ? undefined : frame.flashes?.get(ref);
-    const tone = plain || flagged || selected ? undefined : frame.marks?.get(ref);
-    const mark = tone === undefined || tone === 'refused' ? undefined : TARGET_MARK_STYLE[tone];
-    // Artistic approximation of the original's hovered-target contour, like the selection outline: a
-    // flag keeps its amber, a selected entity its own style, a pick's target its mark, and while no pick
-    // is armed anything else the cursor rests over draws the ivory outline.
-    const picked = flagged
-      ? 'outline'
-      : selected
-        ? frame.selectionStyle
-        : mark !== undefined || (!plain && frame.hovered === ref && frame.marks === undefined)
-          ? 'outline'
-          : undefined;
-    // Under the see-through view a vehicle without another outline wears its owner's colour, or shows that
-    // it needs a driver. An armed pick marks its own targets only.
-    const located =
-      !plain &&
-      frame.fadeOccluders === true &&
-      item.kind === 'vehicle' &&
-      frame.marks === undefined &&
-      picked !== 'outline' &&
-      picked !== 'pulse';
-    const driverless =
-      located && item.driverless === true && item.player !== undefined && item.player === frame.viewerSeat;
-    const style = located ? 'outline' : picked;
-    const outline = located ? (driverless ? DRIVERLESS_OUTLINE : this.vehicleTint(pe, item)) : mark?.outline;
-    // A doomed target is only ever the one aimed at.
-    const aimed = tone === 'doomed' || frame.hovered === ref;
-    const seconds = frame.selectionTime ?? 0;
+    const { style, outline, flash, lift, liftTone } = emphasisOf(item, frame);
     this.selectionEffects.update(
       pe,
       style,
       frame.camera.scale ?? 1,
-      seconds,
-      flagged ? 0xffc020 : outline,
+      frame.selectionTime ?? 0,
+      outline === 'owner' ? this.ownerTint(pe, item) : outline,
       flash,
-      mark !== undefined
-        ? aimed
-          ? TARGET_MARK_LIFT
-          : targetMarkBreath(seconds)
-        : driverless
-          ? UNLIT_WIDE_BAND
-          : undefined,
-      mark?.liftTone,
+      lift,
+      liftTone,
       fits ? pe.bindSerial : undefined,
       // A settler keeps his outline behind him: the ghost marks already show him whole.
       frame.fadeOccluders === true && (occludes(item.kind) || item.kind === 'vehicle'),
@@ -1081,7 +895,7 @@ export class SpritePool {
   }
 
   /** The colour a vehicle's outline takes in the see-through view: its owner's, as a settler's ghost. */
-  private vehicleTint(pe: PooledEntity, item: DrawItem): number {
+  private ownerTint(pe: PooledEntity, item: DrawItem): number {
     return item.player === undefined ? GHOST_TINT : (this.teamTintOf?.(pe) ?? GHOST_TINT);
   }
 
@@ -1170,7 +984,7 @@ export class SpritePool {
       this.epoch.current !== this.passEpoch ||
       this.epoch.viewMoved ||
       // The insets have framed the subjects since: a full pass now culls by their views.
-      (this.passUnframed && framesSubjects(this.framed, portraitSubjectsOf(frame))) ||
+      this.cull.framedSince(frame) ||
       frame.marks !== this.passMarks ||
       frame.erased !== this.passErased ||
       frame.selectionStyle !== this.passStyle ||
@@ -1561,8 +1375,7 @@ export class SpritePool {
   ): void {
     const view = cameraViewport(inset.camera, inset.width, inset.height);
     const zoom = inset.camera.scale ?? 1;
-    this.framing.push({ subjects: [...subjects], view, zoom });
-    const framed: FramedView = { view, zoom, boxes: {} };
+    const framed = this.cull.frameInset(subjects, view, zoom);
     this.selectionEffects.setVisible(false);
     this.occlusionGhosts.setVisible(false);
     this.placePaletted(inset.camera, inset.width, inset.height, framed);
@@ -1687,25 +1500,10 @@ export class SpritePool {
     }
   }
 
-  /** Whether `pe` stands where none of its kind's art reaches into the `framed` view; false for a
-   *  kind without a reach or an entity that has bound no item. */
+  /** Whether `pe` draws nothing in the `framed` view; false for one that has bound no item. */
   private drawsOutside(pe: PooledEntity, framed: FramedView): boolean {
-    const reach = this.reaches[pe.kind];
     const item = pe.bound.item;
-    if (reach === undefined || item === undefined) return false;
-    let box = framed.boxes[pe.kind];
-    if (box === undefined) {
-      box = cullBox(framed.view, reach, this.cullShear, framed.zoom);
-      framed.boxes[pe.kind] = box;
-    }
-    const slack = scaledSlack(reach, item);
-    const { drawX, drawY } = pe.motion;
-    return (
-      drawX < box.minX - slack ||
-      drawX > box.maxX + slack ||
-      drawY < box.minY - slack ||
-      drawY > box.maxY + slack
-    );
+    return item !== undefined && this.cull.drawsOutside(item, pe.motion.drawX, pe.motion.drawY, framed);
   }
 
   /**
