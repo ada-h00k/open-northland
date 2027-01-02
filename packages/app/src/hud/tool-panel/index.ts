@@ -14,17 +14,15 @@ import type { HypertextBook } from '@open-northland/data';
 import { messages, professionLabel } from '@open-northland/i18n';
 import type { HudModel, MapViewFrame, MapViewTarget, SpriteSheet, TargetMark } from '@open-northland/render';
 import type {
-  Entity,
   EntitySnapshot,
   FogView,
   HalfCellNode,
   Paper,
-  PlayerCommand,
   SimEvent,
   WorldSnapshot,
 } from '@open-northland/sim';
 import { ACTION_ART_PX, paintedIcon, RESIDENTS_TOKEN } from '@open-northland/ui/icons';
-import { bindingLabel, type KeyBindings } from '@open-northland/ui/keybindings';
+import { bindingLabel } from '@open-northland/ui/keybindings';
 import { minimapReserve } from '@open-northland/ui/layout/minimap-reserve';
 import { planeSize } from '@open-northland/ui/layout/plane-size';
 import { giveSwitchStock } from '@open-northland/world/game/assistant-grant-ids';
@@ -43,7 +41,6 @@ import type {
   LinePreviewNode,
   LitNodes,
 } from '@open-northland/world-view/placement/line-tool';
-import type { KitPiece } from '@open-northland/world-view/placement/wall-pieces';
 import type { PresentationPack } from '@open-northland/world-view/presentation-pack';
 import { type AssistantSource, createAssistantWindow } from '../dom/assistant-window/index.js';
 import { giveRowShown } from '../dom/assistant-window/model.js';
@@ -65,15 +62,11 @@ import {
 } from '../dom/mission-book/index.js';
 import { createHudNav, type HudNavEntry } from '../dom/nav.js';
 import { createNetworkWindow } from '../dom/network/window.js';
-import { createPlacementStrip } from '../dom/placement-strip.js';
 import type { ClientRect } from '../dom/portrait-hole.js';
 import { createResidentsWindow } from '../dom/residents-window.js';
 import { createHudSystemBar, type HudSystemBarDeps, type SpeedBarLook } from '../dom/system/bar.js';
 import type { HudSummaryDeps } from '../dom/system/summary.js';
 import type { CentralWindows } from '../dom/trade-window/window.js';
-import { createUpgradeGroundSwitch } from '../dom/upgrade-ground-switch.js';
-import { createWallPiecePalette } from '../dom/wall-piece-palette.js';
-import { createZoneBrushBar } from '../dom/zone-brush-bar.js';
 import { FigureFrames } from '../figures/figure-frames.js';
 import { LiveFigures } from '../figures/live-figures.js';
 import type { HudControls } from '../highlights.js';
@@ -85,10 +78,10 @@ import type { SeatArmy, SeatStanding } from '../summary/standings.js';
 import type { MadeGoods } from '../summary/stock.js';
 import { CONSTRUCTION_TOOLS, type ConstructionTool, type MenuBuildingEntry } from './building-menu.js';
 import type { PanelContext } from './context.js';
-import { createForbiddenZoneBrush, type ForbiddenZoneBrush } from './forbidden-zone-brush.js';
+import type { ForbiddenZoneBrush } from './forbidden-zone-brush.js';
 import type { GameSpeedChangeCause, GameSpeedControl, GameSpeedStateSpec } from './game-speed.js';
-import { createHeldPaperController } from './held-paper.js';
-import { createToolPanelInput, type HeldMode, type ToolPanelInput } from './input.js';
+import { createHeldTools, type HeldToolSeams } from './held-tools.js';
+import { createToolPanelInput, type ToolPanelInput } from './input.js';
 import {
   createMessageCenter,
   type MessageTarget,
@@ -109,23 +102,20 @@ import {
 } from './nav-effects.js';
 import { createOrdersRefusal } from './orders-refusal.js';
 import type { PapersSeam } from './paper-cards.js';
-import {
-  type BuildingPick,
-  createPlacementController,
-  type GatePreview,
-  type GateSites,
-  type HouseLookSource,
-  type PalisadePlacementMode,
-  type PlacementClickAsks,
-  type PlacementSeams,
-  type RoadPreview,
-  type StandingStructure,
+import type {
+  BuildingPick,
+  GatePreview,
+  GateSites,
+  HouseLookSource,
+  PalisadePlacementMode,
+  RoadPreview,
+  StandingStructure,
 } from './placement.js';
 import { canBecomeOptions } from './residents/can-become.js';
 import { isUngivenItem, NO_RESIDENT_FILTERS } from './residents/rows.js';
 import type { ResidentsSeam } from './residents/seam.js';
 import { createSpeedControl, type SpeedControlDeps } from './speed-control.js';
-import { type ClientPoint, createWallDemolishBrush } from './wall-demolish.js';
+import type { ClientPoint } from './wall-demolish.js';
 import type { ToolWindow } from './window-shell.js';
 import { createToolWindows } from './windows.js';
 
@@ -142,17 +132,7 @@ export interface KnowledgeSource {
   buildingId(typeId: number): string | undefined;
 }
 
-/** Graphics rows for the quick row's palisade tools; null when the map catalog has no such row. */
-export interface PalisadeTools {
-  readonly wall: number | null;
-  readonly gate: number | null;
-  /** The stone wall kit in the tool's order; empty when the map catalog has none. */
-  readonly kit: readonly KitPiece[];
-}
-
-export interface ToolPanelOptions extends PlacementSeams {
-  /** Submit a seat command; false when it was refused, which the player has heard. */
-  readonly enqueue: (command: PlayerCommand) => boolean;
+export interface ToolPanelOptions extends HeldToolSeams {
   readonly settlerName: (entity: SnapshotEntity) => string;
   readonly canvas: HTMLCanvasElement;
   /** Where the beam and the construction window mark the controls a script may highlight. */
@@ -167,8 +147,6 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly buildings: readonly MenuBuildingEntry[];
   /** What the Knowledge window reads; its view loads on the first open. */
   readonly knowledge: KnowledgeSource;
-  /** Every building type's localized name, for the notes, the papers and the placement strip. */
-  readonly buildingLabels: ReadonlyMap<number, string>;
   /** Localized name of a profession, good, or building a note names; undefined when no catalog names it. */
   readonly technologyName: (kind: 'job' | 'good' | 'house', typeId: number) => string | undefined;
   /** A good's localized name, for the paper that permits producing it. */
@@ -181,8 +159,6 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly vehicleLabel: (typeId: number) => string | undefined;
   /** Language for the decoded UI strings, falling back to the authored catalog when absent. */
   readonly lang: string;
-  /** Resolved player key bindings; the input layer reads the pause key from it. */
-  readonly bindings: KeyBindings;
   /** The nations the seat may build houses of, its own first; the construction window reads it a tick. */
   readonly buildTribes: () => readonly number[];
   /** The looks the construction window offers and the admin tool stands. */
@@ -246,19 +222,6 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly fogView: () => FogView | null;
   /** A seat's roster name, which the diplomacy rows withhold for the viewer's own and unmet seats. */
   readonly seatNameOf?: (player: number) => string | undefined;
-  /** The seat's own wall or gate drawn on top under each client point, which the wall brush tears down. */
-  readonly ownWallsAt: (points: readonly ClientPoint[]) => readonly (number | null)[];
-  /** The map in cells. */
-  readonly mapSize: { readonly width: number; readonly height: number };
-  /** The node the forbidden zone brush aims at under a client point; null off the map. */
-  readonly brushTileAt: PlacementSeams['screenToTile'];
-  /** The seat the player gives orders for, null while his orders go nowhere. */
-  readonly commandSeat: () => number | null;
-  /** The placement rules a click asks the sim as it lands. */
-  readonly placementClickAsks: PlacementClickAsks;
-  /** The wall and closed-gate graphics rows the quick row's palisade and gate tools place; a missing
-   *  row leaves its button disabled. */
-  readonly palisadeTools: PalisadeTools;
   readonly onSpeedChange: (spec: GameSpeedStateSpec, cause: GameSpeedChangeCause) => void;
   /** A session whose rules own the tempo: its one speed, and which changes they turn down. */
   readonly clockRules?:
@@ -267,8 +230,6 @@ export interface ToolPanelOptions extends PlacementSeams {
         readonly refuses: NonNullable<SpeedControlDeps['refuses']>;
       }
     | undefined;
-  /** Whether the session takes no orders for now (`ToolPanelInputDeps.refusesOrder`). */
-  readonly refusesOrder?: (() => boolean) | undefined;
   /** The system bar's dev-only tempos (`HudSystemBarDeps.devSpeeds`). */
   readonly devSpeeds?: boolean;
   /** The watch's progress cell (`HudSystemBarDeps.replay`): the tick the playback stands at over
@@ -517,7 +478,7 @@ function navEntries(): readonly HudNavEntry<NavEntryId>[] {
 /** Mount the tool panel's shell regions and windows on the DOM plane. Async because it loads the
  *  optional decoded GUI strings and history book. */
 export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelController> {
-  const { canvas, enqueue, plane, network } = opts;
+  const { canvas, plane, network } = opts;
 
   const { strings, history } = await loadToolPanelAssets(opts.lang);
 
@@ -546,97 +507,24 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
         },
         goodLabel: opts.goodLabel,
       });
-    const strip = createPlacementStrip(plane);
-    domParts.push(strip);
-    const { palisadeTools } = opts;
-    const wallBrush = createWallDemolishBrush({
-      strip,
-      wallsAt: opts.ownWallsAt,
-      demolish: (wall) => enqueue({ kind: 'demolishPalisade', palisade: wall as Entity }),
-      cue: ctx.cue,
-    });
-    const brushBar = createZoneBrushBar(
-      strip.attach,
-      opts.assistant.tooltip,
-      (by) => {
-        ctx.cue('confirm');
-        zoneBrush.resize(by);
-      },
-      (shape) => {
-        ctx.cue('confirm');
-        zoneBrush.setShape(shape);
-      },
-    );
-    domParts.push(brushBar);
-    const zoneBrush = createForbiddenZoneBrush({
-      strip,
-      mapSize: opts.mapSize,
-      tileAt: opts.brushTileAt,
-      seat: opts.commandSeat,
-      refusesOrder: opts.refusesOrder,
-      paint: (stroke) => {
-        const player = opts.commandSeat();
-        return player !== null && enqueue({ kind: 'paintForbiddenZone', player, ...stroke });
-      },
-      cue: ctx.cue,
-      onHold: () => {
-        // A central window covers the strip with the brush's controls. The construction window closes before the
-        // placement it waits for is called off, so it does not come back.
+    const tools = createHeldTools({
+      seams: opts,
+      plane,
+      ctx,
+      tooltip: opts.assistant.tooltip,
+      refused: () => refusal.reason() !== null,
+      // A central window covers the strip with the brush's controls. The construction window closes before the
+      // placement it waits for is called off, so it does not come back.
+      onZoneBrushHold: () => {
         windows.closeAll();
         windows.byId.menu.close();
-        wallBrush.cancel();
-        placement.cancel();
-        heldPaper.cancel();
       },
-      onBrush: (brush) => brushBar.show(brush),
+      // A pick hid the window for the placement; its cancel brings it back where it was.
+      onPlacementCancel: () => windows.byId.menu.resume(),
     });
-    const piecePalette = createWallPiecePalette(
-      strip.attach,
-      palisadeTools.kit,
-      opts.assistant.tooltip,
-      (index) => {
-        ctx.cue('confirm');
-        placement.holdPiece(index);
-      },
-    );
-    domParts.push(piecePalette);
-    const upgradeGroundKey = (): string | null => bindingLabel(opts.bindings, 'upgradeGround');
-    const upgradeGroundSwitch = createUpgradeGroundSwitch(
-      strip.attach,
-      upgradeGroundKey,
-      opts.assistant.tooltip,
-      () => {
-        ctx.cue('confirm');
-        placement.toggleUpgradeGround();
-      },
-    );
-    domParts.push(upgradeGroundSwitch);
-    const placement = createPlacementController({
-      // The seams come with the panel's own options.
-      ...opts,
-      ctx,
-      strip,
-      // The brush and a placement share the strip and the canvas: holding one drops the other.
-      onHold: () => {
-        wallBrush.cancel();
-        zoneBrush.cancel();
-      },
-      refused: () => refusal.reason() !== null,
-      labelByType,
-      clickAsks: opts.placementClickAsks,
-      upgradeGroundKey,
-      onUpgradeGround: (on) => upgradeGroundSwitch.show(on),
-      wallKit: palisadeTools.kit,
-      onPieceHeld: (index) => piecePalette.show(index),
-      rotateKey: () => bindingLabel(opts.bindings, 'turnWallPiece'),
-      // A pick hid the window for the placement; its cancel brings it back where it was, and a place-any
-      // plan back into the hand it was picked with, so the next pick still spends it.
-      onCancel: (paper) => {
-        windows.byId.menu.resume();
-        if (paper?.kind === 'placeAny') heldPaper.hold(paper);
-      },
-    });
-    const heldPaper = createHeldPaperController(ctx, strip);
+    domParts.push(tools);
+    const { placement, zoneBrush, wallBrush, heldPaper, held, cancelHeld } = tools;
+    const { palisadeTools } = opts;
     const { wall: wallRow, gate: gateRow } = palisadeTools;
     const stoneWallOffered = palisadeTools.kit.length > 0;
     const toolOffered: Readonly<Record<ConstructionTool, boolean>> = {
@@ -648,12 +536,6 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
     };
     const keyLabel = (action: 'roadTool' | 'palisadeTool' | 'stoneWallTool'): string | null =>
       bindingLabel(opts.bindings, action);
-    // A cancel runs the modes in this order, so the plan a cancelled placement hands back stays held
-    // until the next cancel drops it: one rung per press.
-    const held: readonly HeldMode[] = [heldPaper, placement, wallBrush, zoneBrush];
-    const cancelHeld = (): void => {
-      for (const mode of held) mode.cancel();
-    };
 
     // The slip opens the book the way the beam does; the beam's surfaces exist once the windows do.
     let openGoals: (() => void) | null = null;
@@ -785,9 +667,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
                 placement.enterWallPieces();
                 return;
               case 'wallDemolish':
-                placement.cancel();
-                zoneBrush.cancel();
-                wallBrush.enter();
+                tools.holdWallBrush();
                 return;
             }
           },
@@ -1219,10 +1099,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
         }
       },
       cancelPlacement: cancelHeld,
-      cancelAllHeld: () => {
-        // Each rung can hand at most one mode back to the one before it.
-        for (let rung = 0; rung < held.length && held.some((mode) => mode.isActive()); rung++) cancelHeld();
-      },
+      cancelAllHeld: tools.cancelAllHeld,
       callOffHeld: (press) => input?.callOffHeld(press) ?? false,
       cancelStanding: (): void => {
         if (placement.activeStanding()) placement.cancel();

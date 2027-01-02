@@ -12,12 +12,8 @@ import type { KitPiece } from '@open-northland/world-view/placement/wall-pieces'
 import type { Application } from 'pixi.js';
 import { CATALOGUE_KINDS, type MenuBuildingEntry } from '../hud/tool-panel/building-menu.js';
 import type { GameSpeedChangeCause, GameSpeedStateSpec } from '../hud/tool-panel/game-speed.js';
-import {
-  mountToolPanel,
-  type PalisadeTools,
-  type ToolPanelController,
-  type ToolPanelOptions,
-} from '../hud/tool-panel/index.js';
+import type { PalisadeTools } from '../hud/tool-panel/held-tools.js';
+import { mountToolPanel, type ToolPanelController, type ToolPanelOptions } from '../hud/tool-panel/index.js';
 import type { HouseLook, HouseLookSource } from '../hud/tool-panel/placement.js';
 
 /**
