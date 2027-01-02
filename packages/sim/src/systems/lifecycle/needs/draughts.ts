@@ -16,7 +16,6 @@ import {
   pullsHaulingCart,
   recordEnergyAid,
   SettlerNeeds,
-  type SettlerNeedsView,
   Sheltering,
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
@@ -37,7 +36,14 @@ import {
 import { isCandyMeal, settlerIdentity } from '../../readviews/index.js';
 import { startDrink } from '../../settlers/atomics/start.js';
 import { carriesNeeds } from './drain-class.js';
-import { companyHeld, drainReliefCovers, mutNeeds, needLevel, startDrainRelief } from './levels.js';
+import {
+  bodyNeedAtOrPast,
+  companyHeld,
+  drainReliefCovers,
+  mutNeeds,
+  needLevel,
+  startDrainRelief,
+} from './levels.js';
 import {
   applyNeedUnits,
   COMPANY_DRINK_THRESHOLD,
@@ -236,7 +242,7 @@ export function drinkDueOnTheWay(
   const needs = world.tryGet(e, SettlerNeeds);
   if (needs === undefined) return null;
   const dueLevel = drainReliefCovers(needs, ctx.tick) ? NEED_DRIVE_THRESHOLD : DRAIN_RELIEF_DRINK_LEVEL;
-  if (!anyAtOrPast(needs, dueLevel, ctx.tick) || !carriesMisc(world, e)) return null;
+  if (!bodyNeedAtOrPast(needs, dueLevel, ctx.tick) || !carriesMisc(world, e)) return null;
   if (world.has(e, Fleeing) || world.has(e, Frightened) || world.has(e, Sheltering)) return null;
   const at = (world.tryGet(e, PathFollow)?.index ?? 0) - 1;
   const stops = world.tryGet(e, PathRoute)?.nodes.length ?? 0;
@@ -284,11 +290,6 @@ export function stopForCompanyDraught(world: World, ctx: SystemContext, e: Entit
   if (draught === null) return false;
   beginDrink(world, ctx, e, draught);
   return true;
-}
-
-/** Whether hunger or fatigue stands at or past `level`. */
-function anyAtOrPast(needs: SettlerNeedsView, level: Fixed, tick: number): boolean {
-  return needLevel(needs, 'hunger', tick) >= level || needLevel(needs, 'fatigue', tick) >= level;
 }
 
 /** The sip a finished drink clip lands: one of the draught of `goodType` in misc `slot`, while it is still

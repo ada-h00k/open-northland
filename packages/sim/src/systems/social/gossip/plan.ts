@@ -30,7 +30,12 @@ import { nodeHxOfPosition, nodeHyOfPosition, type nodesAdjacent } from '../../..
 import { walkLengthTo } from '../../../nav/range-search.js';
 import type { SystemContext } from '../../context.js';
 import { zoneBinding } from '../../forbidden-zone/index.js';
-import { carriesNeeds, NEED_DRIVE_THRESHOLD, needLevel } from '../../lifecycle/needs/index.js';
+import {
+  bodyNeedAtOrPast,
+  carriesNeeds,
+  NEED_DRIVE_THRESHOLD,
+  needLevel,
+} from '../../lifecycle/needs/index.js';
 import { NEED_RESERVE_UNITS, needBar } from '../../lifecycle/needs/scale.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { REFERENCE_STEP_TICKS } from '../../movement/reference-pace.js';
@@ -193,11 +198,7 @@ export function freeForChat(world: World, tick: number, e: Entity): boolean {
   ) {
     return false;
   }
-  const s = world.get(e, SettlerNeeds);
-  return (
-    needLevel(s, 'hunger', tick) < NEED_DRIVE_THRESHOLD &&
-    needLevel(s, 'fatigue', tick) < NEED_DRIVE_THRESHOLD
-  );
+  return !bodyNeedAtOrPast(world.get(e, SettlerNeeds), NEED_DRIVE_THRESHOLD, tick);
 }
 
 /** Turn a pastime chat into one that holds both halves. */

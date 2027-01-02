@@ -186,6 +186,14 @@ export function needLevel(needs: SettlerNeedsView, need: NeedKind, drainedThroug
   return fx.min(risen, ONE);
 }
 
+/** Whether hunger or fatigue stands at or past `level`. */
+export function bodyNeedAtOrPast(needs: SettlerNeedsView, level: Fixed, drainedThrough: number): boolean {
+  return (
+    needLevel(needs, 'hunger', drainedThrough) >= level ||
+    needLevel(needs, 'fatigue', drainedThrough) >= level
+  );
+}
+
 /** The food bar's loss to time between the stored bar and `drainedThrough`: what no write has counted into
  *  the hunger statistics yet. */
 export function uncountedHunger(needs: SettlerNeedsView, drainedThrough: number): Fixed {

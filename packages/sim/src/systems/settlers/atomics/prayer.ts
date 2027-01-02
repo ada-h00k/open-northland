@@ -3,7 +3,7 @@ import { DeferredOrder, needsEnabled, SettlerNeeds } from '../../../components/i
 import { ZERO } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
-import { carriesNeeds, NEED_DRIVE_THRESHOLD, needLevel } from '../../lifecycle/needs/index.js';
+import { bodyNeedAtOrPast, carriesNeeds, NEED_DRIVE_THRESHOLD } from '../../lifecycle/needs/index.js';
 import { ATOMIC_EVENT_CHANNEL, atomicClipName, atomicEventChannelDelta } from '../../readviews/animations.js';
 import { settlerIdentity } from '../../readviews/index.js';
 
@@ -11,11 +11,7 @@ import { settlerIdentity } from '../../readviews/index.js';
 export function calledAway(world: World, ctx: SystemContext, entity: Entity): boolean {
   if (world.has(entity, DeferredOrder)) return true;
   if (!needsEnabled(world) || !carriesNeeds(world, ctx.content, entity)) return false;
-  const needs = world.get(entity, SettlerNeeds);
-  return (
-    needLevel(needs, 'hunger', ctx.tick) >= NEED_DRIVE_THRESHOLD ||
-    needLevel(needs, 'fatigue', ctx.tick) >= NEED_DRIVE_THRESHOLD
-  );
+  return bodyNeedAtOrPast(world.get(entity, SettlerNeeds), NEED_DRIVE_THRESHOLD, ctx.tick);
 }
 
 /** Deliberate rule: a prayer visit fills the reserve, repeating its clip without a trip through work.

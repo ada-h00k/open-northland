@@ -25,7 +25,7 @@ import { nodeOfPosition } from '../../../nav/halfcell.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import type { System, SystemContext } from '../../context.js';
 import { carriesNeeds } from '../../lifecycle/needs/drain-class.js';
-import { needLevel, nextBandTick } from '../../lifecycle/needs/levels.js';
+import { bodyNeedAtOrPast, needLevel, nextBandTick } from '../../lifecycle/needs/levels.js';
 import { NEED_DRIVE_THRESHOLD } from '../../lifecycle/needs/scale.js';
 import { agreeByTalk } from '../../market/index.js';
 import { stopAtNextNode } from '../../movement/nav-state.js';
@@ -84,10 +84,8 @@ function interruptChatAtomic(world: World, e: Entity): void {
 /** Whether a higher drive outranks this half's chat. Company outranks none of them, so the chat ends and
  *  the partner is freed too. */
 function chatOutranked(world: World, tick: number, e: Entity): boolean {
-  const s = world.get(e, SettlerNeeds);
   return (
-    needLevel(s, 'hunger', tick) >= NEED_DRIVE_THRESHOLD ||
-    needLevel(s, 'fatigue', tick) >= NEED_DRIVE_THRESHOLD ||
+    bodyNeedAtOrPast(world.get(e, SettlerNeeds), NEED_DRIVE_THRESHOLD, tick) ||
     world.has(e, Engagement) ||
     world.has(e, Fleeing) ||
     world.has(e, PlayerOrder) ||

@@ -23,6 +23,7 @@ import { towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { wearLodging } from '../../family/lodging.js';
 import {
+  bodyNeedAtOrPast,
   carriedMeal,
   carriesNeeds,
   drinkPressingDraughts,
@@ -84,8 +85,7 @@ export function anyNeedPressing(world: World, ctx: SystemContext, e: Entity): bo
   const ordered = orderedNeed(world, e);
   return (
     ordered !== undefined ||
-    needLevel(needs, 'hunger', ctx.tick) >= NEED_DRIVE_THRESHOLD ||
-    needLevel(needs, 'fatigue', ctx.tick) >= NEED_DRIVE_THRESHOLD ||
+    bodyNeedAtOrPast(needs, NEED_DRIVE_THRESHOLD, ctx.tick) ||
     (needs.piety >= NEED_DRIVE_THRESHOLD &&
       jobCanPray(ctx.content.jobs, personJobOf(world, ctx.content, e)) &&
       jobNeedsReligion(ctx.content, personJobOf(world, ctx.content, e)))
@@ -133,11 +133,7 @@ function pressing(level: Fixed, ordered: NeedKind | undefined, need: NeedKind): 
 export function mayAnswerNeedInPlace(world: World, tick: number, e: Entity): boolean {
   if (world.has(e, NeedOrder)) return true;
   const needs = world.tryGet(e, SettlerNeeds);
-  return (
-    needs !== undefined &&
-    (needLevel(needs, 'hunger', tick) >= NEED_DRIVE_THRESHOLD ||
-      needLevel(needs, 'fatigue', tick) >= NEED_DRIVE_THRESHOLD)
-  );
+  return needs !== undefined && bodyNeedAtOrPast(needs, NEED_DRIVE_THRESHOLD, tick);
 }
 
 /**

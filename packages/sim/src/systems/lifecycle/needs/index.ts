@@ -16,6 +16,7 @@ export {
   stopToDrink,
 } from './draughts.js';
 export {
+  bodyNeedAtOrPast,
   companyHeld,
   drainReliefCovers,
   drainReliefPctAt,
