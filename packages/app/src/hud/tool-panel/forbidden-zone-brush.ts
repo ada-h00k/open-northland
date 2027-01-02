@@ -1,22 +1,23 @@
 import type { UiCue } from '@open-northland/audio';
 import { messages } from '@open-northland/i18n';
 import {
-  cellsOfRuns,
   FORBIDDEN_ZONE_STROKE_MAX,
+  type ForbiddenZoneShape,
   forbiddenZoneView,
+  nodesOfRuns,
   stampBrush,
   type WorldSnapshot,
+  type ZoneBrush,
 } from '@open-northland/sim';
 import type { PlacementStrip } from '../dom/placement-strip.js';
+import type { ZoneBrushState } from '../dom/zone-brush-bar.js';
 import type { HeldMode } from './input.js';
 
-/** The brush radii the strip's stepper walks, in cells. Authored. */
-export const ZONE_BRUSH_RADII = [0, 1, 2, 3, 5, 8, 12] as const;
-const DEFAULT_RADIUS_STEP = 3;
+/** The brush radii the wheel and the strip walk, in half-cell nodes. Authored. */
+const ZONE_BRUSH_RADII = [1, 2, 3, 4, 6, 9, 13, 18, 24] as const;
+const DEFAULT_RADIUS_STEP = 4;
 /** Stamps collected before a stroke still under way is sent, so a long one closes ground as it goes. */
 const STROKE_SEND_STAMPS = 128;
-/** Nodes between two stamps of a fast drag, for the narrowest brush: one cell. */
-const NODES_PER_CELL = 2;
 
 /** A half-cell node under the pointer. */
 export interface BrushTile {
@@ -24,18 +25,17 @@ export interface BrushTile {
   readonly row: number;
 }
 
-interface Stroke {
+interface Stroke extends ZoneBrush {
   readonly stamps: { readonly x: number; readonly y: number }[];
-  readonly radius: number;
   readonly closed: boolean;
 }
 
-/** The zone as the maps draw it: one byte per cell, 1 where closed. */
+/** The zone as the maps draw it: one byte per half-cell node, 1 where closed. */
 export interface ShownZone {
-  readonly cells: Uint8Array;
+  readonly nodes: Uint8Array;
   readonly wide: number;
   readonly high: number;
-  /** Moves whenever `cells` change. */
+  /** Moves whenever `nodes` change. */
   readonly version: number;
 }
 
@@ -50,8 +50,8 @@ export interface ForbiddenZoneBrushDeps {
   readonly cue: (cue: UiCue) => void;
   /** The brush is taken up: whatever else is held gives way. */
   readonly onHold: () => void;
-  /** The step of {@link ZONE_BRUSH_RADII} in hand; null once the brush is down. */
-  readonly onRadius: (step: number | null) => void;
+  /** The brush in hand changed; null once it is down. */
+  readonly onBrush: (brush: ZoneBrushState | null) => void;
 }
 
 /**
@@ -61,19 +61,25 @@ export interface ForbiddenZoneBrushDeps {
 export interface ForbiddenZoneBrush extends HeldMode {
   toggle(): void;
   resize(steps: number): void;
+  setShape(shape: ForbiddenZoneShape): void;
   /** The same press and drag from a surface that names the node itself, as the minimap does. */
   pressAt(tile: BrushTile, erase: boolean): boolean;
+  handleWheel(steps: number): boolean;
   dragTo(tile: BrushTile): void;
   /** The zone with the strokes the sim has yet to apply; null while the brush is down. */
   shown(snapshot: WorldSnapshot): ShownZone | null;
-  /** The cells the next press would cover, by their brush; null off the map or while the brush is down. */
-  aim(pointer: { readonly x: number; readonly y: number } | null): { tile: BrushTile; radius: number } | null;
+  /** Where the next press would stamp, and with what; null off the map or while the brush is down. */
+  aim(
+    pointer: { readonly x: number; readonly y: number } | null,
+  ): { tile: BrushTile; brush: ZoneBrush } | null;
 }
 
 export function createForbiddenZoneBrush(deps: ForbiddenZoneBrushDeps): ForbiddenZoneBrush {
-  const { width: wide, height: high } = deps.mapSize;
+  const wide = deps.mapSize.width * 2;
+  const high = deps.mapSize.height * 2;
   let active = false;
   let radiusStep = DEFAULT_RADIUS_STEP;
+  let shape: ForbiddenZoneShape = 'circle';
   let stroke: (Stroke & { last: BrushTile }) | null = null;
   /** Strokes sent and not yet in the zone the snapshot shows, oldest first. */
   let sent: Stroke[] = [];
@@ -81,11 +87,13 @@ export function createForbiddenZoneBrush(deps: ForbiddenZoneBrushDeps): Forbidde
   let zone: ShownZone | null = null;
   let stale = true;
 
-  const radius = (): number => ZONE_BRUSH_RADII[radiusStep] ?? 0;
+  const inHand = (): ZoneBrush => ({ radius: ZONE_BRUSH_RADII[radiusStep] ?? 0, shape });
+  const showBrush = (): void => deps.onBrush({ shape, step: radiusStep, steps: ZONE_BRUSH_RADII.length });
 
   const send = (): void => {
     if (stroke === null || stroke.stamps.length === 0) return;
-    const part: Stroke = { stamps: [...stroke.stamps], radius: stroke.radius, closed: stroke.closed };
+    const { stamps, radius, closed } = stroke;
+    const part: Stroke = { stamps: [...stamps], radius, shape: stroke.shape, closed };
     stroke.stamps.length = 0;
     sent.push(part);
     deps.paint(part);
@@ -105,13 +113,13 @@ export function createForbiddenZoneBrush(deps: ForbiddenZoneBrushDeps): Forbidde
     active = false;
     sent = [];
     deps.strip.clear();
-    deps.onRadius(null);
+    deps.onBrush(null);
   };
 
   const pressAt = (tile: BrushTile, erase: boolean): boolean => {
     if (!active) return false;
     end();
-    stroke = { stamps: [], radius: radius(), closed: !erase, last: tile };
+    stroke = { ...inHand(), stamps: [], closed: !erase, last: tile };
     stamp(tile);
     deps.cue('confirm');
     return true;
@@ -120,8 +128,8 @@ export function createForbiddenZoneBrush(deps: ForbiddenZoneBrushDeps): Forbidde
     if (stroke === null) return;
     const { last } = stroke;
     const apart = Math.max(Math.abs(tile.col - last.col), Math.abs(tile.row - last.row));
-    // Stamps half a brush apart leave no notches along the stroke's sides.
-    const steps = Math.floor(apart / Math.max(NODES_PER_CELL, stroke.radius));
+    // Stamps a quarter of the brush apart leave no notches along the stroke's sides.
+    const steps = Math.floor(apart / Math.max(1, Math.floor(stroke.radius / 2)));
     if (steps === 0) return;
     for (let i = 1; i <= steps; i++) {
       stamp({
@@ -138,6 +146,16 @@ export function createForbiddenZoneBrush(deps: ForbiddenZoneBrushDeps): Forbidde
     return true;
   };
 
+  const resize = (steps: number): void => {
+    radiusStep = Math.max(0, Math.min(ZONE_BRUSH_RADII.length - 1, radiusStep + steps));
+    showBrush();
+  };
+  const handleWheel = (steps: number): boolean => {
+    if (!active) return false;
+    if (steps !== 0) resize(steps);
+    return true;
+  };
+
   return {
     isActive: () => active,
     toggle: () => {
@@ -151,15 +169,17 @@ export function createForbiddenZoneBrush(deps: ForbiddenZoneBrushDeps): Forbidde
       stale = true;
       const copy = messages().hud.mapOverlays;
       deps.strip.show({ label: copy.forbiddenZone, hint: copy.forbiddenZoneHint, rightButtonCancels: false });
-      deps.onRadius(radiusStep);
+      showBrush();
     },
     cancel: () => {
       if (active) exit();
     },
-    resize: (steps) => {
-      radiusStep = Math.max(0, Math.min(ZONE_BRUSH_RADII.length - 1, radiusStep + steps));
-      deps.onRadius(radiusStep);
+    resize,
+    setShape: (next) => {
+      shape = next;
+      showBrush();
     },
+    handleWheel,
     handleClick: (clientX, clientY) => pressClient(clientX, clientY, false),
     handleRightClick: (clientX, clientY) => pressClient(clientX, clientY, true),
     handleDrag: (clientX, clientY) => {
@@ -180,18 +200,17 @@ export function createForbiddenZoneBrush(deps: ForbiddenZoneBrushDeps): Forbidde
         stale = true;
       }
       if (stale || zone === null) {
-        const cells = cellsOfRuns(runs, wide * high);
+        const nodes = nodesOfRuns(runs, wide * high);
         for (const part of stroke === null ? sent : [...sent, stroke])
-          for (const at of part.stamps)
-            stampBrush(cells, wide, high, at.x, at.y, part.radius, part.closed ? 1 : 0);
-        zone = { cells, wide, high, version: (zone?.version ?? 0) + 1 };
+          for (const at of part.stamps) stampBrush(nodes, wide, high, at, part, part.closed ? 1 : 0);
+        zone = { nodes, wide, high, version: (zone?.version ?? 0) + 1 };
         stale = false;
       }
       return zone;
     },
     aim: (pointer) => {
       const tile = !active || pointer === null ? null : deps.tileAt(pointer.x, pointer.y);
-      return tile === null ? null : { tile, radius: radius() };
+      return tile === null ? null : { tile, brush: inHand() };
     },
   };
 }

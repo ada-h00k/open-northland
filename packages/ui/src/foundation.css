@@ -12253,12 +12253,22 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   background: #c9a46a40;
   color: var(--bronze-hi);
 }
-/* The forbidden zone brush's size between its two steps. */
-.on-hud .on-zone-size {
+/* The forbidden zone brush: its two shapes, then its size between its two steps. */
+.on-hud .on-zone-brush {
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
-.on-hud .on-zone-size__value {
+.on-hud .on-zone-brush__shape {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.on-hud .on-zone-brush .on-strip__toggle:nth-child(3) {
+  margin-left: 10px;
+}
+.on-hud .on-zone-brush__size {
   min-width: 32px;
   text-align: center;
   font-variant-numeric: tabular-nums;

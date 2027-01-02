@@ -24,10 +24,12 @@ export const enGame = {
       noSeat: 'Choose a player to see their signpost network.',
       forbiddenZone: 'Forbidden zone',
       forbiddenZoneTip: 'Forbidden zone: your settlers stay out',
-      forbiddenZoneHint: 'left button paints, right button erases',
+      forbiddenZoneHint: 'left button paints, right button erases, wheel sets the size',
       forbiddenZoneNoSeat: 'You are only watching, so you cannot draw a zone.',
       brushSmaller: 'Smaller brush',
       brushLarger: 'Larger brush',
+      brushCircle: 'Round brush',
+      brushSquare: 'Square brush',
     },
     minimap: {
       label: 'Minimap',

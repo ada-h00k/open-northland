@@ -326,8 +326,8 @@ describe('hunter - one hunter per kill, inside its own ground', () => {
       return huntingGroundHoldsCarcass(sim.world, ctx, ctx.terrain, hunter, HUNTER, ground);
     };
     expect(waitsOnKill()).toBe(true);
-    const stroke = { kind: 'paintForbiddenZone', player: P0, stamps: [{ x: 32, y: 10 }], radius: 2 } as const;
-    sim.enqueue(playerCommand(P0, { ...stroke, closed: true }));
+    const stroke = { kind: 'paintForbiddenZone', player: P0, stamps: [{ x: 32, y: 10 }], radius: 4 } as const;
+    sim.enqueue(playerCommand(P0, { ...stroke, shape: 'circle', closed: true }));
     sim.step();
     expect(waitsOnKill()).toBe(false);
     sim.run(400);

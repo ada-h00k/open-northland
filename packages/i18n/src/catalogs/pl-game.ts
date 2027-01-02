@@ -25,10 +25,12 @@ export const plGame = {
       noSeat: 'Wybierz gracza, aby zobaczyć jego sieć drogowskazów.',
       forbiddenZone: 'Zakazana strefa',
       forbiddenZoneTip: 'Zakazana strefa: osadnicy tam nie chodzą',
-      forbiddenZoneHint: 'lewym malujesz, prawym wymazujesz',
+      forbiddenZoneHint: 'lewym malujesz, prawym wymazujesz, kółkiem zmieniasz rozmiar',
       forbiddenZoneNoSeat: 'Tylko obserwujesz, strefy nie narysujesz.',
       brushSmaller: 'Mniejszy pędzel',
       brushLarger: 'Większy pędzel',
+      brushCircle: 'Okrągły pędzel',
+      brushSquare: 'Kwadratowy pędzel',
     },
     minimap: {
       label: 'Minimapa',

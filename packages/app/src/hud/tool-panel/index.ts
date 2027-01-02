@@ -72,7 +72,7 @@ import type { HudSummaryDeps } from '../dom/system/summary.js';
 import type { CentralWindows } from '../dom/trade-window/window.js';
 import { createUpgradeGroundSwitch } from '../dom/upgrade-ground-switch.js';
 import { createWallPiecePalette } from '../dom/wall-piece-palette.js';
-import { createZoneBrushSize } from '../dom/zone-brush-size.js';
+import { createZoneBrushBar } from '../dom/zone-brush-bar.js';
 import { FigureFrames } from '../figures/figure-frames.js';
 import { LiveFigures } from '../figures/live-figures.js';
 import type { HudControls } from '../highlights.js';
@@ -84,11 +84,7 @@ import type { SeatArmy, SeatStanding } from '../summary/standings.js';
 import type { MadeGoods } from '../summary/stock.js';
 import { CONSTRUCTION_TOOLS, type ConstructionTool, type MenuBuildingEntry } from './building-menu.js';
 import type { PanelContext } from './context.js';
-import {
-  createForbiddenZoneBrush,
-  type ForbiddenZoneBrush,
-  ZONE_BRUSH_RADII,
-} from './forbidden-zone-brush.js';
+import { createForbiddenZoneBrush, type ForbiddenZoneBrush } from './forbidden-zone-brush.js';
 import type { GameSpeedChangeCause, GameSpeedControl, GameSpeedStateSpec } from './game-speed.js';
 import { createHeldPaperController } from './held-paper.js';
 import { createToolPanelInput, type HeldMode, type ToolPanelInput } from './input.js';
@@ -554,11 +550,19 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       demolish: (wall) => enqueue({ kind: 'demolishPalisade', palisade: wall as Entity }),
       cue: ctx.cue,
     });
-    const brushSize = createZoneBrushSize(strip.attach, opts.assistant.tooltip, (by) => {
-      ctx.cue('confirm');
-      zoneBrush.resize(by);
-    });
-    domParts.push(brushSize);
+    const brushBar = createZoneBrushBar(
+      strip.attach,
+      opts.assistant.tooltip,
+      (by) => {
+        ctx.cue('confirm');
+        zoneBrush.resize(by);
+      },
+      (shape) => {
+        ctx.cue('confirm');
+        zoneBrush.setShape(shape);
+      },
+    );
+    domParts.push(brushBar);
     const zoneBrush = createForbiddenZoneBrush({
       strip,
       mapSize: opts.mapSize,
@@ -574,7 +578,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
         placement.cancel();
         heldPaper.cancel();
       },
-      onRadius: (step) => brushSize.show(step, ZONE_BRUSH_RADII.length),
+      onBrush: (brush) => brushBar.show(brush),
     });
     const piecePalette = createWallPiecePalette(
       strip.attach,

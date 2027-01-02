@@ -340,8 +340,8 @@ function seatPayloads(t: Targets): { readonly [K in PlayerCommand['kind']]: read
     setAssistantPostGraduates: [{ player: SEAT, enabled: true }],
     setAssistantMoveFlags: [{ player: SEAT, enabled: true }],
     paintForbiddenZone: [
-      { player: SEAT, stamps: [{ x: 4, y: 4 }], radius: 2, closed: true },
-      { player: SEAT, stamps: [], radius: 0, closed: false },
+      { player: SEAT, stamps: [{ x: 4, y: 4 }], radius: 2, shape: 'circle', closed: true },
+      { player: SEAT, stamps: [], radius: 0, shape: 'square', closed: false },
     ],
     setAssistantUpgradeTools: [{ player: SEAT, enabled: true }],
     setAssistantFoundFamilies: [{ player: SEAT, enabled: true }],

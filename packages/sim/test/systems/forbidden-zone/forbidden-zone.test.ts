@@ -4,7 +4,9 @@ import {
   Building,
   Carrying,
   DEFAULT_WORK_FLAG_RADIUS,
+  FORBIDDEN_ZONE_SHAPES,
   ForbiddenZone,
+  type ForbiddenZoneShape,
   forbiddenZoneEntity,
   JobAssignment,
   LostWay,
@@ -30,6 +32,7 @@ import {
 } from '../../../src/index.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { stampResourceFootprintData } from '../../../src/systems/footprint/index.js';
+import { stampBrush } from '../../../src/systems/forbidden-zone/brush.js';
 import { forbiddenZoneOf } from '../../../src/systems/forbidden-zone/index.js';
 import { navigationLimitFor } from '../../../src/systems/signposts/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
@@ -51,6 +54,7 @@ const CARRIER = 36;
 const STORE_CARRIER = 24;
 const STORED_GOOD = 1;
 const OTHER_PLAYER = 1;
+const NODES_PER_TILE = 2;
 const WIDTH = 40;
 const HEIGHT = 24;
 const MID_ROW = 12;
@@ -58,6 +62,7 @@ const MID_ROW = 12;
 const ZONE_TILE = 20;
 const WEST = 8;
 const EAST = 32;
+/** In tiles, as {@link paint} takes it. */
 const ZONE_RADIUS = 3;
 /** Enough ticks to cross the map and plan again. */
 const CROSSING_TICKS = 1200;
@@ -85,7 +90,16 @@ function paint(
     const anchor = cellAnchorNode(x, y);
     return { x: anchor.hx, y: anchor.hy };
   });
-  sim.enqueue(playerCommand(player, { kind: 'paintForbiddenZone', player, stamps, radius, closed }));
+  sim.enqueue(
+    playerCommand(player, {
+      kind: 'paintForbiddenZone',
+      player,
+      stamps,
+      radius: radius * NODES_PER_TILE,
+      shape: 'circle',
+      closed,
+    }),
+  );
   sim.step();
 }
 
@@ -128,6 +142,31 @@ function inZone(sim: Simulation, e: Entity): boolean {
 }
 
 describe('forbidden zone', () => {
+  it('covers as far across as deep with either brush, the square its corners too', () => {
+    const size = 31;
+    const middle = 15;
+    const radius = 9;
+    const covered = (shape: ForbiddenZoneShape): Uint8Array => {
+      const nodes = new Uint8Array(size * size);
+      stampBrush(nodes, size, size, { x: middle, y: middle }, { radius, shape }, 1);
+      return nodes;
+    };
+    for (const shape of FORBIDDEN_ZONE_SHAPES) {
+      const nodes = covered(shape);
+      const has = (x: number, y: number): boolean => nodes[y * size + x] === 1;
+      for (const [x, y] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        expect(has(middle + x * radius, middle + y * radius)).toBe(true);
+        expect(has(middle + x * (radius + 1), middle + y * (radius + 1))).toBe(false);
+      }
+      expect(has(middle + radius - 1, middle + radius - 1)).toBe(shape === 'square');
+    }
+  });
+
   it('keeps painted cells once, opens what is erased and leaves nothing behind', () => {
     const sim = newSim();
     paint(sim, [[ZONE_TILE, MID_ROW]]);

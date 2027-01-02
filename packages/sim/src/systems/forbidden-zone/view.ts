@@ -1,7 +1,6 @@
 import { ForbiddenZone } from '../../components/index.js';
 import type { World } from '../../ecs/world.js';
 import type { BlockLanes, BlockOverlay } from '../../nav/block-overlay.js';
-import { cellXOfNode, cellYOfNode } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 
 /** The label of a node the zone closes, and of one nobody walks on. */
@@ -20,7 +19,7 @@ export class ForbiddenZoneView {
     readonly terrain: TerrainGraph,
     readonly runs: readonly number[],
   ) {
-    this.closedNodes = closedNodesOf(terrain, runs);
+    this.closedNodes = nodesOfRuns(runs, terrain.nodeCount);
   }
 
   closes(node: NodeId): boolean {
@@ -116,48 +115,24 @@ export function forbiddenZoneOf(
   return held.byPlayer.get(player) ?? null;
 }
 
-/** Cells per map row of `terrain`'s half-cell lattice. */
-export function cellsWide(terrain: TerrainGraph): number {
-  return terrain.width >> 1;
+/** One byte per node, 1 where `runs` cover it. */
+export function nodesOfRuns(runs: readonly number[], nodeCount: number): Uint8Array {
+  const nodes = new Uint8Array(nodeCount);
+  for (let i = 0; i < runs.length; i += 2) nodes.fill(1, runs[i], runs[i + 1]);
+  return nodes;
 }
 
-export function cellsHigh(terrain: TerrainGraph): number {
-  return terrain.height >> 1;
-}
-
-/** One byte per cell, 1 where `runs` cover it. */
-export function cellsOfRuns(runs: readonly number[], cellCount: number): Uint8Array {
-  const cells = new Uint8Array(cellCount);
-  for (let i = 0; i < runs.length; i += 2) cells.fill(1, runs[i], runs[i + 1]);
-  return cells;
-}
-
-/** The `start, end` runs of the cells set in `cells`, ascending and apart from one another. */
-export function runsOfCells(cells: Uint8Array): number[] {
+/** The `start, end` runs of the nodes set in `nodes`, ascending and apart from one another. */
+export function runsOfNodes(nodes: Uint8Array): number[] {
   const runs: number[] = [];
-  let start = cells.indexOf(1);
+  let start = nodes.indexOf(1);
   while (start >= 0) {
-    const gap = cells.indexOf(0, start);
-    const end = gap < 0 ? cells.length : gap;
+    const gap = nodes.indexOf(0, start);
+    const end = gap < 0 ? nodes.length : gap;
     runs.push(start, end);
-    start = cells.indexOf(1, end);
+    start = nodes.indexOf(1, end);
   }
   return runs;
-}
-
-function closedNodesOf(terrain: TerrainGraph, runs: readonly number[]): Uint8Array {
-  const wide = cellsWide(terrain);
-  const cells = cellsOfRuns(runs, wide * cellsHigh(terrain));
-  const nodes = new Uint8Array(terrain.nodeCount);
-  for (let y = 0; y < terrain.height; y++) {
-    const row = cellYOfNode(y) * wide;
-    for (let x = 0; x < terrain.width; x++) {
-      const cx = cellXOfNode(x, y);
-      // A node past the last cell's own belongs to no cell, so the zone never closes it.
-      if (cx >= 0 && cx < wide && cells[row + cx] === 1) nodes[y * terrain.width + x] = 1;
-    }
-  }
-  return nodes;
 }
 
 /** Labels from 1 up the separate grounds a walk reaches without entering `closed`, over the same steps the

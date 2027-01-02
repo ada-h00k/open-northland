@@ -633,7 +633,8 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
         kind: 'paintForbiddenZone',
         player: PLAYER,
         stamps: [{ x: NEAR.hx + 5, y: NEAR.hy }],
-        radius: 8,
+        radius: 16,
+        shape: 'circle',
         closed: true,
       }),
     );

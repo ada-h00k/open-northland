@@ -235,6 +235,31 @@ describe('tool panel input clicks', () => {
     input.dispose();
   });
 
+  it('hands the wheel to a held mode that takes it, and a pinch or an idle mode to the zoom', () => {
+    const { canvas, input, held, arm } = mount();
+    const steps: number[] = [];
+    Object.assign(held, {
+      handleWheel: (by: number) => {
+        steps.push(by);
+        return true;
+      },
+    });
+    const turn = (deltaY: number, timeStamp: number, ctrlKey = false): boolean => {
+      const event = Object.assign(new Event('wheel', { cancelable: true }), { deltaX: 0, deltaY, ctrlKey });
+      Object.assign(event, { metaKey: false, clientX: 5, clientY: 5 });
+      Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+      canvas.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(turn(-100, 1000)).toBe(false);
+    arm();
+    expect(turn(-100, 2000)).toBe(true);
+    expect(turn(100, 3000)).toBe(true);
+    expect(turn(-100, 4000, true)).toBe(false);
+    expect(steps).toEqual([1, -1]);
+    input.dispose();
+  });
+
   it('calls a held mode off on a Ctrl right-click where Ctrl-click is no right-click', () => {
     const { canvas, input, cues, held, arm } = mount();
     let clicks = 0;

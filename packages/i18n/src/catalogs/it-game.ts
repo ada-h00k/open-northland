@@ -25,10 +25,12 @@ export const itGame = {
       noSeat: 'Scegli un giocatore per vedere la sua rete di cartelli.',
       forbiddenZone: 'Zona vietata',
       forbiddenZoneTip: 'Zona vietata: i coloni ne restano fuori',
-      forbiddenZoneHint: 'con il sinistro dipingi, con il destro cancelli',
+      forbiddenZoneHint: 'con il sinistro dipingi, con il destro cancelli, con la rotella cambi misura',
       forbiddenZoneNoSeat: 'Stai solo guardando, non puoi disegnare una zona.',
       brushSmaller: 'Pennello più piccolo',
       brushLarger: 'Pennello più grande',
+      brushCircle: 'Pennello rotondo',
+      brushSquare: 'Pennello quadrato',
     },
     minimap: {
       label: 'Minimappa',

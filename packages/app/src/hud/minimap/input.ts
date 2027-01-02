@@ -5,12 +5,15 @@ import {
   minimapToWorld,
   pointOverMinimapHole,
 } from '@open-northland/world-view/minimap/model';
+import { createWheelSteps } from '../wheel-steps.js';
 
-/** A brush held over the map, in world px: it takes the left and the right button. */
+/** A brush held over the map, in world px: it takes the left and the right button and the wheel. */
 export interface MinimapBrush {
   /** True when the brush took the press. */
   readonly press: (x: number, y: number, event: MouseEvent) => boolean;
   readonly drag: (x: number, y: number) => void;
+  /** True when the brush took the wheel, by single steps and 0 between two. */
+  readonly wheel: (steps: number) => boolean;
 }
 
 export interface MinimapInputOptions {
@@ -92,11 +95,14 @@ export function createMinimapInput(opts: MinimapInputOptions): {
   const cancel = (): void => {
     drag = null;
   };
+  const wheelSteps = createWheelSteps();
   const wheel = (event: WheelEvent): void => {
     if (!opts.enabled()) return;
     const point = opts.toScreenPx(event.clientX, event.clientY);
     if (!pointOverMinimapHole(opts.layout(), point.x, point.y)) return;
     event.preventDefault();
+    const steps = wheelSteps(event);
+    if (steps !== null && opts.brush?.wheel(steps) === true) return;
     if (event.deltaY !== 0) opts.onZoom(event.deltaY < 0 ? 1 : -1, spotAt(point.x, point.y));
   };
   opts.canvas.addEventListener('mousedown', down);

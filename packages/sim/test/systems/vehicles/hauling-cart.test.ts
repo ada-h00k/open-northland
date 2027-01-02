@@ -396,7 +396,7 @@ describe('setting the cart down', () => {
     parkHaulingCart(s.world, ctxOf(s), porter);
     const at = nodeOf(s, porter);
     const stroke = { kind: 'paintForbiddenZone', player: P0, stamps: [{ x: at.hx, y: at.hy }] } as const;
-    s.enqueue(playerCommand(P0, { ...stroke, radius: 3, closed: true }));
+    s.enqueue(playerCommand(P0, { ...stroke, radius: 6, shape: 'circle', closed: true }));
     s.step();
     const closed = (node: { hx: number; hy: number }): boolean => hexDistance(node, at) <= 4;
     expect(runUntil(s, TRIP_TICKS, () => !closed(nodeOf(s, porter)))).toBeGreaterThan(0);

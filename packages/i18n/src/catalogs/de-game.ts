@@ -25,10 +25,12 @@ export const deGame = {
       noSeat: 'Wähle einen Spieler, um sein Wegweisernetz zu sehen.',
       forbiddenZone: 'Verbotene Zone',
       forbiddenZoneTip: 'Verbotene Zone: deine Siedler bleiben draußen',
-      forbiddenZoneHint: 'links malen, rechts löschen',
+      forbiddenZoneHint: 'links malen, rechts löschen, Größe mit dem Mausrad',
       forbiddenZoneNoSeat: 'Du schaust nur zu und kannst keine Zone zeichnen.',
       brushSmaller: 'Kleinerer Pinsel',
       brushLarger: 'Größerer Pinsel',
+      brushCircle: 'Runder Pinsel',
+      brushSquare: 'Quadratischer Pinsel',
     },
     minimap: {
       label: 'Minikarte',

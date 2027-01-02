@@ -1,36 +1,42 @@
-import { hexDistanceBetween } from '@open-northland/data';
-import { cellAnchorNode, cellOfNode } from '../../nav/halfcell.js';
+import type { ForbiddenZoneShape } from '../../components/index.js';
 
-/** Nodes across one cell, for a brush measured in cells. */
-const NODES_PER_CELL = 2;
+/** A brush as a stamp lays it down. */
+export interface ZoneBrush {
+  /** In half-cell nodes. */
+  readonly radius: number;
+  readonly shape: ForbiddenZoneShape;
+}
 
 /**
- * Set the cells a brush of `radius` cells covers at node `(x, y)` to `value` in `cells`, one byte per cell of
- * a `wide` by `high` map. False when every one held it, or the node is off the map. The zone command and the
- * app's preview of a stroke share it.
+ * Set the nodes `brush` covers round node `at` to `value` in `nodes`, one byte per node of a `wide` by `high`
+ * lattice. False when every one held it, or `at` is off the map. The zone command and the app's preview of a
+ * stroke share it.
  */
 export function stampBrush(
-  cells: Uint8Array,
+  nodes: Uint8Array,
   wide: number,
   high: number,
-  x: number,
-  y: number,
-  radius: number,
+  at: { readonly x: number; readonly y: number },
+  brush: ZoneBrush,
   value: 0 | 1,
 ): boolean {
-  // Before the cell: its shifts would wrap a coordinate past 32 bits onto the map.
-  if (!(x >= 0 && y >= 0 && x < wide * NODES_PER_CELL && y < high * NODES_PER_CELL)) return false;
-  const { cx, cy } = cellOfNode(x, y);
-  if (cx < 0 || cy < 0 || cx >= wide || cy >= high) return false;
-  const at = cellAnchorNode(cx, cy);
+  const { x, y } = at;
+  if (!(x >= 0 && y >= 0 && x < wide && y < high)) return false;
+  const { radius, shape } = brush;
   let changed = false;
-  for (let row = Math.max(0, cy - radius); row <= Math.min(high - 1, cy + radius); row++) {
-    for (let column = Math.max(0, cx - radius); column <= Math.min(wide - 1, cx + radius); column++) {
-      const node = cellAnchorNode(column, row);
-      if (hexDistanceBetween(at.hx, at.hy, node.hx, node.hy) > radius * NODES_PER_CELL) continue;
-      const cell = row * wide + column;
-      if (cells[cell] === value) continue;
-      cells[cell] = value;
+  for (let hy = Math.max(0, y - radius); hy <= Math.min(high - 1, y + radius); hy++) {
+    // One node past the radius each way: the rows of the other parity lie half a node aside.
+    for (let hx = Math.max(0, x - radius - 1); hx <= Math.min(wide - 1, x + radius + 1); hx++) {
+      // In half nodes of the ground plane, where a node is as deep as it is wide.
+      const across = 2 * (hx - x) + (hy & 1) - (y & 1);
+      const deep = 2 * (hy - y);
+      const covered =
+        shape === 'square'
+          ? Math.abs(across) <= 2 * radius
+          : across * across + deep * deep <= (2 * radius + 1) * (2 * radius + 1);
+      const node = hy * wide + hx;
+      if (!covered || nodes[node] === value) continue;
+      nodes[node] = value;
       changed = true;
     }
   }

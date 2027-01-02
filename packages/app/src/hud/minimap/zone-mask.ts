@@ -1,3 +1,4 @@
+import { cellAnchorNode } from '@open-northland/sim';
 import type { Rect } from '@open-northland/ui/layout/geometry';
 import { ZONE_COLOUR } from '@open-northland/world-view/map-overlays/forbidden-zone';
 import { BufferImageSource, type Container, Sprite, Texture } from 'pixi.js';
@@ -10,8 +11,8 @@ export interface ZoneMaskLayer {
 
 const CLOSED_ALPHA = 0.5;
 
-/** The forbidden zone over the minimap while its brush is held: one cell-resolution raster stretched over
- *  `mapRect`, rewritten when the zone moves. Like the fog mask it ignores the odd rows' half-cell stagger. */
+/** The forbidden zone over the minimap while its brush is held: one raster of a pixel a map cell stretched over
+ *  `mapRect`, each cell read at its own node and rewritten when the zone moves. Like the fog mask it ignores the odd rows' half-cell stagger. */
 export function createZoneMaskLayer(container: Container, mapRect: Rect): ZoneMaskLayer {
   const sprite = new Sprite();
   sprite.visible = false;
@@ -25,13 +26,15 @@ export function createZoneMaskLayer(container: Container, mapRect: Rect): ZoneMa
     draw: (zone) => {
       sprite.visible = zone !== null;
       if (zone === null || (texture !== null && version === zone.version)) return;
+      const width = zone.wide >> 1;
+      const height = zone.high >> 1;
       if (texture === null) {
-        pixels = new Uint8Array(zone.wide * zone.high * 4);
+        pixels = new Uint8Array(width * height * 4);
         texture = new Texture({
           source: new BufferImageSource({
             resource: pixels,
-            width: zone.wide,
-            height: zone.high,
+            width,
+            height,
             scaleMode: 'nearest',
             alphaMode: 'premultiplied-alpha',
           }),
@@ -43,8 +46,12 @@ export function createZoneMaskLayer(container: Container, mapRect: Rect): ZoneMa
       }
       version = zone.version;
       pixels.fill(0);
-      for (let cell = 0; cell < zone.cells.length; cell++)
-        if (zone.cells[cell] === 1) pixels.set(pixel, cell * 4);
+      for (let row = 0; row < height; row++) {
+        for (let column = 0; column < width; column++) {
+          const { hx, hy } = cellAnchorNode(column, row);
+          if (zone.nodes[hy * zone.wide + hx] === 1) pixels.set(pixel, (row * width + column) * 4);
+        }
+      }
       texture.source.update();
     },
     dispose: () => {

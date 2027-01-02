@@ -25,10 +25,12 @@ export const ruGame = {
       noSeat: 'Выберите игрока, чтобы увидеть его сеть знаков.',
       forbiddenZone: 'Запретная зона',
       forbiddenZoneTip: 'Запретная зона: поселенцы туда не ходят',
-      forbiddenZoneHint: 'левой кнопкой рисуете, правой стираете',
+      forbiddenZoneHint: 'левой кнопкой рисуете, правой стираете, колесом меняете размер',
       forbiddenZoneNoSeat: 'Вы только наблюдаете и не можете рисовать зону.',
       brushSmaller: 'Кисть меньше',
       brushLarger: 'Кисть больше',
+      brushCircle: 'Круглая кисть',
+      brushSquare: 'Квадратная кисть',
     },
     minimap: {
       label: 'Мини-карта',

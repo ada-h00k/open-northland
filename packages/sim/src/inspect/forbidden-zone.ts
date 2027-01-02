@@ -4,7 +4,7 @@ import { entitiesWith } from './snapshot-indexes.js';
 
 const NO_RUNS: readonly number[] = [];
 
-/** The cells of `player`'s forbidden zone as the `start, end` runs of `ForbiddenZone`: one list until he
+/** The nodes of `player`'s forbidden zone as the `start, end` runs of `ForbiddenZone`: one list until he
  *  paints again, empty while he has painted none. */
 export function forbiddenZoneView(snapshot: WorldSnapshot, player: number): readonly number[] {
   for (const entity of entitiesWith(snapshot, 'ForbiddenZone')) {

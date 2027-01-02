@@ -314,13 +314,14 @@ describe('the hunter of a hunters’ house', () => {
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
     const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
     // The whole ground east of the house is closed.
-    const edge = HOUSE.hx + 2 * FORBIDDEN_ZONE_BRUSH_MAX + TRAIL_NEAREST_NODES / 2;
+    const edge = HOUSE.hx + FORBIDDEN_ZONE_BRUSH_MAX + TRAIL_NEAREST_NODES / 2;
     const stamps = [0, 20, 40, 60, 80].map((y) => ({ x: edge, y }));
     const stroke = {
       kind: 'paintForbiddenZone',
       player: P0,
       stamps,
       radius: FORBIDDEN_ZONE_BRUSH_MAX,
+      shape: 'square',
     } as const;
     sim.enqueue(playerCommand(P0, { ...stroke, closed: true }));
     const terrain = sim.terrain;

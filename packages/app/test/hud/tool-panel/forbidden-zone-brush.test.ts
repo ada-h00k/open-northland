@@ -24,13 +24,13 @@ function mount(seat: number | null = SEAT) {
     paint,
     cue: vi.fn(),
     onHold: vi.fn(),
-    onRadius: vi.fn(),
+    onBrush: vi.fn(),
   });
   return { brush, paint };
 }
 
-const closedCells = (cells: Uint8Array | undefined): number =>
-  cells?.reduce((sum, cell) => sum + cell, 0) ?? 0;
+const closedNodes = (nodes: Uint8Array | undefined): number =>
+  nodes?.reduce((sum, node) => sum + node, 0) ?? 0;
 
 describe('forbidden zone brush', () => {
   it('sends one stroke on release, its stamps close enough to leave no gap', () => {
@@ -43,8 +43,10 @@ describe('forbidden zone brush', () => {
     brush.handleRelease?.();
     expect(paint).toHaveBeenCalledOnce();
     const [stroke] = paint.mock.calls[0] ?? [];
-    expect(stroke).toMatchObject({ radius: 0, closed: true });
-    expect(stroke.stamps.map((at: { x: number }) => at.x)).toEqual([4, 6, 8, 10, 12, 14, 16]);
+    expect(stroke).toMatchObject({ radius: 1, shape: 'circle', closed: true });
+    expect(stroke.stamps.map((at: { x: number }) => at.x)).toEqual([
+      4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+    ]);
   });
 
   it('opens ground with the right button', () => {
@@ -60,11 +62,26 @@ describe('forbidden zone brush', () => {
     const empty = snapshotOf();
     brush.toggle();
     brush.resize(-10);
-    expect(closedCells(brush.shown(empty)?.cells)).toBe(0);
+    expect(closedNodes(brush.shown(empty)?.nodes)).toBe(0);
     brush.handleClick(4, 8);
     brush.handleRelease?.();
-    expect(closedCells(brush.shown(empty)?.cells)).toBe(1);
-    expect(closedCells(brush.shown(snapshotOf([10, 13]))?.cells)).toBe(3);
+    expect(closedNodes(brush.shown(empty)?.nodes)).toBe(7);
+    expect(closedNodes(brush.shown(snapshotOf([10, 13]))?.nodes)).toBe(3);
+  });
+
+  it('takes the wheel for its size while held, and paints with the shape in hand', () => {
+    const { brush, paint } = mount();
+    expect(brush.handleWheel(1)).toBe(false);
+    brush.toggle();
+    const before = brush.aim({ x: 4, y: 8 })?.brush.radius ?? 0;
+    expect(brush.handleWheel(1)).toBe(true);
+    brush.setShape('square');
+    const brushInHand = brush.aim({ x: 4, y: 8 })?.brush;
+    expect(brushInHand?.radius).toBeGreaterThan(before);
+    expect(brushInHand?.shape).toBe('square');
+    brush.handleClick(4, 8);
+    brush.handleRelease?.();
+    expect(paint.mock.calls[0]?.[0]).toMatchObject({ ...brushInHand });
   });
 
   it('shows nothing and paints nothing while it is down or the player only watches', () => {

@@ -10,6 +10,7 @@ import {
   CUSTOM_RULE_BOUNDS,
   CUSTOM_RULE_NUMBERS,
   FOG_MODE,
+  FORBIDDEN_ZONE_SHAPES,
   FROST_FULL,
   Hero,
   JobAssignment,
@@ -1389,7 +1390,8 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
           { x, y },
           { x: x + rng.int(6), y },
         ],
-        radius: rng.int(4),
+        radius: rng.int(8),
+        shape: pick(rng, FORBIDDEN_ZONE_SHAPES),
         closed: rng.int(3) > 0,
       };
     default:

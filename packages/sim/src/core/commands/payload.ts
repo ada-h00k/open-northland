@@ -30,7 +30,7 @@ import {
 } from '../../components/missions/mission.js';
 import type { NeedKind } from '../../components/needs.js';
 import { GATE_MODES } from '../../components/palisade.js';
-import { FORBIDDEN_ZONE_STROKE_MAX } from '../../components/players/forbidden-zone.js';
+import { FORBIDDEN_ZONE_SHAPES, FORBIDDEN_ZONE_STROKE_MAX } from '../../components/players/forbidden-zone.js';
 import { MAX_PLAYERS } from '../../components/players/ownership.js';
 import { PAPER_KINDS } from '../../components/players/papers.js';
 import { DIPLOMACY_STATES, MAX_COUNTER_STARTS } from '../../components/rules.js';
@@ -506,6 +506,7 @@ const COMMAND_PAYLOAD: { readonly [K in Command['kind']]: PayloadSpec<Extract<Co
       player: 'integer',
       stamps: { arrayOf: { fields: { required: NODE } }, maxLength: FORBIDDEN_ZONE_STROKE_MAX },
       radius: 'integer',
+      shape: { oneOf: FORBIDDEN_ZONE_SHAPES },
       closed: 'boolean',
     },
   },

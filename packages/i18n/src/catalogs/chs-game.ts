@@ -23,10 +23,12 @@ export const chsGame = {
       noSeat: '选择一名玩家以查看其路标网络。',
       forbiddenZone: '禁区',
       forbiddenZoneTip: '禁区：居民不会进入',
-      forbiddenZoneHint: '左键绘制，右键擦除',
+      forbiddenZoneHint: '左键绘制，右键擦除，滚轮调整大小',
       forbiddenZoneNoSeat: '您只是在观战，无法绘制禁区。',
       brushSmaller: '缩小画笔',
       brushLarger: '放大画笔',
+      brushCircle: '圆形画笔',
+      brushSquare: '方形画笔',
     },
     minimap: {
       label: '小地图',

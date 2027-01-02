@@ -8,13 +8,17 @@ import { defineComponent, type Entity, type World } from '../../ecs/world.js';
 export const ForbiddenZone = defineComponent<{
   /** The player slot the zone belongs to (`[0, MAX_PLAYERS)`). */
   player: number;
-  /** The painted cells as `start, end` pairs over row-major cell ids, `end` exclusive: ascending, apart
-   *  from one another and never empty, so equal zones are equal lists. */
+  /** The painted half-cell nodes as `start, end` pairs over row-major node ids, `end` exclusive: ascending,
+   *  apart from one another and never empty, so equal zones are equal lists. */
   runs: readonly number[];
 }>('ForbiddenZone', 'players');
 
-/** The largest brush radius, in cells. Authored. */
-export const FORBIDDEN_ZONE_BRUSH_MAX = 12;
+/** The brush's outline on the ground. */
+export const FORBIDDEN_ZONE_SHAPES = ['circle', 'square'] as const;
+export type ForbiddenZoneShape = (typeof FORBIDDEN_ZONE_SHAPES)[number];
+
+/** The largest brush radius, in half-cell nodes. Authored. */
+export const FORBIDDEN_ZONE_BRUSH_MAX = 24;
 
 /** The most brush stamps one stroke command carries; a longer stroke is sent in parts. Authored. */
 export const FORBIDDEN_ZONE_STROKE_MAX = 256;

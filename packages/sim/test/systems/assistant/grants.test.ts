@@ -447,7 +447,8 @@ describe('setAssistantGrant - the per-player grant list', () => {
         kind: 'paintForbiddenZone',
         player: HUMAN_PLAYER,
         stamps: [{ x: 24, y: 6 }],
-        radius: 2,
+        radius: 4,
+        shape: 'circle',
         closed: true,
       }),
     );

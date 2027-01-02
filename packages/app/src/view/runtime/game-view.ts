@@ -1484,6 +1484,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
           (event.button === 0 || event.button === 2) &&
           forbiddenZone.pressAt(worldToTile(worldX, worldY, deps.elevation), event.button === 2),
         drag: (worldX, worldY) => forbiddenZone.dragTo(worldToTile(worldX, worldY, deps.elevation)),
+        wheel: forbiddenZone.handleWheel,
       },
       forbiddenZone: forbiddenZone.shown,
       onOverviewButton: toolPanel.controller.toggleDiplomacyMap,

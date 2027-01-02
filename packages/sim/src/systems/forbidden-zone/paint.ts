@@ -19,7 +19,7 @@ import { stopAtNextNode } from '../movement/nav-state.js';
 import { wakeIdle } from '../settlers/planner/idle-replan.js';
 import { walkZone } from './bound.js';
 import { stampBrush } from './brush.js';
-import { cellsHigh, cellsOfRuns, cellsWide, forbiddenZoneOf, runsOfCells } from './view.js';
+import { forbiddenZoneOf, nodesOfRuns, runsOfNodes } from './view.js';
 
 /** Close or open the ground under one stroke - see the command doc. A stroke that changes nothing writes
  *  nothing. */
@@ -34,14 +34,13 @@ export function paintForbiddenZone(
   const radius = Math.min(FORBIDDEN_ZONE_BRUSH_MAX, Math.max(0, Math.trunc(command.radius)));
   const carrier = forbiddenZoneEntity(world, player);
   const before = carrier === null ? [] : world.get(carrier, ForbiddenZone).runs;
-  const wide = cellsWide(terrain);
-  const high = cellsHigh(terrain);
-  const cells = cellsOfRuns(before, wide * high);
+  const nodes = nodesOfRuns(before, terrain.nodeCount);
+  const brush = { radius, shape: command.shape };
   let changed = false;
   for (const stamp of command.stamps.slice(0, FORBIDDEN_ZONE_STROKE_MAX))
-    if (stampBrush(cells, wide, high, stamp.x, stamp.y, radius, closed ? 1 : 0)) changed = true;
+    if (stampBrush(nodes, terrain.width, terrain.height, stamp, brush, closed ? 1 : 0)) changed = true;
   if (!changed) return;
-  const runs = runsOfCells(cells);
+  const runs = runsOfNodes(nodes);
   if (carrier === null) world.add(world.create(), ForbiddenZone, { player, runs });
   else if (runs.length === 0) world.destroy(carrier);
   else world.mut(carrier, ForbiddenZone).runs = runs;

@@ -6,6 +6,7 @@ import {
   type KeybindingAction,
   matchesKeyboardBinding,
 } from '@open-northland/ui/keybindings';
+import { createWheelSteps } from '../wheel-steps.js';
 import { NAV_ENTRY_IDS, NAV_KEYS, type NavEntryId } from './nav-effects.js';
 
 /** Every branch here that consumes a press stops it reaching world picking behind the panel. */
@@ -24,6 +25,9 @@ export interface HeldMode {
   handleDrag?(clientX: number, clientY: number): void;
   /** The button went up, wherever the pointer is. */
   handleRelease?(): void;
+  /** The wheel turned over the map, by single steps and 0 between two; true when this mode takes the wheel
+   *  from the zoom. */
+  handleWheel?(steps: number): boolean;
   /** Undo the mode's last step without leaving it, as a line tool drops its started line; false when
    *  there is no step to undo and the press should cancel the mode. */
   stepBack?(): boolean;
@@ -194,6 +198,16 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
     for (const mode of held) mode.handleRelease?.();
   };
 
+  const wheelSteps = createWheelSteps();
+  const onWheel = (e: WheelEvent): void => {
+    if (deps.deferToOverlay?.(e.clientX, e.clientY) === true) return;
+    if (!held.some((mode) => mode.isActive() && mode.handleWheel !== undefined)) return;
+    const steps = wheelSteps(e);
+    if (steps === null || !held.some((mode) => mode.handleWheel?.(steps) === true)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+
   // Escape steps back one level per press, the topmost thing first: an open list of the top bar, which
   // closes itself, then a held mode, then the open central window. It runs in the capture phase so the
   // unit controls' own ladder (job list, armed order, selection) only sees a press the shell left alone,
@@ -313,6 +327,8 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
 
   canvas.addEventListener('mousedown', onMouseDown);
   canvas.addEventListener('mousemove', onMouseMove);
+  // Ahead of the camera's own listener, which zooms.
+  canvas.addEventListener('wheel', onWheel, { capture: true, passive: false });
   window.addEventListener('mouseup', onMouseUp);
   window.addEventListener('keydown', onKeyDown, { capture: true });
   window.addEventListener('keydown', onEscapeMenu);
@@ -325,6 +341,7 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
     dispose(): void {
       canvas.removeEventListener('mousedown', onMouseDown);
       canvas.removeEventListener('mousemove', onMouseMove);
+      canvas.removeEventListener('wheel', onWheel, { capture: true });
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('keydown', onKeyDown, { capture: true });
       window.removeEventListener('keydown', onEscapeMenu);
