@@ -12,7 +12,7 @@ is a change of the map format, not of this module alone.
 - A result changes the world through the seam a command uses (`spawnSettler`, `spawnAnimalHerd`,
   `placeBuilding`), so a scripted unit carries the same components as a placed one.
 - Removing a unit by script is not a death and reaches no tally. Script damage to people goes through
-  `woundBearer` and spares children and the invulnerable, so its deaths are ordinary ones.
+  `takeHitpoints` and spares children and the invulnerable, so its deaths are ordinary ones.
 - A result writes the behaviour mask, and the system that owns the mechanic reads the bit; a second reader
   here would put one rule in two places. Read a bit here only for what the script itself does, as script
   damage does for an indestructible house.

@@ -32,7 +32,6 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
 import { nodeOfPosition, positionOfNode } from '../../../../src/nav/halfcell.js';
 import { poison } from '../../../../src/systems/conflict/poison.js';
-import { woundBearer } from '../../../../src/systems/equipment/index.js';
 import {
   goldenAgeTenths,
   OIL_HITPOINTS,
@@ -40,6 +39,7 @@ import {
   riteCost,
 } from '../../../../src/systems/lifecycle/temple/index.js';
 import { HUMAN_HITPOINTS } from '../../../../src/systems/lifecycle/unit-health.js';
+import { takeHitpoints } from '../../../../src/systems/lifecycle/wound.js';
 import { resolveCombatHit } from '../../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { mayFetchGoodFrom, stockCapacity } from '../../../../src/systems/stores/index.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
@@ -486,9 +486,9 @@ describe('callRite - a rite works for its owner everywhere', () => {
     expect(sim.world.has(rival, DivineCare)).toBe(false);
 
     const hitpoints = (): number => sim.world.get(soldier, Health).hitpoints;
-    woundBearer(sim.world, ctxOf(sim), soldier, HUMAN_HITPOINTS * 3, 'combat');
+    takeHitpoints(sim.world, ctxOf(sim), soldier, HUMAN_HITPOINTS * 3, 'combat');
     expect(hitpoints()).toBe((HUMAN_HITPOINTS * RITES.divineCare.leftPct) / 100);
-    woundBearer(sim.world, ctxOf(sim), soldier, HUMAN_HITPOINTS, 'combat');
+    takeHitpoints(sim.world, ctxOf(sim), soldier, HUMAN_HITPOINTS, 'combat');
     expect(hitpoints()).toBe(0);
   });
 
@@ -498,7 +498,7 @@ describe('callRite - a rite works for its owner everywhere', () => {
     const soldier = personAt(sim, SOLDIER, 100);
     call(sim, 'divineCare');
     sim.step();
-    woundBearer(sim.world, ctxOf(sim), soldier, HUMAN_HITPOINTS);
+    takeHitpoints(sim.world, ctxOf(sim), soldier, HUMAN_HITPOINTS);
     expect(sim.world.get(soldier, Health).hitpoints).toBe(0);
     expect(sim.world.has(soldier, DivineCare)).toBe(true);
   });

@@ -2,7 +2,7 @@ import { Health, type LingeringWound } from '../../components/index.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Component, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
-import { woundBearer } from '../equipment/index.js';
+import { takeHitpoints } from '../lifecycle/wound.js';
 import { isUnharmable } from './invulnerable.js';
 import { creditKill } from './kill.js';
 
@@ -24,7 +24,7 @@ export function drainLingeringWounds<W extends LingeringWound>(
     const taken = Math.min(held.perSecond, held.pending);
     if (!isUnharmable(world, ctx.content, e)) {
       // Divine Care takes the wound out with the death it wards off.
-      if (woundBearer(world, ctx, e, taken, 'combat')) continue;
+      if (takeHitpoints(world, ctx, e, taken, 'combat')) continue;
       if (world.get(e, Health).hitpoints <= 0) {
         creditKill(world, ctx, held.by, held.player ?? undefined, e);
         continue;

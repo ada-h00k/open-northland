@@ -14,8 +14,8 @@ import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
 import { chill } from '../../conflict/frost.js';
 import { isInvulnerableHuman } from '../../conflict/invulnerable.js';
 import { markStructureDamaged } from '../../economy/repair.js';
-import { woundBearer } from '../../equipment/index.js';
 import { blessedHitpointCeiling } from '../../lifecycle/temple/index.js';
+import { takeHitpoints } from '../../lifecycle/wound.js';
 import type { MissionPass } from '../pass.js';
 import type { MissionResultOp } from '../script.js';
 import {
@@ -145,7 +145,7 @@ function woundByScript(pass: MissionPass, e: Entity, amount: number, percent: tr
   const health = world.tryGet(e, Health);
   if (health === undefined || health.hitpoints <= 0 || !world.has(e, Position)) return;
   if (world.has(e, Age) || isInvulnerableHuman(world, ctx.content, e)) return;
-  woundBearer(world, ctx, e, hitpointsOf(health.max, amount, percent));
+  takeHitpoints(world, ctx, e, hitpointsOf(health.max, amount, percent));
 }
 
 /** A heal of a line of ours raises a living person's hit points up to his full ones, or with

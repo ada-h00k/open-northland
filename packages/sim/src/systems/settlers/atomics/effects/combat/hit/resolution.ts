@@ -44,8 +44,8 @@ import {
   fireOnHitOf,
   frostOnHitPctOf,
   spendPoisonUse,
-  woundBearer,
 } from '../../../../../equipment/index.js';
+import { takeHitpoints } from '../../../../../lifecycle/wound.js';
 import { atWar, ownersAtPeace } from '../../../../../match/peace.js';
 import { ruledBlowDamage } from '../../../../../match/strength-rules.js';
 import {
@@ -291,7 +291,7 @@ export function resolveCombatHit(
   // spared here, as starvation spares it in the needs pass.
   let saved = false;
   if (dealt > 0) {
-    saved = woundBearer(world, ctx, target, dealt, 'combat');
+    saved = takeHitpoints(world, ctx, target, dealt, 'combat');
     markStructureDamaged(world, ctx, target);
   }
   stirHiding(world, ctx, target);

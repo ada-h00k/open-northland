@@ -11,8 +11,8 @@ import {
   serializeSaveGame,
 } from '../../../src/index.js';
 import { poison } from '../../../src/systems/conflict/poison.js';
-import { woundBearer } from '../../../src/systems/equipment/index.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/index.js';
+import { takeHitpoints } from '../../../src/systems/lifecycle/wound.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { settlerAt } from '../../fixtures/settler.js';
@@ -85,7 +85,7 @@ function newSim(): Simulation {
 
 const hitpoints = (sim: Simulation, e: Entity): number => sim.world.get(e, Health).hitpoints;
 const wound = (sim: Simulation, e: Entity, share: number): boolean =>
-  woundBearer(sim.world, ctxOf(sim), e, POOL * share);
+  takeHitpoints(sim.world, ctxOf(sim), e, POOL * share);
 /** What a body heals by itself meanwhile. */
 const ownHealing = (ticks: number): number => ticks * REGENERATION_HITPOINTS_PER_TICK;
 

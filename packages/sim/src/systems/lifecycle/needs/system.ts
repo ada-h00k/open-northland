@@ -19,9 +19,9 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { handlerTurn, mapAiSeatOnTurn } from '../../ai-shared/cadence.js';
 import { isInvulnerableHuman } from '../../conflict/invulnerable.js';
 import type { System, SystemContext } from '../../context.js';
-import { woundBearer } from '../../equipment/index.js';
 import { isFighter, trySettlerIdentity } from '../../readviews/index.js';
 import { wakeHumanIdler } from '../../settlers/planner/idle-replan.js';
+import { takeHitpoints } from '../wound.js';
 import { carriedDrain, frozenInCart, settlerCarriesNeeds } from './drain-class.js';
 import { drainReachesBand, mutNeeds, needLevel, storedDrainPct } from './levels.js';
 import { type NeedsWake, needsWakeOf } from './wake.js';
@@ -220,7 +220,7 @@ function stepHealth(
   if (health === undefined || health.hitpoints <= 0) return;
   if (hunger === ONE && settler?.jobType !== null) {
     if (isInvulnerableHuman(world, ctx.content, e)) return;
-    woundBearer(world, ctx, e, STARVATION_HITPOINTS_PER_TICK);
+    takeHitpoints(world, ctx, e, STARVATION_HITPOINTS_PER_TICK);
     return;
   }
   if (health.hitpoints >= health.max) return;

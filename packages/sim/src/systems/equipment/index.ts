@@ -21,7 +21,6 @@ export {
   mendedHitpoints,
   spendSip,
   startMending,
-  woundBearer,
 } from './draughts.js';
 export {
   ambushOf,
