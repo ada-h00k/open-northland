@@ -37,7 +37,7 @@ const IDLERS_AT = [
   [28, 19],
   [35, 17],
 ] as const;
-const PEOPLE = WORKSHOPS.reduce((men, { crew }) => men + crew.length, IDLERS_AT.length);
+const PEOPLE = WORKSHOPS.reduce<number>((men, { crew }) => men + crew.length, IDLERS_AT.length);
 const STORED = [
   ['wood', 100],
   ['mud', 100],
