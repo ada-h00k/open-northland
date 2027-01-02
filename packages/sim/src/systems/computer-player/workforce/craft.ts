@@ -60,9 +60,9 @@ import {
   type CraftSeat,
   HERD_CRAFT_PLANS,
   ISLAND_CRAFT_PLANS,
-  NATION_CRAFT_PLANS,
   type NationCraftTrait,
   NO_CATAPULT_ROLE_PLANS,
+  nationCraftPlans,
   type SeatCraftPlan,
   SIDE_CRAFT_PLANS,
   TUNIC_HERD_CRAFT_PLANS,
@@ -115,7 +115,7 @@ export function seatCraftPlans(
       ...CRAFT_PLANS_BY_BUILDING_ID,
       ...held?.[1],
       ...herdRows,
-      ...nationRows(traits),
+      ...nationCraftPlans(traits),
       ...(island ? ISLAND_CRAFT_PLANS : undefined),
     };
     sidePlans.set(key, plans);
@@ -142,16 +142,10 @@ function nationCraftTraits(
   if (soldierDrillLimitOf(content, nation) !== undefined) traits.push('coins');
   if (makes('beer')) traits.push('beer');
   if (makes('crossbow')) traits.push('crossbow');
-  const storms = seatRaisesStormHouse(world, ctx, player, profile);
-  if (storms) traits.push('storm');
-  if (makes('balm_heal')) traits.push(storms ? 'stormAndTwoBrews' : 'twoBrews');
+  if (seatRaisesStormHouse(world, ctx, player, profile)) traits.push('storm');
+  if (makes('balm_heal')) traits.push('twoBrews');
   if (seatLivesOffHuts(world, ctx, player)) traits.push('hunterHuts');
   return traits;
-}
-
-/** The {@link NATION_CRAFT_PLANS} rows of `traits`, a later one's over an earlier one's. */
-function nationRows(traits: readonly NationCraftTrait[]): Readonly<Record<string, CraftPlan>> {
-  return Object.assign({}, ...traits.map((trait) => NATION_CRAFT_PLANS[trait]));
 }
 
 /** The operators of one restricted type working one plan. */

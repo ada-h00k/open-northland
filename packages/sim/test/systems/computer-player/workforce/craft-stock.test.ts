@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CRAFT_PLANS_BY_BUILDING_ID,
-  NATION_CRAFT_PLANS,
+  nationCraftPlans,
 } from '../../../../src/systems/computer-player/workforce/craft-plans.js';
 import {
   ARMY_RESERVE_UNITS,
@@ -215,7 +215,7 @@ describe('stock-driven craft seats', () => {
 
   it('gives the poison, the balm and the healing potion a druid each in a full hut of a hard seat', () => {
     const brews: Readonly<Record<string, number>> = { poison: 1, balm_heal: 2, potion_heal_big: 3 };
-    const plan = NATION_CRAFT_PLANS.twoBrews.work_druid_01 as StockCraftPlan;
+    const plan = nationCraftPlans(['twoBrews']).work_druid_01 as StockCraftPlan;
     const r = reads({}, {}, { typeOf: (id) => brews[id], bag: () => ({ users: 20, carrying: 0 }) });
     const crew = (men: number) => stockSeats(plan, r, Object.values(brews), fresh(men)).seats;
     expect(crew(2)).toEqual([['poison'], ['balm_heal']]);

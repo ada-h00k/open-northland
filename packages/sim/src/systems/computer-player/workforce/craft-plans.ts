@@ -494,11 +494,14 @@ const CATAPULT_FIRE: StockWant = {
 /** The brews only some nations know, a man's worth of battle in each. */
 const BATTLE_BREWS: readonly string[] = ['potion_berserker', 'poison', 'greek_fire'];
 
-const NATIONAL_BREWS: readonly string[] = [...BATTLE_BREWS, 'balm_heal'];
+/** The nation's own brews in turn, in half the druids' hands. */
+const NATIONAL_BREWS_IN_TURN: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [
+  { goods: [...BATTLE_BREWS, 'balm_heal'], oneIn: 2 },
+];
 
 /** A nation's draught and its balm each in its own druids' hands, a man each in a crew of two, so that the third
- *  of a full hut is left to the big healing potion: with half the crew on the draught 28 seats made none by game
- *  minute 100. */
+ *  of a full hut is left to the big healing potion. In turn the balm, of water and herbs alone, would crowd out
+ *  the draught, whose crockery the hut still waits for. */
 const DRAUGHT_AND_BALM: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [
   { goods: BATTLE_BREWS, oneIn: 3 },
   { goods: ['balm_heal'], oneIn: 4 },
@@ -511,10 +514,7 @@ const DRAUGHT_AND_BALM: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [
  *  half the druids first, and against others it waits until every soldier has his healing potion: in a trial
  *  battle that one was worth ten times as much (measured when the arrow that starts a blur potion still
  *  landed). */
-function druidHut(
-  oil: StockWant = TEMPLE_OIL,
-  brews: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [{ goods: NATIONAL_BREWS, oneIn: 2 }],
-): StockCraftPlan {
+function druidHut(oil: StockWant, brews: readonly Pick<StockWant, 'goods' | 'oneIn'>[]): StockCraftPlan {
   const target: StockTarget = { kind: 'bagged', spare: BATTLE_GOOD_SPARE_UNITS };
   return {
     wants: [
@@ -577,7 +577,7 @@ export const CRAFT_PLANS_BY_BUILDING_ID: Readonly<Record<string, CraftPlan>> = {
   work_armory_01: ARMORY,
   // The lower hut boils only holy oil, for the temple once its druid has learned the potions.
   work_druid_00: { wants: [TEMPLE_OIL], overflow: [LEARNING_DRUID] },
-  work_druid_01: druidHut(),
+  work_druid_01: druidHut(TEMPLE_OIL, NATIONAL_BREWS_IN_TURN),
   work_coin_mint: MINT,
 };
 
@@ -716,13 +716,12 @@ export type NationCraftTrait =
   | 'storm'
   /** It brews a battle draught and a healing balm: the draught has druids of its own. */
   | 'twoBrews'
-  /** Both of the last two: its druids' hut, over the storm's rows. */
-  | 'stormAndTwoBrews'
   /** It lives off hunters' houses (`../herd.ts`). */
   | 'hunterHuts';
 
-/** The rows over a seat's plans by each {@link NationCraftTrait} of its nation. */
-export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Record<string, CraftPlan>>>> = {
+/** The rows over a seat's plans by each {@link NationCraftTrait} of its nation, but for the upper druids' hut,
+ *  which two of them change ({@link nationCraftPlans}). */
+const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Record<string, CraftPlan>>>> = {
   // Every species it may keep, whatever its side and herd: a species without a pair costs the feeding
   // nothing, and a stray of it is taken in only while a breeder tends it.
   mixedHerd: {
@@ -735,16 +734,26 @@ export const NATION_CRAFT_PLANS: Readonly<Record<NationCraftTrait, Readonly<Reco
   crossbow: { work_armory_01: CROSSBOW_ARMORY },
   storm: {
     work_druid_00: { wants: [STORM_OIL], overflow: [LEARNING_DRUID] },
-    work_druid_01: druidHut(STORM_OIL),
     work_coin_mint: { ...MINT, wants: [STORM_COINS] },
   },
-  // The poison has druids of its own: in turn with the balm, which takes water and herbs alone, seven balms
-  // were made for a poison, as the turn passes over the brew whose crockery the hut still waits for.
-  twoBrews: { work_druid_01: druidHut(TEMPLE_OIL, DRAUGHT_AND_BALM) },
-  stormAndTwoBrews: { work_druid_01: druidHut(STORM_OIL, DRAUGHT_AND_BALM) },
+  twoBrews: {},
   // Its leather comes from the huts, so its breeders raise sheep alone.
   hunterHuts: { work_animal_farm: { seats: [['sheep']] } },
 };
+
+/** The rows over a seat's plans of a nation with `traits`, a later one's over an earlier one's. */
+export function nationCraftPlans(traits: readonly NationCraftTrait[]): Readonly<Record<string, CraftPlan>> {
+  const rows: Record<string, CraftPlan> = {};
+  for (const trait of traits) Object.assign(rows, NATION_CRAFT_PLANS[trait]);
+  const storms = traits.includes('storm');
+  const twoBrews = traits.includes('twoBrews');
+  if (storms || twoBrews)
+    rows.work_druid_01 = druidHut(
+      storms ? STORM_OIL : TEMPLE_OIL,
+      twoBrews ? DRAUGHT_AND_BALM : NATIONAL_BREWS_IN_TURN,
+    );
+  return rows;
+}
 
 /** The sides whose rows lie over a seat's plans, and those rows. */
 export const SIDE_CRAFT_PLANS: readonly (readonly [EconomicSide, Readonly<Record<string, CraftPlan>>])[] = [
