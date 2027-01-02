@@ -418,14 +418,14 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:potion_berserker|Wywar Berserkera]] na {{brew.rageSeconds}} s',
               ],
               [
-                '[[state:agile|Zwinny]]',
+                '[[state:agile|Rozmyty]]',
                 '{{agility.dodgePct}}% strzał i bełtów wbija się w ziemię obok niego.',
-                '[[good:potion_agility|Mikstura Zwinności]] na {{agility.seconds}} s',
+                '[[good:potion_agility|Mikstura Rozmycia]] na {{agility.seconds}} s',
               ],
               [
                 '[[state:hastened|Przyspieszony]]',
                 'Chodzi do {{agility.walkPct}}% szybciej.',
-                '[[good:potion_agility|Mikstura Zwinności]], pierwsze {{agility.hasteSeconds}} s',
+                '[[good:potion_agility|Mikstura Rozmycia]], pierwsze {{agility.hasteSeconds}} s',
               ],
               [
                 '[[state:potionMending|Leczony miksturą]]',
@@ -701,7 +701,7 @@ export const SETTLERS: ArticleGroup = {
                 'Cywile, Pracownicy (bez Zwiadowców), Żołnierze; Pracownikom i Żołnierzom można ustawić limit doświadczenia',
               ],
               ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
-              ['[[good:potion_agility|Mikstura Zwinności]]', 'wyłączony', 'Żołnierze walczący wręcz'],
+              ['[[good:potion_agility|Mikstura Rozmycia]]', 'wyłączony', 'Żołnierze walczący wręcz'],
               ['[[good:greek_fire|Ogień Grecki]]', 'wyłączony', 'Łucznicy i Kusznicy'],
               ['[[good:poison|Trucizna]]', 'wyłączony', 'Żołnierze'],
               ['[[good:beer|Piwo]]', 'wyłączony', 'Cywile, Pracownicy (Żołnierze nigdy)'],
@@ -780,7 +780,7 @@ export const SETTLERS: ArticleGroup = {
             'Przy włączonej Żywności żołnierz nosi jedną sztukę, a przy włączonej pod nią "Drugiej sztuce" dwie. Kto ma mniej, bierze [[good:food_simple|żywność]] z magazynu, zanim pójdzie po Miód Pitny albo Przyprawy, a potem uzupełnia to, co zjadł. Żołnierz z Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, ani Przypraw, a z Odżywczą Miksturą nie dostaje żywności.',
             'Wypełnia puste miejsca, a Żelazne Narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
             'Osadnik ma {{amulet.slots}} miejsca na napoje i amulety: [[article:draughts|Napoje i amulety]].',
-            '[[good:potion_berserker|Wywar Berserkera]], [[good:potion_agility|Miksturę Zwinności]], [[good:greek_fire|Ogień Grecki]], [[good:poison|Truciznę]], [[good:javelin|Oszczepy]], [[good:throwing_axe|Toporki]] i [[good:desert_cloak|Płaszcz Pustyni]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
+            '[[good:potion_berserker|Wywar Berserkera]], [[good:potion_agility|Miksturę Rozmycia]], [[good:greek_fire|Ogień Grecki]], [[good:poison|Truciznę]], [[good:javelin|Oszczepy]], [[good:throwing_axe|Toporki]] i [[good:desert_cloak|Płaszcz Pustyni]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
             'Broń, której twoja nacja nie wytwarza, na przykład zdobyczna [[good:crossbow|Kusza]], pojawia się w kolejkach broni dopiero, gdy ją masz, i staje na końcu.',
           ],
         },
@@ -966,10 +966,10 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
-          h: 'Mikstura Zwinności',
+          h: 'Mikstura Rozmycia',
         },
         {
-          p: '[[good:potion_agility|Mikstura Zwinności]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{agility.uses}}. Warzą ją druidzi każdej nacji w [[building:work_druid_01|Chatce alchemika 2]], a egipscy także w [[building:work_druid_02|3]], z tego samego co Miksturę Leczniczą.',
+          p: '[[good:potion_agility|Mikstura Rozmycia]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{agility.uses}}. Warzą ją druidzi każdej nacji w [[building:work_druid_01|Chatce alchemika 2]], a egipscy także w [[building:work_druid_02|3]], z tego samego co Miksturę Leczniczą.',
         },
         {
           list: [

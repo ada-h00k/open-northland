@@ -623,7 +623,7 @@ export const plGame = {
         text: 'Raz przeżyje śmiertelny cios i zostanie mu {pct}% zdrowia.',
       },
       agile: {
-        title: 'Zwinny',
+        title: 'Rozmyty',
         text: 'Każda strzała ma {pct}% szans wbić się w ziemię u jego stóp.',
       },
       hastened: {
@@ -1993,8 +1993,8 @@ export const plGame = {
           tip: 'Każdy żołnierz bez niego pójdzie po niego do magazynu. Walczący na dystans go nie biorą.',
         },
         giveAgility: {
-          label: 'Mikstura Zwinności',
-          tip: 'Każdy żołnierz bez Mikstury Zwinności pójdzie po nią do magazynu, w kolejności broni poniżej. Łucznicy i kusznicy jej nie biorą.',
+          label: 'Mikstura Rozmycia',
+          tip: 'Każdy żołnierz bez Mikstury Rozmycia pójdzie po nią do magazynu, w kolejności broni poniżej. Łucznicy i kusznicy jej nie biorą.',
         },
         giveGreekFire: {
           label: 'Ogień Grecki',

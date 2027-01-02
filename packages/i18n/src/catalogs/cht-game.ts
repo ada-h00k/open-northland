@@ -612,7 +612,7 @@ export const chtGame = {
         text: '可承受一次致命打擊而不死，並保留 {pct}% 生命值。',
       },
       agile: {
-        title: '敏捷',
+        title: '朦朧',
         text: '每支箭有 {pct}% 機率插進他腳邊的地裡。',
       },
       hastened: {
@@ -1915,8 +1915,8 @@ export const chtGame = {
           tip: '每位沒有的士兵都會去倉庫領一瓶。遠程作戰的士兵不領。',
         },
         giveAgility: {
-          label: '敏捷藥水',
-          tip: '每位沒有敏捷藥水的士兵都會去倉庫領一瓶，依下方的武器順序。弓箭手和弩手不領。',
+          label: '朦朧藥水',
+          tip: '每位沒有朦朧藥水的士兵都會去倉庫領一瓶，依下方的武器順序。弓箭手和弩手不領。',
         },
         giveGreekFire: {
           label: '希臘火',

@@ -169,7 +169,7 @@ export const itContent = {
     potion_berserker:
       "L'infuso del berserker è preparato solo dal druido dei vichinghi, nella grande capanna dell'alchimista. Un soldato che combatte corpo a corpo ne beve un sorso da solo quando nello scontro va a segno un colpo. Allora entra in furia: colpisce e cammina più in fretta, e i colpi lo feriscono meno. Finita la furia, per un po' è più lento del solito.",
     potion_agility:
-      "La pozione dell'agilità è preparata dal druido nella grande capanna dell'alchimista. Chi la porta ne beve un sorso da solo nel momento in cui una freccia lo ferisce. Per un po' la maggior parte delle frecce si pianta nel terreno ai suoi piedi invece di ferirlo, e per un breve momento cammina più veloce. I colpi nel corpo a corpo e le pietre delle catapulte colpiscono come sempre. Arcieri e balestrieri non la bevono mai.",
+      "La pozione della sfocatura è preparata dal druido nella grande capanna dell'alchimista. Chi la porta ne beve un sorso da solo nel momento in cui una freccia lo ferisce. Per un po' la sua figura si sfoca e la maggior parte delle frecce si pianta nel terreno ai suoi piedi invece di ferirlo, e per un breve momento cammina più veloce. I colpi nel corpo a corpo e le pietre delle catapulte colpiscono come sempre. Arcieri e balestrieri non la bevono mai.",
     spice:
       "Solo l'essiccatore saraceno ed egizio prepara le spezie, con miele ed erbe nell'essiccatoio. Chi le porta con sé ne usa un pizzico a ogni pasto, anche di bacche dal cespuglio, e il pasto gli dà più energia e resistenza, a casa e fuori. Il pizzico aspetta finché la sua energia è troppo piena per prenderlo. Un soldato unisce le spezie al cibo in provviste, come fa con l'idromele.",
     wrath_of_set:
@@ -241,7 +241,7 @@ export const itContent = {
     desert_cloak: 'Mantello del deserto',
     provisions: 'Provviste',
     potion_berserker: 'Infuso del berserker',
-    potion_agility: "Pozione dell'agilità",
+    potion_agility: 'Pozione della sfocatura',
     javelin: 'Giavellotto',
     throwing_axe: 'Ascia da lancio',
     poison: 'Veleno',
@@ -337,7 +337,7 @@ export const itContent = {
         'Da sinistra a destra: un umano, un lupo mannaro, un serpente mannaro e un dragone da 20.000 PV ricevono colpi di spada.',
     },
     agility: {
-      title: "Pozione dell'agilità",
+      title: 'Pozione della sfocatura',
       summary:
         'Due spadaccini stanno sotto le frecce degli arcieri e più in basso altri due camminano fianco a fianco verso est. Dopo la prima ferita la maggior parte delle frecce manca chi porta la pozione e si pianta nel terreno ai suoi piedi, e quello che cammina prende vantaggio per un momento. Gli altri incassano ogni freccia.',
       stages: {

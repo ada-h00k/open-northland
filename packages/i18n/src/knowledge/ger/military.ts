@@ -253,7 +253,7 @@ export const MILITARY: ArticleGroup = {
             'Die [[good:crossbow|Armbrust]] ist die Stufe über dem Langbogen. Nur die Franken stellen sie her: Ihr [[job:armorer|Waffenbauer]] baut eine in der [[building:work_armory_01|Waffenhütte 2]] aus {{crossbow.wood}} [[good:wood|Holz]] und {{crossbow.iron}} [[good:iron|Eisen]] und braucht dafür mehr Erfahrung als für den Langbogen. Jedes Volk kann eine erbeutete Armbrust lagern und tragen.',
             'Sie trifft hart, aber selten: alle {{crossbow.seconds}} s, der Langbogen alle {{longBow.seconds}} s. Ein Armbrustschütze trägt sie geladen, darum fliegt sein erster Bolzen, sobald er gezielt hat. Danach lädt er sie {{crossbow.reloadSeconds}} s lang: Er steht wehrlos da und marschiert erst los, wenn er fertig ist.',
             'Am besten wirkt sie gegen Stahl. Einem Feind im [[good:armor_chain|Kettenhemd]] nimmt ein Bolzen {{crossbow.chainDamage}} Gesundheit, ein Pfeil des Langbogens {{longBow.chainDamage}}, einem Feind ohne Rüstung {{crossbow.damage}} und {{longBow.damage}}. Ein Bolzen fliegt schneller als ein Pfeil und fast gerade, und die Trefferchance liegt {{crossbow.aimPct}} Prozentpunkte höher als mit einem Bogen.',
-            'Sonst kämpft ein Armbrustschütze wie ein Bogenschütze: Er kann danebenschießen, seine Bolzen brennen durch [[good:greek_fire|Griechisches Feuer]] und vergiften, wenn er [[good:poison|Gift]] trägt, und vor einem Bolzen schützt dasselbe wie vor einem Pfeil: ein Schild, der Pfeilblock eines Volkes oder ein [[good:potion_agility|Trank der Gewandtheit]].',
+            'Sonst kämpft ein Armbrustschütze wie ein Bogenschütze: Er kann danebenschießen, seine Bolzen brennen durch [[good:greek_fire|Griechisches Feuer]] und vergiften, wenn er [[good:poison|Gift]] trägt, und vor einem Bolzen schützt dasselbe wie vor einem Pfeil: ein Schild, der Pfeilblock eines Volkes oder ein [[good:potion_agility|Trank des Verschwimmens]].',
           ],
         },
         {
@@ -267,7 +267,7 @@ export const MILITARY: ArticleGroup = {
             'Der Schalter Wurfspeere des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem, Bogen- und Armbrustschützen erst, wenn du ihre Waffe in der Liste darunter einschaltest. Wer einen [[good:bow_short|Kurzbogen]] trägt, schießt auch aus der Nähe und wirft deshalb nie. Ein Volk, das keine Wurfspeere herstellt, sieht den Schalter, sobald es einen im Lager hat.',
             'Geworfen wird auf Menschen und Tiere, nie auf Gebäude, Palisaden oder Fahrzeuge. Ein Bogenschütze, dessen Bogen den Feind erreicht, schießt stattdessen, und ein Soldat auf einem Turm wirft nicht.',
             'Ein Wurf trifft immer, auch im [[article:pyramid|Sandsturm]], außer das Ziel fällt vorher oder verschwindet in einem Gebäude. Er bringt keine Kampferfahrung.',
-            'Ein Wurf vergiftet das Opfer, wenn der Werfer [[good:poison|Gift]] trägt, brennt aber nie durch [[good:greek_fire|Griechisches Feuer]], das dabei unverbraucht bleibt. Weder ein Schild noch der Pfeilblock eines Volkes noch ein [[good:potion_agility|Trank der Gewandtheit]] schützt vor einem Wurf.',
+            'Ein Wurf vergiftet das Opfer, wenn der Werfer [[good:poison|Gift]] trägt, brennt aber nie durch [[good:greek_fire|Griechisches Feuer]], das dabei unverbraucht bleibt. Weder ein Schild noch der Pfeilblock eines Volkes noch ein [[good:potion_agility|Trank des Verschwimmens]] schützt vor einem Wurf.',
           ],
         },
         {
@@ -280,7 +280,7 @@ export const MILITARY: ArticleGroup = {
             'Jeder Treffer betäubt einen Menschen oder ein Tier, das ihn überlebt, für {{throwingAxe.stun}} s: Es geht nicht und kämpft nicht, und der Werfer kommt inzwischen näher. Wer floh oder auf Befehl ging, geht weiter, sobald er zu sich kommt. Jeder Treffer beginnt die Betäubung von vorn, aber die Pause zwischen zwei Würfen ist länger, ein einzelner Werfer hält also niemanden endlos fest. Ein Fahrzeug wird nie betäubt, ein Gefrorener bleibt gefroren.',
             'Nur die Wikinger stellen es her: Ihr Schmied schmiedet eines in der Schmiede aus {{throwingAxe.wood}} [[good:wood|Holz]] und {{throwingAxe.iron}} [[good:iron|Eisen]]. Jedes Volk kann ein erbeutetes Wurfbeil lagern, tragen und werfen.',
             'Der Schalter Wurfbeile des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem, Bogen- und Armbrustschützen erst, wenn du ihre Waffe in der Liste darunter einschaltest. Wer einen [[good:bow_short|Kurzbogen]] trägt, schießt auch aus der Nähe und wirft deshalb nie. Ein Volk, das keine Wurfbeile herstellt, sieht den Schalter, sobald es eines im Lager hat.',
-            'Sonst wird es wie der Wurfspeer geworfen: auf Menschen und Tiere, nie von einem Turm; es trifft immer, bringt keine Kampferfahrung, vergiftet, wenn der Werfer [[good:poison|Gift]] trägt, brennt nie durch [[good:greek_fire|Griechisches Feuer]], und weder Schild noch Pfeilblock eines Volkes noch [[good:potion_agility|Trank der Gewandtheit]] schützt davor.',
+            'Sonst wird es wie der Wurfspeer geworfen: auf Menschen und Tiere, nie von einem Turm; es trifft immer, bringt keine Kampferfahrung, vergiftet, wenn der Werfer [[good:poison|Gift]] trägt, brennt nie durch [[good:greek_fire|Griechisches Feuer]], und weder Schild noch Pfeilblock eines Volkes noch [[good:potion_agility|Trank des Verschwimmens]] schützt davor.',
           ],
         },
         {
@@ -478,7 +478,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'In den Rucksack nimmt ein Held nur: [[good:amulet_strength|Stärkeamulett]], [[good:amulet_defense|Verteidigungsamulett]], [[good:amulet_crithit|Trefferamulett]], [[good:amulet_speed|Windamulett]], [[good:amulet_frost|Frostamulett]], [[good:amulet_fire|Feueramulett]], [[good:amulet_thunder|Donneramulett]], [[good:desert_cloak|Wüstenumhang]], [[good:balm_heal|Heilbalsam]], [[good:poison|Gift]], [[good:potion_heal_small|Kleiner Heiltrank]], [[good:potion_heal_big|Heiltrank]], [[good:potion_berserker|Berserkertrank]], [[good:potion_agility|Trank der Gewandtheit]], [[good:javelin|Wurfspeer]], [[good:throwing_axe|Wurfbeil]].',
+            'In den Rucksack nimmt ein Held nur: [[good:amulet_strength|Stärkeamulett]], [[good:amulet_defense|Verteidigungsamulett]], [[good:amulet_crithit|Trefferamulett]], [[good:amulet_speed|Windamulett]], [[good:amulet_frost|Frostamulett]], [[good:amulet_fire|Feueramulett]], [[good:amulet_thunder|Donneramulett]], [[good:desert_cloak|Wüstenumhang]], [[good:balm_heal|Heilbalsam]], [[good:poison|Gift]], [[good:potion_heal_small|Kleiner Heiltrank]], [[good:potion_heal_big|Heiltrank]], [[good:potion_berserker|Berserkertrank]], [[good:potion_agility|Trank des Verschwimmens]], [[good:javelin|Wurfspeer]], [[good:throwing_axe|Wurfbeil]].',
           ],
         },
       ],

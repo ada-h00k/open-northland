@@ -326,7 +326,7 @@ export const EquipClass = z
     ambush: EquipAmbush.optional(),
     /** The rage one sip sends a hand-to-hand fighter into (the berserker's brew). */
     rage: EquipRage.optional(),
-    /** The agility one sip gives its bearer as an arrow wounds him (the agility potion). */
+    /** The agility one sip gives its bearer as an arrow wounds him (the blur potion). */
     agility: EquipAgility.optional(),
     /** The bearer throws it at an enemy closing in (the javelin, the throwing axe). */
     thrown: EquipThrown.optional(),

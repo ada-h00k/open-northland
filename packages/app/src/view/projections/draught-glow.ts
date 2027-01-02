@@ -6,7 +6,7 @@ const FOOD_RED = 0xe1222e;
 const STAMINA_GOLD = 0xe4c954;
 /** Authored: the rage's own red, apart from the food potion's. */
 const RAGE_CRIMSON = 0xff2a1a;
-/** Authored: the turquoise of the agility potion's flask. */
+/** Authored: the turquoise of the blur potion's flask. */
 const AGILITY_TURQUOISE = 0x9cf0e6;
 
 /** The draughts whose sip shows on the drinker, by good slug. Mead and the amulets' top-ups stay unmarked. */

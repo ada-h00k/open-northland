@@ -631,7 +631,7 @@ export const enGame = {
         text: 'Survives one deadly blow and is left with {pct}% health.',
       },
       agile: {
-        title: 'Agile',
+        title: 'Blurred',
         text: 'Each arrow has a {pct}% chance to stick in the ground at his feet.',
       },
       hastened: {
@@ -2007,8 +2007,8 @@ export const enGame = {
           tip: 'Every soldier without one fetches one from the store. Those who fight at range take none.',
         },
         giveAgility: {
-          label: 'Agility potion',
-          tip: 'Every soldier without an agility potion fetches one from the store, in the order of the weapons below. Archers and crossbowmen take none.',
+          label: 'Blur potion',
+          tip: 'Every soldier without a blur potion fetches one from the store, in the order of the weapons below. Archers and crossbowmen take none.',
         },
         giveGreekFire: {
           label: 'Greek Fire',

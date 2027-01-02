@@ -253,7 +253,7 @@ export const MILITARY: ArticleGroup = {
             "The [[good:crossbow|Crossbow]] is the step above the Longbow. Only the Franks make it: their [[job:armorer|Armourer]] builds one in the [[building:work_armory_01|Armourer's Shop 2]] from {{crossbow.wood}} [[good:wood|Wood]] and {{crossbow.iron}} [[good:iron|Iron]], and needs more experience for it than for the Longbow. Every nation can store and carry a Crossbow it has got hold of.",
             'It hits hard but seldom: every {{crossbow.seconds}} s, the Longbow every {{longBow.seconds}} s. A Crossbowman walks with it loaded, so his first bolt leaves as soon as he has aimed. Then he loads it for {{crossbow.reloadSeconds}} s: he stands defenceless and marches off only when he is done.',
             'It is at its best against steel. A bolt takes {{crossbow.chainDamage}} health off an enemy in [[good:armor_chain|Chain Mail]], a Longbow arrow {{longBow.chainDamage}}; off one without armour {{crossbow.damage}} and {{longBow.damage}}. A bolt flies faster than an arrow and almost straight, and the chance of a true shot is {{crossbow.aimPct}} percentage points higher than with a bow.',
-            "Otherwise a Crossbowman fights like an archer: he can miss, his bolts burn from [[good:greek_fire|Greek Fire]] and poison when he carries [[good:poison|Poison]], and the same things protect from a bolt as from an arrow: a shield, a nation's arrow block or an [[good:potion_agility|Agility Potion]].",
+            "Otherwise a Crossbowman fights like an archer: he can miss, his bolts burn from [[good:greek_fire|Greek Fire]] and poison when he carries [[good:poison|Poison]], and the same things protect from a bolt as from an arrow: a shield, a nation's arrow block or a [[good:potion_agility|Blur Potion]].",
           ],
         },
         {
@@ -267,7 +267,7 @@ export const MILITARY: ArticleGroup = {
             "The Assistant's Javelins switch sends each soldier with a sword or a spear for one, and bowmen and crossbowmen only once you turn their weapon on in the line under it. A man with a [[good:bow_short|Short Bow]] shoots at close range too, so he never throws. A nation that does not make Javelins sees the switch once it has one in its stores.",
             'It is thrown at people and animals, never at buildings, stockades or vehicles. An archer whose bow reaches the enemy shoots instead, and a soldier on a tower does not throw.',
             'A throw always hits, even in a [[article:pyramid|sandstorm]], unless its target falls or slips into a building first. It earns no combat experience.',
-            "A throw poisons its victim when the thrower carries [[good:poison|Poison]], but it never burns from [[good:greek_fire|Greek Fire]], which it leaves unspent. No shield, nation's arrow block or [[good:potion_agility|Agility Potion]] protects from a throw.",
+            "A throw poisons its victim when the thrower carries [[good:poison|Poison]], but it never burns from [[good:greek_fire|Greek Fire]], which it leaves unspent. No shield, nation's arrow block or [[good:potion_agility|Blur Potion]] protects from a throw.",
           ],
         },
         {
@@ -280,7 +280,7 @@ export const MILITARY: ArticleGroup = {
             'Every hit on a person or an animal it leaves alive stuns it for {{throwingAxe.stun}} s: it neither walks nor fights, and the thrower closes in meanwhile. One who was fleeing or walking under orders goes on when he comes round. Every hit starts the stun again, but the wait between throws is longer, so one thrower cannot hold anyone without end. Nothing stuns a vehicle, and a frozen body stays frozen.',
             'Only the Vikings make it: their smith forges one in the Smithy from {{throwingAxe.wood}} [[good:wood|Wood]] and {{throwingAxe.iron}} [[good:iron|Iron]]. Every nation can store, carry and throw a Throwing axe it has got hold of.',
             "The Assistant's Throwing axes switch sends each soldier with a sword or a spear for one, and bowmen and crossbowmen only once you turn their weapon on in the line under it. A man with a [[good:bow_short|Short Bow]] shoots at close range too, so he never throws. A nation that does not make Throwing axes sees the switch once it has one in its stores.",
-            "Otherwise it is thrown like the Javelin: at people and animals, never from a tower; it always hits, earns no combat experience, poisons when the thrower carries [[good:poison|Poison]], never burns from [[good:greek_fire|Greek Fire]], and no shield, nation's arrow block or [[good:potion_agility|Agility Potion]] protects from it.",
+            "Otherwise it is thrown like the Javelin: at people and animals, never from a tower; it always hits, earns no combat experience, poisons when the thrower carries [[good:poison|Poison]], never burns from [[good:greek_fire|Greek Fire]], and no shield, nation's arrow block or [[good:potion_agility|Blur Potion]] protects from it.",
           ],
         },
         {
@@ -470,7 +470,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            "A hero puts only these in his bag: [[good:amulet_strength|Amulet of Strength]], [[good:amulet_defense|Amulet of Defence]], [[good:amulet_crithit|Amulet of Precision]], [[good:amulet_speed|Wind Amulet]], [[good:amulet_frost|Amulet of Frost]], [[good:amulet_fire|Amulet of Fire]], [[good:amulet_thunder|Amulet of Thunder]], [[good:desert_cloak|Desert Cloak]], [[good:balm_heal|Healing Balm]], [[good:poison|Poison]], [[good:potion_heal_small|Small Healing Potion]], [[good:potion_heal_big|Healing Potion]], [[good:potion_berserker|Berserker's Brew]], [[good:potion_agility|Agility Potion]], [[good:javelin|Javelin]], [[good:throwing_axe|Throwing axe]].",
+            "A hero puts only these in his bag: [[good:amulet_strength|Amulet of Strength]], [[good:amulet_defense|Amulet of Defence]], [[good:amulet_crithit|Amulet of Precision]], [[good:amulet_speed|Wind Amulet]], [[good:amulet_frost|Amulet of Frost]], [[good:amulet_fire|Amulet of Fire]], [[good:amulet_thunder|Amulet of Thunder]], [[good:desert_cloak|Desert Cloak]], [[good:balm_heal|Healing Balm]], [[good:poison|Poison]], [[good:potion_heal_small|Small Healing Potion]], [[good:potion_heal_big|Healing Potion]], [[good:potion_berserker|Berserker's Brew]], [[good:potion_agility|Blur Potion]], [[good:javelin|Javelin]], [[good:throwing_axe|Throwing axe]].",
           ],
         },
       ],

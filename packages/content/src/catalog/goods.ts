@@ -189,7 +189,7 @@ export const EXTENDED_GOODS: readonly CatalogGood[] = [
   { typeId: GOOD_AMULET_WANDERER, id: 'amulet_wanderer', name: "Wanderer's Amulet", storable: true },
   { typeId: GOOD_DESERT_CLOAK, id: 'desert_cloak', name: 'Desert Cloak', storable: true },
   { typeId: GOOD_POTION_BERSERKER, id: 'potion_berserker', name: "Berserker's Brew", storable: true },
-  { typeId: GOOD_POTION_AGILITY, id: 'potion_agility', name: 'Agility Potion', storable: true },
+  { typeId: GOOD_POTION_AGILITY, id: 'potion_agility', name: 'Blur Potion', storable: true },
   { typeId: GOOD_JAVELIN, id: 'javelin', name: 'Javelin', storable: true },
   { typeId: GOOD_POISON, id: 'poison', name: 'Poison', storable: true },
   { typeId: GOOD_BEER, id: 'beer', name: 'Beer', storable: true },

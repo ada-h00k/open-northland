@@ -428,7 +428,7 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:potion_berserker|Infuso del berserker]] per {{brew.rageSeconds}} s',
               ],
               [
-                '[[state:agile|Agile]]',
+                '[[state:agile|Sfocato]]',
                 'Il {{agility.dodgePct}}% di frecce e dardi si pianta nel terreno accanto a lui.',
                 '[[good:potion_agility|Pozione dell’agilità]] per {{agility.seconds}} s',
               ],
@@ -724,7 +724,7 @@ export const SETTLERS: ArticleGroup = {
                 'Soldati che combattono corpo a corpo',
               ],
               [
-                "[[good:potion_agility|Pozione dell'agilità]]",
+                '[[good:potion_agility|Pozione della sfocatura]]',
                 'spento',
                 'Soldati che combattono corpo a corpo',
               ],
@@ -812,7 +812,7 @@ export const SETTLERS: ArticleGroup = {
             "Con Cibo acceso un soldato ne porta un pezzo, e due se sotto è acceso «Un secondo pezzo». Chi ne ha meno preleva [[good:food_simple|cibo]] da un magazzino prima di andare a prendere l'idromele o le spezie, e più tardi sostituisce quello che ha mangiato. Un soldato con un Amuleto del viandante non riceve né cibo né idromele né spezie, e uno con una pozione nutriente non riceve cibo.",
             "Riempie gli spazi vuoti, e gli attrezzi di ferro vengono prima di quelli di legno. Con «Sostituisci quelli di legno» manda anche un lavoratore con un attrezzo di legno a prenderne uno di ferro: [[article:tools|Attrezzi]]. Non sostituisce nient'altro con qualcosa di meglio.",
             'Un colono ha {{amulet.slots}} spazi per pozioni e amuleti: [[article:draughts|Pozioni e amuleti]].',
-            "L'Assistente dà [[good:potion_berserker|l'Infuso del berserker]], la [[good:potion_agility|Pozione dell'agilità]], il [[good:greek_fire|Fuoco greco]], il [[good:poison|Veleno]], i [[good:javelin|Giavellotti]], le [[good:throwing_axe|Asce da lancio]] e il [[good:desert_cloak|Mantello del deserto]] solo ai soldati, nell'ordine delle loro armi impostato sotto l'interruttore: quando le scorte sono poche vanno prima quelli con un'arma che viene prima, e chi porta un'arma barrata non ne riceve.",
+            "L'Assistente dà [[good:potion_berserker|l'Infuso del berserker]], la [[good:potion_agility|Pozione della sfocatura]], il [[good:greek_fire|Fuoco greco]], il [[good:poison|Veleno]], i [[good:javelin|Giavellotti]], le [[good:throwing_axe|Asce da lancio]] e il [[good:desert_cloak|Mantello del deserto]] solo ai soldati, nell'ordine delle loro armi impostato sotto l'interruttore: quando le scorte sono poche vanno prima quelli con un'arma che viene prima, e chi porta un'arma barrata non ne riceve.",
             "Un'arma che la tua nazione non produce, come una [[good:crossbow|Balestra]] presa in bottino, compare nelle file delle armi solo quando ne hai una, e sta per ultima.",
           ],
         },
@@ -998,10 +998,10 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
-          h: "Pozione dell'agilità",
+          h: 'Pozione della sfocatura',
         },
         {
-          p: "La [[good:potion_agility|Pozione dell'agilità]] occupa un posto nella borsa come pozioni e amuleti. Sorsi: {{agility.uses}}. La preparano i druidi di ogni popolo nella [[building:work_druid_01|Capanna dell'alchimista 2]], quelli egizi anche nella [[building:work_druid_02|3]], con gli stessi ingredienti di una pozione di guarigione.",
+          p: "La [[good:potion_agility|Pozione della sfocatura]] occupa un posto nella borsa come pozioni e amuleti. Sorsi: {{agility.uses}}. La preparano i druidi di ogni popolo nella [[building:work_druid_01|Capanna dell'alchimista 2]], quelli egizi anche nella [[building:work_druid_02|3]], con gli stessi ingredienti di una pozione di guarigione.",
         },
         {
           list: [

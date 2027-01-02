@@ -250,7 +250,7 @@ export const MILITARY: ArticleGroup = {
             '[[good:crossbow|弩]]比长弓高一级。只有法兰克人能制作：他们的[[job:armorer|武器匠]]在[[building:work_armory_01|二级武器坊]]用{{crossbow.wood}}份[[good:wood|木材]]和{{crossbow.iron}}份[[good:iron|铁矿]]做一把，所需经验比长弓更多。任何民族都能存放并使用得到的弩。',
             '弩威力大但射得慢：每{{crossbow.seconds}}秒一次，长弓每{{longBow.seconds}}秒一次。弩手平时带着上好弦的弩，所以瞄准后第一箭立刻射出。之后要用{{crossbow.reloadSeconds}}秒重新装填：这时他毫无防备，行军命令要等装填完才执行。',
             '弩最适合对付钢甲。穿[[good:armor_chain|锁甲]]的敌人中弩箭失去{{crossbow.chainDamage}}点生命，中长弓的箭失去{{longBow.chainDamage}}点；无甲敌人分别为{{crossbow.damage}}点和{{longBow.damage}}点。弩箭比箭飞得更快，而且几乎笔直，命中率比弓高{{crossbow.aimPct}}个百分点。',
-            '其余方面弩手与弓箭手相同：可能射偏，携带[[good:greek_fire|希腊火]]时弩箭燃烧，携带[[good:poison|毒药]]时使目标中毒；能防箭的也能防弩箭：盾牌、民族的挡箭和[[good:potion_agility|敏捷药水]]。',
+            '其余方面弩手与弓箭手相同：可能射偏，携带[[good:greek_fire|希腊火]]时弩箭燃烧，携带[[good:poison|毒药]]时使目标中毒；能防箭的也能防弩箭：盾牌、民族的挡箭和[[good:potion_agility|朦胧药水]]。',
           ],
         },
         {
@@ -264,7 +264,7 @@ export const MILITARY: ArticleGroup = {
             '助手的“标枪”开关让每个持剑或持矛的士兵去领取一支；弓箭手和弩手只有在你于其下方列表中启用他们的武器后才会领取。使用[[good:bow_short|短弓]]的士兵近距离也能射击，因此从不投掷。不制作标枪的民族在仓库里有标枪时才会看到这个开关。',
             '标枪只投向人和动物，不投向建筑、栅栏和车辆。弓能射到敌人的弓箭手会改用弓，塔上的士兵不投掷。',
             '投掷必定命中，在[[article:pyramid|沙尘暴]]中也一样，除非目标先倒下或躲进建筑。投掷不给战斗经验。',
-            '投掷者携带[[good:poison|毒药]]时，投掷会让目标中毒，但从不因[[good:greek_fire|希腊火]]而燃烧，希腊火也不会消耗。盾牌、民族的挡箭和[[good:potion_agility|敏捷药水]]都防不住投掷。',
+            '投掷者携带[[good:poison|毒药]]时，投掷会让目标中毒，但从不因[[good:greek_fire|希腊火]]而燃烧，希腊火也不会消耗。盾牌、民族的挡箭和[[good:potion_agility|朦胧药水]]都防不住投掷。',
           ],
         },
         {
@@ -277,7 +277,7 @@ export const MILITARY: ArticleGroup = {
             '每次命中都会让存活的人或动物眩晕{{throwingAxe.stun}}秒：它既不能行走也不能战斗，投掷者趁此机会逼近。原本在逃跑或奉命行走的目标清醒后会继续前进。每次命中都会让眩晕重新计时，但两次投掷之间的间隔更长，所以一名投掷者无法一直困住任何人。车辆从不眩晕，冻住的身体保持冻住。',
             '只有维京人能制作：他们的铁匠在铁匠铺用{{throwingAxe.wood}}份[[good:wood|木材]]和{{throwingAxe.iron}}份[[good:iron|铁矿]]打造一把。任何民族都能存放、携带并投掷得到的飞斧。',
             '助手的“飞斧”开关让每个持剑或持矛的士兵去领取一把；弓箭手和弩手只有在你于其下方列表中启用他们的武器后才会领取。使用[[good:bow_short|短弓]]的士兵近距离也能射击，因此从不投掷。不制作飞斧的民族在仓库里有飞斧时才会看到这个开关。',
-            '其余与标枪相同：只投向人和动物，塔上不投；必定命中，不给战斗经验，投掷者携带[[good:poison|毒药]]时使目标中毒，从不因[[good:greek_fire|希腊火]]燃烧，盾牌、民族的挡箭和[[good:potion_agility|敏捷药水]]都防不住。',
+            '其余与标枪相同：只投向人和动物，塔上不投；必定命中，不给战斗经验，投掷者携带[[good:poison|毒药]]时使目标中毒，从不因[[good:greek_fire|希腊火]]燃烧，盾牌、民族的挡箭和[[good:potion_agility|朦胧药水]]都防不住。',
           ],
         },
         {
@@ -457,7 +457,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            '英雄的背包只装：[[good:amulet_strength|力量护符]]、[[good:amulet_defense|防御护符]]、[[good:amulet_crithit|精准护符]]、[[good:amulet_speed|疾风护符]]、[[good:amulet_frost|寒霜护符]]、[[good:amulet_fire|火焰护符]]、[[good:amulet_thunder|雷霆护符]]、[[good:desert_cloak|沙漠斗篷]]、[[good:balm_heal|治疗药膏]]、[[good:poison|毒药]]、[[good:potion_heal_small|小型治疗药水]]、[[good:potion_heal_big|治疗药水]]、[[good:potion_berserker|狂战士药剂]]、[[good:potion_agility|敏捷药水]]、[[good:javelin|标枪]]、[[good:throwing_axe|飞斧]]。',
+            '英雄的背包只装：[[good:amulet_strength|力量护符]]、[[good:amulet_defense|防御护符]]、[[good:amulet_crithit|精准护符]]、[[good:amulet_speed|疾风护符]]、[[good:amulet_frost|寒霜护符]]、[[good:amulet_fire|火焰护符]]、[[good:amulet_thunder|雷霆护符]]、[[good:desert_cloak|沙漠斗篷]]、[[good:balm_heal|治疗药膏]]、[[good:poison|毒药]]、[[good:potion_heal_small|小型治疗药水]]、[[good:potion_heal_big|治疗药水]]、[[good:potion_berserker|狂战士药剂]]、[[good:potion_agility|朦胧药水]]、[[good:javelin|标枪]]、[[good:throwing_axe|飞斧]]。',
           ],
         },
       ],

@@ -630,7 +630,7 @@ export const itGame = {
         text: 'Sopravvive a un colpo mortale e resta con il {pct}% di salute.',
       },
       agile: {
-        title: 'Agile',
+        title: 'Sfocato',
         text: 'Ogni freccia ha il {pct}% di probabilità di piantarsi nel terreno ai suoi piedi.',
       },
       hastened: {
@@ -2036,8 +2036,8 @@ export const itGame = {
           tip: 'Ogni soldato che ne è privo ne preleva uno dal magazzino. Chi combatte a distanza non lo prende.',
         },
         giveAgility: {
-          label: "Pozione dell'agilità",
-          tip: "Ogni soldato senza pozione dell'agilità ne preleva una dal magazzino, nell'ordine delle armi qui sotto. Arcieri e balestrieri non la prendono.",
+          label: 'Pozione della sfocatura',
+          tip: "Ogni soldato senza pozione della sfocatura ne preleva una dal magazzino, nell'ordine delle armi qui sotto. Arcieri e balestrieri non la prendono.",
         },
         giveGreekFire: {
           label: 'Fuoco greco',

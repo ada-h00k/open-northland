@@ -259,7 +259,7 @@ export const MILITARY: ArticleGroup = {
             "La [[good:crossbow|Balestra]] è il gradino sopra l'Arco lungo. La producono solo i Franchi: il loro [[job:armorer|Armaiolo]] ne costruisce una nell'[[building:work_armory_01|Armeria 2]] con {{crossbow.wood}} [[good:wood|legno]] e {{crossbow.iron}} [[good:iron|ferro]], e gli serve più esperienza che per l'Arco lungo. Ogni nazione può immagazzinare e portare una Balestra di cui è entrata in possesso.",
             "Colpisce forte ma di rado: ogni {{crossbow.seconds}} s, l'Arco lungo ogni {{longBow.seconds}} s. Un Balestriere la porta già carica, quindi il primo dardo parte appena ha preso la mira. Poi la ricarica per {{crossbow.reloadSeconds}} s: resta indifeso e si mette in marcia solo quando ha finito.",
             "Dà il meglio contro l'acciaio. A un nemico in [[good:armor_chain|Cotta di maglia]] un dardo toglie {{crossbow.chainDamage}} di salute, una freccia dell'Arco lungo {{longBow.chainDamage}}; a uno senza armatura {{crossbow.damage}} e {{longBow.damage}}. Un dardo vola più veloce di una freccia e quasi dritto, e la probabilità di un tiro preciso è di {{crossbow.aimPct}} punti percentuali più alta che con un arco.",
-            "Per il resto un Balestriere combatte come un arciere: può mancare, i suoi dardi bruciano con il [[good:greek_fire|Fuoco greco]] e avvelenano quando porta il [[good:poison|Veleno]], e da un dardo protegge ciò che protegge da una freccia: uno scudo, il blocco delle frecce di una nazione o la [[good:potion_agility|Pozione dell'agilità]].",
+            'Per il resto un Balestriere combatte come un arciere: può mancare, i suoi dardi bruciano con il [[good:greek_fire|Fuoco greco]] e avvelenano quando porta il [[good:poison|Veleno]], e da un dardo protegge ciò che protegge da una freccia: uno scudo, il blocco delle frecce di una nazione o la [[good:potion_agility|Pozione della sfocatura]].',
           ],
         },
         {
@@ -273,7 +273,7 @@ export const MILITARY: ArticleGroup = {
             "L'interruttore Giavellotti dell'Assistente manda a prenderne uno ogni soldato con spada o lancia, e arcieri e balestrieri solo se attivi la loro arma nella lista sotto di esso. Chi porta un [[good:bow_short|Arco corto]] tira anche da vicino, quindi non lancia mai. Una nazione che non produce Giavellotti vede l'interruttore quando ne ha uno nei magazzini.",
             "Si lancia contro persone e animali, mai contro edifici, palizzate o veicoli. Un arciere il cui arco raggiunge il nemico tira con l'arco, e un soldato su una torre non lancia.",
             'Un lancio colpisce sempre, anche in una [[article:pyramid|tempesta di sabbia]], a meno che il bersaglio non cada o entri prima in un edificio. Non dà esperienza di combattimento.',
-            "Un lancio avvelena il bersaglio quando chi lancia porta il [[good:poison|Veleno]], ma non brucia mai con il [[good:greek_fire|Fuoco greco]], che resta intatto. Né uno scudo, né il blocco delle frecce di una nazione, né la [[good:potion_agility|Pozione dell'agilità]] proteggono da un lancio.",
+            'Un lancio avvelena il bersaglio quando chi lancia porta il [[good:poison|Veleno]], ma non brucia mai con il [[good:greek_fire|Fuoco greco]], che resta intatto. Né uno scudo, né il blocco delle frecce di una nazione, né la [[good:potion_agility|Pozione della sfocatura]] proteggono da un lancio.',
           ],
         },
         {
@@ -286,7 +286,7 @@ export const MILITARY: ArticleGroup = {
             'Ogni colpo stordisce per {{throwingAxe.stun}} s una persona o un animale che sopravvive: non cammina e non combatte, e intanto chi lancia si avvicina. Chi fuggiva o camminava per un ordine riprende la strada appena si riprende. Ogni colpo fa ripartire lo stordimento, ma la pausa fra due lanci è più lunga, quindi un solo lanciatore non può trattenere nessuno all’infinito. Un veicolo non viene mai stordito, e un corpo congelato resta congelato.',
             "La producono solo i Vichinghi: il loro fabbro ne forgia una nella Fucina con {{throwingAxe.wood}} [[good:wood|legno]] e {{throwingAxe.iron}} [[good:iron|ferro]]. Ogni nazione può immagazzinare, portare e lanciare un'Ascia da lancio di cui è entrata in possesso.",
             "L'interruttore Asce da lancio dell'Assistente manda a prenderne una ogni soldato con spada o lancia, e arcieri e balestrieri solo se attivi la loro arma nella lista sotto di esso. Chi porta un [[good:bow_short|Arco corto]] tira anche da vicino, quindi non lancia mai. Una nazione che non produce Asce da lancio vede l'interruttore quando ne ha una nei magazzini.",
-            "Per il resto si lancia come il Giavellotto: contro persone e animali, mai da una torre; colpisce sempre, non dà esperienza di combattimento, avvelena quando chi lancia porta il [[good:poison|Veleno]], non brucia mai con il [[good:greek_fire|Fuoco greco]], e né uno scudo, né il blocco delle frecce di una nazione, né la [[good:potion_agility|Pozione dell'agilità]] proteggono da essa.",
+            'Per il resto si lancia come il Giavellotto: contro persone e animali, mai da una torre; colpisce sempre, non dà esperienza di combattimento, avvelena quando chi lancia porta il [[good:poison|Veleno]], non brucia mai con il [[good:greek_fire|Fuoco greco]], e né uno scudo, né il blocco delle frecce di una nazione, né la [[good:potion_agility|Pozione della sfocatura]] proteggono da essa.',
           ],
         },
         {
@@ -480,7 +480,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            "Un eroe mette nella borsa solo questi oggetti: [[good:amulet_strength|Amuleto della forza]], [[good:amulet_defense|Amuleto della difesa]], [[good:amulet_crithit|Amuleto della precisione]], [[good:amulet_speed|Amuleto del vento]], [[good:amulet_frost|Amuleto del gelo]], [[good:amulet_fire|Amuleto del fuoco]], [[good:amulet_thunder|Amuleto del tuono]], [[good:desert_cloak|Mantello del deserto]], [[good:balm_heal|Balsamo curativo]], [[good:poison|Veleno]], [[good:potion_heal_small|Pozione di guarigione piccola]], [[good:potion_heal_big|Pozione di guarigione]], [[good:potion_berserker|Infuso del berserker]], [[good:potion_agility|Pozione dell'agilità]], [[good:javelin|Giavellotto]], [[good:throwing_axe|Ascia da lancio]].",
+            'Un eroe mette nella borsa solo questi oggetti: [[good:amulet_strength|Amuleto della forza]], [[good:amulet_defense|Amuleto della difesa]], [[good:amulet_crithit|Amuleto della precisione]], [[good:amulet_speed|Amuleto del vento]], [[good:amulet_frost|Amuleto del gelo]], [[good:amulet_fire|Amuleto del fuoco]], [[good:amulet_thunder|Amuleto del tuono]], [[good:desert_cloak|Mantello del deserto]], [[good:balm_heal|Balsamo curativo]], [[good:poison|Veleno]], [[good:potion_heal_small|Pozione di guarigione piccola]], [[good:potion_heal_big|Pozione di guarigione]], [[good:potion_berserker|Infuso del berserker]], [[good:potion_agility|Pozione della sfocatura]], [[good:javelin|Giavellotto]], [[good:throwing_axe|Ascia da lancio]].',
           ],
         },
       ],

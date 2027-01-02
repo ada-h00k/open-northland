@@ -679,7 +679,7 @@ function onlyGood(goods: readonly number[] | null | undefined, good: number): bo
 /** The percent of short weapons a class is made in while its long one is unearned. */
 const ALL_SHORT_PCT = 100;
 
-/** From what percent of archers among the enemies' known fighters an agility potion does more for a man than the
+/** From what percent of archers among the enemies' known fighters a blur potion does more for a man than the
  *  big healing one (measured: 30 mixed men hold a fifth more rivals under it against an army half of archers and
  *  two thirds more under the healing one, about as many against three quarters of archers). */
 const ARCHER_ARMY_PCT = 70;

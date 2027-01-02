@@ -183,7 +183,7 @@ describe('stock-driven craft seats', () => {
     expect(seat({ [SWORD]: 20, [SPEAR]: 20 })).toBe(REST_SEAT);
   });
 
-  it('puts half the druids on the agility potion ahead of all else against an army of archers', () => {
+  it('puts half the druids on the blur potion ahead of all else against an army of archers', () => {
     const brews: Readonly<Record<string, number>> = {
       potion_berserker: 1,
       potion_heal_big: 2,
@@ -200,7 +200,7 @@ describe('stock-driven craft seats', () => {
     expect(crew(2, true)).toEqual([['potion_agility'], ['potion_berserker']]);
   });
 
-  it('leaves the agility potion until every soldier has his healing potion, unless archers are the enemy', () => {
+  it('leaves the blur potion until every soldier has his healing potion, unless archers are the enemy', () => {
     const brews: Readonly<Record<string, number>> = { potion_heal_big: 2, potion_agility: 3 };
     const plan = CRAFT_PLANS_BY_BUILDING_ID.work_druid_01 as StockCraftPlan;
     /** What the lone druid brews for 20 soldiers, `healed` of them with a healing potion and three more in store. */

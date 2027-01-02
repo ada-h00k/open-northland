@@ -389,14 +389,14 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:potion_berserker|狂戰士藥劑]]，持續{{brew.rageSeconds}}秒',
               ],
               [
-                '[[state:agile|敏捷]]',
+                '[[state:agile|朦朧]]',
                 '{{agility.dodgePct}}%的箭和弩箭會插進他腳邊的地裡。',
-                '[[good:potion_agility|敏捷藥水]]，持續{{agility.seconds}}秒',
+                '[[good:potion_agility|朦朧藥水]]，持續{{agility.seconds}}秒',
               ],
               [
                 '[[state:hastened|加速]]',
                 '行走最多快{{agility.walkPct}}%。',
-                '[[good:potion_agility|敏捷藥水]]，最初{{agility.hasteSeconds}}秒',
+                '[[good:potion_agility|朦朧藥水]]，最初{{agility.hasteSeconds}}秒',
               ],
               [
                 '[[state:potionMending|藥水治療中]]',
@@ -639,7 +639,7 @@ export const SETTLERS: ArticleGroup = {
                 '平民、工人（不含偵察兵）、士兵；可為工人和士兵設定經驗上限',
               ],
               ['[[good:potion_berserker|狂戰士藥劑]]', '關', '近戰士兵'],
-              ['[[good:potion_agility|敏捷藥水]]', '關', '近戰士兵'],
+              ['[[good:potion_agility|朦朧藥水]]', '關', '近戰士兵'],
               ['[[good:greek_fire|希臘火]]', '關', '弓箭手和弩手'],
               ['[[good:poison|毒藥]]', '關', '士兵'],
               ['護符：旅者、力量、防禦、精準、疾風', '關', '平民、工人、士兵'],
@@ -703,7 +703,7 @@ export const SETTLERS: ArticleGroup = {
             '開啟「食物」後，每名士兵攜帶一份；再開啟下方的「第二份」，則攜帶兩份。不夠的士兵會先從倉庫領取[[good:food_simple|食物]]，再去領蜂蜜酒或香料，吃掉後還會補上。帶著旅者護符的士兵不會領食物、蜂蜜酒或香料；帶著營養藥水的士兵不會領食物。',
             '它會補空位，鐵質工具先於木質工具。開了「替換木質工具」後，它還會讓拿著木質工具的在職者去換鐵質工具：[[article:tools|工具]]。其他東西它不會換成更好的。',
             '每個居民有{{amulet.slots}}個飲品和護符欄位：[[article:draughts|飲品與護符]]。',
-            '[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_agility|敏捷藥水]]、[[good:greek_fire|希臘火]]、[[good:poison|毒藥]]、[[good:javelin|標槍]]、[[good:throwing_axe|飛斧]]和[[good:desert_cloak|沙漠斗篷]]只發給士兵，依開關下方設定的武器順序：庫存不足時，武器排在前面的先領，持有劃掉武器的士兵不會領到。',
+            '[[good:potion_berserker|狂戰士藥劑]]、[[good:potion_agility|朦朧藥水]]、[[good:greek_fire|希臘火]]、[[good:poison|毒藥]]、[[good:javelin|標槍]]、[[good:throwing_axe|飛斧]]和[[good:desert_cloak|沙漠斗篷]]只發給士兵，依開關下方設定的武器順序：庫存不足時，武器排在前面的先領，持有劃掉武器的士兵不會領到。',
             '你的民族不製造的武器，例如繳獲的[[good:crossbow|弩]]，只有在你擁有時才會出現在武器順序中，並排在最後。',
           ],
         },
@@ -877,10 +877,10 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
-          h: '敏捷藥水',
+          h: '朦朧藥水',
         },
         {
-          p: '[[good:potion_agility|敏捷藥水]]和藥水、護符一樣佔一個背包欄位。口數：{{agility.uses}}。各族的德魯伊都在[[building:work_druid_01|二級鍊金小屋]]裡釀造它，埃及的德魯伊還可以在[[building:work_druid_02|三級鍊金小屋]]裡釀造，用料和治療藥水相同。',
+          p: '[[good:potion_agility|朦朧藥水]]和藥水、護符一樣佔一個背包欄位。口數：{{agility.uses}}。各族的德魯伊都在[[building:work_druid_01|二級鍊金小屋]]裡釀造它，埃及的德魯伊還可以在[[building:work_druid_02|三級鍊金小屋]]裡釀造，用料和治療藥水相同。',
         },
         {
           list: [

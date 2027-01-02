@@ -236,7 +236,7 @@ const BERSERKER_RAGE = {
   spentAttackPacePct: 75,
   spentWalkPacePct: 75,
 } as const;
-/** The agility potion's sips. Our balance. */
+/** The blur potion's sips. Our balance. */
 const AGILITY_SIPS = 4;
 /** Our balance. The dodge chance was measured at 60 and 75 percent with unarmoured long swords charging long
  *  bows: twenty swords under the draught lose to forty bowmen at 60 and beat them at 75. A step takes whole

@@ -436,14 +436,14 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:potion_berserker|Berserkertrank]] für {{brew.rageSeconds}} s',
               ],
               [
-                '[[state:agile|Gewandt]]',
+                '[[state:agile|Verschwommen]]',
                 '{{agility.dodgePct}}% der Pfeile und Bolzen bleiben neben ihm im Boden stecken.',
-                '[[good:potion_agility|Trank der Gewandtheit]] für {{agility.seconds}} s',
+                '[[good:potion_agility|Trank des Verschwimmens]] für {{agility.seconds}} s',
               ],
               [
                 '[[state:hastened|Beschleunigt]]',
                 'Er geht bis zu {{agility.walkPct}}% schneller.',
-                '[[good:potion_agility|Trank der Gewandtheit]], die ersten {{agility.hasteSeconds}} s',
+                '[[good:potion_agility|Trank des Verschwimmens]], die ersten {{agility.hasteSeconds}} s',
               ],
               [
                 '[[state:potionMending|Heilt durch Trank]]',
@@ -721,7 +721,7 @@ export const SETTLERS: ArticleGroup = {
                 'Zivilisten, Arbeiter (ohne Kundschafter), Soldaten; für Arbeiter und Soldaten lässt sich eine Erfahrungsgrenze setzen',
               ],
               ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
-              ['[[good:potion_agility|Trank der Gewandtheit]]', 'aus', 'Soldaten im Nahkampf'],
+              ['[[good:potion_agility|Trank des Verschwimmens]]', 'aus', 'Soldaten im Nahkampf'],
               ['[[good:greek_fire|Griechisches Feuer]]', 'aus', 'Bogen- und Armbrustschützen'],
               ['[[good:poison|Gift]]', 'aus', 'Soldaten'],
               ['[[good:beer|Bier]]', 'aus', 'Zivilisten, Arbeiter (Soldaten nie)'],
@@ -803,7 +803,7 @@ export const SETTLERS: ArticleGroup = {
             'Ist Nahrung an, trägt ein Soldat ein Stück, mit „Ein zweites Stück“ darunter zwei. Wer weniger hat, holt sich [[good:food_simple|Nahrung]] aus einem Lager, bevor er Met oder Gewürze holt, und ersetzt später, was er gegessen hat. Ein Soldat mit einem Amulett des Wanderers bekommt weder Nahrung noch Met noch Gewürze, einer mit einem Nahrungstrank keine Nahrung.',
             'Er füllt leere Plätze, Eisenwerkzeug geht vor Holzwerkzeug. Mit „Holzwerkzeug ersetzen“ schickt er außerdem Berufstätige mit Holzwerkzeug nach Eisenwerkzeug: [[article:tools|Werkzeug]]. Sonst tauscht er nichts gegen Besseres.',
             'Ein Siedler hat {{amulet.slots}} Plätze für Getränke und Amulette: [[article:draughts|Getränke und Amulette]].',
-            '[[good:potion_berserker|Berserkertrank]], [[good:potion_agility|Trank der Gewandtheit]], [[good:greek_fire|Griechisches Feuer]], [[good:poison|Gift]], [[good:javelin|Wurfspeere]], [[good:throwing_axe|Wurfbeile]] und den [[good:desert_cloak|Wüstenumhang]] gibt der Assistent nur Soldaten, in der Reihenfolge ihrer Waffen unter dem Schalter: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst, und wer eine durchgestrichene Waffe trägt, bekommt keinen.',
+            '[[good:potion_berserker|Berserkertrank]], [[good:potion_agility|Trank des Verschwimmens]], [[good:greek_fire|Griechisches Feuer]], [[good:poison|Gift]], [[good:javelin|Wurfspeere]], [[good:throwing_axe|Wurfbeile]] und den [[good:desert_cloak|Wüstenumhang]] gibt der Assistent nur Soldaten, in der Reihenfolge ihrer Waffen unter dem Schalter: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst, und wer eine durchgestrichene Waffe trägt, bekommt keinen.',
             'Eine Waffe, die dein Volk nicht herstellt, etwa eine erbeutete [[good:crossbow|Armbrust]], erscheint in den Waffenreihen erst, wenn du eine hast, und steht dann am Ende.',
           ],
         },
@@ -989,10 +989,10 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
-          h: 'Trank der Gewandtheit',
+          h: 'Trank des Verschwimmens',
         },
         {
-          p: 'Der [[good:potion_agility|Trank der Gewandtheit]] belegt einen Platz im Rucksack wie Tränke und Amulette. Schlucke: {{agility.uses}}. Die Druiden jedes Volkes brauen ihn in der [[building:work_druid_01|Alchemistenhütte 2]], die ägyptischen auch in der [[building:work_druid_02|3]], aus denselben Zutaten wie einen Heiltrank.',
+          p: 'Der [[good:potion_agility|Trank des Verschwimmens]] belegt einen Platz im Rucksack wie Tränke und Amulette. Schlucke: {{agility.uses}}. Die Druiden jedes Volkes brauen ihn in der [[building:work_druid_01|Alchemistenhütte 2]], die ägyptischen auch in der [[building:work_druid_02|3]], aus denselben Zutaten wie einen Heiltrank.',
         },
         {
           list: [

@@ -423,14 +423,14 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:potion_berserker|Berserker’s Brew]] for {{brew.rageSeconds}} s',
               ],
               [
-                '[[state:agile|Agile]]',
+                '[[state:agile|Blurred]]',
                 '{{agility.dodgePct}}% of arrows and bolts stick in the ground beside him.',
-                '[[good:potion_agility|Agility Potion]] for {{agility.seconds}} s',
+                '[[good:potion_agility|Blur Potion]] for {{agility.seconds}} s',
               ],
               [
                 '[[state:hastened|Hastened]]',
                 'He walks up to {{agility.walkPct}}% faster.',
-                '[[good:potion_agility|Agility Potion]], the first {{agility.hasteSeconds}} s',
+                '[[good:potion_agility|Blur Potion]], the first {{agility.hasteSeconds}} s',
               ],
               [
                 '[[state:potionMending|Healing by Potion]]',
@@ -710,7 +710,7 @@ export const SETTLERS: ArticleGroup = {
                 'Civilians, Workers (not Scouts), Soldiers; you can set an experience limit for Workers and Soldiers',
               ],
               ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
-              ['[[good:potion_agility|Agility Potion]]', 'off', 'Soldiers who fight hand to hand'],
+              ['[[good:potion_agility|Blur Potion]]', 'off', 'Soldiers who fight hand to hand'],
               ['[[good:greek_fire|Greek Fire]]', 'off', 'Archers and Crossbowmen'],
               ['[[good:poison|Poison]]', 'off', 'Soldiers'],
               ['[[good:beer|Beer]]', 'off', 'Civilians, Workers (never Soldiers)'],
@@ -792,7 +792,7 @@ export const SETTLERS: ArticleGroup = {
             'With Food on, a soldier carries one piece. Turn on "A second piece" under it and he carries two. One who has fewer takes [[good:food_simple|Food]] from a store before he fetches Mead or Spices, and later replaces what he ate. A soldier with a Wanderer\'s Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food.',
             'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',
             'A settler has {{amulet.slots}} slots for potions and amulets: [[article:draughts|Potions and Amulets]].',
-            "The Assistant hands [[good:potion_berserker|Berserker's Brew]], the [[good:potion_agility|Agility Potion]], [[good:greek_fire|Greek Fire]], [[good:poison|Poison]], [[good:javelin|Javelins]], [[good:throwing_axe|Throwing axes]] and the [[good:desert_cloak|Desert Cloak]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
+            "The Assistant hands [[good:potion_berserker|Berserker's Brew]], the [[good:potion_agility|Blur Potion]], [[good:greek_fire|Greek Fire]], [[good:poison|Poison]], [[good:javelin|Javelins]], [[good:throwing_axe|Throwing axes]] and the [[good:desert_cloak|Desert Cloak]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
             'A weapon your nation does not make, such as a looted [[good:crossbow|Crossbow]], shows in the weapon lines only once you have one, and stands last.',
           ],
         },
@@ -978,10 +978,10 @@ export const SETTLERS: ArticleGroup = {
           ],
         },
         {
-          h: 'Agility Potion',
+          h: 'Blur Potion',
         },
         {
-          p: "[[good:potion_agility|Agility Potion]] takes a bag slot like potions and amulets. Sips: {{agility.uses}}. Druids of every nation brew it in the [[building:work_druid_01|Alchemist's Hut 2]], the Egyptian ones also in [[building:work_druid_02|3]], from what a healing potion takes.",
+          p: "[[good:potion_agility|Blur Potion]] takes a bag slot like potions and amulets. Sips: {{agility.uses}}. Druids of every nation brew it in the [[building:work_druid_01|Alchemist's Hut 2]], the Egyptian ones also in [[building:work_druid_02|3]], from what a healing potion takes.",
         },
         {
           list: [

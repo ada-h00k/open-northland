@@ -664,7 +664,7 @@ export const deGame = {
         text: 'Überlebt einen tödlichen Hieb und behält {pct}% Gesundheit.',
       },
       agile: {
-        title: 'Gewandt',
+        title: 'Verschwommen',
         text: 'Jeder Pfeil bleibt mit {pct}% Wahrscheinlichkeit zu seinen Füßen im Boden stecken.',
       },
       hastened: {
@@ -2139,8 +2139,8 @@ export const deGame = {
           tip: 'Jeder Soldat ohne einen holt sich einen aus dem Lager. Fernkämpfer nehmen keinen.',
         },
         giveAgility: {
-          label: 'Trank der Gewandtheit',
-          tip: 'Jeder Soldat ohne Trank der Gewandtheit holt sich einen aus dem Lager, in der Reihenfolge der Waffen darunter. Bogen- und Armbrustschützen nehmen keinen.',
+          label: 'Trank des Verschwimmens',
+          tip: 'Jeder Soldat ohne Trank des Verschwimmens holt sich einen aus dem Lager, in der Reihenfolge der Waffen darunter. Bogen- und Armbrustschützen nehmen keinen.',
         },
         giveGreekFire: {
           label: 'Griechisches Feuer',
