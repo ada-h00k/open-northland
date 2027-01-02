@@ -537,7 +537,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Danach bleiben die Eltern {{family.coupleTime}} zusammen im Haus. Der Vater arbeitet in dieser Zeit nicht. Bei der Geburt bekommt jeder von ihnen +{{family.coupleCompanyPct}}% [[article:needs|Soziale Motivation]], das bloße Betreten des Hauses bringt keine. In einem Wohnhaus können mehrere Paare gleichzeitig ein Kind zeugen.',
+          p: 'Danach bleiben die Eltern {{family.coupleTime}} zusammen im Haus. Der Vater arbeitet in dieser Zeit nicht. Bei der Geburt bekommt jeder von ihnen +{{family.coupleCompanyPct}}% [[article:needs|Soziale Motivation]]. In einem Wohnhaus können mehrere Paare gleichzeitig ein Kind zeugen.',
         },
         {
           h: 'Wohnhaus zuweisen',
@@ -555,7 +555,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Geheiratet wird nur auf den Befehl „Heirate“.',
-            'Der Befehl verbindet den Siedler mit der nächsten erwachsenen Person des anderen Geschlechts, vom selben Stamm und Spieler. Eine Frau nimmt einen Mann mit Beruf vor einem Zivilisten.',
+            'Der Befehl verbindet den Siedler mit der nächsten erwachsenen Person des anderen Geschlechts vom selben Volk und Spieler. Eine Frau nimmt einen Mann mit Beruf vor einem Zivilisten.',
             'Der Partner muss in der [[article:roads|Wegweiser]]-Reichweite des Siedlers sein. Sonst verfällt der Befehl, und das Spiel meldet „Kein Partner“.',
             'Soldaten, Helden, Kundschafter und Siedler auf dem Weg in [[building:barracks|Kaserne]] oder [[building:school|Schule]] heiraten nicht.',
             'Das Paar wohnt im Haus der Frau. Hat sie keines, im Haus des Mannes.',
@@ -588,7 +588,7 @@ export const SETTLERS: ArticleGroup = {
           data: 'homes',
         },
         {
-          p: 'Die Speisekammer hat getrennte Grenzen für Nahrung und Kuchen: Wohnhaus 1 fasst {{home.larder}} + {{home.candyLarder}} Stück. Ein Siedler kann im Wohnhaus eines anderen Stammes desselben Spielers wohnen.',
+          p: 'Die Speisekammer hat getrennte Grenzen für Nahrung und Kuchen: Wohnhaus 1 fasst {{home.larder}} + {{home.candyLarder}} Stück. Ein Siedler kann im Wohnhaus eines anderen Volkes desselben Spielers wohnen.',
         },
         {
           h: 'Hausausstattung',
@@ -625,7 +625,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Ein Stück Möbel gibt Platz für eine weitere Familie, höchstens so viele, wie die Spalte Mit Möbeln der Stufentabelle angibt. Weitere Familien sind die zuletzt eingezogenen. Die Plätze bleiben, solange der Spieler Möbel erlaubt.',
+            'Jedes Stück Möbel gibt Platz für eine weitere Familie. Wie viele hineinpassen, steht in der Spalte Mit Möbeln der Stufentabelle. Weitere Familien sind die zuletzt eingezogenen.',
             'Jede weitere Familie nutzt ihr eigenes Stück ab: wenn sie ein Kind zeugt, im Haus schläft oder aus der Speisekammer isst. Die übrigen Familien nutzen keine Möbel ab. Ist ein Stück aufgebraucht, nimmt die Familie das nächste aus dem Vorrat des Hauses.',
           ],
         },

@@ -530,7 +530,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Poi i genitori restano insieme in casa per {{family.coupleTime}}. Intanto il padre non lavora. Alla nascita ciascuno guadagna +{{family.coupleCompanyPct}}% di [[article:needs|socialità]], mentre il solo entrare in casa non ne dà. Nella stessa abitazione più coppie possono fare un figlio nello stesso momento.',
+          p: 'Poi i genitori restano insieme in casa per {{family.coupleTime}}. Intanto il padre non lavora. Alla nascita ciascuno guadagna +{{family.coupleCompanyPct}}% di [[article:needs|socialità]]. Nella stessa abitazione più coppie possono fare un figlio nello stesso momento.',
         },
         {
           h: "Assegnare un'abitazione",
@@ -548,7 +548,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             "Per un matrimonio serve l'ordine «Sposa».",
-            "L'ordine unisce il colono all'adulto di sesso opposto più vicino, della stessa tribù e dello stesso giocatore. Una donna prende un uomo con un mestiere prima di un civile.",
+            "L'ordine unisce il colono all'adulto di sesso opposto più vicino, della stessa nazione e dello stesso giocatore. Una donna prende un uomo con un mestiere prima di un civile.",
             "Il candidato deve trovarsi nel raggio dei [[article:roads|cartelli indicatori]] del colono. Senza candidati l'ordine va perso e il gioco mostra «Nessun partner».",
             'Soldati, eroi, esploratori e chiunque sia mandato in [[building:barracks|Caserma]] o a [[building:school|Scuola]] non si sposano.',
             "Una coppia vive nell'abitazione della moglie, o in quella del marito se lei non ne ha una.",
@@ -585,7 +585,7 @@ export const SETTLERS: ArticleGroup = {
           data: 'homes',
         },
         {
-          p: "La dispensa ha limiti separati per cibo e torta: l'Abitazione 1 contiene {{home.larder}} + {{home.candyLarder}} unità. Un colono può vivere in un'abitazione di un'altra tribù dello stesso giocatore.",
+          p: "La dispensa ha limiti separati per cibo e torta: l'Abitazione 1 contiene {{home.larder}} + {{home.candyLarder}} unità. Un colono può vivere in un'abitazione di un'altra nazione dello stesso giocatore.",
         },
         {
           h: "Arredi dell'abitazione",
@@ -622,7 +622,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Un pezzo di mobilio dà posto a una famiglia in più, fino a quanto indica la colonna Con il Mobilio della tabella dei livelli. Le famiglie in più sono quelle arrivate per ultime. I posti durano finché il giocatore consente il mobilio.',
+            'Ogni pezzo di mobilio dà posto a una famiglia in più. Quante ce ne stanno lo indica la colonna Con il Mobilio della tabella dei livelli. Le famiglie in più sono quelle arrivate per ultime.',
             "Ogni famiglia in più consuma il proprio pezzo: concependo un figlio, dormendo nell'abitazione e mangiando dalla sua dispensa. Le altre famiglie non ne consumano. Finito un pezzo, la famiglia prende il successivo dalla scorta dell'abitazione.",
           ],
         },

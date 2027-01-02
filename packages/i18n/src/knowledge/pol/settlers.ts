@@ -513,7 +513,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Potem rodzice spędzają razem w domu {{family.coupleTime}}. Ojciec wtedy nie pracuje. Po narodzinach każde z nich dostaje +{{family.coupleCompanyPct}}% [[article:needs|Towarzystwa]], a samo wejście do domu nic do niego nie dodaje. W jednym domu może się starać o dziecko kilka par naraz.',
+          p: 'Potem rodzice spędzają razem w domu {{family.coupleTime}}. Ojciec wtedy nie pracuje. Po narodzinach każde z nich dostaje +{{family.coupleCompanyPct}}% [[article:needs|Towarzystwa]]. W jednym domu o dziecko może się starać kilka par naraz.',
         },
         {
           h: 'Przydział domu',
@@ -531,7 +531,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Ślub wymaga rozkazu "Zawrzyj małżeństwo".',
-            'Rozkaz łączy osadnika z najbliższą dorosłą osobą przeciwnej płci, z tego samego plemienia i od tego samego gracza. Kobieta bierze mężczyznę z zawodem przed Cywilem.',
+            'Rozkaz łączy osadnika z najbliższą dorosłą osobą przeciwnej płci z tej samej nacji i od tego samego gracza. Kobieta bierze mężczyznę z zawodem przed Cywilem.',
             'Kandydat musi być w zasięgu [[article:roads|drogowskazów]] osadnika. Bez kandydata rozkaz przepada, a gra pokazuje "Brak pary".',
             'Ślubu nie biorą żołnierze, bohaterowie, Zwiadowcy ani osadnik wysłany do [[building:barracks|Koszar]] lub [[building:school|Szkoły]].',
             'Para mieszka w domu żony, a gdy żona go nie ma, w domu męża.',
@@ -568,7 +568,7 @@ export const SETTLERS: ArticleGroup = {
           data: 'homes',
         },
         {
-          p: 'Spiżarnia to osobny limit na Żywność i na Ciastko: Dom 1 mieści {{home.larder}} + {{home.candyLarder}} sztuk. Osadnik może mieszkać w domu innego plemienia tego samego gracza.',
+          p: 'Spiżarnia ma osobne miejsce na Żywność i na Ciastka: Dom 1 mieści {{home.larder}} + {{home.candyLarder}} sztuk. Osadnik może mieszkać w domu innej nacji tego samego gracza.',
         },
         {
           h: 'Wyposażenie domu',
@@ -605,12 +605,12 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Jedna sztuka Mebli to miejsce dla jednej dodatkowej rodziny, najwyżej tylu, ile podaje kolumna Z Meblami w tabeli poziomów. Dodatkowe są te rodziny, które wprowadziły się ostatnie. Miejsca są, dopóki gracz Mebli nie zabronił.',
-            'Każda dodatkowa rodzina zużywa własną sztukę: poczęciem dziecka, snem w domu i posiłkiem ze spiżarni. Pozostałe rodziny Mebli nie zużywają. Gdy sztuka się zużyje, rodzina bierze następną z zapasu domu.',
+            'Każda sztuka Mebli daje miejsce jednej dodatkowej rodzinie. Ile takich rodzin się zmieści, podaje kolumna Z Meblami w tabeli poziomów. Za dodatkowe liczą się te, które wprowadziły się ostatnie.',
+            'Dodatkowa rodzina zużywa swoje Meble, gdy poczyna dziecko, śpi w domu i je ze spiżarni. Gdy je zużyje, bierze następną sztukę z zapasu domu. Pozostałe rodziny Mebli nie zużywają.',
           ],
         },
         {
-          p: 'W panelu domu gracz wyłącza dla całej osady używanie Naczyń i Mebli oraz dostawy Oliwy. Oliwa już złożona pali się dalej.',
+          p: 'W panelu domu możesz wyłączyć w całej osadzie używanie Naczyń i Mebli oraz dostawy Oliwy. Oliwa, która już jest w domu, pali się dalej.',
         },
         {
           h: 'Kto traci dom',

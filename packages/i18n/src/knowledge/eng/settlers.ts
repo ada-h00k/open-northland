@@ -526,7 +526,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Then the parents stay at home together for {{family.coupleTime}}. The father does not work meanwhile. At the birth each of them gains +{{family.coupleCompanyPct}}% [[article:needs|Social Motivation]], while just stepping into the home adds none. Several couples in one dwelling can make a child at once.',
+          p: 'Then the parents stay at home together for {{family.coupleTime}}. The father does not work meanwhile. At the birth each of them gains +{{family.coupleCompanyPct}}% [[article:needs|Social Motivation]]. Several couples in one dwelling can make a child at once.',
         },
         {
           h: 'Assigning a dwelling',
@@ -544,7 +544,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'A wedding takes the "Marry" order.',
-            'The order pairs the settler with the nearest adult of the opposite sex, same tribe, same player. A Woman takes a man with a profession before a Civilian.',
+            'The order pairs the settler with the nearest adult of the opposite sex of the same nation and player. A Woman takes a man with a profession before a Civilian.',
             'The candidate must be within the settler\'s [[article:roads|signpost]] reach. With no candidate the order is lost and the game shows "No match".',
             'Soldiers, heroes, Scouts and anyone sent to the [[building:barracks|Barracks]] or [[building:school|School]] do not marry.',
             "A couple lives in the wife's dwelling, or the husband's if she has none.",
@@ -577,7 +577,7 @@ export const SETTLERS: ArticleGroup = {
           data: 'homes',
         },
         {
-          p: 'The larder has separate limits for Food and Cake: Dwelling 1 holds {{home.larder}} + {{home.candyLarder}} pieces. A settler can live in a dwelling of another tribe of the same player.',
+          p: 'The larder has separate limits for Food and Cake: Dwelling 1 holds {{home.larder}} + {{home.candyLarder}} pieces. A settler can live in a dwelling of another nation of the same player.',
         },
         {
           h: 'Dwelling furnishings',
@@ -614,7 +614,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'One piece of Furniture is room for one extra family, up to what the With Furniture column of the level table says. The extra families are those that moved in last. The places last while the player allows Furniture.',
+            'Every piece of Furniture makes room for one extra family. How many fit is in the With Furniture column of the level table. The extra families are those that moved in last.',
             'Each extra family wears its own piece: by conceiving a child, sleeping in the dwelling and eating from its larder. The other families wear none. When a piece is worn out, the family takes the next from the store of the dwelling.',
           ],
         },
