@@ -47,16 +47,11 @@ export interface IntruderAnswers {
 
 export const NO_INTRUDER_ANSWERS: IntruderAnswers = { answers: [], claimed: new Set(), scoutChases: [] };
 
-/**
- * Answer every unarmed enemy inside a zone, whether or not he has offended yet: send him the nearest free
- * soldiers the zone's danger asks for, one at least and {@link INTRUDER_SQUAD_MAX} at most, counting the
- * seat's men already on him. With no free soldier who can reach him, a scout is left to the militia
- * ({@link ScoutChase}), and an offender whose zone's danger reaches {@link DEFEND_DANGER_THRESHOLD} meets
- * the people near him instead, unless they already let him go since his last offence. Any other civilian
- * walks on unanswered, so the economy keeps running. An armed intruder is the raid's to answer. With
- * `offendersOnly` whoever has not offended walks on too: where towns touch, the neighbour's builders and
- * gatherers are always inside a zone, and the soldiers sent at them ended under his bows.
- */
+/** Answer every unarmed enemy inside a zone with the nearest free soldiers the zone's danger asks for,
+ *  {@link INTRUDER_SQUAD_MAX} at most, those already on him counted. With none who can reach him, a scout is
+ *  left to the militia ({@link ScoutChase}), and an offender in a zone of {@link DEFEND_DANGER_THRESHOLD}
+ *  meets the people near him; any other civilian walks on. With `offendersOnly` whoever has not offended
+ *  walks on too, since where towns touch a neighbour's workers are always inside a zone. */
 export function intruderAnswers(
   world: World,
   ctx: SystemContext,

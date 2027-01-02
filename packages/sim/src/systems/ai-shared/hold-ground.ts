@@ -19,15 +19,15 @@ import { ownedBuildings } from './seat-roster.js';
 // the seat's hold runs them (`computer-player/military/operations/hold-fort.ts`).
 
 /** How far past an area's range, in map points, a seat's building still counts as raised for the area
- *  (authored): on diamentowa_dolina a tower of most nations fits the ground from 14 points off the centre,
- *  against a range of 13, and its bows still cover the whole area from ten points more. */
+ *  (authored): a tower may fit the ground only a little outside the range, and its bows still cover the whole
+ *  area. */
 export const HOLD_FORT_MARGIN_POINTS = 10;
 
 type HoldObjective = Extract<Objective, { kind: 'holdArea' }>;
 
 /** The area `seat` plays for: its first win objective, in mission order, that asks its own men to stand in
  *  an area, else the first another seat still in the match is paid for again and again, which it must not
- *  leave to him; null on a map that asks nobody. A computer seat knows the whole script (owner ruling). */
+ *  leave to him; null on a map that asks nobody. A computer seat knows the whole script (our rule). */
 export function holdAreaOf(world: World, ctx: SystemContext, seat: number): IntentArea | null {
   const own = wonByHolding(ctx, seat);
   if (own !== null) return own.area;
@@ -112,8 +112,8 @@ function isFort(world: World, ctx: SystemContext, area: IntentArea, e: Entity): 
   return buildingCombatClass(ctx, world.get(e, Building).buildingType) === 'tower';
 }
 
-/** The area whose ground a computer seat raises forts on; null for a seat no computer player runs and one that
- *  starts there, whose buildings on it are its settlement. */
+/** The area whose ground a computer seat raises forts on; null for a seat no computer player runs and one
+ *  that starts there, whose buildings on it are its settlement. */
 function fortAreaOf(world: World, ctx: SystemContext, seat: number): IntentArea | null {
   if (!computerControllerRuns(world, seat)) return null;
   const area = holdAreaOf(world, ctx, seat);

@@ -41,8 +41,8 @@ interface Stronghold extends Spot {
 export const NO_ENEMY_GROUND: EnemyGround = { holds: () => false, reaches: () => false };
 
 /** The {@link EnemyGround} round `player`, whose standing buildings are `owned`. A computer seat counts only
- *  the enemy houses whose spot it sees ({@link sightOf}). Costs the enemies' buildings, read on the first spot
- *  asked about, so ask within the decision that made it. */
+ *  the enemy houses whose spot it sees ({@link sightOf}). Costs the enemies' buildings, read on the first
+ *  spot asked about, so ask within the decision that made it. */
 export function enemyGroundOf(
   world: World,
   ctx: SystemContext,

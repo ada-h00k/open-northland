@@ -79,7 +79,7 @@ export const THREAT_STAND_DOWN_MARGIN_NODES = 6;
 
 /** How far past the reach that matters - the house bow's for a raider, the farther of it and its own for a
  *  crewed catapult - the alarm rings: one map point, so the town goes in as the threat steps up to that
- *  reach, not while it is still far out. Owner rule. */
+ *  reach, not while it is still far out (our rule). */
 export const ALARM_MARGIN_NODES = 1;
 
 /** How far past its ringing band the threat has to draw off before a raised alarm comes down. One map
@@ -98,33 +98,20 @@ export function threatWatchNodes(ctx: SystemContext, tribe: number | undefined):
   return houseBow(ctx.content, tribe)?.maxRange ?? HOUSE_BOW_REACH_NODES;
 }
 
-/**
- * The band `building` watches this decision, out from its walls (`walls.ts`): its {@link threatWatchNodes}
- * plus {@link ALARM_MARGIN_NODES}, widened by {@link ALARM_STAND_DOWN_MARGIN_NODES} while its alarm already
- * stands.
- *
- * The alarm and the sortie read the same band on purpose. A raider inside the margins but outside the plain
- * reach holds the town in cover while standing where nothing indoors can shoot him, so he has to be
- * somebody the seat comes out at - otherwise one man shuts a settlement down for good. The alarm therefore
- * reads the plain reach for one the seat leaves alone on his own town's ground (`enemy-ground.ts`).
- */
+/** The band `building` watches this decision, out from its walls (`walls.ts`): its {@link threatWatchNodes}
+ *  plus {@link ALARM_MARGIN_NODES}, widened by {@link ALARM_STAND_DOWN_MARGIN_NODES} while its alarm stands.
+ *  The sortie reads the same band: a raider inside the margins but out of the plain reach holds the town in
+ *  cover, so the seat has to come out at him. */
 export function watchBandOf(world: World, ctx: SystemContext, building: Entity): number {
   const watch =
     threatWatchNodes(ctx, houseNationOf(ctx.content, world.get(building, Building))) + ALARM_MARGIN_NODES;
   return world.has(building, DefenceMode) ? watch + ALARM_STAND_DOWN_MARGIN_NODES : watch;
 }
 
-/**
- * Every enemy fighter loose on the map, canonical ascending id. Fighting trades only, so a colonist walking
- * past a tower is not a raid, and the {@link Person} key keeps a claimed herd out.
- *
- * A man holding his own tower is dropped because `conflict/targeting.ts` refuses him as a target: a
- * garrison parked within reach of this seat's edge would otherwise hold the town in cover forever.
- *
- * A seat whose computer controller runs keeps only the men it sees now ({@link sightOf}); the scripted
- * map AI's seats see every one. One scan a tick per seat, shared by every reader in that tick. The list
- * is rewritten in place by the seat's next rescan: read it within the decision, never keep it.
- */
+/** Every enemy fighter loose on the map, ascending id: fighting trades only, no claimed herd, and no man
+ *  holding his own tower, whom `conflict/targeting.ts` refuses as a target. A seat whose computer controller
+ *  runs keeps only the men it sees now ({@link sightOf}); the scripted map AI's seats see every one. One scan
+ *  a tick per seat, rewritten in place by the next: read it within the decision, never keep it. */
 export function seatRaiders(
   world: World,
   ctx: SystemContext,
@@ -187,16 +174,11 @@ interface LooseFighter extends Raider {
   readonly owner: number;
 }
 
-/**
- * The map's loose fighters under one scan key, ascending id, rebuilt in place. `fighters` never leaves this
- * module, so a rescan writes into `spare` and swaps the two lists. `stamp` moves on every rescan, for the
- * seat scans read off it. Derived read-state, never hashed.
- *
- * A rescan re-derives only the men the feeds saw change, and every posted man, whose post test also reads
- * the tower's own position: `records` holds `e`'s last derivation, null when he was no loose fighter, and
- * `flags[e]` says what was written since ({@link STALE}, {@link MOVED}) and whether he held a post then
- * ({@link POSTED}): the Garrison marker's membership is a written store, so the bit cannot go stale.
- */
+/** The map's loose fighters under one scan key, ascending id, rebuilt in place and never handed out. `stamp`
+ *  moves on every rescan. Derived read-state, never hashed. A rescan re-derives only the men written since
+ *  and every posted man, whose post test also reads the tower's position: `records` holds `e`'s last
+ *  derivation, null for no loose fighter, and `flags[e]` what was written since ({@link STALE},
+ *  {@link MOVED}) and whether he held a post ({@link POSTED}). */
 interface LooseFighterScan {
   readonly key: number[];
   stamp: number;
@@ -519,13 +501,10 @@ function weaponReach(world: World, ctx: SystemContext, e: Entity): number {
   return armedWith(world, ctx, e)?.maxRange ?? 0;
 }
 
-/**
- * Every enemy fighter manning a tower post, with the post's boosted reach: the fortification the raider
- * scan leaves out, which still shoots a site raised inside its band. Read off the garrison markers, so
- * the walk is over the few posted men, not over every person. A seat whose computer controller runs
- * keeps only the posts it sees now ({@link sightOf}). A fresh list per call, of records kept per man
- * while his tower, node and reach stand.
- */
+/** Every enemy fighter manning a tower post, with the post's boosted reach: the raider scan leaves them out,
+ *  yet they shoot a site raised inside their band. Costs the posted men. A seat whose computer controller
+ *  runs keeps only the posts it sees now ({@link sightOf}). A fresh list per call, of records kept per man
+ *  while his tower, node and reach stand. */
 export function enemyPosts(
   world: World,
   ctx: SystemContext,
@@ -662,15 +641,9 @@ export function nearestRaiderWithin(
   return best === null ? null : { raider: best, distance: bestDistance };
 }
 
-/**
- * The raider standing closest to anything the seat owns and can walk to, or null when nothing is at the
- * gates. Read off every building rather than the shelters alone, construction sites included: a band
- * burning the outlying farms is a raid, and a site is a building the seat is losing.
- *
- * A man on ground the building's door does not connect to is skipped. He may still hold the alarm up, but
- * answering him is impossible, and treating him as a raid would bench the campaign for a siege that can
- * never be joined. Ties break on the raider's id, so two buildings equidistant from two men cannot pick by
- * iteration order.
+/** The raider standing closest to anything the seat owns and can walk to, construction sites included, or
+ *  null when nothing is at the gates; ties break on the raider's id. A man on ground the building's door does
+ *  not connect to is skipped: nobody can answer him, and as a raid he would hold the campaign back for good.
  */
 export function raidOnTheSettlement(
   world: World,

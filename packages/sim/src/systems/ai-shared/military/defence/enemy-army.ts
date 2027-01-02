@@ -11,7 +11,8 @@ import { LIGHT_RAID_MEN } from './alarm.js';
 import type { Raider } from './threat.js';
 
 // An enemy army on its way to a settlement, told from a raid: a body of fighters standing together, as the
-// seat sees it now. Where it is headed is not readable, so a body nearer than ARMY_COMING_NODES counts as coming.
+// seat sees it now. Where it is headed is not readable, so a body nearer than ARMY_COMING_NODES counts as
+// coming.
 
 /** The fewest fighters of one body that make an army: more than a light raid. */
 const ARMY_MIN_MEN = LIGHT_RAID_MEN + 1;
@@ -20,8 +21,8 @@ const ARMY_MIN_MEN = LIGHT_RAID_MEN + 1;
  *  the band a house watches, about half a minute's walk past it. */
 const ARMY_COMING_NODES = 60;
 
-/** Under what {@link standing}, in permille, of a seat's men the armies take all of them (authored): three times
- *  their strength. Owner ruling: the whole army answers an army, and falls back while it gathers. */
+/** Under what {@link standing}, in permille, of a seat's men the armies take all of them (authored): three
+ *  times their strength. Our rule: the whole army answers an army, and falls back while it gathers. */
 const WHOLE_ARMY_UNDER = 9000;
 
 /** One body of enemy fighters. */
@@ -59,8 +60,8 @@ function nearestOf(spots: readonly HalfCellNode[], at: HalfCellNode): number {
   return spots.reduce((nearest, spot) => Math.min(nearest, hexDistance(spot, at)), Number.POSITIVE_INFINITY);
 }
 
-/** Whether the `armies` together are a match for the seat's `men` that takes them all, its tower crews counted as men
- *  like the others. */
+/** Whether the `armies` together are a match for the seat's `men` that takes them all, its tower crews
+ *  counted as men like the others. */
 export function takeWholeArmy(
   world: World,
   ctx: SystemContext,

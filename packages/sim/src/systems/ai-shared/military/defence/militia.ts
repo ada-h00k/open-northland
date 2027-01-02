@@ -36,9 +36,9 @@ import type { ZoneThreat } from './danger.js';
 import type { ScoutChase } from './intruder-answers.js';
 
 // A computer seat with no soldier to send at an enemy scout arms some of its civilians as hunters, then puts
-// them back to work soon after he leaves. Against soldiers it arms nobody: measured over 16 even matches,
-// 317 civilians armed against raids killed 31 soldiers and lost 132 of their own. An extension of this
-// engine: the original never arms its civilians. Every number here is an approximation.
+// them back to work soon after he leaves. Against soldiers it arms nobody, since they lose far more than they
+// kill (measured). An extension of this engine: the original never arms its civilians. Every number here is
+// an approximation.
 
 /** At most one in this many of the seat's people is armed, so the economy keeps running. */
 const MILITIA_PEOPLE_SHARE = 4;
@@ -55,13 +55,9 @@ const IDLE_RANK = 0;
 const CARRIER_RANK = 1;
 const WORKER_RANK = 2;
 
-/**
- * One defence decision of a computer seat: keep its scout chasers on the scouts still inside their leash,
- * send home those whose scout left {@link SCOUT_CHASE_HOLD_TICKS} ago, then arm civilians near each of
- * `scoutChases` up to the caps. Content without a hunter trade arms nobody.
- *
- * Costs the seat's militiamen, plus a scan of the people near each chased scout.
- */
+/** One defence decision of a computer seat: keep its scout chasers on the scouts still inside their leash,
+ *  send home those whose scout left {@link SCOUT_CHASE_HOLD_TICKS} ago, then arm civilians near each of
+ *  `scoutChases` up to the caps. Content without a hunter trade arms nobody. */
 export function musterMilitia(
   world: World,
   ctx: SystemContext,
@@ -99,8 +95,8 @@ export function musterMilitia(
   }
 }
 
-/** Keep scout chaser `e` on his quarry while the scout stands alive, hostile and unhidden inside his leash, or stand him
- *  down once the hold has run out since; answers whether he is still armed. */
+/** Keep scout chaser `e` on his quarry while the scout stands alive, hostile and unhidden inside his leash,
+ *  or stand him down once the hold has run out since; answers whether he is still armed. */
 function keepChasing(world: World, ctx: SystemContext, terrain: TerrainGraph, e: Entity): boolean {
   const member = world.get(e, Militia);
   const { quarry } = member;

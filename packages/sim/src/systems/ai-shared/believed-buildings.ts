@@ -37,12 +37,10 @@ export function rememberedBuildings(world: World, seat: number): readonly DeepRe
   return intelOf(world, seat)?.buildings ?? NOTHING_REMEMBERED;
 }
 
-/**
- * The buildings `seat` believes stand, of `owner`, or of every living owner it holds an `enemy` stance toward
- * now when null: what a beaten player leaves standing is no enemy's any more. A remembered building leaves the
- * belief only when the seat sees its spot again (then it is read live, or forgotten if gone). The live state of
- * a seen building is the caller's to read.
- */
+/** The buildings `seat` believes stand, of `owner`, or of every living owner it holds an `enemy` stance
+ *  toward now when null: what a beaten player leaves standing is no enemy's any more. A remembered building
+ *  leaves the belief only when the seat sees its spot again (then it is read live, or forgotten if gone). The
+ *  live state of a seen building is the caller's to read. */
 export function believedBuildings(
   world: World,
   ctx: SystemContext,

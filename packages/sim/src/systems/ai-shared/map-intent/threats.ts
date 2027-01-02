@@ -5,11 +5,9 @@ import type { MissionResultOp, MissionScript } from '../../missions/script.js';
 import { isFighterJob } from '../../readviews/index.js';
 import { type IntentPoint, type MissionTiming, slotTrigger, type Trigger } from './triggers.js';
 
-/**
- * Where a scripted attack comes from: a map-AI Attack task, fighters a mission spawns, a mission's
- * `SendHuman` or `SendHumanAlongRoute` walk, or its `MoveUnitsInArea` teleport. Fighters a map-AI program creates hold its
- * default position until a task takes them, so they count only as an attack's waves.
- */
+/** Where a scripted attack comes from: a map-AI Attack task, fighters a mission spawns, a mission's
+ *  `SendHuman` or `SendHumanAlongRoute` walk, or its `MoveUnitsInArea` teleport. Fighters a map-AI program
+ *  creates hold its default position until a task takes them, so they count only as an attack's waves. */
 export type ThreatSource = 'mapAiAttack' | 'missionSpawn' | 'missionSend' | 'missionMove';
 
 /** Fighters of one kind: persons of a job, or monsters of a species. */
@@ -62,12 +60,8 @@ export interface SeatTerritory {
   readonly buildings: readonly IntentPoint[];
 }
 
-/**
- * How far past a threat's own range its target may lie from the seat's start anchor or a start building
- * and still hit the seat. Authored: about one settlement's spread around its start buildings. On
- * diamentowa_dolina, magiczny_las, mroczny_las, krwawa_rzeka and specjalna_forteca every scripted target
- * aimed at a seat lies within 29 map points of its start anchor.
- */
+/** How far past a threat's own range its target may lie from the seat's start anchor or a start building and
+ *  still hit the seat. Authored: about one settlement's spread around its start buildings. */
 const TERRITORY_MARGIN_NODES = 40;
 
 /** Every scripted attack the map's program and script can launch, in source order. */

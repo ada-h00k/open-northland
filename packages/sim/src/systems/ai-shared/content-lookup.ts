@@ -74,8 +74,8 @@ export function countedTiers(
   return counted;
 }
 
-/** The row of an authored `table` by content id that `type` is played by: its own, else the one of the nearest
- *  tier below it that has one. So a level one nation alone raises is played as the level under it. */
+/** The row of an authored `table` by content id that `type` is played by: its own, else the one of the
+ *  nearest tier below it that has one. So a level one nation alone raises is played as the level under it. */
 export function tierRow<T>(
   index: ContentIndex,
   table: Readonly<Record<string, T>>,

@@ -4,7 +4,7 @@ import type { World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { SystemContext } from '../../../context.js';
 
-// Where the seat keeps being attacked, read off its own dead (owner ruling: a place attacked again and again
+// Where the seat keeps being attacked, read off its own dead (our rule: a place attacked again and again
 // gets more towers). The log is the seat's own, so nothing here looks through the fog.
 
 /** How long a death marks its spot (authored): long enough to see two waves or a string of raids, short
@@ -27,8 +27,8 @@ export interface AttackedSpot {
   readonly attacks: number;
 }
 
-/** The combat deaths of `player`'s people to its enemies within `memory` ticks before now, oldest first. Costs the
- *  seat's kept deaths, a few hundred at most. */
+/** The combat deaths of `player`'s people to its enemies within `memory` ticks before now, oldest first.
+ *  Costs the seat's kept deaths, a few hundred at most. */
 export function* deathsToEnemies(
   world: World,
   ctx: SystemContext,

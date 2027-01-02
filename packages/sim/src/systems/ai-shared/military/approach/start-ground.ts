@@ -67,8 +67,8 @@ function startBlocks(terrain: TerrainGraph): NodeMask {
   return mask;
 }
 
-/** How many floods a terrain keeps, the least lately asked dropped first (authored): one per seat start of a full
- *  map and a few from elsewhere, at two bytes a node each. A dropped one is flooded again when asked. */
+/** How many floods a terrain keeps, the least lately asked dropped first (authored): one per seat start of a
+ *  full map and a few from elsewhere, at two bytes a node each. A dropped one is flooded again when asked. */
 const HELD_FIELDS = MAX_PLAYERS + 4;
 
 /** One terrain's {@link MarchField}s, one flood of the seed's ground each: a match asks for about one per
@@ -154,8 +154,8 @@ export function marchOverStartGround(terrain: TerrainGraph, at: HalfCellNode): M
   return startGroundOf(terrain).from(at);
 }
 
-/** Flood the ground from the first of `spots` not held yet, ahead of the one who asks for all of them. It changes
- *  no answer, only when the floods are paid for. */
+/** Flood the ground from the first of `spots` not held yet, ahead of the one who asks for all of them. It
+ *  changes no answer, only when the floods are paid for. */
 export function floodNextOf(terrain: TerrainGraph, spots: readonly HalfCellNode[]): void {
   const ground = startGroundOf(terrain);
   const next = spots.find((at) => !ground.holds(at));

@@ -45,14 +45,11 @@ const PERMILLE = 1000;
 /** The ceiling of a ratio: the product of two stays an exact integer. */
 const MOST_PERMILLE = 10_000_000;
 
-/**
- * How well `ours` stands against `theirs` where houses shoot `fire` damage a minute into the fight, in permille:
- * from 1000 on he falls first. The square law of two lines: a man's points are his attack times his survival, so a
- * line of them is worth its points times its men, and twice the men at half the points each are twice as strong. A
- * side shot at from cover for as long as the other line holds adds `2 * fire * our hitpoints / (their damage *
- * their hitpoints)`; `theirFire`, what his houses shoot, counts for his line the same way. Approximation: both
- * sides fight whole and every arrow of the houses hits.
- */
+/** How well `ours` stands against `theirs` where houses shoot `fire` damage a minute into the fight, in
+ *  permille: from 1000 on he falls first. The square law of two lines: a line is worth its points times its
+ *  men. A side shot at from cover adds `2 * fire * our hitpoints / (their damage * their hitpoints)`;
+ *  `theirFire`, what his houses shoot, counts for him the same way. Approximation: both sides fight whole and
+ *  every arrow of the houses hits. */
 export function standing(ours: Strength, theirs: Strength, fire: number, theirFire = 0): number {
   if (theirs.men === 0) return MOST_PERMILLE;
   const match = permilleOf(ours.points * ours.men, theirs.points * theirs.men);

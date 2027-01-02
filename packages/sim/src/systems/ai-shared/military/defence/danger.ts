@@ -101,7 +101,8 @@ export function unitDanger(world: World, ctx: SystemContext, e: Entity): number 
   const settler = world.tryGet(e, Settler);
   if (settler === undefined || isAnimalTribe(ctx.content, settler.tribe)) return 0;
   if (!isFighter(world, ctx.content, e)) return CIVILIAN_DANGER;
-  // Approximation: the original adds a further WEAPON_DANGER for one weapon kind this content carries none of.
+  // Approximation: the original adds a further WEAPON_DANGER for one weapon kind this content carries none
+  // of.
   return (
     SOLDIER_DANGER +
     (wearsArmor(world, e) ? ARMOUR_DANGER : 0) +
@@ -109,15 +110,10 @@ export function unitDanger(world: World, ctx: SystemContext, e: Entity): number 
   );
 }
 
-/**
- * Weigh the enemies inside `player`'s settlement: its loose enemy fighters near any building (`raiders`),
- * the enemy civilians walking in it and the offenders it remembers, each counted once, an offending
- * civilian {@link OFFENDER_DANGER_MULTIPLIER} times over. An enemy on his own town's ground (`enemyGround`)
- * is no intruder.
- *
- * Costs the raiders near the settlement, the enemy people inside its box (read off the combat grid's unit
- * layer) and the remembered offenders, times the seat's buildings only when someone is near.
- */
+/** Weigh the enemies inside `player`'s settlement: its loose enemy fighters near any building (`raiders`),
+ *  the enemy civilians walking in it and the offenders it remembers, each counted once, an offending civilian
+ *  {@link OFFENDER_DANGER_MULTIPLIER} times over. An enemy on his own town's ground (`enemyGround`) is no
+ *  intruder. Costs those people, times the seat's buildings only when someone is near. */
 export function assessSeatThreat(
   world: World,
   ctx: SystemContext,

@@ -26,7 +26,7 @@ import { garrisonSlots, type PostOrders, postedMen, postOfMan } from './posts.js
 import type { Raider } from './threat.js';
 import { COVERED_NODES, towersOnTheWay } from './tower-watch.js';
 
-// The garrison of a computer seat (owner ruling: by default nobody or one archer on a tower, and once an
+// The garrison of a computer seat (our rule: by default nobody or one archer on a tower, and once an
 // attack is seen coming as many as the seat has, on the towers it will meet, before it hits). An archer on a
 // tower is worth two on the ground and an empty tower falls to a pair of men, but a posted man marches with
 // no wave: so the archers stay with the army until an enemy walks in, and come out once he is gone.
@@ -37,29 +37,30 @@ import { COVERED_NODES, towersOnTheWay } from './tower-watch.js';
 const CREW_GOES_IN_NODES = 48;
 const CREW_STAYS_NODES = 60;
 
-/** How much of its road an army has left to a tower beyond an archer's own walk there when he sets out for it, in
- *  hex nodes (authored): some twenty seconds in hand, however far from the tower he waits. */
+/** How much of its road an army has left to a tower beyond an archer's own walk there when he sets out for
+ *  it, in hex nodes (authored): some time in hand, however far from the tower he waits. */
 const HEAD_START_NODES = 30;
 
-/** How near a tower a man of a body stands for the body to have met it whatever its road, in hex nodes (authored):
- *  a posted bow's reach and a few steps. An army gathers for minutes beside a town before it comes on. */
+/** How near a tower a man of a body stands for the body to have met it whatever its road, in hex nodes
+ *  (authored): a posted bow's reach and a few steps. An army gathers for minutes beside a town before it
+ *  comes on. */
 const BESIDE_NODES = 32;
 
-/** How many men of a raid, {@link LIGHT_RAID_MEN} at most, one archer answers (authored): a raid empties no field,
- *  and a posted archer is worth two on the ground. */
+/** How many men of a raid, {@link LIGHT_RAID_MEN} at most, one archer answers (authored): a raid empties no
+ *  field, and a posted archer is worth two on the ground. */
 const RAIDERS_PER_ARCHER = 2;
 
-/** The crew an army feels (authored: the lower tower full). The first tower it meets gets as many before the next
- *  gets a man: two in each of three towers held none of them (observed). */
+/** The crew an army feels (authored: the lower tower full). The first tower it meets gets as many before the
+ *  next gets a man, since a few men in each of several towers hold none of them (observed). */
 const CREW_THAT_HURTS = 5;
 
-/** By how many hex nodes an archer has to be nearer the tower's door than any enemy in sight to set out for it
- *  (authored): his way then crosses none of theirs, and he is inside before they stand at the door. */
+/** By how many hex nodes an archer has to be nearer the tower's door than any enemy in sight to set out for
+ *  it (authored): his way then crosses none of theirs, and he is inside before they stand at the door. */
 const AHEAD_OF_ENEMY_NODES = 4;
 
-/** From how far off every enemy in sight a tower's crew leaves although the town is still attacked, in hex nodes:
- *  past where an army has it manned. The bodies of a fight break up and close again, and a crew that left a
- *  nearer one went out and back every ten seconds (observed). */
+/** From how far off every enemy in sight a tower's crew leaves although the town is still attacked, in hex
+ *  nodes: past where an army has it manned, since the bodies of a fight break up and close again and a nearer
+ *  limit sends the crew in and out (observed). */
 const OUT_OF_FIGHT_NODES = CREW_STAYS_NODES + COVERED_NODES;
 
 /** How long after the seat last saw an enemy about its town the crews stay in (authored): a body that steps
@@ -73,7 +74,8 @@ const FORECAST_LEAD_TICKS = 90 * TICKS_PER_SECOND;
  *  keeps them with its army. */
 const ARCHERS_PER_WATCHMAN = 4;
 
-/** A standing tower: its posts and the men each kind takes, its door, and the men who hold it or walk to it. */
+/** A standing tower: its posts and the men each kind takes, its door, and the men who hold it or walk to
+ *  it. */
 interface Post {
   readonly tower: Entity;
   readonly at: HalfCellNode;
@@ -86,13 +88,12 @@ interface Post {
 }
 
 /**
- * The posts of `player`'s towers among `owned` as the attack in sight asks for. The archers of `ready` go to
- * the towers each body of the `raiders` meets on its road to the base, the first met first, up to
- * {@link CREW_THAT_HURTS} each and with more archers as many as those hold, or against a mere raid a man for
- * every {@link RAIDERS_PER_ARCHER}, as long as they get inside ahead of the enemy. Against more than a raid
- * those on their way somewhere by the seat's own order are called in too, and the archers `inAction` in the
- * field, who on those terms have no enemy at arm's length. With none left, the men of towers no body meets move
- * there, and those of a tower met later with no larger a crew. Once no enemy is about, all but a watch come out.
+ * The posts of `player`'s towers among `owned` as the attack in sight asks for. Archers go to the towers
+ * each body of the `raiders` meets on its road to the base, the first met first, {@link CREW_THAT_HURTS}
+ * each and then as many as those hold, or against a mere raid one for every {@link RAIDERS_PER_ARCHER}, as
+ * long as they get inside ahead of the enemy. Against more than a raid, men on an errand of the seat's and
+ * the archers `inAction` are called in too, then crews of towers no body meets. Once no enemy is about, all
+ * but a watch come out.
  */
 export function mobileGarrisonOrders(
   world: World,
@@ -116,10 +117,9 @@ export function mobileGarrisonOrders(
   const free = ready.filter((e) => !onErrand(world, e));
   const spare = alarmed ? posts.filter((post) => !inFight.has(post)) : [];
 
-  /** Bring the crew of `post` up to `men`, from the archers of `band` first and then from the `donors`, but for
-   *  those with less than `least` hex nodes to walk there, who can wait. A donor an army meets too gives its men
-   *  only to a crew no smaller than its own, which outgrows it with the first of them, so no two towers trade
-   *  men back and forth. */
+  /** Bring the crew of `post` up to `men`, from the archers of `band` first and then from the `donors`, but
+   *  for those with less than `least` hex nodes to walk there, who can wait. A donor an army meets too gives
+   *  its men only to a crew no smaller than its own, so no two towers trade men back and forth. */
   const fill = (
     post: Post,
     men: number,
@@ -166,8 +166,8 @@ export function mobileGarrisonOrders(
   const watchmen = Math.ceil(archers / ARCHERS_PER_WATCHMAN);
   // A watchman already up stays on one tower more, so an archer more or less sends nobody in and out.
   const watched = new Set(ranked.slice(0, watchmen + 1));
-  /** Send the crew of `post` out but for a watchman, unless an enemy is about it; nobody moved already or in a
-   *  fight. */
+  /** Send the crew of `post` out but for a watchman, unless an enemy is about it; nobody moved already or in
+   *  a fight. */
   const standDown = (post: Post): void => {
     if (post.enemyAway <= OUT_OF_FIGHT_NODES) return;
     for (const man of post.crew.slice(watched.has(post) ? 1 : 0)) {
@@ -257,12 +257,10 @@ interface Meeting {
   readonly onRoad: boolean;
 }
 
-/**
- * Every meeting of `bodies` and `posts` within {@link CREW_STAYS_NODES}, an army's as far as its road is
- * followed: first the towers on a body's road to the base, the soonest first, one a man of it stands by
- * ({@link BESIDE_NODES}) being met already, then the others as near to an army, since it may turn on any house
- * of the town (observed: it goes for the nearest).
- */
+/** Every meeting of `bodies` and `posts` within {@link CREW_STAYS_NODES}, an army's as far as its road is
+ *  followed: first the towers on a body's road to the base, the soonest first, one a man stands by
+ *  ({@link BESIDE_NODES}) being met already, then the others as near, since an army may turn on the nearest
+ *  house (observed). */
 function meetingsOf(posts: readonly Post[], bodies: readonly EnemyBody[]): Meeting[] {
   const meetings: Meeting[] = [];
   for (const body of bodies) {
@@ -282,9 +280,9 @@ function meetingsOf(posts: readonly Post[], bodies: readonly EnemyBody[]): Meeti
   );
 }
 
-/** The man of `men`, each standing at `from`, nearest the door of `post` of those at least `least` hex nodes off
- *  it, whose kind it has a place for and who gets inside ahead of every enemy in sight; the first listed on a
- *  tie, or null. */
+/** The man of `men`, each standing at `from`, nearest the door of `post` of those at least `least` hex nodes
+ *  off it, whose kind it has a place for and who gets inside ahead of every enemy in sight; the first listed
+ *  on a tie, or null. */
 function nearestArcher(
   world: World,
   ctx: SystemContext,

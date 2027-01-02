@@ -27,7 +27,7 @@ export const GRASS_BESIDE_NODES = 6;
 
 /** The deposits a workshop's gatherers dig, which a seat building never covers (authored): the scarce
  *  ones a covered deposit would lose. The engine's blockers already keep a zone off every walk body, so
- *  this adds only the walk-free deposits. Owner ruling: a seat builds wherever there is room, so clay,
+ *  this adds only the walk-free deposits. Our rule: a seat builds wherever there is room, so clay,
  *  mushrooms, herbs, trunks and carcasses stay coverable. */
 const DEPOSIT_GOOD_IDS: readonly string[] = ['stone', 'iron', 'gold'];
 
@@ -41,13 +41,10 @@ function wallSpan(footprint: BuildingFootprint | undefined): number {
   return span;
 }
 
-/**
- * The seat's placement test for one building type, built once a search: the anchors every building on
- * the map holds, the seat's own placement probe, and the deposit zone. {@link SpotAcceptor.around} narrows
- * it to one search's fan: a node is accepted when the building may anchor there, the anchor is free, and
- * no enemy shooter reaches the site. With `spareGrass` the building's reserved zone must also keep off
- * every grass node (`grassReserved`).
- */
+/** The seat's placement test for one building type, built once a search. {@link SpotAcceptor.around} narrows
+ *  it to one search's fan: a node is accepted when the building may anchor there, the anchor is free and no
+ *  enemy shooter reaches the site. With `spareGrass` the building's reserved zone also keeps off every grass
+ *  node (`grassReserved`). */
 export interface SpotAcceptor {
   around(
     underFire: EnemyFire,

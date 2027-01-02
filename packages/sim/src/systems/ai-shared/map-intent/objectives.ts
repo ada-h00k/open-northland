@@ -240,13 +240,10 @@ function holdOfSupply(
   return { kind: 'holdArea', ...presence, reward: { everyTicks, unbroken: false, checks, feeds } };
 }
 
-/**
- * A supplier that waits out a timer of its own, read as holding the area whose presence mission switches
- * it on. The presence has to last the whole timer when another mission switches the supplier off in its
- * absence. Without one it is only asked again each time the timer is switched back on through the presence
- * mission, so a timer that repeats by itself or runs once asks a visit, not a hold. Null for any other
- * supply.
- */
+/** A supplier that waits out a timer of its own, read as holding the area whose presence mission switches it
+ *  on. The presence has to last the whole timer only when another mission switches the supplier off in its
+ *  absence; otherwise a timer that repeats by itself or runs once asks a visit, not a hold. Null for any
+ *  other supply. */
 function holdBehindTimer(
   supply: Objective,
   script: MissionScript,

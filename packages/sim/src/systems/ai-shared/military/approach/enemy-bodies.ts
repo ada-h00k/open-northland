@@ -19,8 +19,8 @@ export interface EnemyBody extends Body<Raider> {
   /** The way its foremost man would take to the seat's base over the ground as the map was laid, a node a
    *  step, from where he stands and {@link ROAD_NODES} on. */
   readonly road: readonly HalfCellNode[];
-  /** The fewest hex nodes one of its men has to walk to `at`, at the least: as far as he stands from it, or as
-   *  much as their marches to the base differ, where a cliff or water lies between. */
+  /** The fewest hex nodes one of its men has to walk to `at`, at the least: as far as he stands from it, or
+   *  as much as their marches to the base differ, where a cliff or water lies between. */
   awayFrom(at: HalfCellNode): number;
 }
 

@@ -32,16 +32,12 @@ export interface WeaponMix {
 
 /**
  * Sort the seat's fighters. A man trading blows ({@link Engagement}) or chasing a focus he was given
- * ({@link AttackOrder}) lands in neither list, so no order of the seat's own can pull a man out of a fight.
- * A man merely walking an order out is still counted here; the muster drops him itself (`errand.ts`).
+ * ({@link AttackOrder}) lands in neither list, so no order pulls him out of a fight; one merely walking an
+ * order out is still counted. Left out too: a man entitled to a tower post ({@link towerPostFor}), even on
+ * his way there, one attached to a vehicle, and a colony's garrison ({@link homeSettlers}).
  *
- * A man holding a tower post leaves the army too. {@link towerPostFor}'s entitlement is the test rather
- * than the garrison marker, so an archer still walking to his tower is already gone from the muster. A
- * man attached to a vehicle belongs to it: a walk order to a driver would drive his catapult instead.
- * A computer seat's colony garrison holds its own land and is no man of the home army ({@link homeSettlers}).
- * A man the map put beyond control (behaviour bit 5) is no soldier of the seat's: the original's scripted
- * handler never lists him, so a script-placed guard or envoy stays where the map stands him. Approximation:
- * the strategic modules read this census too, so they pass him over by the same rule.
+ * A man the map put beyond control (behaviour bit 5) is no soldier of the seat's, as in the original's
+ * scripted handler. Approximation: the strategic modules pass him over by the same rule.
  */
 export function takeCensus(world: World, ctx: SystemContext, player: number): ArmyCensus {
   const ready: Entity[] = [];
@@ -60,8 +56,8 @@ export function takeCensus(world: World, ctx: SystemContext, player: number): Ar
   return { ready, awaitingWeapon };
 }
 
-/** The seat's archers on foot whom {@link takeCensus} leaves out for being at an enemy or on their way to one:
- *  the men a tower may still call in out of a fight (`defence/mobile-garrison.ts`). */
+/** The seat's archers on foot whom {@link takeCensus} leaves out for being at an enemy or on their way to
+ *  one: the men a tower may still call in out of a fight (`defence/mobile-garrison.ts`). */
 export function archersInAction(world: World, ctx: SystemContext, player: number): Entity[] {
   return homeSettlers(world, ctx, player).filter(
     (e) =>

@@ -98,13 +98,10 @@ function isLabour(world: World, ctx: SystemContext, e: Entity): boolean {
   return ship === undefined || pinnedTraderOf(world, ship) === null;
 }
 
-/**
- * Classify the seat's adult men: employed workers, builders on a road or wall run, the collectors of each
- * wanted good up to its target, the generic collectors, the fishers and the scouts are recognized in
- * place, those at a practice course included; everyone else lands in the spare pool, bar a man at a course.
- * A good's holders are ranked most experienced first on its `(job, good)` track, ascending id on ties,
- * before the target caps them, so an over-target good hands back its greenest gatherers.
- */
+/** Classify the seat's adult men: those at work, on a run, at a wanted post or at a practice course are
+ *  recognized in place; everyone else lands in the spare pool, bar a man at a course. A good's holders are
+ *  ranked most experienced first on its `(job, good)` track, ascending id on ties, before the target caps
+ *  them, so an over-target good hands back its greenest gatherers. */
 export function classifyWorkforce(
   world: World,
   ctx: SystemContext,

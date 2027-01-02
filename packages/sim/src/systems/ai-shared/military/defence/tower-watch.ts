@@ -12,11 +12,10 @@ import { NODE_UNITS } from '../approach/start-ground.js';
  *  the body of the tower. */
 export const COVERED_NODES = 24;
 
-/**
- * Of `player`'s standing `towers` the ones an enemy is likely to meet, the likeliest first (owner ruling: the
- * places most obvious to be attacked matter most): by the attacks their ground saw lately
- * ({@link attackedSpots}), then by the danger of the enemies' roads past them ({@link enemyRoads}), farther out
- * first, then by id. All of them where nothing tells one from another, as on an island only ships reach.
+/** Of `player`'s standing `towers` the ones an enemy is likely to meet, the likeliest first (our rule: the
+ *  places most obvious to be attacked matter most): by the attacks their ground saw lately
+ *  ({@link attackedSpots}), then by the danger of the enemies' roads past them ({@link enemyRoads}), farther
+ *  out first, then by id. All of them where nothing tells one from another, as on an island only ships reach.
  */
 export function towersOnTheWay(
   world: World,

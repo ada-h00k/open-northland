@@ -37,11 +37,9 @@ function percentOn(world: World, ctx: SystemContext, e: Entity, track: HumanJobE
   );
 }
 
-/**
- * What a post of `jobType` (gathering `goodType`) makes of a settler's experience: the percent he reads in it
- * less the percent he leaves unused in the trade he holds now. A builder of many hours so keeps building while
- * a green man can take the post, and a smith waiting among the builders goes back to a forge first.
- */
+/** What a post of `jobType` (gathering `goodType`) makes of a settler's experience: the percent he reads in
+ *  it less the percent he leaves unused in the trade he holds now. A builder of many hours so keeps building
+ *  while a green man can take the post, and a smith waiting among the builders goes back to a forge first. */
 export function postingRank(
   world: World,
   ctx: SystemContext,
@@ -56,8 +54,8 @@ export function postingRank(
   };
 }
 
-/** What the builder reserve makes of a settler's experience: his builder percent less the best he reads in any
- *  other trade, which waits for a post while he builds. */
+/** What the builder reserve makes of a settler's experience: his builder percent less the best he reads in
+ *  any other trade, which waits for a post while he builds. */
 export function builderRank(world: World, ctx: SystemContext, builderJob: number): (e: Entity) => number {
   const at = experienceRank(world, ctx, builderJob);
   return (e) => at(e) - bestPercent(world, ctx, e, (t) => t.jobType !== builderJob);

@@ -81,12 +81,12 @@ export interface SettlementDefence {
   readonly intruders: IntruderAnswers;
   /** Where the seat's home army does not go; none for a seat the map AI defends. */
   readonly enemyGround: EnemyGround;
-  /** The armies that come at the town of a seat a computer player defends and take all of its men ({@link takeWholeArmy}), the
-   *  largest first. While there is one, its men get no sortie here: the military module calls them in under the
-   *  towers (`computer-player/military/tactics/home-battle.ts`). */
+  /** The armies that come at the town of a seat a computer player defends and take all of its men
+   *  ({@link takeWholeArmy}), the largest first. While there is one, its men get no sortie here: the military
+   *  module calls them in under the towers (`computer-player/military/tactics/home-battle.ts`). */
   readonly armies: readonly EnemyArmy[];
-  /** The archers this decision sends to a tower. Their posts apply only next tick, so a planner that orders men by
-   *  what the world shows has to leave them out by name. */
+  /** The archers this decision sends to a tower. Their posts apply only next tick, so a planner that orders
+   *  men by what the world shows has to leave them out by name. */
   readonly toTowers: ReadonlySet<Entity>;
 }
 
@@ -105,9 +105,9 @@ interface PlanMemo {
 
 const lastPlans = new WeakMap<World, PlanMemo>();
 
-/** One allocation for both callers: map tasks and marching campaigns keep their soldiers; towers
- * take their posts, a nearby raid takes the men it needs of the remaining home force ({@link raidAnswer}), and
- * autonomous planning gets the rest. */
+/** One allocation for both callers: map tasks and marching campaigns keep their soldiers; towers take their
+ *  posts, a nearby raid takes the men it needs of the remaining home force ({@link raidAnswer}), and
+ *  autonomous planning gets the rest. */
 export function planSettlementDefence(
   world: World,
   ctx: SystemContext,
@@ -307,26 +307,24 @@ interface AnswerSize {
   readonly atLargerBand: number;
 }
 
-/** The answer of a seat with its army at home: a small raid is met by a few men, the rest go on with what they do
- *  (owner ruling); a larger band (authored) may be the head of a wave, so what goes out can meet all of an early
- *  one. */
+/** The answer of a seat with its army at home: a small raid is met by a few men, the rest go on with what
+ *  they do (our rule); a larger band (authored) may be the head of a wave, so what goes out can meet all of
+ *  an early one. */
 const SORTIE: AnswerSize = { perRaider: 3, atLightRaid: 6, atLargerBand: 30 };
-/** The answer of a seat whose army belongs at the ground it holds (authored): enough to win at once, so neighbours
- *  whose towns touch do not bleed each other's armies at the fence. */
+/** The answer of a seat whose army belongs at the ground it holds (authored): enough to win at once, so
+ *  neighbours whose towns touch do not bleed each other's armies at the fence. */
 const PARTY: AnswerSize = { perRaider: 2, atLightRaid: 0, atLargerBand: 0 };
 /** How near the raid, in map points, a fighter counts as part of its fight (authored: past a long bow's
  *  reach). */
 const ANSWER_FIGHT_RADIUS_NODES = 30;
-/** How far one behind the other the men who strike a raid may come, in map points (authored): men who reached
- *  a band of their own strength by ones and twos, from all over the town, fell three to its one (observed). */
+/** How far one behind the other the men who strike a raid may come, in map points (authored): men who reach a
+ *  band of their own strength by ones and twos fall to it (observed). */
 const ANSWER_DEPTH_NODES = 30;
 
-/**
- * The men of `free` a computer seat sends at `raid`, the one of the `raiders` nearest its settlement: the nearest who
- * can walk to it at once, as many as `size` asks for less those fighting there already, and nobody until enough of
- * them stand close together to match the band he is of: those left are the campaign's, whose muster draws them
- * together. Ascending id. Costs the seat's fighters.
- */
+/** The men of `free` a computer seat sends at `raid`, the one of the `raiders` nearest its settlement: the
+ *  nearest who can walk to it at once, as many as `size` asks for less those fighting there already, and
+ *  nobody until enough of them stand close together to match his band. The rest are the campaign's. Ascending
+ *  id. */
 function raidAnswer(
   world: World,
   ctx: SystemContext,
@@ -411,7 +409,8 @@ function homeFighters(
 const BIG_ATTACK_FIGHTERS = 4;
 
 /** Whether a computer seat's last posture review found its strongest enemy clearly stronger: such a seat
- *  fights under its towers ({@link coveredCore}), and its army waits at its base while it launches no wave. */
+ *  fights under its towers ({@link coveredCore}), and its army waits at its base while it launches no wave.
+ */
 export function seatOutmatched(world: World, player: number): boolean {
   return militaryStrategyOf(world, player)?.evidence.includes('outmatched') === true;
 }
@@ -452,13 +451,10 @@ function militaryStrategyOf(world: World, player: number) {
   return carrier === null ? undefined : world.tryGet(carrier, ComputerStrategy)?.military;
 }
 
-/**
- * The buildings a computer seat sorties for. A seat awaiting a scripted attack meets one of
- * {@link BIG_ATTACK_FIGHTERS} or more only inside its manned towers' reach, or at its stores behind them
- * (owner ruling: the army meets the big attacks together under the tower line, never out past it); a
- * smaller band is answered as anywhere else. An outmatched seat fights under its towers and stores
- * ({@link coveredCore}); every other seat for all it owns.
- */
+/** The buildings a computer seat sorties for. A seat awaiting a scripted attack meets one of
+ *  {@link BIG_ATTACK_FIGHTERS} or more only inside its manned towers' reach or at its stores behind them (our
+ *  rule: the army meets the big attacks under the tower line, never out past it). An outmatched seat fights
+ *  under its towers and stores ({@link coveredCore}); every other seat for all it owns. */
 function computerGuard(
   world: World,
   ctx: SystemContext,
@@ -490,7 +486,7 @@ function storesOf(world: World, ctx: SystemContext, owned: readonly Entity[]): E
 
 /**
  * The buildings an outmatched computer seat sorties for: its standing towers and stores, the heart of the
- * town under the towers' bows. Owner ruling (survive at any cost, heavy defence on the towers): such a seat
+ * town under the towers' bows. Our rule (survive at any cost, heavy defence on the towers): such a seat
  * fights raiders under its towers and never walks its army out to meet a wave past them, where a scripted
  * wave cuts it down in the open.
  */

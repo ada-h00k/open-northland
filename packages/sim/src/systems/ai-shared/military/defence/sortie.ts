@@ -7,14 +7,9 @@ import { spokenFor } from '../errand.js';
 import { stanceOrder } from '../stance.js';
 import type { Raider } from './threat.js';
 
-/**
- * Throw the men kicking their heels at `raider`: an attack-move onto the node he stands on, so they cut
- * down whatever they meet on the way in and keep fighting once they arrive.
- *
- * Men still walking out an earlier order are left to it: an attack-move onto a raider who has since moved
- * two nodes is not worth restarting the run for, and the ones who arrive unemployed are picked up by the
- * next decision.
- */
+/** Throw the idle men at `raider`: an attack-move onto the node he stands on, so they cut down what they meet
+ *  on the way and keep fighting there. Men still walking out an earlier order are left to it; the next
+ *  decision picks up those who arrive. */
 export function sortieOrders(
   world: World,
   terrain: TerrainGraph,

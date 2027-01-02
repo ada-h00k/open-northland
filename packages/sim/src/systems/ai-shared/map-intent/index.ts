@@ -88,7 +88,7 @@ export interface SeatMapIntent {
 
 /**
  * The scripted objectives, the attacks that reach `territory` and the seat's own program. A computer seat
- * knows the complete scripts (owner ruling), so nothing here is gated by sight.
+ * knows the complete scripts (our rule), so nothing here is gated by sight.
  */
 export function seatMapIntentOf(
   inputs: MapIntentInputs,

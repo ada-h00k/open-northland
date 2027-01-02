@@ -19,11 +19,10 @@ import {
   threatWatchNodes,
 } from './threat.js';
 
-/**
- * How many archers a computer seat reckons with for each tower it raises, and keeps in each tower of a colony for
- * good: at home they come and go with the attacks ({@link import('./mobile-garrison.js').mobileGarrisonOrders}). A
- * posted man counts in no field army ({@link import('../census.js').takeCensus} drops him).
- */
+/** How many archers a computer seat reckons with for each tower it raises, and keeps in each tower of a
+ *  colony for good: at home they come and go with the attacks
+ *  ({@link import('./mobile-garrison.js').mobileGarrisonOrders}). A posted man counts in no field army
+ *  ({@link import('../census.js').takeCensus} drops him). */
 export const TOWER_GARRISON_ARCHERS = 3;
 
 /** Archers the scripted handler keeps on each of a tower's bow posts while no raider is near it; it fills
@@ -35,11 +34,9 @@ export const MAP_AI_PEACE_ARCHERS_PER_POST = 2;
  *  points. Original behavior for every post; the peace posts here take any reachable archer. */
 export const MAP_AI_DEFENCE_REACH_POINTS = 20;
 
-/**
- * Who decides how many archers a tower holds: the computer seat in a colony, on ground it holds or by its plan
- * ({@link TOWER_GARRISON_ARCHERS} in all unless planned), or the scripted handler ({@link MAP_AI_PEACE_ARCHERS_PER_POST} per post, every slot while a raider
- * is near, the extra men sent back out once he is gone).
- */
+/** Who decides how many archers a tower holds: the computer seat in a colony, on ground it holds or by its
+ *  plan ({@link TOWER_GARRISON_ARCHERS} in all unless planned), or the scripted handler
+ *  ({@link MAP_AI_PEACE_ARCHERS_PER_POST} per post, every slot while a raider is near). */
 export type TowerCrewRule = 'computer-player' | 'map-ai';
 
 /** The men a computer plan's held `manTowers` task keeps on each of the seat's finished towers under
@@ -55,21 +52,13 @@ export interface PostOrders {
 }
 
 /**
- * Man the seat's towers by `rule` from its free archers, nearest the door first, taken only from classes
- * the tower offers a slot for. The towers take one man per round in turn, so a seat short of archers
- * spreads them over every wall rather than filling the first ones it owns. A `planned` crew stands in
- * for the strategic garrison and for the scripted quiet crew: the towers want it in peace too, take it
- * from any reachable archer and keep it once calm.
- *
- * A fighting slot is manned, not trained into (`economy/jobs/openings.ts`), so a seat whose archers are all
- * of the wrong class leaves the wall empty rather than reach into the drafting rung.
+ * Man the seat's towers by `rule` from its free archers of a class the tower has a slot for, nearest the
+ * door first, one man per tower and round so a few archers spread over every wall. A `planned` crew stands
+ * in for the peace garrison of either rule: the towers keep it once calm.
  *
  * Approximation for the scripted rule: the original holds a tower's defence mode for 360 ticks after the
- * last blow nearby; here a raider inside the tower's watch band fills it, and the extra men leave once no
- * raider stands within a further {@link THREAT_STAND_DOWN_MARGIN_NODES}. The original visits one tower per
- * turn and takes only men within {@link MAP_AI_DEFENCE_REACH_POINTS}; here every tower is manned each
- * decision, and only the extra posts keep that reach, so a quiet tower far from the soldiers still gets
- * its archer while an authored band elsewhere is not pulled off its task by a raid.
+ * last blow nearby and visits one tower a turn; here a raider in the watch band fills every tower at once,
+ * and only the extra posts keep the original's reach ({@link MAP_AI_DEFENCE_REACH_POINTS}).
  */
 export function towerPostOrders(
   world: World,

@@ -1,14 +1,10 @@
 import { aiControlEntity, mapAiRuns } from '../../components/ai/control.js';
 import type { World } from '../../ecs/world.js';
 
-/**
- * Ticks between one seat's decision passes - 5 s at the 12 ticks/s base clock (owner ruling: combat,
- * alarms and the scripted handlers run on their own clocks, so the strategy may notice a change this
- * late; what counts is the plan it follows, not how soon it decides). Twenty slots of
- * {@link AI_SEAT_SLOT_STEP_TICKS}, one per player, as the original's 60-tick handler round gives its twenty
- * players a turn each ({@link AI_HANDLER_ROUND_TICKS}). Approximation: a genre-convention seconds-scale
- * strategy cadence, not an original value.
- */
+/** Ticks between one seat's decision passes, 5 s at the base clock. Approximation, not an original value:
+ *  combat, alarms and the scripted handlers run on their own clocks, so the strategy may notice a change this
+ *  late. Twenty slots of {@link AI_SEAT_SLOT_STEP_TICKS}, one per player, as the original's handler round
+ *  gives its twenty players a turn each ({@link AI_HANDLER_ROUND_TICKS}). */
 export const COMPUTER_DECISION_INTERVAL_TICKS = 60;
 
 /**
@@ -49,23 +45,15 @@ export function decisionIndex(tick: number): number {
   return Math.floor(tick / COMPUTER_DECISION_INTERVAL_TICKS);
 }
 
-/**
- * Every how many of a seat's decisions its workforce allocator runs (authored, a performance trade): the
- * allocator is the dearest module of a late settlement. Hires, staffing, the flag upkeep, the army floor
- * and the garrison drafts run on this 20 s beat, and the allocator's limits (one collector post per good,
- * the post ramp) count per run. The settlement defence and the military module's orders run on every
- * decision, the 5 s beat. Observed on magiczny_las and diamentowa_dolina at a 4 s decision: against every
- * second decision the seats ended a whole game with no fewer settlers or buildings and with more fighters.
- */
+/** Every how many of a seat's decisions its workforce allocator runs (authored): it is the dearest module of
+ *  a late settlement, and the longer beat cost no settlers, buildings or fighters (measured). Its limits, as
+ *  one collector post per good, count per run. The settlement defence and the military orders run on every
+ *  decision. */
 export const WORKFORCE_EVERY_DECISIONS = 4;
 
-/**
- * Every how many of a seat's decisions its build order runs (authored, a performance trade): its line
- * statuses and site searches are the second dearest module of a late settlement. It gives one command a
- * run, so a seat opens or lifts at most one site every 10 s; the sites it keeps open are bounded by its site
- * pace and take minutes to build. It runs on decisions the workforce allocator skips
- * ({@link BUILD_ORDER_BEAT}), so a seat's decision holds at most one of the two.
- */
+/** Every how many of a seat's decisions its build order runs (authored): its statuses and site searches are
+ *  the second dearest module. It gives one command a run. It runs on decisions the workforce allocator skips
+ *  ({@link BUILD_ORDER_BEAT}), so a decision holds at most one of the two. */
 export const BUILD_ORDER_EVERY_DECISIONS = 2;
 
 /** The build order's beat: one decision after the workforce allocator's. */

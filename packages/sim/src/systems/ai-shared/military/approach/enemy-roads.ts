@@ -9,16 +9,16 @@ import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../cadence.js';
 import { floodNextOf, type MarchField, marchOverStartGround, NODE_UNITS, UNREACHED } from './start-ground.js';
 
 /** How much longer than the shortest road a way may be and still be one an army would take, in march units
- *  (authored): on magiczny_las it holds an army to the one or two gaps of the wood it would really use, while
- *  in the open it spans about a hundred nodes at the town's edge. */
+ *  (authored): it holds an army in a wood to the gaps it would really use, and in the open spans about a
+ *  hundred nodes at the town's edge. */
 export const DETOUR = 24 * NODE_UNITS;
 
 /** How near its start's spot a base still counts as standing there, in hex nodes (authored): the size of a
  *  headquarters, so a seat and its enemies measure from one spot and share one flood. */
 const AT_START_NODES = 12;
 
-/** How long into a match no road is known yet (authored): time to measure one end a decision ({@link surveyRoads}),
- *  the start of every player and an area to hold. */
+/** How long into a match no road is known yet (authored): time to measure one end a decision
+ *  ({@link surveyRoads}), the start of every player and an area to hold. */
 export const ROADS_SURVEYED_TICKS = (MAX_PLAYERS + 1) * COMPUTER_DECISION_INTERVAL_TICKS;
 
 /** The road from one enemy to the seat's base over the ground as the map was laid. */
@@ -55,7 +55,8 @@ export function rivalStarts(world: World, ctx: SystemContext, player: number): R
 
 /** The roads by land from `player`'s living enemies to its `base`, the shortest first; with an enemy at all,
  *  one more from each of `gathering`, where their armies stand. None in the first
- *  {@link ROADS_SURVEYED_TICKS}. The floods behind them are kept for the match ({@link marchOverStartGround}). */
+ *  {@link ROADS_SURVEYED_TICKS}. The floods behind them are kept for the match
+ *  ({@link marchOverStartGround}). */
 export function enemyRoads(
   world: World,
   ctx: SystemContext,
@@ -80,8 +81,8 @@ export function enemyRoads(
   return roads.sort((a, b) => a.length - b.length);
 }
 
-/** The shortest march from `from` to the seed of `field`, node by node, its first `most` nodes; `from` alone where
- *  no march reaches it. */
+/** The shortest march from `from` to the seed of `field`, node by node, its first `most` nodes; `from` alone
+ *  where no march reaches it. */
 export function marchTo(
   terrain: TerrainGraph,
   field: MarchField,
@@ -107,8 +108,9 @@ export function marchTo(
   return road;
 }
 
-/** Until {@link enemyRoads} tells the first road, measure one more of the ends it will read, so that a match's floods
- *  fall one by one on the decisions before; the first to ask after a load pays for all of them. */
+/** Until {@link enemyRoads} tells the first road, measure one more of the ends it will read, so that a
+ *  match's floods fall one by one on the decisions before; the first to ask after a load pays for all of
+ *  them. */
 export function surveyRoads(
   world: World,
   ctx: SystemContext,
