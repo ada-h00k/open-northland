@@ -39,23 +39,28 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Doświadczenie atakującego nie wzmacnia strzał, kamieni ani ciosów w pojazdy i palisady. Doświadczenie celu zmniejsza każdy cios i strzał w człowieka.',
             'Kierunek ciosu liczy się przy ludziach i potworach, Amulet Obrony tylko przy ludziach. Przy strzale kierunek liczy się od miejsca, z którego strzelano.',
-            'Żołnierz z [[good:sword_short|Krótkim Mieczem]] u Wikingów, Franków, Bizantyjczyków i Egipcjan nosi tarczę. Przyjmuje nią tylko {{combat.shieldTakenPct}}% ciosu z przodu i z boków i zatrzymuje {{combat.shieldPct}}% strzał z tych stron, także z budynków. Tarcza nie chroni pleców i nie zatrzymuje kamienia z Katapulty. Zatrzymana strzała nie zadaje obrażeń i nie daje nikomu doświadczenia. Krótki Miecz Saracenów nie ma tarczy.',
+            'Żołnierz z [[good:sword_short|Krótkim Mieczem]] nosi tarczę, tylko saraceński jej nie ma. Cios z przodu i z boków zabiera mu {{combat.shieldTakenPct}}% zwykłych obrażeń, a {{combat.shieldPct}}% strzał z tych stron, także z budynków, tarcza zatrzymuje.',
+            'Tarcza nie chroni pleców i nie zatrzymuje kamienia z Katapulty. Zatrzymana strzała nie zadaje obrażeń i nikomu nie daje doświadczenia.',
             'Katapulta nie może mieć Amuletu Siły.',
             'Palisada dostaje obrażenia z kolumny Budynek: [[article:walls|Palisady i bramy]].',
             'Dziecka nie da się zranić.',
           ],
         },
         {
-          h: 'Broń narodów',
+          h: 'Broń nacji',
         },
         {
-          p: 'Tabela liczy broń narodu, którego herb wybierzesz u góry okna. Czym różnią się broń i żołnierze narodów, pokazuje [[article:nations|Porównanie narodów]]. Bohaterowie mają własne wartości.',
+          p: 'Tabela liczy broń nacji, której herb wybierzesz u góry okna. Czym różnią się broń i żołnierze nacji, pokazuje [[article:nations|Porównanie nacji]]. Bohaterowie mają własne wartości.',
         },
         {
           h: 'Zwierzęta i potwory',
         },
         {
-          p: 'Kolumna Zwierzę to obrażenia dzikiego zwierzęcia, kolumna Potwór to obrażenia wężołaka albo wilkołaka. Smok nie ma skóry i dostaje kolumnę Bez pancerza, jak człowiek bez zbroi. Potwór nie nosi zbroi ani amuletu i nie ma doświadczenia w walce; kierunek ciosu liczy się jak przy człowieku. Smok ma {{dragon.hitpoints}} zdrowia. Żadne plemię go nie szkoli: smok stoi tylko tam, gdzie postawi go mapa.',
+          list: [
+            'Kolumna Zwierzę dotyczy dzikich zwierząt, a kolumna Potwór wężołaków i wilkołaków.',
+            'Potwór nie nosi zbroi ani amuletu i nie ma doświadczenia w walce.',
+            'Smok nie ma skóry, więc dostaje obrażenia z kolumny Bez pancerza. Ma {{dragon.hitpoints}} zdrowia. Nikt go nie szkoli, stoi tylko tam, gdzie postawi go mapa.',
+          ],
         },
         {
           h: 'Pancerze',
@@ -94,7 +99,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Gdy nie ma broni, żołnierz czeka, a okno pokazuje "czeka na broń".',
-            'Gdy nie ma zbroi, idzie bez niej i później założy ją tylko na Twój rozkaz.',
+            'Gdy nie ma zbroi, idzie bez niej i później założy ją tylko na twój rozkaz.',
           ],
         },
         {
@@ -157,7 +162,9 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Nowa broń od razu zmienia rodzaj żołnierza. Po zdjęciu broni zostaje zwykłym [[job:soldier_unarmed|Żołnierzem]].',
             'Używany przedmiot zachowuje zużycie. Wymieniony albo zdjęty wraca do magazynu, a gdy właściciel zginie, leży na ziemi. Jeśli zostało go mniej niż {{gear.keptPct}}%, przepada.',
-            'W magazynie i w kupce na ziemi używane sztuki jednego towaru się sumują: z dwóch znoszonych par Butów może powstać nowa, a nadwyżka zostaje jako znoszona para albo przepada, gdy jest jej mniej niż {{gear.keptPct}}%. U osadnika tak samo: używana sztuka, po którą pójdzie, dopełnia tę, którą już ma, więc dwie Mikstury po połowie dają jedną pełną w jednym miejscu. Osadnicy biorą najpierw całe sztuki. Warsztaty, budowa i handel używają tylko całych.',
+            'W magazynie i na ziemi używane sztuki jednego towaru łączą się: z dwóch znoszonych par Butów może powstać jedna nowa. Reszta zostaje jako znoszona para, a przepada, gdy jest jej mniej niż {{gear.keptPct}}%.',
+            'U osadnika tak samo: używana sztuka, po którą pójdzie, dopełnia tę, którą już ma. Dwie Mikstury po połowie dają jedną pełną i zajmują jedno miejsce.',
+            'Osadnicy biorą najpierw całe sztuki, a warsztaty, budowa i handel używają tylko całych.',
             'Broń, pancerz i amulety się nie zużywają i zawsze wracają do magazynu.',
           ],
         },
@@ -165,7 +172,7 @@ export const MILITARY: ArticleGroup = {
           h: 'Kto może nosić lepszą broń',
         },
         {
-          p: 'Każdy żołnierz weźmie z magazynu każdą broń, bez względu na doświadczenie. Ograniczenie dotyczy wyrobu: [[good:spear_iron|Żelazną Włócznię]] i [[good:sword_long|Długi Miecz]] zrobi tylko doświadczony [[job:smith|Kowal]], a [[good:bow_long|Długi Łuk]] tylko doświadczony [[job:armorer|Płatnerz]], [[good:crossbow|Kuszę]] zaś jeszcze bardziej doświadczony, i tylko u Franków. Ile doświadczenia potrzeba, podaje karta każdej z tych broni.',
+          p: 'Każdy żołnierz może nosić każdą broń, bez względu na doświadczenie. Doświadczenia wymaga dopiero jej wykonanie: [[good:spear_iron|Żelazną Włócznię]] i [[good:sword_long|Długi Miecz]] zrobi tylko doświadczony [[job:smith|Kowal]], a [[good:bow_long|Długi Łuk]] doświadczony [[job:armorer|Płatnerz]]. [[good:crossbow|Kusza]] wymaga jeszcze więcej doświadczenia i robią ją tylko Frankowie. Ile go potrzeba, podaje karta każdej z tych broni.',
         },
       ],
       see: [
@@ -229,8 +236,16 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Zawsze w cel'],
             ],
             num: [0, 1],
-            foot: 'Każdy punkt [[article:exp-combat|doświadczenia w walce]] dodaje 1%, także punkty z musztry i z walki inną bronią. Od {{aim.noSpreadPoints}} pkt nawet niecelna strzała spada w cel. [[article:catapult|Katapulta]] liczy własne trafienia, ale według tej samej tabeli. Bohater zawsze trafia. Kusza dodaje {{crossbow.aimPct}} pkt proc. Zmęczonemu strzelcowi szansa spada o {{fatigue.tiredAimPct}} pkt proc., a temu bez Wytrzymałości o {{fatigue.spentAimPct}}: [[article:needs|Potrzeby]].',
+            foot: 'Każdy punkt [[article:exp-combat|doświadczenia w walce]] dodaje 1%, także punkty z musztry i z walki inną bronią.',
           },
+        },
+        {
+          list: [
+            'Kusza dodaje {{crossbow.aimPct}} pkt proc.',
+            'Zmęczonemu strzelcowi szansa spada o {{fatigue.tiredAimPct}} pkt proc., a temu bez Wytrzymałości o {{fatigue.spentAimPct}}: [[article:needs|Potrzeby]].',
+            'Bohater zawsze trafia.',
+            '[[article:catapult|Katapulta]] liczy własne trafienia, ale według tej samej tabeli.',
+          ],
         },
         {
           h: 'Rozrzut niecelnej strzały',
@@ -250,37 +265,49 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            '[[good:crossbow|Kusza]] to stopień wyżej niż Długi Łuk. Wytwarzają ją tylko Frankowie: ich [[job:armorer|Płatnerz]] robi jedną w [[building:work_armory_01|Warsztacie płatnerskim 2]] z {{crossbow.wood}} [[good:wood|Drewna]] i {{crossbow.iron}} [[good:iron|Żelaza]] i potrzebuje do niej więcej doświadczenia niż do Długiego Łuku. Każda nacja może magazynować i nosić Kuszę, którą zdobyła.',
+            '[[good:crossbow|Kuszę]] wytwarzają tylko Frankowie. Ich [[job:armorer|Płatnerz]] robi ją w [[building:work_armory_01|Warsztacie płatnerskim 2]] z {{crossbow.wood}} [[good:wood|Drewna]] i {{crossbow.iron}} [[good:iron|Żelaza]] i potrzebuje do niej więcej doświadczenia niż do Długiego Łuku. Zdobytą Kuszę może nosić i magazynować każda nacja.',
             'Bije mocno, ale rzadko: co {{crossbow.seconds}} s, a Długi Łuk co {{longBow.seconds}} s. Kusznik chodzi z naładowaną Kuszą, więc pierwszy bełt wypuszcza, gdy tylko wyceluje. Potem ładuje ją przez {{crossbow.reloadSeconds}} s: stoi wtedy bezbronny, a na rozkaz marszu ruszy dopiero, gdy skończy.',
-            'Najlepiej sprawdza się przeciw stalowym zbrojom. Wrogowi w [[good:armor_chain|Kolczudze]] bełt zabiera {{crossbow.chainDamage}} zdrowia, a strzała z Długiego Łuku {{longBow.chainDamage}}, wrogowi bez zbroi {{crossbow.damage}} i {{longBow.damage}}. Bełt leci szybciej niż strzała i prawie prosto, a szansa na celny strzał jest o {{crossbow.aimPct}} pkt proc. większa niż z łuku.',
-            'Poza tym Kusznik walczy jak łucznik: może chybić, bełt płonie od [[good:greek_fire|Ognia Greckiego]], zatruwa, gdy Kusznik nosi [[good:poison|Truciznę]], a chroni przed nim to samo, co przed strzałą: tarcza, blokada strzał nacji albo [[good:potion_agility|Mikstura Rozmycia]].',
+            'Najlepiej sprawdza się przeciw stalowym zbrojom. Wrogowi w [[good:armor_chain|Kolczudze]] bełt zabiera {{crossbow.chainDamage}} zdrowia, a strzała z Długiego Łuku {{longBow.chainDamage}}, wrogowi bez zbroi {{crossbow.damage}} i {{longBow.damage}}. Bełt leci szybciej niż strzała i prawie prosto.',
+            'Poza tym bełt działa jak strzała. Może chybić, płonie od [[good:greek_fire|Ognia Greckiego]] i zatruwa, gdy Kusznik nosi [[good:poison|Truciznę]]. Chronią przed nim tarcza, blok strzał Franków i [[good:potion_agility|Mikstura Rozmycia]].',
           ],
         },
+        { h: 'Oszczep i Toporek' },
         {
-          h: 'Oszczep',
+          p: '[[good:javelin|Oszczep]] i [[good:throwing_axe|Toporek]] nosi się w torbie. Żołnierz albo bohater, który podchodzi do wroga, zatrzymuje się przed nim, rzuca i dopiero potem rusza do walki wręcz.',
+        },
+        {
+          table: {
+            head: ['Cecha', 'Oszczep', 'Toporek'],
+            rows: [
+              ['Kto wytwarza', '[[job:smith|Kowal]] Saracenów', '[[job:smith|Kowal]] Wikingów'],
+              [
+                'Koszt',
+                '[[good:wood|Drewno]] ×{{javelin.wood}}, [[good:iron|Żelazo]] ×{{javelin.iron}}',
+                '[[good:wood|Drewno]] ×{{throwingAxe.wood}}, [[good:iron|Żelazo]] ×{{throwingAxe.iron}}',
+              ],
+              [
+                'Odległość rzutu, hexy',
+                '{{javelin.min}}-{{javelin.max}}',
+                '{{throwingAxe.min}}-{{throwingAxe.max}}',
+              ],
+              ['Obrażenia wroga bez zbroi', '{{javelin.damage}}', '{{throwingAxe.damage}}'],
+              ['Liczba rzutów', '{{javelin.throws}}', '{{throwingAxe.throws}}'],
+              ['Przerwa między rzutami', '{{javelin.cooldown}} s', '{{throwingAxe.cooldown}} s'],
+              ['Dodatkowo', '-', 'Ogłusza na {{throwingAxe.stun}} s'],
+            ],
+            foot: 'Przez zbroję rzut zabiera mniej. Zdobyty Oszczep lub Toporek może nosić, rzucać i magazynować każda nacja.',
+          },
         },
         {
           list: [
-            '[[good:javelin|Oszczep]] wkłada się do torby. Żołnierz albo bohater, podchodząc do wroga, zatrzymuje się {{javelin.min}}-{{javelin.max}} pól od niego i rzuca, zanim ruszy do walki wręcz.',
-            'Rzut zabiera {{javelin.damage}} zdrowia wrogowi bez zbroi, przez zbroję mniej. Budynkom, palisadom i pojazdom nic nie robi. Jeden Oszczep starcza na {{javelin.throws}} rzuty, z przerwą {{javelin.cooldown}} s między nimi.',
-            'Wytwarzają go tylko Saraceni: ich kowal wykuwa jeden w Kuźni z {{javelin.wood}} [[good:wood|Drewna]] i {{javelin.iron}} [[good:iron|Żelaza]]. Każda nacja może magazynować, nosić i rzucać Oszczep, który zdobyła.',
-            'Przełącznik Oszczepy u Asystenta wysyła po jeden każdego żołnierza z mieczem lub włócznią, a łuczników i Kuszników dopiero, gdy włączysz ich broń na liście pod nim. Łucznik z [[good:bow_short|Krótkim Łukiem]] strzela także z bliska, więc nie rzuci nigdy. Nacja, która nie wytwarza Oszczepów, widzi przełącznik, gdy ma choć jeden w magazynach.',
-            'Rzuca się nim w ludzi i zwierzęta, nigdy w budynki, palisady ani pojazdy. Łucznik, którego łuk sięga wroga, strzela zamiast rzucać, a żołnierz na wieży nie rzuca.',
-            'Rzut zawsze trafia, także w [[article:pyramid|Burzy piaskowej]], chyba że cel wcześniej zginie albo schowa się w budynku. Nie daje doświadczenia bojowego.',
-            'Rzut zatruwa trafionego, gdy rzucający nosi [[good:poison|Truciznę]], ale nigdy nie płonie od [[good:greek_fire|Ognia Greckiego]], który zostaje wtedy nietknięty. Przed rzutem nie chroni tarcza, blokada strzał nacji ani [[good:potion_agility|Mikstura Rozmycia]].',
-          ],
-        },
-        {
-          h: 'Toporek',
-        },
-        {
-          list: [
-            '[[good:throwing_axe|Toporek]] wkłada się do torby. Żołnierz albo bohater, podchodząc do wroga, zatrzymuje się {{throwingAxe.min}}-{{throwingAxe.max}} pól od niego i rzuca, zanim ruszy do walki wręcz.',
-            'Rzut zabiera {{throwingAxe.damage}} zdrowia wrogowi bez zbroi, przez zbroję mniej. Budynkom, palisadom i pojazdom nic nie robi. Jeden Toporek starcza na {{throwingAxe.throws}} rzutów, z przerwą {{throwingAxe.cooldown}} s między nimi. Kto niesie też [[good:javelin|Oszczep]], czeka na każdy z nich osobno.',
-            'Każde trafienie ogłusza człowieka albo zwierzę, które przeżyje, na {{throwingAxe.stun}} s: nie chodzi i nie walczy, a rzucający w tym czasie się zbliża. Kto uciekał albo szedł na rozkaz, rusza dalej, gdy oprzytomnieje. Każde trafienie liczy ogłuszenie od nowa, ale przerwa między rzutami jest dłuższa, więc jeden rzucający nikogo nie utrzyma bez końca. Pojazdu nic nie ogłusza, a zamrożony pozostaje zamrożony.',
-            'Wytwarzają go tylko Wikingowie: ich kowal wykuwa jeden w Kuźni z {{throwingAxe.wood}} [[good:wood|Drewna]] i {{throwingAxe.iron}} [[good:iron|Żelaza]]. Każda nacja może magazynować, nosić i rzucać Toporek, który zdobyła.',
-            'Przełącznik Toporki u Asystenta wysyła po jeden każdego żołnierza z mieczem lub włócznią, a łuczników i Kuszników dopiero, gdy włączysz ich broń na liście pod nim. Łucznik z [[good:bow_short|Krótkim Łukiem]] strzela także z bliska, więc nie rzuci nigdy. Nacja, która nie wytwarza Toporków, widzi przełącznik, gdy ma choć jeden w magazynach.',
-            'Poza tym rzuca się nim jak Oszczepem: w ludzi i zwierzęta, nigdy z wieży; zawsze trafia, nie daje doświadczenia bojowego, zatruwa, gdy rzucający nosi [[good:poison|Truciznę]], nigdy nie płonie od [[good:greek_fire|Ognia Greckiego]] i nie chroni przed nim tarcza, blokada strzał nacji ani [[good:potion_agility|Mikstura Rozmycia]].',
+            'Rzut zawsze trafia, także w [[article:pyramid|Burzy piaskowej]], chyba że cel wcześniej zginie albo schowa się w budynku. Nie chroni przed nim tarcza, blok strzał Franków ani [[good:potion_agility|Mikstura Rozmycia]].',
+            'Rzuca się w ludzi i zwierzęta, nigdy w budynki, palisady ani pojazdy. Żołnierz na wieży nie rzuca.',
+            'Rzut zatruwa, gdy rzucający nosi [[good:poison|Truciznę]]. [[good:greek_fire|Ogień Grecki]] na niego nie działa i się nie zużywa. Nie daje doświadczenia w walce.',
+            'Kto nosi i Oszczep, i Toporek, czeka na każdy z nich osobno.',
+            'Łucznik strzela zamiast rzucać, gdy jego łuk sięga wroga. [[good:bow_short|Krótki Łuk]] strzela także z bliska, więc łucznik z nim nie rzuci nigdy.',
+            'Ogłuszony człowiek albo zwierzę nie chodzi i nie walczy, a rzucający się zbliża. Kto uciekał albo szedł na rozkaz, rusza potem dalej. Zamrożonego Toporek nie ogłusza.',
+            'Następne trafienie liczy ogłuszenie od nowa, ale przerwa między rzutami jest dłuższa, więc jeden rzucający nikogo nie utrzyma bez końca.',
+            'Przełączniki Oszczepy i Toporki u Asystenta dają po jednej sztuce każdemu żołnierzowi z mieczem lub włócznią. Łucznicy i Kusznicy dostają je dopiero, gdy włączysz ich broń na liście pod przełącznikiem.',
           ],
         },
         {
@@ -313,9 +340,6 @@ export const MILITARY: ArticleGroup = {
             id: 'leash',
             caption: 'Jak daleko goni',
           },
-        },
-        {
-          p: 'W Ignorowaniu żołnierz puszcza cel, który odszedł dalej niż {{stance.ignoreLeash}} hexów od miejsca postoju.',
         },
         {
           table: {
@@ -359,7 +383,7 @@ export const MILITARY: ArticleGroup = {
             'Żołnierz wypatrzy wroga także we [[article:fog|mgle]].',
             'Rozkaz ataku działa w każdej postawie.',
             'Łucznik na posterunku strzela do wszystkiego, co ma w zasięgu, w każdej postawie oprócz Wstrzymania.',
-            'Wstrzymanie mają tylko żołnierze i bohaterowie. Przydaje się w zasadzce: nikt się nie zdradzi przed twoim rozkazem.',
+            'Wstrzymanie przydaje się w zasadzce: nikt się nie zdradzi przed twoim rozkazem.',
             'Po zwykłym rozkazie ruchu żołnierz idzie dalej, nawet gdy ktoś go bije. Po rozkazie "Atakuj po drodze" staje do walki z napastnikiem.',
           ],
         },
@@ -405,10 +429,13 @@ export const MILITARY: ArticleGroup = {
           h: 'Przełącznik "Jedzenie i sen"',
         },
         {
-          p: 'Przy "Zabronione" żołnierz sam nie idzie jeść, spać ani się modlić. Nie je nawet tego, co niesie, ani z zapasu wieży, a głód nie przerywa mu długiego rozkazu. Na miód pitny zatrzymuje się tylko wtedy, gdy w pobliżu nie ma wroga. Tak samo z żywnością i prowiantem w ekwipunku. Miód Pitny tylko spowalnia głód, więc bez mikstur albo jedzenia w ekwipunku w końcu zacznie głodować. Pomoże rozkaz Jedz albo powrót na "Dozwolone".',
-        },
-        {
-          p: 'Mikstury, amulety i rozkazy Jedz, Śpij, Módl się działają przy obu ustawieniach. W menu rozkazów te ustawienia nazywają się "Zezwól na przerwy" i "Bez przerw na potrzeby".',
+          list: [
+            'Przy "Zabronione" żołnierz sam nie idzie jeść, spać ani się modlić i nie je z zapasu wieży. Głód nie przerywa mu długiego rozkazu.',
+            'Po jedzenie i Miód Pitny z torby sięga tylko wtedy, gdy w pobliżu nie ma wroga.',
+            'Miód Pitny tylko spowalnia głód. Żołnierz bez mikstur i jedzenia w torbie w końcu zacznie głodować. Pomoże rozkaz Jedz albo powrót na "Dozwolone".',
+            'Mikstury, amulety i rozkazy Jedz, Śpij, Módl się działają przy obu ustawieniach.',
+            'W menu rozkazów te ustawienia nazywają się "Zezwól na przerwy" i "Bez przerw na potrzeby".',
+          ],
         },
         {
           h: 'Odpoczynek blisko walki',
@@ -458,7 +485,7 @@ export const MILITARY: ArticleGroup = {
               ['[[job:hero_saber_hatschi|Hatchie]]', 'Szabla', '[[good:armor_chain|Kolczuga]]'],
               ['[[job:heroine_bow_xena|Cyra]]', 'Łuk', '[[good:armor_leather|Skórzana Zbroja]]'],
             ],
-            foot: 'Zasięg, tempo ciosów i obrażenia pokazuje tabela w [[article:damage|Kalkulator obrażeń]] po włączeniu Bohaterów. Bohaterowie innego plemienia walczą trochę inaczej: wybierz jego herb u góry okna.',
+            foot: 'Zasięg, tempo ciosów i obrażenia pokazuje tabela w [[article:damage|Kalkulator obrażeń]] po włączeniu Bohaterów. Bohaterowie innej nacji walczą trochę inaczej: wybierz jej herb u góry okna.',
           },
         },
         {
@@ -538,7 +565,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Każda strzała z budynku ma swojego strzelca wśród schowanych. Bez doświadczenia {{aim.basePct}}% jego strzał leci prosto w cel. Każdy punkt doświadczenia obronnego dodaje 1%, a przy pełnych {{defence.capPoints}} pkt jest to {{defence.capPct}}%.',
-            'Każda strzała trafia wroga blisko środka budynku. Dalej liczy się celność, także przy skrajnych murach dużego budynku.',
+            'Wróg blisko środka budynku obrywa od każdej strzały. Dalej liczy się celność, także przy skrajnych murach dużego budynku.',
             'Strzała, która kogoś zrani, daje strzelcowi {{defence.arrowPoints}} pkt, a w budynek, [[article:walls|palisadę]] albo [[article:vehicles|pojazd]] {{combat.fightStructurePct}}% tego. Im więcej punktów, tym wolniej przybywają. Z [[good:parchment|Pergaminem]] w torbie strzelec zdobywa ×{{parchment.factor}}.',
             'Kto ma więcej [[article:exp-combat|doświadczenia w walce]], na przykład [[job:hunter|Myśliwy]] albo były żołnierz, celuje nim.',
             'Doświadczenie obronne pokazuje okno osadnika w wierszu "Obrona". Nie zamienia się w doświadczenie w walce.',
@@ -546,7 +573,7 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          p: '[[tribe:1|Wikingowie]] zdobywają ×{{nation.viking.fightXpFactor}} punktów doświadczenia obronnego. Pozostałe nacje uczą się obrony w zwykłym tempie.',
+          p: '[[tribe:1|Wikingowie]] zdobywają doświadczenie obronne {{nation.viking.fightXpFactor}} raza szybciej niż inne nacje.',
           when: 'nation.viking.fightXpFactor',
         },
         {
@@ -614,7 +641,7 @@ export const MILITARY: ArticleGroup = {
     {
       id: 'walls',
       name: 'Palisady i bramy',
-      lead: 'Palisada traci całe obrażenia ciosu z kolumny Budynek, bez dzielenia i zaokrąglania. Rani ją więc każdy cios i strzał, który rani budynek.',
+      lead: 'Palisada dostaje pełne obrażenia z kolumny Budynek. Rani ją każdy cios i strzał, który rani budynek.',
       blocks: [
         {
           table: {
@@ -632,7 +659,7 @@ export const MILITARY: ArticleGroup = {
         },
         {
           list: [
-            'Brama zajmuje {{wall.gateSegments}} Twoich gotowych odcinków w prostej linii. Każdy musi mieć co najmniej {{wall.gateMinHealthPct}}% zdrowia i stać na równym terenie, a w przejściu nikt nie może stać.',
+            'Brama zajmuje {{wall.gateSegments}} twoich gotowych odcinków w prostej linii. Każdy musi mieć co najmniej {{wall.gateMinHealthPct}}% zdrowia i stać na równym terenie, a w przejściu nikt nie może stać.',
             'Brama staje od razu, zamknięta i z pełnym zdrowiem, nawet jeśli odcinki były uszkodzone.',
           ],
         },
@@ -761,7 +788,7 @@ export const MILITARY: ArticleGroup = {
             'Doświadczenie w walce nie wzmacnia ciosów w palisadę.',
             'Żołnierz sam nie atakuje palisady. Bije ją na rozkaz albo wtedy, gdy zagradza mu drogę do wroga.',
             'Gdy padnie jeden odcinek, żołnierze idą przez wyłom i nie burzą sąsiednich.',
-            'Zniszczona palisada lub brama zostawia właścicielowi fundament. Budowniczy odbuduje go dopiero, gdy w promieniu {{wall.foundationEnemyNear}} hexów nie ma wroga tego właściciela; fundament powstaje także wtedy, gdy wróg jest blisko.',
+            'Zniszczona palisada lub brama zostawia właścicielowi fundament, nawet gdy obok stoi wróg. Budowniczy odbuduje go dopiero, gdy w promieniu {{wall.foundationEnemyNear}} hexów nie będzie żadnego wroga.',
           ],
         },
         {
@@ -790,7 +817,7 @@ export const MILITARY: ArticleGroup = {
         {
           list: [
             'Mur kamienny stawiasz kawałek po kawałku: odcinek prosty w dwóch kierunkach, cztery narożniki i bramę. Kawałek wybierasz w rzędzie ikon na pasku narzędzia albo klawiszem obrotu. Następny kawałek sam przykleja się do wolnego końca muru.',
-            'Gdy kawałek skończyłby się obok drugiego końca muru, a nie trafił w niego, narzędzie pokazuje kilka kawałków, które domykają mur, i stawia je jednym kliknięciem.',
+            'Gdy kawałek nie trafia dokładnie w drugi koniec muru, narzędzie podpowiada kilka kawałków, które domkną mur, i stawia je jednym kliknięciem.',
             'Budowniczowie wznoszą mur jak budynek: przy jednym kawałku pracuje ich kilku naraz, a pracy jest tyle, ile kawałek kosztuje.',
             'Brama muru to osobny kawałek. Otwierasz i zamykasz ją tak samo jak bramę palisady. Zbudowana brama od razu działa w trybie automatycznym.',
             'Mur kamienny dostaje obrażenia jak palisada, z kolumny Budynek, i żołnierz traktuje go tak samo. Zniszczony odcinek lub brama zostawia fundament, tak jak palisada.',
@@ -810,7 +837,7 @@ export const MILITARY: ArticleGroup = {
     {
       id: 'catapult',
       name: 'Katapulty',
-      lead: 'Kamień rani wszystko na hexie upadku i sześciu hexach dookoła, także Twoich ludzi.',
+      lead: 'Kamień rani wszystko na hexie upadku i sześciu hexach dookoła, także twoich ludzi.',
       blocks: [
         {
           figure: {
@@ -872,9 +899,20 @@ export const MILITARY: ArticleGroup = {
                 '{{stone.hq}}',
                 '{{stone.hqSeconds}}',
               ],
+              [
+                'Kwatera główna, Frankowie',
+                '{{hp.frankHq}}',
+                '{{stone.frankHq}}',
+                '{{stone.frankHqSeconds}}',
+              ],
+              [
+                'Kwatera główna, Bizantyjczycy',
+                '{{hp.byzantineHq}}',
+                '{{stone.byzantineHq}}',
+                '{{stone.byzantineHqSeconds}}',
+              ],
             ],
             num: [1, 2, 3],
-            foot: 'Kwatera główna Franków: {{hp.frankHq}} zdrowia, kamieni: {{stone.frankHq}}, {{stone.frankHqSeconds}}. Kwatera główna Bizantyjczyków: {{hp.byzantineHq}} zdrowia, kamieni: {{stone.byzantineHq}}, {{stone.byzantineHqSeconds}}.',
           },
         },
         {
@@ -897,8 +935,14 @@ export const MILITARY: ArticleGroup = {
         {
           h: 'Celność',
         },
+        { p: 'Celność rośnie jak u łucznika: [[article:aim|Trafienie i strzelanie]].' },
         {
-          p: 'Celność rośnie jak u łucznika: [[article:aim|Trafienie i strzelanie]]. Na {{catapult.max}} hexach niecelny kamień spada do {{stone.spread.0}} hexów od celu przy 0 trafień, {{stone.spread.25}} przy 25, {{stone.spread.50}} przy 50. Nigdy nie spada poza zasięgiem: kamień, który by go przekroczył, spada przed celem. Od {{aim.noSpreadPoints}} trafień spada w cel. Trafienia zbiera dowódca: liczy się każdy kamień, który coś uszkodził, także budynek, ale tylko raz, nawet gdy trafił kilka celów. Z [[good:parchment|Pergaminem]] w torbie dowódcy każdy liczy się ×{{parchment.factor}}.',
+          list: [
+            'Na {{catapult.max}} hexach niecelny kamień spada do {{stone.spread.0}} hexów od celu przy 0 trafień, do {{stone.spread.25}} przy 25 i do {{stone.spread.50}} przy 50. Od {{aim.noSpreadPoints}} trafień zawsze spada w cel.',
+            'Kamień nie leci poza zasięg Katapulty. Taki, który by go przekroczył, spada przed celem.',
+            'Trafienia zbiera dowódca. Liczy się każdy kamień, który coś uszkodził, także budynek, ale tylko raz, nawet gdy trafił kilka celów.',
+            'Z [[good:parchment|Pergaminem]] w torbie dowódcy każde trafienie liczy się ×{{parchment.factor}}.',
+          ],
         },
         {
           h: 'Postawy Katapulty',
@@ -919,12 +963,21 @@ export const MILITARY: ArticleGroup = {
             foot: 'Nowa Katapulta stoi w Ignorowaniu. Sama atakuje tylko cel, który widzi. Rozkaz ataku działa w każdej postawie.',
           },
         },
+        { p: 'Cele w zasięgu {{catapult.min}}-{{catapult.max}} hexów wybiera w tej kolejności:' },
+        {
+          steps: [
+            'Wieże, Kwatera główna, Koszary, budynki, z których ktoś strzela, i wrogie Katapulty.',
+            'Łucznicy i inni strzelcy.',
+            'Pozostali żołnierze.',
+            'Inne budynki i ludzie.',
+          ],
+        },
         {
           list: [
-            'W zasięgu {{catapult.min}}-{{catapult.max}} hexów strzela najpierw w wieże, Kwaterę główną, Koszary, budynki, z których ktoś strzela, i wrogie Katapulty, potem w łuczników i innych strzelców, potem w pozostałych żołnierzy, a dopiero na końcu w inne budynki i ludzi.',
-            'Poza Ignorowaniem, gdy w zasięgu nie ma żadnego celu z dwóch pierwszych grup, przyciąga ją taki cel do {{catapult.priorityReach}} hexów od niej: wieża, Kwatera główna, Koszary, budynek, z którego ktoś strzela, wroga Katapulta albo łucznicy i inni strzelcy. Podjeżdża nawet wtedy, gdy w zasięgu są pozostali żołnierze albo przy jej boku stoją wrogowie.',
-            'Gdy nic nie ma w zasięgu, odjeżdża od pojedynczego wroga bliżej niż {{catapult.min}} hexów, ale gdy tak blisko jest dwóch lub więcej, stoi w miejscu. Gdy cel jest dalej niż {{catapult.max}}, podjeżdża na {{catapult.bandMin}}-{{catapult.max}} hexy.',
-            'Strzela tylko, gdy stoi. Z Katapult, które się stykają, strzela tylko jedna: ta, która już stamtąd strzela. Pozostałe odjeżdżają na wolne miejsce albo czekają tam, gdzie stoją, gdy go nie ma.',
+            'W Ataku i Obronie, gdy w zasięgu nie ma żadnego celu z dwóch pierwszych grup, podjeżdża do takiego celu, jeśli jest do {{catapult.priorityReach}} hexów od niej. Robi to nawet wtedy, gdy ma w zasięgu pozostałych żołnierzy albo wrogowie stoją przy jej boku.',
+            'Gdy nie ma w kogo strzelać, odjeżdża od pojedynczego wroga bliżej niż {{catapult.min}} hexów. Gdy tak blisko jest ich dwóch lub więcej, stoi w miejscu.',
+            'Gdy cel jest dalej niż {{catapult.max}}, podjeżdża na {{catapult.bandMin}}-{{catapult.max}} hexów.',
+            'Strzela tylko, gdy stoi. Gdy Katapulty się stykają, strzela tylko ta, która już stamtąd strzela. Pozostałe odjeżdżają na wolne miejsce, a gdy go nie ma, czekają.',
             'Możesz kazać jej strzelać w dowolne miejsce na ziemi. Palisadę ostrzeliwuje tylko na rozkaz.',
           ],
         },

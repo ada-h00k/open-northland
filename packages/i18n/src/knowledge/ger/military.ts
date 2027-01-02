@@ -39,7 +39,8 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Die Erfahrung des Angreifers verstärkt keine Pfeile und Steine und keine Schläge gegen Fahrzeuge und Palisaden. Die Erfahrung des Ziels senkt jeden Schlag und Schuss auf einen Menschen.',
             'Die Schlagrichtung zählt bei Menschen und Monstern, das Verteidigungsamulett nur bei Menschen. Beim Pfeil richtet sich die Richtung nach dem Ort, von dem er abgeschossen wurde.',
-            'Ein Soldat mit [[good:sword_short|Kurzschwert]] bei Wikingern, Franken, Byzantinern und Ägyptern trägt einen Schild. Damit nimmt er von einem Hieb von vorn und von den Seiten nur {{combat.shieldTakenPct}}% und hält {{combat.shieldPct}}% der Pfeile von dort auf, auch die aus Gebäuden. Der Schild deckt den Rücken nicht und hält keinen Stein eines Katapults auf. Ein aufgehaltener Pfeil macht keinen Schaden und bringt niemandem Erfahrung. Das Kurzschwert der Sarazenen hat keinen Schild.',
+            'Ein Soldat mit [[good:sword_short|Kurzschwert]] trägt einen Schild, nur der sarazenische hat keinen. Ein Hieb von vorn und von den Seiten macht ihm {{combat.shieldTakenPct}}% des Schadens, und der Schild hält {{combat.shieldPct}}% der Pfeile von dort auf, auch die aus Gebäuden.',
+            'Der Schild deckt den Rücken nicht und hält keinen Stein eines Katapults auf. Ein aufgehaltener Pfeil macht keinen Schaden und bringt niemandem Erfahrung.',
             'Ein Katapult kann kein Amulett der Stärke tragen.',
             'Palisaden nehmen Schaden aus der Spalte Gebäude: [[article:walls|Palisaden und Tore]].',
             'Kinder lassen sich nicht verwunden.',
@@ -55,7 +56,11 @@ export const MILITARY: ArticleGroup = {
           h: 'Tiere und Monster',
         },
         {
-          p: 'Die Spalte Tier zeigt, was ein wildes Tier abbekommt, die Spalte Monster, was ein Schlangenmensch oder ein Werwolf abbekommt. Ein Drache hat kein Fell und bekommt die Spalte Ohne Rüstung ab, wie ein Mensch ohne Rüstung. Ein Monster trägt weder Rüstung noch Amulett und hat keine Kampferfahrung; die Schlagrichtung zählt wie bei einem Menschen. Der Drache hat {{dragon.hitpoints}} Gesundheit. Kein Stamm bildet ihn aus: Ein Drache steht nur dort, wo eine Karte ihn hinstellt.',
+          list: [
+            'Die Spalte Tier zeigt, was ein wildes Tier abbekommt, die Spalte Monster, was ein Schlangenmensch oder ein Werwolf abbekommt.',
+            'Ein Monster trägt weder Rüstung noch Amulett und hat keine Kampferfahrung.',
+            'Ein Drache hat kein Fell, für ihn gilt die Spalte Ohne Rüstung. Er hat {{dragon.hitpoints}} Gesundheit. Niemand bildet ihn aus: Er steht nur dort, wo eine Karte ihn hinstellt.',
+          ],
         },
         {
           h: 'Rüstungen',
@@ -157,7 +162,9 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Eine neue Waffe ändert sofort die Soldatenart. Legt er die Waffe ab, wird er ein einfacher [[job:soldier_unarmed|Soldat]].',
             'Ein gebrauchter Gegenstand behält seine Abnutzung. Beim Tauschen oder Ablegen kehrt er ins Lager zurück, und stirbt sein Besitzer, liegt er auf dem Boden. Sind weniger als {{gear.keptPct}}% übrig, geht er verloren.',
-            'Im Lager und in einem Haufen auf dem Boden werden gebrauchte Stücke einer Ware zusammengezählt: Zwei abgetragene Paar Schuhe können ein neues ergeben, und der Rest bleibt als abgetragenes Paar oder geht unter {{gear.keptPct}}% verloren. Auch beim Siedler: Ein gebrauchtes Stück, das er holt, füllt das auf, das er hat. Zwei halbe Tränke ergeben einen vollen auf einem Platz. Siedler nehmen zuerst ganze Stücke. Werkstätten, Bau und Handel verwenden nur ganze.',
+            'Im Lager und in einem Haufen auf dem Boden werden gebrauchte Stücke einer Ware zusammengezählt: Zwei abgetragene Paar Schuhe können ein neues ergeben. Der Rest bleibt als abgetragenes Paar oder geht unter {{gear.keptPct}}% verloren.',
+            'Auch beim Siedler: Ein gebrauchtes Stück, das er holt, füllt das auf, das er hat. Zwei halbe Tränke ergeben einen vollen auf einem Platz.',
+            'Siedler nehmen zuerst ganze Stücke. Werkstätten, Bau und Handel verwenden nur ganze.',
             'Waffen, Rüstungen und Amulette nutzen sich nicht ab und kehren immer ins Lager zurück.',
           ],
         },
@@ -229,8 +236,16 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Immer im Ziel'],
             ],
             num: [0, 1],
-            foot: 'Jeder Punkt [[article:exp-combat|Kampferfahrung]] bringt 1% mehr, auch Punkte aus dem Exerzieren und aus Kämpfen mit einer anderen Waffe. Ab {{aim.noSpreadPoints}} Punkten landet auch ein ungenauer Pfeil im Ziel. Das [[article:catapult|Katapult]] zählt eigene Treffer, aber nach derselben Tabelle. Helden treffen immer. Die Armbrust bringt {{crossbow.aimPct}} Prozentpunkte dazu. Ein müder Schütze verliert {{fatigue.tiredAimPct}} Prozentpunkte, einer ohne Kondition {{fatigue.spentAimPct}}: [[article:needs|Bedürfnisse]].',
+            foot: 'Jeder Punkt [[article:exp-combat|Kampferfahrung]] bringt 1% mehr, auch Punkte aus dem Exerzieren und aus Kämpfen mit einer anderen Waffe.',
           },
+        },
+        {
+          list: [
+            'Die Armbrust bringt {{crossbow.aimPct}} Prozentpunkte dazu.',
+            'Ein müder Schütze verliert {{fatigue.tiredAimPct}} Prozentpunkte, einer ohne Kondition {{fatigue.spentAimPct}}: [[article:needs|Bedürfnisse]].',
+            'Helden treffen immer.',
+            'Das [[article:catapult|Katapult]] zählt eigene Treffer, aber nach derselben Tabelle.',
+          ],
         },
         {
           h: 'Streuung ungenauer Pfeile',
@@ -252,35 +267,51 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Die [[good:crossbow|Armbrust]] ist die Stufe über dem Langbogen. Nur die Franken stellen sie her: Ihr [[job:armorer|Waffenbauer]] baut eine in der [[building:work_armory_01|Waffenhütte 2]] aus {{crossbow.wood}} [[good:wood|Holz]] und {{crossbow.iron}} [[good:iron|Eisen]] und braucht dafür mehr Erfahrung als für den Langbogen. Jedes Volk kann eine erbeutete Armbrust lagern und tragen.',
             'Sie trifft hart, aber selten: alle {{crossbow.seconds}} s, der Langbogen alle {{longBow.seconds}} s. Ein Armbrustschütze trägt sie geladen, darum fliegt sein erster Bolzen, sobald er gezielt hat. Danach lädt er sie {{crossbow.reloadSeconds}} s lang: Er steht wehrlos da und marschiert erst los, wenn er fertig ist.',
-            'Am besten wirkt sie gegen Stahl. Einem Feind im [[good:armor_chain|Kettenhemd]] nimmt ein Bolzen {{crossbow.chainDamage}} Gesundheit, ein Pfeil des Langbogens {{longBow.chainDamage}}, einem Feind ohne Rüstung {{crossbow.damage}} und {{longBow.damage}}. Ein Bolzen fliegt schneller als ein Pfeil und fast gerade, und die Trefferchance liegt {{crossbow.aimPct}} Prozentpunkte höher als mit einem Bogen.',
-            'Sonst kämpft ein Armbrustschütze wie ein Bogenschütze: Er kann danebenschießen, seine Bolzen brennen durch [[good:greek_fire|Griechisches Feuer]] und vergiften, wenn er [[good:poison|Gift]] trägt, und vor einem Bolzen schützt dasselbe wie vor einem Pfeil: ein Schild, der Pfeilblock eines Volkes oder ein [[good:potion_agility|Trank des Verschwimmens]].',
+            'Am besten wirkt sie gegen Stahl. Einem Feind im [[good:armor_chain|Kettenhemd]] nimmt ein Bolzen {{crossbow.chainDamage}} Gesundheit, ein Pfeil des Langbogens {{longBow.chainDamage}}, einem Feind ohne Rüstung {{crossbow.damage}} und {{longBow.damage}}. Ein Bolzen fliegt schneller als ein Pfeil und fast gerade.',
+            'Sonst kämpft ein Armbrustschütze wie ein Bogenschütze: Er kann danebenschießen, seine Bolzen brennen durch [[good:greek_fire|Griechisches Feuer]] und vergiften, wenn er [[good:poison|Gift]] trägt, und vor einem Bolzen schützt dasselbe wie vor einem Pfeil: ein Schild, der Pfeilblock der Franken oder ein [[good:potion_agility|Trank des Verschwimmens]].',
           ],
         },
+        { h: 'Wurfspeer und Wurfbeil' },
         {
-          h: 'Wurfspeer',
+          p: '[[good:javelin|Wurfspeer]] und [[good:throwing_axe|Wurfbeil]] kommen in einen Taschenplatz. Ein Soldat oder Held, der auf einen Feind zugeht, bleibt vor ihm stehen, wirft und geht erst dann in den Nahkampf.',
+        },
+        {
+          table: {
+            head: ['Merkmal', 'Wurfspeer', 'Wurfbeil'],
+            rows: [
+              [
+                'Wer es herstellt',
+                '[[job:smith|Schmied]] der Sarazenen',
+                '[[job:smith|Schmied]] der Wikinger',
+              ],
+              [
+                'Kosten',
+                '[[good:wood|Holz]] ×{{javelin.wood}}, [[good:iron|Eisen]] ×{{javelin.iron}}',
+                '[[good:wood|Holz]] ×{{throwingAxe.wood}}, [[good:iron|Eisen]] ×{{throwingAxe.iron}}',
+              ],
+              [
+                'Wurfweite, Hexfelder',
+                '{{javelin.min}}-{{javelin.max}}',
+                '{{throwingAxe.min}}-{{throwingAxe.max}}',
+              ],
+              ['Schaden an einem Feind ohne Rüstung', '{{javelin.damage}}', '{{throwingAxe.damage}}'],
+              ['Anzahl der Würfe', '{{javelin.throws}}', '{{throwingAxe.throws}}'],
+              ['Pause zwischen Würfen', '{{javelin.cooldown}} s', '{{throwingAxe.cooldown}} s'],
+              ['Zusätzlich', '-', 'Betäubt für {{throwingAxe.stun}} s'],
+            ],
+            foot: 'Durch Rüstung nimmt ein Wurf weniger. Jedes Volk kann einen erbeuteten Wurfspeer oder ein erbeutetes Wurfbeil tragen, werfen und lagern.',
+          },
         },
         {
           list: [
-            'Ein [[good:javelin|Wurfspeer]] kommt in einen Taschenplatz. Ein Soldat oder Held, der auf einen Feind zugeht, bleibt {{javelin.min}}-{{javelin.max}} Felder vor ihm stehen und wirft, bevor er in den Nahkampf geht.',
-            'Ein Wurf nimmt einem Feind ohne Rüstung {{javelin.damage}} Gesundheit, durch Rüstung weniger. Gebäuden, Palisaden und Fahrzeugen schadet er nicht. Ein Wurfspeer reicht für {{javelin.throws}} Würfe mit {{javelin.cooldown}} s Pause dazwischen.',
-            'Nur die Sarazenen stellen ihn her: Ihr Schmied schmiedet einen in der Schmiede aus {{javelin.wood}} [[good:wood|Holz]] und {{javelin.iron}} [[good:iron|Eisen]]. Jedes Volk kann einen erbeuteten Wurfspeer lagern, tragen und werfen.',
-            'Der Schalter Wurfspeere des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem, Bogen- und Armbrustschützen erst, wenn du ihre Waffe in der Liste darunter einschaltest. Wer einen [[good:bow_short|Kurzbogen]] trägt, schießt auch aus der Nähe und wirft deshalb nie. Ein Volk, das keine Wurfspeere herstellt, sieht den Schalter, sobald es einen im Lager hat.',
-            'Geworfen wird auf Menschen und Tiere, nie auf Gebäude, Palisaden oder Fahrzeuge. Ein Bogenschütze, dessen Bogen den Feind erreicht, schießt stattdessen, und ein Soldat auf einem Turm wirft nicht.',
-            'Ein Wurf trifft immer, auch im [[article:pyramid|Sandsturm]], außer das Ziel fällt vorher oder verschwindet in einem Gebäude. Er bringt keine Kampferfahrung.',
-            'Ein Wurf vergiftet das Opfer, wenn der Werfer [[good:poison|Gift]] trägt, brennt aber nie durch [[good:greek_fire|Griechisches Feuer]], das dabei unverbraucht bleibt. Weder ein Schild noch der Pfeilblock eines Volkes noch ein [[good:potion_agility|Trank des Verschwimmens]] schützt vor einem Wurf.',
-          ],
-        },
-        {
-          h: 'Wurfbeil',
-        },
-        {
-          list: [
-            'Ein [[good:throwing_axe|Wurfbeil]] kommt in einen Taschenplatz. Ein Soldat oder Held, der auf einen Feind zugeht, bleibt {{throwingAxe.min}}-{{throwingAxe.max}} Felder vor ihm stehen und wirft, bevor er in den Nahkampf geht.',
-            'Ein Wurf nimmt einem Feind ohne Rüstung {{throwingAxe.damage}} Gesundheit, durch Rüstung weniger. Gebäuden, Palisaden und Fahrzeugen schadet er nicht. Ein Wurfbeil reicht für {{throwingAxe.throws}} Würfe mit {{throwingAxe.cooldown}} s Pause dazwischen. Wer auch einen [[good:javelin|Wurfspeer]] trägt, wartet auf jeden für sich.',
-            'Jeder Treffer betäubt einen Menschen oder ein Tier, das ihn überlebt, für {{throwingAxe.stun}} s: Es geht nicht und kämpft nicht, und der Werfer kommt inzwischen näher. Wer floh oder auf Befehl ging, geht weiter, sobald er zu sich kommt. Jeder Treffer beginnt die Betäubung von vorn, aber die Pause zwischen zwei Würfen ist länger, ein einzelner Werfer hält also niemanden endlos fest. Ein Fahrzeug wird nie betäubt, ein Gefrorener bleibt gefroren.',
-            'Nur die Wikinger stellen es her: Ihr Schmied schmiedet eines in der Schmiede aus {{throwingAxe.wood}} [[good:wood|Holz]] und {{throwingAxe.iron}} [[good:iron|Eisen]]. Jedes Volk kann ein erbeutetes Wurfbeil lagern, tragen und werfen.',
-            'Der Schalter Wurfbeile des Assistenten schickt jeden Soldaten mit Schwert oder Speer nach einem, Bogen- und Armbrustschützen erst, wenn du ihre Waffe in der Liste darunter einschaltest. Wer einen [[good:bow_short|Kurzbogen]] trägt, schießt auch aus der Nähe und wirft deshalb nie. Ein Volk, das keine Wurfbeile herstellt, sieht den Schalter, sobald es eines im Lager hat.',
-            'Sonst wird es wie der Wurfspeer geworfen: auf Menschen und Tiere, nie von einem Turm; es trifft immer, bringt keine Kampferfahrung, vergiftet, wenn der Werfer [[good:poison|Gift]] trägt, brennt nie durch [[good:greek_fire|Griechisches Feuer]], und weder Schild noch Pfeilblock eines Volkes noch [[good:potion_agility|Trank des Verschwimmens]] schützt davor.',
+            'Ein Wurf trifft immer, auch im [[article:pyramid|Sandsturm]], außer das Ziel fällt vorher oder verschwindet in einem Gebäude. Weder ein Schild noch der Pfeilblock der Franken noch ein [[good:potion_agility|Trank des Verschwimmens]] schützt davor.',
+            'Geworfen wird auf Menschen und Tiere, nie auf Gebäude, Palisaden oder Fahrzeuge. Ein Soldat auf einem Turm wirft nicht.',
+            'Ein Wurf vergiftet, wenn der Werfer [[good:poison|Gift]] trägt. [[good:greek_fire|Griechisches Feuer]] verbraucht er nicht, und er brennt nie. Er bringt keine Kampferfahrung.',
+            'Wer Wurfspeer und Wurfbeil trägt, wartet auf jeden für sich.',
+            'Ein Bogenschütze schießt, statt zu werfen, wenn sein Bogen den Feind erreicht. Ein [[good:bow_short|Kurzbogen]] schießt auch aus der Nähe, wer ihn trägt, wirft deshalb nie.',
+            'Ein betäubter Mensch oder ein betäubtes Tier geht nicht und kämpft nicht, und der Werfer kommt näher. Wer floh oder auf Befehl ging, geht danach weiter. Einen Gefrorenen betäubt das Wurfbeil nicht.',
+            'Der nächste Treffer beginnt die Betäubung von vorn, aber die Pause zwischen zwei Würfen ist länger. Ein einzelner Werfer hält also niemanden endlos fest.',
+            'Die Schalter Wurfspeere und Wurfbeile des Assistenten geben jedem Soldaten mit Schwert oder Speer ein Stück. Bogen- und Armbrustschützen bekommen es erst, wenn du ihre Waffe in der Liste unter dem Schalter einschaltest.',
           ],
         },
         {
@@ -313,9 +344,6 @@ export const MILITARY: ArticleGroup = {
             id: 'leash',
             caption: 'Wie weit er verfolgt',
           },
-        },
-        {
-          p: 'Im Modus Ignorant lässt ein Soldat ein Ziel los, das sich mehr als {{stance.ignoreLeash}} Hexfelder von seinem Haltepunkt entfernt hat.',
         },
         {
           table: {
@@ -359,7 +387,7 @@ export const MILITARY: ArticleGroup = {
             'Ein Soldat entdeckt Feinde auch im [[article:fog|Nebel]].',
             'Ein Angriffsbefehl wirkt in jedem Modus.',
             'Ein Bogenschütze auf dem Posten schießt in jedem Modus außer Abwarten auf alles in Reichweite.',
-            'Abwarten gibt es nur für Soldaten und Helden. Es passt zu einem Hinterhalt: Niemand verrät sich vor deinem Befehl.',
+            'Abwarten passt zu einem Hinterhalt: Niemand verrät sich vor deinem Befehl.',
             'Nach einem normalen Bewegungsbefehl geht der Soldat weiter, auch wenn ihn jemand schlägt. Bei „Unterwegs angreifen“ stellt er sich dem Angreifer.',
           ],
         },
@@ -409,10 +437,13 @@ export const MILITARY: ArticleGroup = {
           h: 'Schalter „Essen und Schlafen“',
         },
         {
-          p: 'Bei „Verboten“ geht ein Soldat nicht von selbst essen, schlafen oder beten. Er isst nicht einmal, was er trägt, oder aus dem Turmvorrat, und Hunger unterbricht keinen langen Befehl. Für Met hält er nur an, wenn kein Feind in der Nähe ist. Dasselbe gilt für Nahrung und Proviant in seinem Gepäck. Met bremst seinen Hunger nur, ohne Tränke oder Essen im Gepäck verhungert er am Ende. Da hilft der Befehl Iss oder das Zurückschalten auf „Erlaubt“.',
-        },
-        {
-          p: 'Tränke, Amulette und die Befehle Iss, Schlaf, Bete wirken in beiden Stellungen. Im Befehlsmenü heißen die Stellungen „Erlaube Soldaten Regeneration“ und „Verbiete Soldaten Regeneration“.',
+          list: [
+            'Bei „Verboten“ geht ein Soldat nicht von selbst essen, schlafen oder beten und isst nichts aus dem Turmvorrat. Hunger unterbricht keinen langen Befehl.',
+            'Met trinkt er und Essen aus der Tasche isst er nur, wenn kein Feind in der Nähe ist.',
+            'Met bremst seinen Hunger nur. Ohne Tränke oder Essen in der Tasche verhungert er am Ende. Da hilft der Befehl Iss oder das Zurückschalten auf „Erlaubt“.',
+            'Tränke, Amulette und die Befehle Iss, Schlaf, Bete wirken in beiden Stellungen.',
+            'Im Befehlsmenü heißen die Stellungen „Erlaube Soldaten Regeneration“ und „Verbiete Soldaten Regeneration“.',
+          ],
         },
         {
           h: 'Ruhe nahe am Kampf',
@@ -558,7 +589,7 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          p: '[[tribe:1|Wikinger]] sammeln ×{{nation.viking.fightXpFactor}} Punkte Verteidigungserfahrung. Alle anderen Nationen lernen die Verteidigung im üblichen Tempo.',
+          p: '[[tribe:1|Wikinger]] sammeln Verteidigungserfahrung {{nation.viking.fightXpFactor}}-mal so schnell wie die anderen Völker.',
           when: 'nation.viking.fightXpFactor',
         },
         {
@@ -616,7 +647,7 @@ export const MILITARY: ArticleGroup = {
     {
       id: 'walls',
       name: 'Palisaden und Tore',
-      lead: 'Eine Palisade verliert den ganzen Schaden eines Schlags aus der Spalte Gebäude, ohne Teilen oder Runden. Jeder Schlag und Schuss, der einem Gebäude schadet, schadet also auch ihr.',
+      lead: 'Eine Palisade bekommt den vollen Schaden aus der Spalte Gebäude. Jeder Schlag und Schuss, der einem Gebäude schadet, schadet auch ihr.',
       blocks: [
         {
           table: {
@@ -874,9 +905,15 @@ export const MILITARY: ArticleGroup = {
                 '{{stone.hq}}',
                 '{{stone.hqSeconds}}',
               ],
+              ['Hauptquartier, Franken', '{{hp.frankHq}}', '{{stone.frankHq}}', '{{stone.frankHqSeconds}}'],
+              [
+                'Hauptquartier, Byzantiner',
+                '{{hp.byzantineHq}}',
+                '{{stone.byzantineHq}}',
+                '{{stone.byzantineHqSeconds}}',
+              ],
             ],
             num: [1, 2, 3],
-            foot: 'Hauptquartier der Franken: {{hp.frankHq}} Gesundheit, {{stone.frankHq}} Steine, {{stone.frankHqSeconds}}. Hauptquartier der Byzantiner: {{hp.byzantineHq}} Gesundheit, {{stone.byzantineHq}} Steine, {{stone.byzantineHqSeconds}}.',
           },
         },
         {
@@ -899,8 +936,14 @@ export const MILITARY: ArticleGroup = {
         {
           h: 'Genauigkeit',
         },
+        { p: 'Die Genauigkeit steigt wie beim Bogenschützen: [[article:aim|Treffen und Schießen]].' },
         {
-          p: 'Die Genauigkeit steigt wie beim Bogenschützen: [[article:aim|Treffen und Schießen]]. Auf {{catapult.max}} Hexfeldern landet ein ungenauer Stein bei 0 Treffern bis {{stone.spread.0}} Hexfelder neben dem Ziel, bei 25 bis {{stone.spread.25}}, bei 50 bis {{stone.spread.50}}. Er landet nie außer Reichweite: Ein Stein, der über die Reichweite hinausfliegen würde, fällt stattdessen vor das Ziel. Ab {{aim.noSpreadPoints}} Treffern landet er im Ziel. Die Treffer sammelt der Kommandant: Es zählt jeder Stein, der etwas beschädigt hat, auch ein Gebäude, aber nur einmal, auch wenn er mehrere Ziele trifft. Mit einem [[good:parchment|Pergament]] in der Tasche des Kommandanten zählt jeder ×{{parchment.factor}}.',
+          list: [
+            'Auf {{catapult.max}} Hexfeldern landet ein ungenauer Stein bei 0 Treffern bis {{stone.spread.0}} Hexfelder neben dem Ziel, bei 25 bis {{stone.spread.25}}, bei 50 bis {{stone.spread.50}}. Ab {{aim.noSpreadPoints}} Treffern landet er immer im Ziel.',
+            'Ein Stein landet nie außer Reichweite. Einer, der darüber hinausfliegen würde, fällt vor das Ziel.',
+            'Die Treffer sammelt der Kommandant. Es zählt jeder Stein, der etwas beschädigt hat, auch ein Gebäude, aber nur einmal, auch wenn er mehrere Ziele trifft.',
+            'Mit einem [[good:parchment|Pergament]] in der Tasche des Kommandanten zählt jeder Treffer ×{{parchment.factor}}.',
+          ],
         },
         {
           h: 'Katapultmodi',
@@ -922,11 +965,22 @@ export const MILITARY: ArticleGroup = {
           },
         },
         {
+          p: 'Ziele in seiner Reichweite von {{catapult.min}}-{{catapult.max}} Hexfeldern wählt es in dieser Reihenfolge:',
+        },
+        {
+          steps: [
+            'Türme, das Hauptquartier, die Kaserne, Häuser, aus denen geschossen wird, und feindliche Katapulte.',
+            'Bogenschützen und andere Schützen.',
+            'Die übrigen Soldaten.',
+            'Andere Häuser und Leute.',
+          ],
+        },
+        {
           list: [
-            'In seiner Reichweite von {{catapult.min}}-{{catapult.max}} Hexfeldern schießt es zuerst auf Türme, das Hauptquartier, die Kaserne, Häuser, aus denen geschossen wird, und feindliche Katapulte, dann auf Bogenschützen und andere Schützen, dann auf die übrigen Soldaten und erst zuletzt auf andere Häuser und Leute.',
-            'Außer im Modus Ignorant gilt: Ist kein Ziel aus den ersten beiden Gruppen in Reichweite, zieht es ein solches Ziel bis {{catapult.priorityReach}} Hexfelder entfernt näher heran: ein Turm, das Hauptquartier, die Kaserne, ein Haus, aus dem geschossen wird, ein feindliches Katapult oder Bogenschützen und andere Soldaten, die schießen. Es fährt auch dann heran, wenn andere Soldaten in Reichweite sind oder Feinde an seiner Seite stehen.',
-            'Ist nichts in Reichweite, fährt es vor einem einzelnen Feind weg, der näher als {{catapult.min}} Hexfelder steht; stehen zwei oder mehr so nah, bleibt es stehen. Ist das Ziel weiter als {{catapult.max}}, rückt es auf {{catapult.bandMin}}-{{catapult.max}} Hexfelder heran.',
-            'Es schießt nur im Stand. Von Katapulten, die sich berühren, schießt nur eines: das, das dort bereits schießt. Die anderen fahren auf einen freien Platz oder warten, wo sie stehen, wenn es keinen gibt.',
+            'Bei Angriff und Verteidigung fährt es, wenn kein Ziel aus den ersten beiden Gruppen in Reichweite ist, an ein solches Ziel heran, das bis {{catapult.priorityReach}} Hexfelder entfernt ist. Das tut es auch dann, wenn andere Soldaten in Reichweite sind oder Feinde an seiner Seite stehen.',
+            'Ist nichts in Reichweite, fährt es vor einem einzelnen Feind weg, der näher als {{catapult.min}} Hexfelder steht. Stehen zwei oder mehr so nah, bleibt es stehen.',
+            'Ist das Ziel weiter als {{catapult.max}}, rückt es auf {{catapult.bandMin}}-{{catapult.max}} Hexfelder heran.',
+            'Es schießt nur im Stand. Von Katapulten, die sich berühren, schießt nur das, das dort bereits schießt. Die anderen fahren auf einen freien Platz oder warten, wenn es keinen gibt.',
             'Du kannst es auf eine beliebige Stelle am Boden schießen lassen. Palisaden beschießt es nur auf Befehl.',
           ],
         },

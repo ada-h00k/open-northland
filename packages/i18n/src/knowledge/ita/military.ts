@@ -42,7 +42,8 @@ export const MILITARY: ArticleGroup = {
           list: [
             "L'esperienza dell'attaccante non rafforza frecce, pietre né colpi contro veicoli e palizzate. L'esperienza del bersaglio riduce ogni colpo e tiro su una persona.",
             "La direzione del colpo conta contro persone e mostri, l'Amuleto della difesa solo contro le persone. Per una freccia la direzione si calcola dal punto da cui è stata scoccata.",
-            'Il soldato con la [[good:sword_short|Spada corta]] di Vichinghi, Franchi, Bizantini ed Egizi porta uno scudo. Con esso subisce solo il {{combat.shieldTakenPct}}% di un colpo che arriva di fronte o dai lati e ferma il {{combat.shieldPct}}% delle frecce da quei lati, anche quelle degli edifici. Lo scudo non copre la schiena e non ferma le pietre di catapulta. Una freccia fermata non fa danno e non dà esperienza a nessuno. La Spada corta dei Saraceni non ha scudo.',
+            "Il soldato con la [[good:sword_short|Spada corta]] porta uno scudo, solo quello saraceno non ce l'ha. Un colpo di fronte o dai lati gli fa il {{combat.shieldTakenPct}}% del danno, e lo scudo ferma il {{combat.shieldPct}}% delle frecce da quei lati, anche quelle degli edifici.",
+            'Lo scudo non copre la schiena e non ferma le pietre di catapulta. Una freccia fermata non fa danno e non dà esperienza a nessuno.',
             "Una catapulta non può ricevere l'Amuleto della forza.",
             'Una palizzata subisce il danno della colonna Edificio: [[article:walls|Palizzate e cancelli]].',
             'I bambini non possono essere feriti.',
@@ -58,7 +59,11 @@ export const MILITARY: ArticleGroup = {
           h: 'Animali e mostri',
         },
         {
-          p: 'La colonna Animale è il danno che subisce un animale selvatico, la colonna Mostro quello che subisce un serpente mannaro o un lupo mannaro. Un drago non ha pelle e subisce la colonna Senza armatura, come una persona senza armatura. Un mostro non porta armatura né amuleti e non ha esperienza in combattimento; la direzione del colpo conta come per una persona. Il drago ha {{dragon.hitpoints}} punti di salute. Nessuna tribù lo addestra: un drago si trova solo dove lo mette una mappa.',
+          list: [
+            'La colonna Animale è il danno che subisce un animale selvatico, la colonna Mostro quello che subisce un serpente mannaro o un lupo mannaro.',
+            'Un mostro non porta armatura né amuleti e non ha esperienza in combattimento.',
+            'Un drago non ha pelle, quindi per lui vale la colonna Senza armatura. Ha {{dragon.hitpoints}} punti di salute. Nessuno lo addestra: si trova solo dove lo mette una mappa.',
+          ],
         },
         {
           h: 'Armature',
@@ -163,7 +168,9 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Una nuova arma cambia subito il tipo di soldato. Senza arma diventa un semplice [[job:soldier_unarmed|Soldato]].',
             'Un oggetto usato conserva la sua usura. Sostituito o tolto, torna in magazzino, e quando il proprietario muore resta a terra. Se ne rimane meno del {{gear.keptPct}}%, va perso.',
-            'In un magazzino o in un mucchio a terra gli oggetti usati della stessa merce si sommano: due paia di scarpe consumate possono farne uno nuovo, e quel che avanza resta come paio consumato, o va perso sotto il {{gear.keptPct}}%. Anche addosso a un colono: un oggetto usato che va a prendere completa quello che ha già, così due pozioni a metà ne fanno una piena in un solo spazio. I coloni prendono prima quelli interi. Botteghe, cantieri e commercio usano solo quelli interi.',
+            'In un magazzino o in un mucchio a terra gli oggetti usati della stessa merce si sommano: due paia di scarpe consumate possono farne uno nuovo. Quel che avanza resta come paio consumato, o va perso sotto il {{gear.keptPct}}%.',
+            'Anche addosso a un colono: un oggetto usato che va a prendere completa quello che ha già. Due pozioni a metà ne fanno una piena in un solo spazio.',
+            'I coloni prendono prima quelli interi. Botteghe, cantieri e commercio usano solo quelli interi.',
             'Armi, armature e amuleti non si consumano e tornano sempre in magazzino.',
           ],
         },
@@ -235,8 +242,16 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Sempre a segno'],
             ],
             num: [0, 1],
-            foot: "Ogni punto di [[article:exp-combat|esperienza di combattimento]] aggiunge l'1%, anche i punti dell'esercitazione e quelli presi con un'altra arma. Da {{aim.noSpreadPoints}} punti anche una freccia imprecisa arriva sul bersaglio. La [[article:catapult|Catapulta]] conta i propri colpi a parte, ma sulla stessa tabella. Un eroe colpisce sempre. La Balestra aggiunge {{crossbow.aimPct}} punti percentuali. Un tiratore stanco perde {{fatigue.tiredAimPct}} punti percentuali, uno senza resistenza {{fatigue.spentAimPct}}: [[article:needs|Bisogni]].",
+            foot: "Ogni punto di [[article:exp-combat|esperienza di combattimento]] aggiunge l'1%, anche i punti dell'esercitazione e quelli presi con un'altra arma.",
           },
+        },
+        {
+          list: [
+            'La Balestra aggiunge {{crossbow.aimPct}} punti percentuali.',
+            'Un tiratore stanco perde {{fatigue.tiredAimPct}} punti percentuali, uno senza resistenza {{fatigue.spentAimPct}}: [[article:needs|Bisogni]].',
+            'Un eroe colpisce sempre.',
+            'La [[article:catapult|Catapulta]] conta i propri colpi a parte, ma sulla stessa tabella.',
+          ],
         },
         {
           h: 'Dispersione di una freccia vagante',
@@ -258,35 +273,47 @@ export const MILITARY: ArticleGroup = {
           list: [
             "La [[good:crossbow|Balestra]] è il gradino sopra l'Arco lungo. La producono solo i Franchi: il loro [[job:armorer|Armaiolo]] ne costruisce una nell'[[building:work_armory_01|Armeria 2]] con {{crossbow.wood}} [[good:wood|legno]] e {{crossbow.iron}} [[good:iron|ferro]], e gli serve più esperienza che per l'Arco lungo. Ogni nazione può immagazzinare e portare una Balestra di cui è entrata in possesso.",
             "Colpisce forte ma di rado: ogni {{crossbow.seconds}} s, l'Arco lungo ogni {{longBow.seconds}} s. Un Balestriere la porta già carica, quindi il primo dardo parte appena ha preso la mira. Poi la ricarica per {{crossbow.reloadSeconds}} s: resta indifeso e si mette in marcia solo quando ha finito.",
-            "Dà il meglio contro l'acciaio. A un nemico in [[good:armor_chain|Cotta di maglia]] un dardo toglie {{crossbow.chainDamage}} di salute, una freccia dell'Arco lungo {{longBow.chainDamage}}; a uno senza armatura {{crossbow.damage}} e {{longBow.damage}}. Un dardo vola più veloce di una freccia e quasi dritto, e la probabilità di un tiro preciso è di {{crossbow.aimPct}} punti percentuali più alta che con un arco.",
-            'Per il resto un Balestriere combatte come un arciere: può mancare, i suoi dardi bruciano con il [[good:greek_fire|Fuoco greco]] e avvelenano quando porta il [[good:poison|Veleno]], e da un dardo protegge ciò che protegge da una freccia: uno scudo, il blocco delle frecce di una nazione o la [[good:potion_agility|Pozione della sfocatura]].',
+            "Dà il meglio contro l'acciaio. A un nemico in [[good:armor_chain|Cotta di maglia]] un dardo toglie {{crossbow.chainDamage}} di salute, una freccia dell'Arco lungo {{longBow.chainDamage}}; a uno senza armatura {{crossbow.damage}} e {{longBow.damage}}. Un dardo vola più veloce di una freccia e quasi dritto.",
+            'Per il resto un Balestriere combatte come un arciere: può mancare, i suoi dardi bruciano con il [[good:greek_fire|Fuoco greco]] e avvelenano quando porta il [[good:poison|Veleno]], e da un dardo protegge ciò che protegge da una freccia: uno scudo, il blocco delle frecce dei Franchi o la [[good:potion_agility|Pozione della sfocatura]].',
           ],
         },
+        { h: 'Giavellotto e Ascia da lancio' },
         {
-          h: 'Giavellotto',
+          p: "Il [[good:javelin|Giavellotto]] e l'[[good:throwing_axe|Ascia da lancio]] vanno in uno spazio della borsa. Un soldato o un eroe che avanza verso un nemico si ferma prima di raggiungerlo, lancia e solo dopo passa al corpo a corpo.",
+        },
+        {
+          table: {
+            head: ['Caratteristica', 'Giavellotto', 'Ascia da lancio'],
+            rows: [
+              ['Chi lo produce', '[[job:smith|Fabbro]] dei Saraceni', '[[job:smith|Fabbro]] dei Vichinghi'],
+              [
+                'Costo',
+                '[[good:wood|Legno]] ×{{javelin.wood}}, [[good:iron|ferro]] ×{{javelin.iron}}',
+                '[[good:wood|Legno]] ×{{throwingAxe.wood}}, [[good:iron|ferro]] ×{{throwingAxe.iron}}',
+              ],
+              [
+                'Distanza di lancio, esagoni',
+                '{{javelin.min}}-{{javelin.max}}',
+                '{{throwingAxe.min}}-{{throwingAxe.max}}',
+              ],
+              ['Danno a un nemico senza armatura', '{{javelin.damage}}', '{{throwingAxe.damage}}'],
+              ['Numero di lanci', '{{javelin.throws}}', '{{throwingAxe.throws}}'],
+              ['Pausa tra i lanci', '{{javelin.cooldown}} s', '{{throwingAxe.cooldown}} s'],
+              ['In più', '-', 'Stordisce per {{throwingAxe.stun}} s'],
+            ],
+            foot: "Attraverso l'armatura un lancio toglie meno. Ogni nazione può portare, lanciare e immagazzinare un Giavellotto o un'Ascia da lancio di cui è entrata in possesso.",
+          },
         },
         {
           list: [
-            'Un [[good:javelin|Giavellotto]] va in uno spazio della borsa. Un soldato o un eroe che avanza verso un nemico si ferma a {{javelin.min}}-{{javelin.max}} esagoni e lo lancia prima del corpo a corpo.',
-            "Un lancio toglie {{javelin.damage}} di salute a un nemico senza armatura, meno attraverso l'armatura. A edifici, palizzate e veicoli non fa nulla. Un Giavellotto basta per {{javelin.throws}} lanci, con {{javelin.cooldown}} s tra l'uno e l'altro.",
-            'Lo producono solo i Saraceni: il loro fabbro ne forgia uno nella Fucina con {{javelin.wood}} [[good:wood|legno]] e {{javelin.iron}} [[good:iron|ferro]]. Ogni nazione può immagazzinare, portare e lanciare un Giavellotto di cui è entrata in possesso.',
-            "L'interruttore Giavellotti dell'Assistente manda a prenderne uno ogni soldato con spada o lancia, e arcieri e balestrieri solo se attivi la loro arma nella lista sotto di esso. Chi porta un [[good:bow_short|Arco corto]] tira anche da vicino, quindi non lancia mai. Una nazione che non produce Giavellotti vede l'interruttore quando ne ha uno nei magazzini.",
-            "Si lancia contro persone e animali, mai contro edifici, palizzate o veicoli. Un arciere il cui arco raggiunge il nemico tira con l'arco, e un soldato su una torre non lancia.",
-            'Un lancio colpisce sempre, anche in una [[article:pyramid|tempesta di sabbia]], a meno che il bersaglio non cada o entri prima in un edificio. Non dà esperienza di combattimento.',
-            'Un lancio avvelena il bersaglio quando chi lancia porta il [[good:poison|Veleno]], ma non brucia mai con il [[good:greek_fire|Fuoco greco]], che resta intatto. Né uno scudo, né il blocco delle frecce di una nazione, né la [[good:potion_agility|Pozione della sfocatura]] proteggono da un lancio.',
-          ],
-        },
-        {
-          h: 'Ascia da lancio',
-        },
-        {
-          list: [
-            "Un'[[good:throwing_axe|Ascia da lancio]] va in uno spazio della borsa. Un soldato o un eroe che avanza verso un nemico si ferma a {{throwingAxe.min}}-{{throwingAxe.max}} esagoni e la lancia prima del corpo a corpo.",
-            "Un lancio toglie {{throwingAxe.damage}} di salute a un nemico senza armatura, meno attraverso l'armatura. A edifici, palizzate e veicoli non fa nulla. Un'Ascia da lancio basta per {{throwingAxe.throws}} lanci, con {{throwingAxe.cooldown}} s tra l'uno e l'altro. Chi porta anche un [[good:javelin|Giavellotto]] aspetta per ciascuno a parte.",
-            'Ogni colpo stordisce per {{throwingAxe.stun}} s una persona o un animale che sopravvive: non cammina e non combatte, e intanto chi lancia si avvicina. Chi fuggiva o camminava per un ordine riprende la strada appena si riprende. Ogni colpo fa ripartire lo stordimento, ma la pausa fra due lanci è più lunga, quindi un solo lanciatore non può trattenere nessuno all’infinito. Un veicolo non viene mai stordito, e un corpo congelato resta congelato.',
-            "La producono solo i Vichinghi: il loro fabbro ne forgia una nella Fucina con {{throwingAxe.wood}} [[good:wood|legno]] e {{throwingAxe.iron}} [[good:iron|ferro]]. Ogni nazione può immagazzinare, portare e lanciare un'Ascia da lancio di cui è entrata in possesso.",
-            "L'interruttore Asce da lancio dell'Assistente manda a prenderne una ogni soldato con spada o lancia, e arcieri e balestrieri solo se attivi la loro arma nella lista sotto di esso. Chi porta un [[good:bow_short|Arco corto]] tira anche da vicino, quindi non lancia mai. Una nazione che non produce Asce da lancio vede l'interruttore quando ne ha una nei magazzini.",
-            'Per il resto si lancia come il Giavellotto: contro persone e animali, mai da una torre; colpisce sempre, non dà esperienza di combattimento, avvelena quando chi lancia porta il [[good:poison|Veleno]], non brucia mai con il [[good:greek_fire|Fuoco greco]], e né uno scudo, né il blocco delle frecce di una nazione, né la [[good:potion_agility|Pozione della sfocatura]] proteggono da essa.',
+            'Un lancio colpisce sempre, anche in una [[article:pyramid|tempesta di sabbia]], a meno che il bersaglio non cada o entri prima in un edificio. Né uno scudo, né il blocco delle frecce dei Franchi, né la [[good:potion_agility|Pozione della sfocatura]] proteggono.',
+            'Si lanciano contro persone e animali, mai contro edifici, palizzate o veicoli. Un soldato su una torre non lancia.',
+            'Un lancio avvelena quando chi lancia porta il [[good:poison|Veleno]]. Non consuma il [[good:greek_fire|Fuoco greco]] e non brucia mai. Non dà esperienza di combattimento.',
+            "Chi porta sia un Giavellotto sia un'Ascia da lancio aspetta per ciascuno a parte.",
+            "Un arciere tira con l'arco invece di lanciare quando il suo arco raggiunge il nemico. L'[[good:bow_short|Arco corto]] tira anche da vicino, quindi chi lo porta non lancia mai.",
+            "Una persona o un animale stordito non cammina e non combatte, e chi lancia si avvicina. Chi fuggiva o camminava per un ordine poi riprende la strada. L'Ascia da lancio non stordisce chi è congelato.",
+            "Il colpo successivo fa ripartire lo stordimento, ma la pausa fra due lanci è più lunga, quindi un solo lanciatore non può trattenere nessuno all'infinito.",
+            "Gli interruttori Giavellotti e Asce da lancio dell'Assistente ne danno uno a ogni soldato con spada o lancia. Arcieri e balestrieri lo ricevono solo se attivi la loro arma nella lista sotto l'interruttore.",
           ],
         },
         {
@@ -319,9 +346,6 @@ export const MILITARY: ArticleGroup = {
             id: 'leash',
             caption: 'Fin dove insegue',
           },
-        },
-        {
-          p: 'In Indifferente un soldato lascia andare un bersaglio appena si allontana più di {{stance.ignoreLeash}} esagoni dalla sua posizione.',
         },
         {
           table: {
@@ -365,7 +389,7 @@ export const MILITARY: ArticleGroup = {
             'Un soldato individua i nemici anche nella [[article:fog|nebbia]].',
             "Un ordine d'attacco funziona con ogni atteggiamento.",
             'Un arciere in postazione tira a tutto ciò che è a portata con ogni atteggiamento tranne Attesa.',
-            'Solo soldati ed eroi possono stare in Attesa. Serve per un agguato: nessuno si tradisce prima del tuo ordine.',
+            "L'Attesa serve per un agguato: nessuno si tradisce prima del tuo ordine.",
             "Dopo un semplice ordine di movimento un soldato prosegue, anche se qualcuno lo colpisce. Dopo «Attacca lungo la strada» si gira per combattere l'aggressore.",
           ],
         },
@@ -411,10 +435,13 @@ export const MILITARY: ArticleGroup = {
           h: "L'interruttore «Mangiare e dormire»",
         },
         {
-          p: "Con «Vietato» un soldato non va da solo a mangiare, dormire o pregare. Non mangia nemmeno ciò che porta né dalle scorte della torre, e la fame non interrompe un ordine lungo. Si ferma a bere idromele solo se non ci sono nemici vicini. Lo stesso vale per il cibo e le provviste nella sua bisaccia. L'idromele rallenta soltanto la fame: senza pozioni o cibo nella bisaccia alla fine morirà di fame. Aiutano un ordine Mangia o il ritorno a «Consentito».",
-        },
-        {
-          p: 'Pozioni, amuleti e gli ordini Mangia, Dormi e Prega funzionano con entrambe le impostazioni. Nel menu degli ordini le impostazioni si chiamano «Consenti rigenerazione» e «Vieta rigenerazione».',
+          list: [
+            'Con «Vietato» un soldato non va da solo a mangiare, dormire o pregare e non mangia dalle scorte della torre. La fame non interrompe un ordine lungo.',
+            'Beve idromele e mangia il cibo che ha nella borsa solo se non ci sono nemici vicini.',
+            "L'idromele rallenta soltanto la fame. Senza pozioni o cibo nella borsa alla fine morirà di fame. Aiutano un ordine Mangia o il ritorno a «Consentito».",
+            'Pozioni, amuleti e gli ordini Mangia, Dormi e Prega funzionano con entrambe le impostazioni.',
+            'Nel menu degli ordini le impostazioni si chiamano «Consenti rigenerazione» e «Vieta rigenerazione».',
+          ],
         },
         {
           h: 'Riposare vicino a uno scontro',
@@ -560,7 +587,7 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          p: 'I [[tribe:1|Vichinghi]] guadagnano ×{{nation.viking.fightXpFactor}} punti di esperienza di difesa. Le altre nazioni imparano a difendersi al ritmo normale.',
+          p: 'I [[tribe:1|Vichinghi]] guadagnano esperienza di difesa {{nation.viking.fightXpFactor}} volte più in fretta degli altri popoli.',
           when: 'nation.viking.fightXpFactor',
         },
         {
@@ -628,7 +655,7 @@ export const MILITARY: ArticleGroup = {
     {
       id: 'walls',
       name: 'Palizzate e cancelli',
-      lead: 'Una palizzata perde tutto il danno di un colpo della colonna Edificio, senza divisioni né arrotondamenti. Ogni colpo e tiro che ferisce un edificio ferisce quindi anche lei.',
+      lead: 'Una palizzata subisce tutto il danno della colonna Edificio. Ogni colpo e tiro che ferisce un edificio ferisce anche lei.',
       blocks: [
         {
           table: {
@@ -891,9 +918,20 @@ export const MILITARY: ArticleGroup = {
                 '{{stone.hq}}',
                 '{{stone.hqSeconds}}',
               ],
+              [
+                'Quartier generale, franco',
+                '{{hp.frankHq}}',
+                '{{stone.frankHq}}',
+                '{{stone.frankHqSeconds}}',
+              ],
+              [
+                'Quartier generale, bizantino',
+                '{{hp.byzantineHq}}',
+                '{{stone.byzantineHq}}',
+                '{{stone.byzantineHqSeconds}}',
+              ],
             ],
             num: [1, 2, 3],
-            foot: 'Quartier generale dei Franchi: {{hp.frankHq}} punti di salute, {{stone.frankHq}} pietre, {{stone.frankHqSeconds}}. Quartier generale dei Bizantini: {{hp.byzantineHq}} punti di salute, {{stone.byzantineHq}} pietre, {{stone.byzantineHqSeconds}}.',
           },
         },
         {
@@ -916,8 +954,14 @@ export const MILITARY: ArticleGroup = {
         {
           h: 'Precisione',
         },
+        { p: 'La precisione cresce come per un arciere: [[article:aim|Colpire e tirare]].' },
         {
-          p: 'La precisione cresce come per un arciere: [[article:aim|Colpire e tirare]]. A {{catapult.max}} esagoni una pietra imprecisa cade fino a {{stone.spread.0}} esagoni dal bersaglio con 0 colpi a segno, {{stone.spread.25}} con 25, {{stone.spread.50}} con 50. Non cade mai fuori gittata: una pietra che la supererebbe cade invece prima del bersaglio. Da {{aim.noSpreadPoints}} colpi cade sul bersaglio. I colpi a segno li accumula il comandante: conta ogni pietra che ha danneggiato qualcosa, anche un edificio, ma una volta sola, anche se ha colpito più bersagli. Con una [[good:parchment|Pergamena]] nella borsa del comandante ognuna conta ×{{parchment.factor}}.',
+          list: [
+            'A {{catapult.max}} esagoni una pietra imprecisa cade fino a {{stone.spread.0}} esagoni dal bersaglio con 0 colpi a segno, {{stone.spread.25}} con 25, {{stone.spread.50}} con 50. Da {{aim.noSpreadPoints}} colpi cade sempre sul bersaglio.',
+            'Una pietra non cade mai fuori gittata. Quella che la supererebbe cade prima del bersaglio.',
+            'I colpi a segno li accumula il comandante. Conta ogni pietra che ha danneggiato qualcosa, anche un edificio, ma una volta sola, anche se ha colpito più bersagli.',
+            'Con una [[good:parchment|Pergamena]] nella borsa del comandante ogni colpo conta ×{{parchment.factor}}.',
+          ],
         },
         {
           h: 'Atteggiamenti della catapulta',
@@ -939,11 +983,22 @@ export const MILITARY: ArticleGroup = {
           },
         },
         {
+          p: 'Nella sua portata di {{catapult.min}}-{{catapult.max}} esagoni sceglie i bersagli in questo ordine:',
+        },
+        {
+          steps: [
+            'Torri, quartier generale, caserma, case da cui si tira e catapulte nemiche.',
+            'Arcieri e altri soldati che tirano.',
+            'Gli altri soldati.',
+            'Le altre case e le persone.',
+          ],
+        },
+        {
           list: [
-            'Nella sua portata di {{catapult.min}}-{{catapult.max}} esagoni tira prima alle torri, al quartier generale, alla caserma, alle case da cui si tira e alle catapulte nemiche, poi agli arcieri e agli altri soldati che tirano, poi agli altri soldati, e solo dopo alle altre case e alle persone.',
-            "Fuori da Indifferente, quando a portata non c'è nessun bersaglio dei primi due gruppi, uno di questi fino a {{catapult.priorityReach}} esagoni di distanza la attira più vicino: una torre, il quartier generale, la caserma, una casa da cui si tira, una catapulta nemica, oppure arcieri e altri soldati che tirano. Avanza anche quando altri soldati sono a portata o i nemici le si affollano accanto.",
-            'Senza nulla a portata arretra da un nemico isolato più vicino di {{catapult.min}} esagoni, ma resta ferma quando due o più sono così vicini. Se il bersaglio è più lontano di {{catapult.max}}, avanza fino a {{catapult.bandMin}}-{{catapult.max}} esagoni.',
-            'Tira solo da ferma. Tra le catapulte che si toccano ne tira una sola: quella che da lì sta già tirando. Le altre si spostano in un punto libero, oppure aspettano dove sono quando non ce ne sono.',
+            "In Attacco e Difesa, quando a portata non c'è nessun bersaglio dei primi due gruppi, avanza verso uno di questi che sia entro {{catapult.priorityReach}} esagoni. Lo fa anche quando altri soldati sono a portata o i nemici le si affollano accanto.",
+            'Senza nulla a portata arretra da un nemico isolato più vicino di {{catapult.min}} esagoni. Quando due o più sono così vicini, resta ferma.',
+            'Se il bersaglio è più lontano di {{catapult.max}}, avanza fino a {{catapult.bandMin}}-{{catapult.max}} esagoni.',
+            'Tira solo da ferma. Tra le catapulte che si toccano tira solo quella che da lì sta già tirando. Le altre si spostano in un punto libero, oppure aspettano quando non ce ne sono.',
             'Puoi ordinarle di tirare su un punto qualsiasi del terreno. Tira a una palizzata solo su ordine.',
           ],
         },

@@ -39,7 +39,8 @@ export const MILITARY: ArticleGroup = {
           list: [
             "The attacker's experience doesn't strengthen arrows, stones or blows on vehicles and stockades. The target's experience cuts every blow and shot on a person.",
             'Blow direction counts against people and monsters, the Amulet of Defence only against people. For an arrow, direction is taken from where it was fired.',
-            'A [[good:sword_short|Shortsword]] soldier of the Vikings, Franks, Byzantines or Egyptians carries a shield. Through it he takes only {{combat.shieldTakenPct}}% of a blow from the front and the sides, and it stops {{combat.shieldPct}}% of arrows from those sides, those from buildings too. It does not cover his back and stops no Catapult stone. A stopped arrow does no damage and gives no one experience. The Saracen Shortsword has no shield.',
+            'A soldier with a [[good:sword_short|Shortsword]] carries a shield, only the Saracen one has none. A blow from the front and the sides does him {{combat.shieldTakenPct}}% of its damage, and the shield stops {{combat.shieldPct}}% of arrows from those sides, those from buildings too.',
+            'The shield does not cover his back and stops no Catapult stone. A stopped arrow does no damage and gives no one experience.',
             'A Catapult cannot take an Amulet of Strength.',
             'A stockade takes damage from the Building column: [[article:walls|Stockades and Gates]].',
             "Children can't be hurt.",
@@ -55,7 +56,11 @@ export const MILITARY: ArticleGroup = {
           h: 'Animals and monsters',
         },
         {
-          p: 'The Animal column is what a wild animal takes, the Monster column what a Weresnake or a Werewolf takes. A Dragon wears no hide and takes the No armour column, like an unarmoured person. A monster wears no armour or amulet and has no combat experience; the direction of a blow counts as on a person. The Dragon has {{dragon.hitpoints}} health. No tribe trains one: a Dragon stands only where a map places it.',
+          list: [
+            'The Animal column is what a wild animal takes, the Monster column what a Weresnake or a Werewolf takes.',
+            'A monster wears no armour or amulet and has no combat experience.',
+            'A Dragon wears no hide, so it takes the No armour column. It has {{dragon.hitpoints}} health. Nobody trains one: it stands only where a map places it.',
+          ],
         },
         {
           h: 'Armour',
@@ -157,7 +162,9 @@ export const MILITARY: ArticleGroup = {
           list: [
             'A new weapon changes the kind of soldier at once. With the weapon removed, he becomes a plain [[job:soldier_unarmed|Soldier]].',
             'A part-used item keeps its wear. Replaced or taken off, it goes back to the store, and when its owner dies it lies on the ground. With less than {{gear.keptPct}}% left, it is lost.',
-            'In a store or a pile on the ground, part-used items of one good add up: two worn pairs of Shoes can make a new one, and what is over stays as a worn pair, or is lost under {{gear.keptPct}}%. On a settler too: a part-used item he fetches fills up the one he has, so two Potions at half make one full Potion in one slot. People take whole items first. Workshops, building and trade use whole ones only.',
+            'In a store or a pile on the ground, part-used items of one good add up: two worn pairs of Shoes can make a new one. What is over stays as a worn pair, or is lost under {{gear.keptPct}}%.',
+            'On a settler too: a part-used item he fetches fills up the one he has. Two Potions at half make one full Potion in one slot.',
+            'People take whole items first. Workshops, building and trade use whole ones only.',
             "Weapons, armour and amulets don't wear out and always go back to the store.",
           ],
         },
@@ -229,8 +236,16 @@ export const MILITARY: ArticleGroup = {
               ['{{aim.noSpreadPoints}}+', 'Always on target'],
             ],
             num: [0, 1],
-            foot: 'Each point of [[article:exp-combat|combat experience]] adds 1%, points from the coin drill and from fighting with another weapon too. From {{aim.noSpreadPoints}} points even an inaccurate arrow lands on target. The [[article:catapult|Catapult]] counts its own hits, but on the same table. A hero always hits. The Crossbow adds {{crossbow.aimPct}} percentage points. A tired shooter loses {{fatigue.tiredAimPct}} percentage points, one with no Stamina left {{fatigue.spentAimPct}}: [[article:needs|Needs]].',
+            foot: 'Each point of [[article:exp-combat|combat experience]] adds 1%, points from the coin drill and from fighting with another weapon too.',
           },
+        },
+        {
+          list: [
+            'The Crossbow adds {{crossbow.aimPct}} percentage points.',
+            'A tired shooter loses {{fatigue.tiredAimPct}} percentage points, one with no Stamina left {{fatigue.spentAimPct}}: [[article:needs|Needs]].',
+            'A hero always hits.',
+            'The [[article:catapult|Catapult]] counts its own hits, but on the same table.',
+          ],
         },
         {
           h: 'Scatter of a stray arrow',
@@ -252,35 +267,47 @@ export const MILITARY: ArticleGroup = {
           list: [
             "The [[good:crossbow|Crossbow]] is the step above the Longbow. Only the Franks make it: their [[job:armorer|Armourer]] builds one in the [[building:work_armory_01|Armourer's Shop 2]] from {{crossbow.wood}} [[good:wood|Wood]] and {{crossbow.iron}} [[good:iron|Iron]], and needs more experience for it than for the Longbow. Every nation can store and carry a Crossbow it has got hold of.",
             'It hits hard but seldom: every {{crossbow.seconds}} s, the Longbow every {{longBow.seconds}} s. A Crossbowman walks with it loaded, so his first bolt leaves as soon as he has aimed. Then he loads it for {{crossbow.reloadSeconds}} s: he stands defenceless and marches off only when he is done.',
-            'It is at its best against steel. A bolt takes {{crossbow.chainDamage}} health off an enemy in [[good:armor_chain|Chain Mail]], a Longbow arrow {{longBow.chainDamage}}; off one without armour {{crossbow.damage}} and {{longBow.damage}}. A bolt flies faster than an arrow and almost straight, and the chance of a true shot is {{crossbow.aimPct}} percentage points higher than with a bow.',
-            "Otherwise a Crossbowman fights like an archer: he can miss, his bolts burn from [[good:greek_fire|Greek Fire]] and poison when he carries [[good:poison|Poison]], and the same things protect from a bolt as from an arrow: a shield, a nation's arrow block or a [[good:potion_agility|Blur Potion]].",
+            'It is at its best against steel. A bolt takes {{crossbow.chainDamage}} health off an enemy in [[good:armor_chain|Chain Mail]], a Longbow arrow {{longBow.chainDamage}}; off one without armour {{crossbow.damage}} and {{longBow.damage}}. A bolt flies faster than an arrow and almost straight.',
+            "Otherwise a Crossbowman fights like an archer: he can miss, his bolts burn from [[good:greek_fire|Greek Fire]] and poison when he carries [[good:poison|Poison]], and the same things protect from a bolt as from an arrow: a shield, the Franks' arrow block or a [[good:potion_agility|Blur Potion]].",
           ],
         },
+        { h: 'Javelin and Throwing Axe' },
         {
-          h: 'Javelin',
+          p: 'A [[good:javelin|Javelin]] and a [[good:throwing_axe|Throwing Axe]] go in a bag slot. A soldier or hero walking up to an enemy stops short of him, throws, and only then closes in.',
+        },
+        {
+          table: {
+            head: ['Feature', 'Javelin', 'Throwing Axe'],
+            rows: [
+              ['Who makes it', 'The Saracen [[job:smith|Blacksmith]]', 'The Viking [[job:smith|Blacksmith]]'],
+              [
+                'Cost',
+                '[[good:wood|Wood]] ×{{javelin.wood}}, [[good:iron|Iron]] ×{{javelin.iron}}',
+                '[[good:wood|Wood]] ×{{throwingAxe.wood}}, [[good:iron|Iron]] ×{{throwingAxe.iron}}',
+              ],
+              [
+                'Throwing distance, hexes',
+                '{{javelin.min}}-{{javelin.max}}',
+                '{{throwingAxe.min}}-{{throwingAxe.max}}',
+              ],
+              ['Damage to an unarmoured enemy', '{{javelin.damage}}', '{{throwingAxe.damage}}'],
+              ['Number of throws', '{{javelin.throws}}', '{{throwingAxe.throws}}'],
+              ['Wait between throws', '{{javelin.cooldown}} s', '{{throwingAxe.cooldown}} s'],
+              ['Extra', '-', 'Stuns for {{throwingAxe.stun}} s'],
+            ],
+            foot: 'A throw takes less through armour. Every nation can carry, throw and store a Javelin or Throwing Axe it has got hold of.',
+          },
         },
         {
           list: [
-            'A [[good:javelin|Javelin]] goes in a bag slot. A soldier or hero walking up to an enemy stops {{javelin.min}}-{{javelin.max}} hexes away and throws it before closing in.',
-            'A throw takes {{javelin.damage}} health off an unarmoured enemy, less through armour. It does nothing to buildings, palisades or vehicles. One Javelin lasts {{javelin.throws}} throws, with {{javelin.cooldown}} s between them.',
-            'Only the Saracens make it: their smith forges one in the Smithy from {{javelin.wood}} [[good:wood|Wood]] and {{javelin.iron}} [[good:iron|Iron]]. Every nation can store, carry and throw a Javelin it has got hold of.',
-            "The Assistant's Javelins switch sends each soldier with a sword or a spear for one, and bowmen and crossbowmen only once you turn their weapon on in the line under it. A man with a [[good:bow_short|Short Bow]] shoots at close range too, so he never throws. A nation that does not make Javelins sees the switch once it has one in its stores.",
-            'It is thrown at people and animals, never at buildings, stockades or vehicles. An archer whose bow reaches the enemy shoots instead, and a soldier on a tower does not throw.',
-            'A throw always hits, even in a [[article:pyramid|sandstorm]], unless its target falls or slips into a building first. It earns no combat experience.',
-            "A throw poisons its victim when the thrower carries [[good:poison|Poison]], but it never burns from [[good:greek_fire|Greek Fire]], which it leaves unspent. No shield, nation's arrow block or [[good:potion_agility|Blur Potion]] protects from a throw.",
-          ],
-        },
-        {
-          h: 'Throwing axe',
-        },
-        {
-          list: [
-            'A [[good:throwing_axe|Throwing axe]] goes in a bag slot. A soldier or hero walking up to an enemy stops {{throwingAxe.min}}-{{throwingAxe.max}} hexes away and throws it before closing in.',
-            'A throw takes {{throwingAxe.damage}} health off an unarmoured enemy, less through armour. It does nothing to buildings, palisades or vehicles. One Throwing axe lasts {{throwingAxe.throws}} throws, with {{throwingAxe.cooldown}} s between them. A bearer who carries a [[good:javelin|Javelin]] too waits on each apart.',
-            'Every hit on a person or an animal it leaves alive stuns it for {{throwingAxe.stun}} s: it neither walks nor fights, and the thrower closes in meanwhile. One who was fleeing or walking under orders goes on when he comes round. Every hit starts the stun again, but the wait between throws is longer, so one thrower cannot hold anyone without end. Nothing stuns a vehicle, and a frozen body stays frozen.',
-            'Only the Vikings make it: their smith forges one in the Smithy from {{throwingAxe.wood}} [[good:wood|Wood]] and {{throwingAxe.iron}} [[good:iron|Iron]]. Every nation can store, carry and throw a Throwing axe it has got hold of.',
-            "The Assistant's Throwing axes switch sends each soldier with a sword or a spear for one, and bowmen and crossbowmen only once you turn their weapon on in the line under it. A man with a [[good:bow_short|Short Bow]] shoots at close range too, so he never throws. A nation that does not make Throwing axes sees the switch once it has one in its stores.",
-            "Otherwise it is thrown like the Javelin: at people and animals, never from a tower; it always hits, earns no combat experience, poisons when the thrower carries [[good:poison|Poison]], never burns from [[good:greek_fire|Greek Fire]], and no shield, nation's arrow block or [[good:potion_agility|Blur Potion]] protects from it.",
+            'A throw always hits, even in a [[article:pyramid|sandstorm]], unless its target falls or slips into a building first. No shield, arrow block of the Franks or [[good:potion_agility|Blur Potion]] protects from it.',
+            'They are thrown at people and animals, never at buildings, stockades or vehicles. A soldier on a tower does not throw.',
+            'A throw poisons when the thrower carries [[good:poison|Poison]]. It uses up no [[good:greek_fire|Greek Fire]] and never burns. It earns no combat experience.',
+            'A man who carries both a Javelin and a Throwing Axe waits on each apart.',
+            'An archer shoots instead of throwing when his bow reaches the enemy. A [[good:bow_short|Short Bow]] shoots at close range too, so a man with one never throws.',
+            'A stunned person or animal neither walks nor fights, and the thrower closes in. One who was fleeing or walking under orders goes on afterwards. A Throwing Axe does not stun anyone frozen.',
+            'The next hit starts the stun again, but the wait between throws is longer, so one thrower cannot hold anyone without end.',
+            "The Assistant's Javelins and Throwing Axes switches give one to each soldier with a sword or a spear. Bowmen and crossbowmen get one only once you turn their weapon on in the line under the switch.",
           ],
         },
         {
@@ -313,9 +340,6 @@ export const MILITARY: ArticleGroup = {
             id: 'leash',
             caption: 'How far he chases',
           },
-        },
-        {
-          p: 'On Ignorant a soldier lets a target go once it moves more than {{stance.ignoreLeash}} hexes from his standing point.',
         },
         {
           table: {
@@ -359,7 +383,7 @@ export const MILITARY: ArticleGroup = {
             'A soldier spots enemies in [[article:fog|fog]] too.',
             'An attack order works in every stance.',
             'An archer on post shoots at anything in range in every stance but Hold fire.',
-            'Only soldiers and heroes can hold fire. It suits an ambush: nobody gives himself away before your order.',
+            'Hold fire suits an ambush: nobody gives himself away before your order.',
             'After a plain move order a soldier keeps going, even when someone strikes him. After "Attack on the way" he turns to fight his attacker.',
           ],
         },
@@ -405,10 +429,13 @@ export const MILITARY: ArticleGroup = {
           h: 'The "Eating and sleeping" switch',
         },
         {
-          p: 'On "Prohibited" a soldier doesn\'t go to eat, sleep or pray on his own. He doesn\'t even eat what he carries or from the tower\'s stock, and hunger doesn\'t break off a long order. He stops to drink Mead only when no enemy is near. The same goes for the Food and Provisions in his bag. Mead only slows his hunger, so without potions or food in his bag he will starve in the end. An Eat order or switching back to "Allowed" helps.',
-        },
-        {
-          p: 'Potions, amulets and the Eat, Sleep and Pray orders work with either setting. In the order menu the settings are called "Allow Regeneration" and "Prohibit Regeneration".',
+          list: [
+            "On \"Prohibited\" a soldier doesn't go to eat, sleep or pray on his own and eats nothing from the tower's stock. Hunger doesn't break off a long order.",
+            'He drinks Mead and eats the food in his bag only when no enemy is near.',
+            'Mead only slows his hunger. Without potions or food in his bag he will starve in the end. An Eat order or switching back to "Allowed" helps.',
+            'Potions, amulets and the Eat, Sleep and Pray orders work with either setting.',
+            'In the order menu the settings are called "Allow Regeneration" and "Prohibit Regeneration".',
+          ],
         },
         {
           h: 'Resting near a fight',
@@ -550,7 +577,7 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          p: '[[tribe:1|Vikings]] earn ×{{nation.viking.fightXpFactor}} defence points. Every other nation learns to defend at the usual pace.',
+          p: '[[tribe:1|Vikings]] earn defence experience {{nation.viking.fightXpFactor}} times as fast as the other nations.',
           when: 'nation.viking.fightXpFactor',
         },
         {
@@ -618,7 +645,7 @@ export const MILITARY: ArticleGroup = {
     {
       id: 'walls',
       name: 'Stockades and Gates',
-      lead: 'A stockade loses the whole damage of a blow from the Building column, with nothing divided or rounded. So every blow and shot that hurts a building hurts it too.',
+      lead: 'A stockade takes the full damage of the Building column. Every blow and shot that hurts a building hurts it too.',
       blocks: [
         {
           table: {
@@ -876,9 +903,15 @@ export const MILITARY: ArticleGroup = {
                 '{{stone.hq}}',
                 '{{stone.hqSeconds}}',
               ],
+              ['Headquarters, Frank', '{{hp.frankHq}}', '{{stone.frankHq}}', '{{stone.frankHqSeconds}}'],
+              [
+                'Headquarters, Byzantine',
+                '{{hp.byzantineHq}}',
+                '{{stone.byzantineHq}}',
+                '{{stone.byzantineHqSeconds}}',
+              ],
             ],
             num: [1, 2, 3],
-            foot: 'Frankish Headquarters: {{hp.frankHq}} health, {{stone.frankHq}} stones, {{stone.frankHqSeconds}}. Byzantine Headquarters: {{hp.byzantineHq}} health, {{stone.byzantineHq}} stones, {{stone.byzantineHqSeconds}}.',
           },
         },
         {
@@ -901,8 +934,14 @@ export const MILITARY: ArticleGroup = {
         {
           h: 'Accuracy',
         },
+        { p: 'Accuracy grows as with an archer: [[article:aim|Hitting and Shooting]].' },
         {
-          p: "Accuracy grows as with an archer: [[article:aim|Hitting and Shooting]]. At {{catapult.max}} hexes an inaccurate stone lands up to {{stone.spread.0}} hexes from the target at 0 hits, {{stone.spread.25}} at 25, {{stone.spread.50}} at 50. It never lands out of range: a stone that would fly past the far reach falls short of the target instead. From {{aim.noSpreadPoints}} hits it lands on target. The commander collects the hits: every stone that damaged something counts, a building included, but only once, even if it hit several targets. With a [[good:parchment|Parchment]] in the commander's bag each one counts ×{{parchment.factor}}.",
+          list: [
+            'At {{catapult.max}} hexes an inaccurate stone lands up to {{stone.spread.0}} hexes from the target at 0 hits, {{stone.spread.25}} at 25, {{stone.spread.50}} at 50. From {{aim.noSpreadPoints}} hits it always lands on target.',
+            "A stone never lands out of the Catapult's range. One that would fly past it falls short of the target.",
+            'The commander collects the hits. Every stone that damaged something counts, a building included, but only once, even if it hit several targets.',
+            "With a [[good:parchment|Parchment]] in the commander's bag each hit counts ×{{parchment.factor}}.",
+          ],
         },
         {
           h: 'Catapult stances',
@@ -923,12 +962,21 @@ export const MILITARY: ArticleGroup = {
             foot: 'A new Catapult starts on Ignorant. On its own it attacks only targets it can see. An attack order works in every stance.',
           },
         },
+        { p: 'It picks targets in its {{catapult.min}}-{{catapult.max}} hex reach in this order:' },
+        {
+          steps: [
+            'Towers, the Headquarters, the Barracks, houses shooting from inside and enemy Catapults.',
+            'Archers and other soldiers who shoot.',
+            'The other soldiers.',
+            'Other houses and people.',
+          ],
+        },
         {
           list: [
-            'In its {{catapult.min}}-{{catapult.max}} hex reach it fires first at towers, the Headquarters, the Barracks, houses shooting from inside and enemy Catapults, then at archers and other soldiers who shoot, then at the other soldiers, and only then at other houses and people.',
-            'Outside Ignorant, when none of the targets from the first two groups is in reach, one of them up to {{catapult.priorityReach}} hexes away draws it closer: a tower, the Headquarters, the Barracks, a house shooting from inside, an enemy Catapult, or archers and other soldiers who shoot. It drives up even when other soldiers are in reach or enemies crowd its side.',
-            'With nothing in reach it backs off from a lone enemy closer than {{catapult.min}} hexes, but stays put when two or more are that close. If the target is farther than {{catapult.max}}, it moves up to {{catapult.bandMin}}-{{catapult.max}} hexes.',
-            'It fires only standing still. Of Catapults that touch each other only one fires: the one already firing there. The others drive to a free spot, or wait where they are when there is none.',
+            'On Attack and Defence, when none of the targets from the first two groups is in reach, it drives up to one that is up to {{catapult.priorityReach}} hexes away. It does so even when other soldiers are in reach or enemies crowd its side.',
+            'With nothing in reach it backs off from a lone enemy closer than {{catapult.min}} hexes. When two or more are that close, it stays put.',
+            'If the target is farther than {{catapult.max}}, it moves up to {{catapult.bandMin}}-{{catapult.max}} hexes.',
+            'It fires only standing still. Of Catapults that touch each other only the one already firing there fires. The others drive to a free spot, or wait when there is none.',
             'You can order it to fire at any spot on the ground. It shoots at a stockade only on orders.',
           ],
         },
