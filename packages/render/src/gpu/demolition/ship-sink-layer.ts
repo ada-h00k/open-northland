@@ -133,7 +133,16 @@ export class ShipSinkLayer {
       node.box.shear = node.hulls[0]?.mesh.shear ?? 0;
       placeDeckFires(node.origins, node.box, sink);
       node.effects.container.alpha = sinkSmokeAlpha(age);
-      node.effects.draw(node.origins, 0, MAX_DAMAGE_LEVEL, frame.tick, frame.wind, frame.zoom, NO_GROUND);
+      node.effects.draw(
+        node.origins,
+        0,
+        MAX_DAMAGE_LEVEL,
+        undefined,
+        frame.tick,
+        frame.wind,
+        frame.zoom,
+        NO_GROUND,
+      );
     }
     this.place(frame.camera, frame.screenW, frame.screenH, frame.snapResolution);
   }

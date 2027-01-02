@@ -4,38 +4,52 @@ import {
   Ablaze,
   Armor,
   addWildlife,
+  Building,
+  Damaged,
   DivineCare,
   Equipment,
+  FatalBlow,
   Health,
+  Owner,
   Poison,
   Position,
   Projectile,
   playerTally,
   setCustomRules,
+  Vehicle,
 } from '../../../src/components/index.js';
 import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import {
   exportSaveGame,
   fx,
+  ONE,
   parseSaveGame,
   restoreSimulation,
   Simulation,
   serializeSaveGame,
 } from '../../../src/index.js';
-import { type Blaze, ignitionChances, setAblaze } from '../../../src/systems/conflict/ablaze.js';
+import {
+  ablazeSystem,
+  type Blaze,
+  ignitionChances,
+  setAblaze,
+} from '../../../src/systems/conflict/ablaze.js';
 import { poison } from '../../../src/systems/conflict/poison.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/index.js';
 import { ARMOR_MATERIAL } from '../../../src/systems/readviews/index.js';
 import { looseSettlerShot } from '../../../src/systems/settlers/atomics/effects/combat/hit/projectile-launch.js';
 import type { PendingHitReaction } from '../../../src/systems/settlers/atomics/effects/combat/hit/reaction.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
+import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
 
+const VIKING = 1;
 const WOODCUTTER = 1;
+const HOUSE = 1;
 const STRIKER_PLAYER = 0;
 const VICTIM_PLAYER = 1;
 const WOLF = 2;
@@ -61,6 +75,8 @@ const FIRE: EquipFire = {
   small: { burn: 40, seconds: SECONDS },
   big: { burn: 400, seconds: SECONDS },
   unmailedPct: 200,
+  house: { small: { burn: 80, seconds: 4 }, big: { burn: 800, seconds: 4 } },
+  vehicle: { small: { burn: 20, seconds: 4 }, big: { burn: 200, seconds: 4 } },
 };
 const JAR_FIRE: EquipFire = { ...FIRE, damage: 0 };
 const POOL = 10_000;
@@ -131,6 +147,16 @@ function personAt(sim: Simulation, x: number, player: number): Entity {
   });
 }
 
+function structureAt(sim: Simulation, kind: 'house' | 'vehicle'): Entity {
+  const e = sim.world.create();
+  sim.world.add(e, Position, { x: fx.fromInt(4), y: fx.fromInt(1) });
+  sim.world.add(e, Owner, { player: VICTIM_PLAYER });
+  sim.world.add(e, Health, { hitpoints: POOL, max: POOL });
+  if (kind === 'vehicle') sim.world.add(e, Vehicle, {} as never);
+  else sim.world.add(e, Building, { ...standingHouse(sim.content, HOUSE, VIKING), built: ONE, level: 0 });
+  return e;
+}
+
 function carry(sim: Simulation, e: Entity, ...goodTypes: readonly number[]): void {
   sim.world.add(e, Equipment, {
     tool: null,
@@ -190,6 +216,44 @@ describe('a fiery blow', () => {
       sizes.add(sim.world.get(victim, Ablaze).size);
     }
     expect(sizes).toEqual(new Set(['small', 'big']));
+  });
+
+  it.each(['house', 'vehicle'] as const)(
+    'sets a %s alight for its own amounts, and hurts it no more at once',
+    (kind) => {
+      const { sim, striker } = duel();
+      const target = structureAt(sim, kind);
+      resolveCombatHit(sim.world, ctxOf(sim), striker, target, { damage: BLOW }, [], 'melee');
+      expect(sim.world.get(target, Health).hitpoints).toBe(POOL - BLOW);
+      const { burn } = FIRE[kind].small;
+      expect(sim.world.get(target, Ablaze)).toMatchObject({ size: 'small', pending: burn });
+      for (let second = 0; second < SECONDS; second++) ablazeSystem(sim.world, ctxOf(sim));
+      expect(sim.world.get(target, Health).hitpoints).toBe(POOL - BLOW - burn);
+      expect(sim.world.has(target, Ablaze)).toBe(false);
+    },
+  );
+
+  it('lights the big fire on a building the more often the more of its health is gone', () => {
+    const fire = { ...FIRE, ignitePct: 30 };
+    expect(ignitionChances(fire, 1, POOL, 0)).toEqual({ big: 0, small: 30 });
+    expect(ignitionChances(fire, 1, POOL, POOL / 2)).toEqual({ big: 15, small: 15 });
+
+    const { sim, striker } = duel();
+    const house = structureAt(sim, 'house');
+    sim.world.mut(house, Health).hitpoints = BLOW + 1;
+    resolveCombatHit(sim.world, ctxOf(sim), striker, house, { damage: BLOW }, [], 'melee');
+    expect(sim.world.get(house, Ablaze).size).toBe('big');
+  });
+
+  it('razes a house on the account of the side that lit it, and keeps the builders off it meanwhile', () => {
+    const { sim, striker } = duel();
+    const house = structureAt(sim, 'house');
+    setAblaze(sim.world, house, blaze('big', 400), striker, STRIKER_PLAYER);
+    ablazeSystem(sim.world, ctxOf(sim));
+    expect(sim.world.get(house, Damaged).lastHitTick).toBe(sim.tick);
+    sim.world.mut(house, Health).hitpoints = 1;
+    ablazeSystem(sim.world, ctxOf(sim));
+    expect(sim.world.get(house, FatalBlow).player).toBe(STRIKER_PLAYER);
   });
 
   it('adds nothing to a blow at a wall', () => {

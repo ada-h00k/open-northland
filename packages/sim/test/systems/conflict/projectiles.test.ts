@@ -157,6 +157,8 @@ function content(): ContentSet {
               small: { burn: 8, seconds: 4 },
               big: { burn: 40, seconds: 4 },
               unmailedPct: 200,
+              house: { small: { burn: 80, seconds: 4 }, big: { burn: 800, seconds: 4 } },
+              vehicle: { small: { burn: 20, seconds: 4 }, big: { burn: 200, seconds: 4 } },
             },
           },
         },

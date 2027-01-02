@@ -934,7 +934,8 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             '携带它的弓箭手或弩手射出火箭，对人的伤害提高{{greekFire.bodyPct}}%，对建筑和载具提高{{greekFire.structurePct}}%。',
-            '它们偶尔还会点燃被射中的人或动物，但概率只有[[good:amulet_fire|火焰护符]]的{{greekFire.rarerTimes}}分之一。',
+            '它们偶尔还会点燃射中的目标，无论是人、动物、建筑还是载具，但概率只有[[good:amulet_fire|火焰护符]]的{{greekFire.rarerTimes}}分之一。城墙不会着火。',
+            '着火的建筑在{{fire.houseSeconds}}秒内失去{{fire.houseSmall}}或{{fire.houseBig}}点生命，载具在{{fire.vehicleSeconds}}秒内失去{{fire.vehicleSmall}}或{{fire.vehicleBig}}点。受损越重，越容易燃起大火。',
             '如果目标在箭射出前已经死亡，这一箭不计。',
             '拜占庭人建造[[building:catapult_byzantine|拜占庭投石机]]代替普通投石机。它多花{{catapultByzantine.greekFire}}份希腊火，发射燃烧的石弹，行驶也更快。',
           ],

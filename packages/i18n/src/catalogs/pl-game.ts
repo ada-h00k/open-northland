@@ -1316,6 +1316,8 @@ export const plGame = {
         'Zwierzęta i ludzie bez zbroi, w tunice i w skórze: +{hit} od razu, {small} albo {big} z płonięcia',
       shotFire:
         'Rzadko podpala trafionego: {small} albo {big} Zdrowia w {seconds} s, zwierzęta i ludzi bez zbroi, w tunice i w skórze {unmailedSmall} albo {unmailedBig}',
+      fireStructures:
+        'Podpalony budynek traci {houseSmall} albo {houseBig} Zdrowia w {houseSeconds} s, pojazd {vehicleSmall} albo {vehicleBig} w {vehicleSeconds} s',
       poison: 'Trucizna zadaje jeszcze {pct}% obrażeń ciosu w ciągu {seconds} s',
       poisonHealing: 'Mikstury i balsam leczą zatrutego o {pct}% słabiej',
       mend: 'Leczy {pct}% Zdrowia w ciągu {seconds} s',

@@ -146,7 +146,7 @@ export const plContent = {
       'Warzy ją tylko egipski Druid. Każdy celny cios i strzał noszącego zatruwa: trafiony jeszcze przez kilka sekund traci zdrowie, a mikstury i balsam leczą go wtedy słabiej. Na budynki i pojazdy nie działa.',
     beer: 'Warzą je tylko Frankowie. Po łyku Towarzystwo przez dłuższy czas nie spada, więc osadnik rzadziej odchodzi od pracy, żeby porozmawiać. Żołnierze go nie piją.',
     greek_fire:
-      'Robi go tylko bizantyjski Druid. Łucznik i kusznik, którzy go noszą, strzelają płonącymi strzałami: mocniej ranią ludzi i czasem ich podpalają, a jeszcze bardziej niszczą budynki i pojazdy. Jest też potrzebny do Bizantyjskiej Katapulty.',
+      'Robi go tylko bizantyjski Druid. Łucznik i kusznik, którzy go noszą, strzelają płonącymi strzałami: mocniej ranią ludzi, jeszcze bardziej niszczą budynki i pojazdy, a czasem podpalają to, w co trafią. Jest też potrzebny do Bizantyjskiej Katapulty.',
     crossbow:
       'Robi ją tylko frankijski Płatnerz. Strzela rzadko, ale bije mocniej i celniej niż Długi Łuk, a najlepiej sprawdza się przeciw stalowym zbrojom. Po strzale kusznik długo ją ładuje i jest wtedy bezbronny.',
     javelin:
@@ -402,10 +402,11 @@ export const plContent = {
     fire: {
       title: 'Amulet Ognia',
       summary:
-        'Lewa strona nosi Amulety Ognia, prawa Amulety Siły. Każdy raniący cios i strzała parzy i może podpalić trafionego lekkim lub dużym ogniem. Kolczuga i zbroja płytowa chronią przed nim lepiej niż tunika i skóra.',
+        'Lewa strona nosi Amulety Ognia, prawa Amulety Siły. Każdy raniący cios i strzała parzy i może podpalić trafionego lekkim lub dużym ogniem. Kolczuga i zbroja płytowa chronią przed nim lepiej niż tunika i skóra. Niżej stoją domy i katapulty bez ognia, w lekkim i w dużym ogniu.',
       stages: {
         skirmishes: 'Potyczki ogniowe',
         bodies: 'Lekki i duży ogień',
+        structures: 'Domy i katapulty w ogniu',
       },
     },
     thunder: {

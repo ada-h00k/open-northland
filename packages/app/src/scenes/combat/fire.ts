@@ -1,13 +1,16 @@
 import { ANIMAL_TRIBE_CATTLE, ANIMAL_TRIBE_STAGS } from '@open-northland/content/catalog/animal-tribes';
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
+import { VEHICLE_CATAPULT } from '@open-northland/content/catalog/ids/index';
 import type { BlazeSize } from '@open-northland/data';
 import { cellAnchorNode, components, type Entity, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
   ARMED,
+  placeBuiltSandboxBuilding,
   type SandboxPerson,
   spawnAnimalHerdDirect,
   spawnSettlerAtNode,
+  spawnVehicleDirect,
 } from '@open-northland/world/game/sandbox/index';
 import { carry, lostHitpoints, toughen, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
@@ -34,6 +37,16 @@ const BEASTS = {
     { tribe: ANIMAL_TRIBE_CATTLE, x: 20, fire: 'big' },
   ],
 } as const;
+/** A house and a catapult on each size of fire, and one of each without. */
+const STRUCTURES_VIEW = { focus: { x: 20, y: 54 }, zoom: 1.1 };
+const STRUCTURES = {
+  house: 'home_level_01',
+  houseY: 52,
+  vehicleY: 58,
+  x: 14,
+  step: 6,
+  fires: [null, 'small', 'big'],
+} as const;
 const ENDURANCE = 1_000_000;
 /** Long enough for the ladder's fire to outlast any look at it. */
 const LADDER_SECONDS = 3600;
@@ -59,6 +72,11 @@ const SKIRMISHES: readonly Skirmish[] = [
 interface Cast {
   readonly struck: readonly Entity[];
   readonly ladder: readonly Entity[];
+  readonly structures: readonly {
+    readonly fire: BlazeSize | null;
+    readonly house: Entity;
+    readonly catapult: Entity;
+  }[];
 }
 const casts = new WeakMap<Simulation, Cast>();
 
@@ -94,19 +112,27 @@ function build(sim: Simulation): void {
   for (const { tribe, x, fire } of BEASTS.herds)
     for (const beast of spawnAnimalHerdDirect(sim, tribe, x, BEASTS.y, { count: 1 }))
       setLastingFire(sim, beast, fire);
-  casts.set(sim, { struck, ladder });
+  const structures = STRUCTURES.fires.flatMap((fire, i) => {
+    const x = STRUCTURES.x + i * STRUCTURES.step;
+    const house = placeBuiltSandboxBuilding(sim, STRUCTURES.house, x, STRUCTURES.houseY, ENEMY_PLAYER);
+    const catapult = spawnVehicleDirect(sim, VEHICLE_CATAPULT, x, STRUCTURES.vehicleY);
+    for (const structure of [house, catapult]) setLastingFire(sim, structure, fire);
+    return [{ fire, house, catapult }];
+  });
+  casts.set(sim, { struck, ladder, structures });
 }
 
 export const fireScene: SceneDefinition = {
   id: 'fire',
-  seed: 37,
-  terrain: grassTerrain(40, 46),
+  seed: 38,
+  terrain: grassTerrain(40, 64),
   build,
   initialZoom: VIEW.zoom,
   runTicks: RUN_TICKS,
   stages: [
     { id: 'skirmishes', focus: VIEW.focus, zoom: VIEW.zoom, actions: [] },
     { id: 'bodies', focus: BODIES_VIEW.focus, zoom: BODIES_VIEW.zoom, actions: [] },
+    { id: 'structures', focus: STRUCTURES_VIEW.focus, zoom: STRUCTURES_VIEW.zoom, actions: [] },
   ],
   checks: [
     {
@@ -122,6 +148,13 @@ export const fireScene: SceneDefinition = {
           Math.min(...lostIn('big')) > Math.max(...small)
         );
       },
+    },
+    {
+      label: 'a house and a catapult burn with the fire set on them, and only with one',
+      predicate: (sim) =>
+        (casts.get(sim)?.structures ?? []).every(({ fire, house, catapult }) =>
+          [house, catapult].every((e) => (sim.world.tryGet(e, Ablaze)?.size ?? null) === fire),
+        ),
     },
     {
       label: 'the side struck by fiery blows burns',

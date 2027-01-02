@@ -1271,6 +1271,8 @@ export const chsGame = {
       fireUnmailed: '对动物、无甲、束腰外衣和皮甲：立即 +{hit}，燃烧 {small} 或 {big}',
       shotFire:
         '偶尔点燃命中的目标：{seconds} 秒内夺去 {small} 或 {big} 点生命值，对动物、无甲、束腰外衣和皮甲为 {unmailedSmall} 或 {unmailedBig} 点',
+      fireStructures:
+        '着火的建筑在 {houseSeconds} 秒内失去 {houseSmall} 或 {houseBig} 点生命值，载具在 {vehicleSeconds} 秒内失去 {vehicleSmall} 或 {vehicleBig} 点',
       poison: '下毒：{seconds} 秒内再造成该次攻击 {pct}% 的伤害',
       poisonHealing: '药水和药膏对中毒者的治疗减少 {pct}%',
       mend: '{seconds}秒内恢复{pct}%生命值',

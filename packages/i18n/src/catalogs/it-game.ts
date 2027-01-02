@@ -1352,6 +1352,8 @@ export const itGame = {
         'Animali e persone senza armatura, con tunica o cuoio: +{hit} subito, {small} o {big} dalle fiamme',
       shotFire:
         'Di rado incendia chi colpisce: {small} o {big} di Salute in {seconds} s, {unmailedSmall} o {unmailedBig} ad animali e persone senza armatura, con tunica o cuoio',
+      fireStructures:
+        'Un edificio in fiamme perde {houseSmall} o {houseBig} di Salute in {houseSeconds} s, un veicolo {vehicleSmall} o {vehicleBig} in {vehicleSeconds} s',
       poison: 'Avvelena: {pct}% del colpo di nuovo in {seconds} s',
       poisonHealing: 'Pozioni e balsamo curano l’avvelenato il {pct}% in meno',
       mend: 'Cura il {pct}% di Salute in {seconds} s',

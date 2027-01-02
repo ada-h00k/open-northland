@@ -1,4 +1,4 @@
-import type { EquipClass, WeaponType } from '@open-northland/data';
+import type { EquipClass, EquipFire, WeaponType } from '@open-northland/data';
 import {
   countText,
   currentLocale,
@@ -87,6 +87,17 @@ const copyOf = () => messages().hud.goodEffect;
 export const stepSavedClause = (seconds: number): string =>
   formatMessage(copyOf().walk, { seconds: formatNumber(seconds, STEP_DIGITS, STEP_DIGITS) });
 
+/** What a building and a vehicle lose to each size of fire. */
+const fireStructuresClause = ({ house, vehicle }: EquipFire): string =>
+  formatMessage(copyOf().fireStructures, {
+    houseSmall: house.small.burn,
+    houseBig: house.big.burn,
+    houseSeconds: house.small.seconds,
+    vehicleSmall: vehicle.small.burn,
+    vehicleBig: vehicle.big.burn,
+    vehicleSeconds: vehicle.small.seconds,
+  });
+
 /** What each field of a good says to the player, one clause a fact, in the order they are shown. The item
  *  tooltip and the Knowledge card both read it. */
 const EFFECT_CLAUSES: {
@@ -160,6 +171,7 @@ const EFFECT_CLAUSES: {
       copyOf().fireIgnites,
       formatMessage(copyOf().fireBurns, burning),
       formatMessage(copyOf().fireUnmailed, { ...systems.fireVs(fire, systems.ARMOR_MATERIAL.NONE) }),
+      fireStructuresClause(fire),
     ];
   },
   shockOnHit: ({ damagePct, metalFactor, bolt }) => [
@@ -186,6 +198,7 @@ const EFFECT_CLAUSES: {
         unmailedSmall: unmailed.small,
         unmailedBig: unmailed.big,
       }),
+      fireStructuresClause(fire),
     ];
   },
   thrown: ({ stunSeconds }) => [

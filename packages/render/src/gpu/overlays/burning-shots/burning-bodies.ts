@@ -100,7 +100,10 @@ export class BurningBodies {
   draw(frame: BurningShotFrame): void {
     if (!this.burns(frame.snapshot) || !this.art.ready()) return;
     this.alight.clear();
-    for (const entity of bodiesAblazeOf(frame.snapshot)) this.keepAlight(entity, frame.renderTime);
+    for (const entity of bodiesAblazeOf(frame.snapshot)) {
+      if (isStructure(entity.components)) this.lightStructure(frame, entity.id);
+      else this.keepAlight(entity, frame.renderTime);
+    }
     let shown = 0;
     for (const [id, blaze] of this.blazes) {
       if (!this.alight.has(id)) easeBlaze(blaze, null, 0, frame.renderTime);
@@ -113,6 +116,13 @@ export class BurningBodies {
   destroy(): void {
     this.blazes.clear();
     this.art.destroy();
+  }
+
+  /** A burning building or vehicle wears the flames of its damage (`DamageEffects`); only their light is cast
+   *  here. */
+  private lightStructure({ drawn }: BurningShotFrame, id: number): void {
+    const feet = drawn.anchorOf(id);
+    if (feet !== undefined) this.brush.light('fire', id, feet.x, feet.y);
   }
 
   private keepAlight(entity: EntitySnapshot, renderTime: number): void {
@@ -224,6 +234,10 @@ interface Point {
 interface Extent {
   readonly width: number;
   readonly height: number;
+}
+
+function isStructure(components: EntitySnapshot['components']): boolean {
+  return 'Building' in components || 'Vehicle' in components;
 }
 
 /** Whether a body works or fights with its hands, as no beast or monster does. */

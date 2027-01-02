@@ -1036,7 +1036,8 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Łucznik albo kusznik, który go niesie, strzela płonącymi strzałami. Zadają ludziom o {{greekFire.bodyPct}}% więcej obrażeń, a budynkom i pojazdom o {{greekFire.structurePct}}% więcej.',
-            'Czasem podpalają też trafionego człowieka albo zwierzę, ale {{greekFire.rarerTimes}} razy rzadziej niż [[good:amulet_fire|Amulet Ognia]].',
+            'Czasem podpalają też to, w co trafią: człowieka, zwierzę, budynek albo pojazd, ale {{greekFire.rarerTimes}} razy rzadziej niż [[good:amulet_fire|Amulet Ognia]]. Mury nie płoną.',
+            'Podpalony budynek traci {{fire.houseSmall}} albo {{fire.houseBig}} zdrowia w {{fire.houseSeconds}} s, a pojazd {{fire.vehicleSmall}} albo {{fire.vehicleBig}} w {{fire.vehicleSeconds}} s. Im bardziej jest zniszczony, tym częściej wybucha duży ogień.',
             'Gdy cel zginie, zanim strzała wyleci, strzał się nie liczy.',
             'Bizantyjczycy zamiast zwykłej katapulty budują [[building:catapult_byzantine|Bizantyjską Katapultę]]. Kosztuje dodatkowo {{catapultByzantine.greekFire}} szt. Ognia Greckiego, strzela płonącymi kamieniami i jeździ szybciej.',
           ],

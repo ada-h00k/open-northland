@@ -1063,7 +1063,8 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Un arciere o un balestriere che lo porta scocca frecce infuocate. Infliggono il {{greekFire.bodyPct}}% di danni in più alle persone e il {{greekFire.structurePct}}% in più a edifici e veicoli.',
-            "Ogni tanto incendiano anche la persona o l'animale che colpiscono, ma {{greekFire.rarerTimes}} volte meno spesso dell'[[good:amulet_fire|Amuleto del fuoco]].",
+            "Ogni tanto incendiano anche ciò che colpiscono, che sia una persona, un animale, un edificio o un veicolo, ma {{greekFire.rarerTimes}} volte meno spesso dell'[[good:amulet_fire|Amuleto del fuoco]]. Le mura non bruciano.",
+            'Un edificio in fiamme perde {{fire.houseSmall}} o {{fire.houseBig}} di salute in {{fire.houseSeconds}} s, un veicolo {{fire.vehicleSmall}} o {{fire.vehicleBig}} in {{fire.vehicleSeconds}} s. Più è danneggiato, più spesso divampa il fuoco grande.',
             'Se il bersaglio muore prima che la freccia parta, il tiro non conta.',
             'I Bizantini costruiscono la [[building:catapult_byzantine|Catapulta bizantina]] al posto di quella comune. Costa {{catapultByzantine.greekFire}} Fuoco greco in più, tira pietre infuocate e si muove più veloce.',
           ],

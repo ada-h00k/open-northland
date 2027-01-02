@@ -1422,6 +1422,8 @@ export const deGame = {
         'Tiere und Menschen ohne Rüstung, in Tunika und Leder: +{hit} sofort, {small} oder {big} durch Brennen',
       shotFire:
         'Setzt Getroffene selten in Brand: {small} oder {big} Gesundheit in {seconds} s, Tiere und Menschen ohne Rüstung, in Tunika und Leder {unmailedSmall} oder {unmailedBig}',
+      fireStructures:
+        'Ein brennendes Gebäude verliert {houseSmall} oder {houseBig} Gesundheit in {houseSeconds} s, ein Fahrzeug {vehicleSmall} oder {vehicleBig} in {vehicleSeconds} s',
       poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
       poisonHealing: 'Tränke und Balsam heilen den Vergifteten um {pct}% weniger',
       mend: 'Heilt {pct}% Gesundheit über {seconds} s',

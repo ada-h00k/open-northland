@@ -1048,7 +1048,8 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'A bowman or crossbowman who carries it shoots burning arrows. They deal {{greekFire.bodyPct}}% more damage to people and {{greekFire.structurePct}}% more to buildings and vehicles.',
-            'Now and then they also set the person or animal they hit alight, but {{greekFire.rarerTimes}} times less often than the [[good:amulet_fire|Amulet of Fire]].',
+            'Now and then they also set what they hit alight, a person, an animal, a building or a vehicle, but {{greekFire.rarerTimes}} times less often than the [[good:amulet_fire|Amulet of Fire]]. Walls do not burn.',
+            'A building set alight loses {{fire.houseSmall}} or {{fire.houseBig}} health in {{fire.houseSeconds}} s, a vehicle {{fire.vehicleSmall}} or {{fire.vehicleBig}} in {{fire.vehicleSeconds}} s. The more damaged it is, the more often the big fire breaks out.',
             'If the target dies before the arrow leaves the bow, the shot does not count.',
             'The Byzantines build the [[building:catapult_byzantine|Byzantine Catapult]] instead of the ordinary one. It costs {{catapultByzantine.greekFire}} Greek Fire more, shoots burning stones and drives faster.',
           ],

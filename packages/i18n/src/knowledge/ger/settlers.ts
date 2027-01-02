@@ -1054,7 +1054,8 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Ein Bogen- oder Armbrustschütze, der es trägt, schießt brennende Pfeile. Sie richten an Menschen {{greekFire.bodyPct}}% mehr Schaden an, an Gebäuden und Fahrzeugen {{greekFire.structurePct}}% mehr.',
-            'Manchmal setzen sie auch den getroffenen Menschen oder das Tier in Brand, aber {{greekFire.rarerTimes}}-mal seltener als das [[good:amulet_fire|Feueramulett]].',
+            'Manchmal setzen sie auch ihr Ziel in Brand, ob Mensch, Tier, Gebäude oder Fahrzeug, aber {{greekFire.rarerTimes}}-mal seltener als das [[good:amulet_fire|Feueramulett]]. Mauern brennen nicht.',
+            'Ein brennendes Gebäude verliert {{fire.houseSmall}} oder {{fire.houseBig}} Gesundheit in {{fire.houseSeconds}} s, ein Fahrzeug {{fire.vehicleSmall}} oder {{fire.vehicleBig}} in {{fire.vehicleSeconds}} s. Je stärker es beschädigt ist, desto öfter bricht das große Feuer aus.',
             'Stirbt das Ziel, bevor der Pfeil losfliegt, zählt der Schuss nicht.',
             'Die Byzantiner bauen statt des gewöhnlichen Katapults das [[building:catapult_byzantine|Byzantinische Katapult]]. Es kostet {{catapultByzantine.greekFire}} Griechisches Feuer mehr, schießt brennende Steine und fährt schneller.',
           ],

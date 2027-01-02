@@ -190,10 +190,14 @@ const EquipBlaze = z.strictObject({
 export const BLAZE_SIZES = ['small', 'big'] as const;
 export type BlazeSize = (typeof BLAZE_SIZES)[number];
 
+const EquipBlazes = z.strictObject({ small: EquipBlaze, big: EquipBlaze });
+
 /**
- * The fire of a bearer's blow or shot, our rule: `damage` at once on a wounding blow, and `ignitePct` percent
- * plus the share of his full hitpoints the blow took to set the victim alight. The same share is the chance
- * of the `big` fire over the `small`. Anyone without mail or plate takes `unmailedPct` percent.
+ * The fire of a bearer's blow or shot, our rule: `damage` at once on a blow that wounds a living victim, and
+ * `ignitePct` percent plus the share of his full hitpoints the blow took to set him alight. The same share is
+ * the chance of the `big` fire over the `small`. Anyone without mail or plate takes `unmailedPct` percent.
+ * A building and a vehicle catch fire by the same chance and burn for amounts of their own; there the share
+ * of its health already gone is the chance of the big fire.
  */
 export const EquipFire = z.strictObject({
   damage: z.number().int().nonnegative(),
@@ -201,6 +205,8 @@ export const EquipFire = z.strictObject({
   small: EquipBlaze,
   big: EquipBlaze,
   unmailedPct: z.number().int().min(100),
+  house: EquipBlazes,
+  vehicle: EquipBlazes,
 });
 export type EquipFire = z.infer<typeof EquipFire>;
 

@@ -164,13 +164,16 @@ const AMULET_SHOCK_ON_HIT = {
   bolt: { chancePctPerTenth: 4, damagePct: 30, holdSeconds: 1 },
 } as const;
 /** The fire amulet, our item and our balance. Its set amounts tell most with the many light hits of a bow,
- *  its big fire with a heavy blow. */
+ *  its big fire with a heavy blow. A house and a vehicle bear one fire at a time, so it helps few men far more
+ *  than many. */
 const AMULET_FIRE_ON_HIT = {
   damage: 15,
   ignitePct: 30,
   small: { burn: 150, seconds: 4 },
   big: { burn: 1500, seconds: 4 },
   unmailedPct: 200,
+  house: { small: { burn: 1000, seconds: 10 }, big: { burn: 4000, seconds: 10 } },
+  vehicle: { small: { burn: 500, seconds: 10 }, big: { burn: 2000, seconds: 10 } },
 } as const;
 /** The poison vial, our item and our balance: a blow's poison adds a little damage late, and halves what the
  *  victim's potions and balms give while it works. */

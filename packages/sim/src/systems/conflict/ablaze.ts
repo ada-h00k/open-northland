@@ -1,5 +1,5 @@
 import type { BlazeSize, EquipFire } from '@open-northland/data';
-import { Ablaze, isLivingBody } from '../../components/index.js';
+import { Ablaze, Building, Health, isLivingBody, Vehicle } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { METAL_ARMOR_MATERIALS } from '../readviews/index.js';
@@ -9,7 +9,11 @@ const PERCENT = 100;
 
 /** `fire` in payload objects of its own, for a component to hold. */
 export function ownFire(fire: EquipFire): EquipFire {
-  return { ...fire, small: { ...fire.small }, big: { ...fire.big } };
+  const own = ({ small, big }: EquipFire['house']): EquipFire['house'] => ({
+    small: { ...small },
+    big: { ...big },
+  });
+  return { ...fire, ...own(fire), house: own(fire.house), vehicle: own(fire.vehicle) };
 }
 
 /** The hitpoints `fire` is worth against a victim of armor `material`: `hit` at once, and each size of fire
@@ -25,16 +29,36 @@ export function fireVs(
 
 /** The chances in percent that a fiery blow which took `damage` of a victim's `maxHealth` lights each size of
  *  fire on him. The share it took, rounded down, raises the chance of any fire, as it does a critical hit's
- *  stun, and is the big one's part of it, so a heavier blow lights both more often and the big one ever more. */
+ *  stun, and is the big one's part of it, so a heavier blow lights both more often and the big one ever more.
+ *  A single blow hardly dents a building, so there the big fire's part is the share already `missing`. */
 export function ignitionChances(
   fire: EquipFire,
   damage: number,
   maxHealth: number,
+  missing = damage,
 ): Readonly<Record<BlazeSize, number>> {
-  const share = Math.min(PERCENT, Math.floor((damage * PERCENT) / maxHealth));
-  const any = Math.min(PERCENT, fire.ignitePct + share);
-  const big = Math.floor((any * share) / PERCENT);
+  const shareOf = (hitpoints: number): number =>
+    Math.min(PERCENT, Math.floor((hitpoints * PERCENT) / maxHealth));
+  const any = Math.min(PERCENT, fire.ignitePct + shareOf(damage));
+  const big = Math.floor((any * shareOf(missing)) / PERCENT);
   return { big, small: any - big };
+}
+
+/** The fires `e` burns with when it is a building or a vehicle, which a wall is not: our rule. */
+export function structureFires(
+  world: World,
+  fire: EquipFire,
+  e: Entity,
+): Readonly<Record<BlazeSize, EquipFire['small']>> | undefined {
+  if (world.has(e, Building)) return fire.house;
+  return world.has(e, Vehicle) ? fire.vehicle : undefined;
+}
+
+/** Whether fire takes in `e`: a living body, a standing building or a vehicle. */
+function burnable(world: World, e: Entity): boolean {
+  if (isLivingBody(world, e)) return true;
+  const structure = world.has(e, Building) || world.has(e, Vehicle);
+  return structure && (world.tryGet(e, Health)?.hitpoints ?? 0) > 0;
 }
 
 /** A fire of `hitpoints` to be taken over `seconds`. */
@@ -53,7 +77,7 @@ export function setAblaze(
   by: Entity | null,
   player: number | null,
 ): void {
-  if (hitpoints <= 0 || !isLivingBody(world, victim)) return;
+  if (hitpoints <= 0 || !burnable(world, victim)) return;
   if ((world.tryGet(victim, Ablaze)?.pending ?? 0) > hitpoints) return;
   world.add(victim, Ablaze, {
     size,
@@ -64,7 +88,7 @@ export function setAblaze(
   });
 }
 
-/** Burn every body alight for a second on the beat. */
+/** Burn every body, building and vehicle alight for a second on the beat. */
 export function ablazeSystem(world: World, ctx: SystemContext): void {
   drainLingeringWounds(world, ctx, Ablaze);
 }

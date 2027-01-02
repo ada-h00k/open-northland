@@ -149,7 +149,7 @@ export const deContent = {
       'Nur der ägyptische Druide braut es. Jeder Hieb und Schuss des Trägers, der trifft, vergiftet: Der Getroffene verliert noch einige Sekunden lang Gesundheit, und Tränke und Balsam heilen ihn so lange weniger. Gebäuden und Fahrzeugen schadet es nicht.',
     beer: 'Nur die Franken brauen es. Nach einem Schluck sinkt die Soziale Motivation eine ganze Weile nicht, der Siedler verlässt also seltener die Arbeit, um mit jemandem zu reden. Soldaten trinken es nicht.',
     greek_fire:
-      'Nur der byzantinische Druide stellt es her. Bogen- und Armbrustschützen, die es tragen, schießen brennende Pfeile. Diese verwunden Menschen schwerer, setzen sie manchmal in Brand und schaden Gebäuden und Fahrzeugen noch mehr. Auch das Byzantinische Katapult braucht es.',
+      'Nur der byzantinische Druide stellt es her. Bogen- und Armbrustschützen, die es tragen, schießen brennende Pfeile. Diese verwunden Menschen schwerer, schaden Gebäuden und Fahrzeugen noch mehr und setzen ihr Ziel manchmal in Brand. Auch das Byzantinische Katapult braucht es.',
     crossbow:
       'Nur der fränkische Waffenbauer stellt sie her. Sie schießt selten, trifft aber härter und genauer als der Langbogen und wirkt am besten gegen Stahlrüstungen. Nach dem Schuss lädt der Schütze lange nach und ist dabei wehrlos.',
     javelin:
@@ -407,10 +407,11 @@ export const deContent = {
     fire: {
       title: 'Feueramulett',
       summary:
-        'Die linke Seite trägt Feueramulette, die rechte Stärkeamulette. Jeder verwundende Hieb und Pfeil verbrennt und kann den Getroffenen in Brand setzen, mit kleinem oder großem Feuer. Kettenhemd und Plattenrüstung schützen davor besser als Tunika und Leder.',
+        'Die linke Seite trägt Feueramulette, die rechte Stärkeamulette. Jeder verwundende Hieb und Pfeil verbrennt und kann den Getroffenen in Brand setzen, mit kleinem oder großem Feuer. Kettenhemd und Plattenrüstung schützen davor besser als Tunika und Leder. Weiter unten stehen Häuser und Katapulte ohne Feuer, in kleinem und in großem Feuer.',
       stages: {
         skirmishes: 'Feuergefechte',
         bodies: 'Kleines und großes Feuer',
+        structures: 'Häuser und Katapulte in Flammen',
       },
     },
     thunder: {

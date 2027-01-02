@@ -1406,6 +1406,8 @@ export const ruGame = {
         'Животные и люди без брони, в тунике и в коже: +{hit} сразу, {small} или {big} от горения',
       shotFire:
         'Изредка поджигает того, в кого попал: {small} или {big} Здоровья за {seconds} с, животных и людей без брони, в тунике и в коже {unmailedSmall} или {unmailedBig}',
+      fireStructures:
+        'Подожжённое здание теряет {houseSmall} или {houseBig} Здоровья за {houseSeconds} с, повозка {vehicleSmall} или {vehicleBig} за {vehicleSeconds} с',
       poison: 'Отравляет: {pct}% урона удара ещё раз за {seconds} с',
       poisonHealing: 'Зелья и бальзам лечат отравленного на {pct}% слабее',
       mend: 'Лечит {pct}% Здоровья за {seconds} с',

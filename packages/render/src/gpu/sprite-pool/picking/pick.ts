@@ -1,3 +1,4 @@
+import type { BlazeSize } from '@open-northland/data';
 import { Sprite } from 'pixi.js';
 import type { SelectionEllipse } from '../../../data/sprites/atlas.js';
 import { PalettedQuad, PalettedSprite } from '../../paletted-sprite/index.js';
@@ -38,8 +39,11 @@ export interface DrawnGeometry {
 export interface DamagedBuilding {
   readonly ref: number;
   readonly hpFrac: number;
+  /** The fire a fiery blow lit on it. */
+  readonly blaze?: BlazeSize;
   readonly ghost?: boolean;
-  /** A land vehicle: its body changes frame as it turns and works, and it smokes less and never burns. */
+  /** A land vehicle: its body changes frame as it turns and works, and it smokes less and only a fiery blow
+   *  sets it alight. */
   readonly vehicle?: boolean;
 }
 
@@ -47,6 +51,8 @@ export interface DamagedBuilding {
 export interface DamagedShip {
   readonly ref: number;
   readonly hpFrac: number;
+  /** The fire a fiery blow lit on it. */
+  readonly blaze?: BlazeSize;
   readonly ghost?: boolean;
 }
 
