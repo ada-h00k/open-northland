@@ -61,8 +61,8 @@ export interface MendingGlowFrame {
 }
 
 /**
- * A healing balm at work: a soft warm light lies on the ground under the body and slowly swells and
- * fades for as long as the balm gives hitpoints back. Faint, so it reads as slower than a potion's sip.
+ * A healing balm or potion at work: a soft warm light lies on the ground under the body and slowly swells
+ * and fades for as long as either gives hitpoints back. Faint, so the flush of a sip stands out over it.
  * A presentation addition. The sprites sit in the depth-sorted sprite layer just under the body and draw
  * through the world batch off one frame.
  */

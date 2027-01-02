@@ -1,16 +1,15 @@
-import { Health, healedOf, Mending, mendingPerSecond } from '../../components/index.js';
-import { TICKS_PER_SECOND } from '../../core/loop.js';
+import { MEND_KINDS } from '@open-northland/data';
+import { Health, healedOf, Mending, mendedOnTick } from '../../components/index.js';
 import type { World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { startMending } from '../equipment/index.js';
 
 /**
- * Give every mending body its second's share on the beat, up to a full pool, and drop the balm that is
- * used up; a body still wounded then starts its next use. What poison spoils of a share is lost. Work
- * scales with the mending bodies.
+ * Give every mending body its tick's share, up to a full pool, and drop each use that has run out; a body
+ * still wounded then starts its next one. What poison spoils of a share is lost. Work scales with the mending
+ * bodies.
  */
 export function mendingSystem(world: World, ctx: SystemContext): void {
-  if (ctx.tick % TICKS_PER_SECOND !== 0) return;
   for (const e of world.canonicalQuery(Mending)) {
     const held = world.get(e, Mending);
     const health = world.tryGet(e, Health);
@@ -18,17 +17,22 @@ export function mendingSystem(world: World, ctx: SystemContext): void {
       world.remove(e, Mending);
       continue;
     }
-    const given = mendingPerSecond(held);
-    if (health.hitpoints < health.max) {
-      world.mut(e, Health).hitpoints = Math.min(health.max, health.hitpoints + healedOf(world, e, given));
+    let given = 0;
+    let ended = false;
+    for (const kind of MEND_KINDS) {
+      const use = held[kind];
+      if (use === null) continue;
+      given += mendedOnTick(use, healedOf(world, e, use.hitpoints), ctx.tick);
+      if (use.until <= ctx.tick) ended = true;
     }
-    if (given >= held.pending || held.secondsLeft <= 1) {
-      world.remove(e, Mending);
-      startMending(world, ctx, e);
-    } else {
-      const left = world.mut(e, Mending);
-      left.pending = held.pending - given;
-      left.secondsLeft = held.secondsLeft - 1;
+    if (given > 0 && health.hitpoints < health.max) {
+      world.mut(e, Health).hitpoints = Math.min(health.max, health.hitpoints + given);
     }
+    if (!ended) continue;
+    const potion = held.potion !== null && held.potion.until > ctx.tick ? held.potion : null;
+    const balm = held.balm !== null && held.balm.until > ctx.tick ? held.balm : null;
+    if (potion === null && balm === null) world.remove(e, Mending);
+    else world.add(e, Mending, { potion, balm });
+    startMending(world, ctx, e);
   }
 }

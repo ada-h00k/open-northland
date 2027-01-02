@@ -523,7 +523,7 @@ export const chtGame = {
     health: '生命值',
     poisonedHealth: '{points} · 中毒 -{damage}/秒',
     burningHealth: '{points} · 火焰 -{damage}/秒',
-    mendingHealth: '{points} · 藥膏 +{healing}/秒',
+    mendingHealth: '{points} · 治療 +{healing}/秒',
     hunger: '體力',
     sleep: '耐力',
     company: '社交',
@@ -610,8 +610,12 @@ export const chtGame = {
         title: '加速',
         text: '行走快 {pct}%。',
       },
+      potionMending: {
+        title: '藥水治療中',
+        text: '治療藥水每秒恢復 {hp} 點生命值。',
+      },
       mending: {
-        title: '治療中',
+        title: '藥膏治療中',
         text: '治療藥膏每秒恢復 {hp} 點生命值。',
       },
       relief: { title: '精神振奮', text: '喝過蜂蜜酒後，體力和耐力下降減慢 {pct}%。' },
@@ -1207,7 +1211,6 @@ export const chtGame = {
       },
     },
     goodEffect: {
-      heal: '恢復 {pct}% 生命值',
       hunger: '恢復 {pct}% 體力',
       fatigue: '恢復 {pct}% 耐力',
       mealBonus: '每餐額外恢復 {hunger}% 體力和 {fatigue}% 耐力',
@@ -1246,6 +1249,7 @@ export const chtGame = {
       doses: '帶毒攻擊次數：{count}',
       shots: '{count} 箭',
       mend: '{seconds}秒內恢復{pct}%生命值',
+      mendSteady: '每秒恢復{hp}點生命值，持續{seconds}秒',
       experienceGain: '工作和戰鬥經驗×{times}',
       fullExperienceBonus: '經驗滿時相當於工具：工作×{factor}，每輪多得{amount}份',
       applications: '可用{count}次',

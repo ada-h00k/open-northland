@@ -564,7 +564,7 @@ export const ruGame = {
     health: 'Здоровье',
     poisonedHealth: '{points} · яд -{damage}/с',
     burningHealth: '{points} · огонь -{damage}/с',
-    mendingHealth: '{points} · бальзам +{healing}/с',
+    mendingHealth: '{points} · лечение +{healing}/с',
     hunger: 'Энергия',
     sleep: 'Стамина',
     company: 'Социальная Мотивация',
@@ -658,8 +658,12 @@ export const ruGame = {
         title: 'Ускорен',
         text: 'Ходит на {pct}% быстрее.',
       },
+      potionMending: {
+        title: 'Лечится зельем',
+        text: 'Целебное зелье восстанавливает {hp} Здоровья в секунду.',
+      },
       mending: {
-        title: 'Лечится',
+        title: 'Лечится бальзамом',
         text: 'Целебный бальзам восстанавливает {hp} Здоровья в секунду.',
       },
       relief: {
@@ -1339,7 +1343,6 @@ export const ruGame = {
       },
     },
     goodEffect: {
-      heal: 'Восстанавливает {pct}% здоровья',
       hunger: 'Восстанавливает {pct}% Энергии',
       fatigue: 'Восстанавливает {pct}% Стамины',
       mealBonus: 'Каждый приём пищи дополнительно восстанавливает {hunger}% Энергии и {fatigue}% Стамины',
@@ -1380,6 +1383,7 @@ export const ruGame = {
       doses: 'Отравленных ударов: {count}',
       shots: 'Выстрелов: {count}',
       mend: 'Лечит {pct}% здоровья за {seconds} с',
+      mendSteady: 'Восстанавливает {hp} здоровья в секунду в течение {seconds} с',
       experienceGain: 'Опыт работы и боя ×{times}',
       fullExperienceBonus: 'При полном опыте как инструмент: работа ×{factor}, +{amount} шт. за цикл',
       applications: 'Применений: {count}',

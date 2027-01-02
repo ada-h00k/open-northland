@@ -301,9 +301,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Der [[good:potion_heal_big|Heiltrank]] hat {{draught.healUses}} Schlucke, zusammen {{draught.healTotal}} Gesundheit; nur ihn braut der Druide. Der [[good:potion_heal_small|Kleine Heiltrank]] hat {{draught.healSmallUses}} Schlucke, zusammen {{draught.healSmallTotal}} Gesundheit, und wird nicht mehr hergestellt: Man findet ihn auf Karten oder erhält ihn im Handel oder als Tribut.',
-            'Würde ein Treffer die Gesundheit unter {{draught.healBelow}} drücken, trinkt der Siedler sofort Schluck für Schluck, bis er wieder mindestens {{draught.healBelow}} hat oder der Trank leer ist.',
-            'Ein tödlicher Schlag tötet nicht, wenn die Schlucke die Wunde abdecken.',
+            'Der [[good:potion_heal_big|Heiltrank]] hat {{draught.healUses}} Schlucke; nur ihn braut der Druide. Der [[good:potion_heal_small|Kleine Heiltrank]] hat {{draught.healSmallUses}} Schlucke, wirkt genauso und wird nicht mehr hergestellt: Man findet ihn auf Karten oder erhält ihn im Handel oder als Tribut.',
+            'Lässt eine Wunde den Siedler unter {{draught.healBelow}} Gesundheit, trinkt er einen Schluck, der {{draught.healSip}} Gesundheit über {{draught.healSeconds}} s zurückgibt. Den nächsten trinkt er erst, wenn der erste nicht mehr wirkt und er immer noch darunter liegt.',
+            'Ein tödlicher Hieb tötet trotz des Tranks, und die angebrochene Flasche bleibt beim Gefallenen. Am meisten bringt der Trank daher in einer Rüstung, die zur Waffe des Gegners passt, am wenigsten unter schweren Hieben und gegen mehrere Gegner zugleich.',
             'Auch Hunger löst das Trinken aus, sobald die Gesundheit unter {{draught.healBelow}} fällt.',
           ],
         },
@@ -312,9 +312,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:balm_heal|Heilbalsam]] wird im Beutel getragen und reicht für {{balm.uses}} Anwendungen. Eine Anwendung gibt {{balm.health}} Gesundheit ({{balm.pct}}%) über {{balm.seconds}} s zurück, {{balm.perSecond}} pro Sekunde, zusätzlich zur Regeneration. Solange er wirkt, liegt ein schwaches warmes Licht unter den Füßen des Siedlers, und der Gesundheitsbalken zeigt, wie viel der Balsam gibt.',
+            '[[good:balm_heal|Heilbalsam]] wird im Beutel getragen und reicht für {{balm.uses}} Anwendungen. Eine Anwendung wirkt {{balm.seconds}} s und gibt {{balm.perSecond}} Gesundheit pro Sekunde zurück, zusätzlich zur Regeneration.',
             'Ein Siedler beginnt eine Anwendung, wenn ihn eine Wunde unter {{balm.below}} Gesundheit lässt, und die nächste, wenn die erste aufgebraucht ist und er immer noch darunter liegt. Gesundheit, die der Balsam über das volle Maß hinaus gäbe, verfällt. Vor einem tödlichen Hieb rettet er nicht.',
-            'Ein Siedler, in dem ein Balsam wirkt oder der noch einen trägt, lässt seine Heiltränke stehen, bis ihn eine Wunde unter {{balm.potionBelow}} brächte.',
+            'Balsam und Heiltrank wirken unabhängig voneinander und können gleichzeitig heilen. Solange einer wirkt, liegt ein schwaches warmes Licht unter den Füßen des Siedlers, der Gesundheitsbalken leuchtet türkis, und wer darauf zeigt, sieht, wie viel sie zusammen geben.',
             'Nur die Ägypter stellen ihn her: Ihr [[job:druid|Druide]] rührt einen in der [[building:work_druid_01|Alchemistenhütte 2]] oder [[building:work_druid_02|3]] aus {{balm.water}} [[good:water|Wasser]] und {{balm.herb}} [[good:herb|Kräutern]] an. Jedes Volk kann Heilbalsam lagern und tragen, den es erbeutet hat. Der Schalter Heilbalsam des Assistenten schickt die gewählten Gruppen danach.',
           ],
         },
@@ -446,7 +446,12 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:potion_agility|Trank der Gewandtheit]], die ersten {{agility.hasteSeconds}} s',
               ],
               [
-                '[[state:mending|Heilt]]',
+                '[[state:potionMending|Heilt durch Trank]]',
+                'Er gewinnt {{draught.healPerSecond}} Gesundheit pro Sekunde zusätzlich zur üblichen Heilung.',
+                '[[good:potion_heal_big|Heiltrank]] für {{draught.healSeconds}} s',
+              ],
+              [
+                '[[state:mending|Heilt durch Balsam]]',
                 'Er gewinnt {{balm.perSecond}} Gesundheit pro Sekunde zusätzlich zur üblichen Heilung.',
                 '[[good:balm_heal|Heilbalsam]] für {{balm.seconds}} s',
               ],

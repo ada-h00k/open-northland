@@ -528,7 +528,7 @@ export const plGame = {
     health: 'Zdrowie',
     poisonedHealth: '{points} · trucizna -{damage}/s',
     burningHealth: '{points} · ogień -{damage}/s',
-    mendingHealth: '{points} · balsam +{healing}/s',
+    mendingHealth: '{points} · leczenie +{healing}/s',
     hunger: 'Energia',
     sleep: 'Wytrzymałość',
     company: 'Towarzystwo',
@@ -621,8 +621,12 @@ export const plGame = {
         title: 'Przyspieszony',
         text: 'Chodzi o {pct}% szybciej.',
       },
+      potionMending: {
+        title: 'Leczony miksturą',
+        text: 'Mikstura Lecznicza przywraca {hp} Zdrowia na sekundę.',
+      },
       mending: {
-        title: 'Leczony',
+        title: 'Leczony balsamem',
         text: 'Balsam Leczniczy przywraca {hp} Zdrowia na sekundę.',
       },
       relief: {
@@ -1252,7 +1256,6 @@ export const plGame = {
       },
     },
     goodEffect: {
-      heal: 'Leczy {pct}% zdrowia',
       hunger: 'Przywraca {pct}% Energii',
       fatigue: 'Przywraca {pct}% Wytrzymałości',
       mealBonus: 'Każdy posiłek przywraca dodatkowo {hunger}% Energii i {fatigue}% Wytrzymałości',
@@ -1293,6 +1296,7 @@ export const plGame = {
       doses: 'Zatrutych ciosów: {count}',
       shots: 'Strzał: {count}',
       mend: 'Leczy {pct}% zdrowia w ciągu {seconds} s',
+      mendSteady: 'Przywraca {hp} zdrowia na sekundę przez {seconds} s',
       experienceGain: 'Doświadczenie z pracy i walki ×{times}',
       fullExperienceBonus:
         'Przy pełnym doświadczeniu jak narzędzie: praca ×{factor}, +{amount} sztuki na cykl',

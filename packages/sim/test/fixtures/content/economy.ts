@@ -153,7 +153,12 @@ export const economyContent = {
       typeId: 16,
       id: 'potion_heal_small',
       weight: 1,
-      equip: { category: 'misc', wears: true, uses: 2, restorePct: { healthMax: 40 } },
+      equip: {
+        category: 'misc',
+        wears: true,
+        uses: 2,
+        mend: { kind: 'potion', healthMaxPct: 40, seconds: 4, belowPct: 50 },
+      },
     },
     // A second permanent weapon good: the fresh-swap shape - walking wears boots, so only a
     // non-wearing good still stows after the walk to its replacement.

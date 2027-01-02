@@ -293,9 +293,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            "La [[good:potion_heal_big|Pozione di guarigione]] ha {{draught.healUses}} sorsi, {{draught.healTotal}} di salute in tutto; è l'unica che il druido prepara. La [[good:potion_heal_small|Pozione di guarigione piccola]] ha {{draught.healSmallUses}} sorsi, {{draught.healSmallTotal}} di salute in tutto, e non si produce più: si trova sulle mappe o si ottiene con il commercio o come tributo.",
-            "Quando un colpo porterebbe la sua salute sotto {{draught.healBelow}}, il colono beve un sorso dopo l'altro, subito, finché non torna ad almeno {{draught.healBelow}} o la pozione finisce.",
-            'Nemmeno un colpo mortale uccide, se i sorsi coprono la ferita.',
+            "La [[good:potion_heal_big|Pozione di guarigione]] ha {{draught.healUses}} sorsi; è l'unica che il druido prepara. La [[good:potion_heal_small|Pozione di guarigione piccola]] ha {{draught.healSmallUses}} sorsi, agisce allo stesso modo e non si produce più: si trova sulle mappe o si ottiene con il commercio o come tributo.",
+            'Quando una ferita lo lascia sotto {{draught.healBelow}} di salute, il colono beve un sorso che restituisce {{draught.healSip}} di salute in {{draught.healSeconds}} s. Beve il successivo solo quando il primo è finito ed è ancora sotto.',
+            "Un colpo mortale uccide nonostante la pozione, e la bottiglia non finita resta accanto al caduto. Perciò la pozione rende di più con un'armatura adatta all'arma del nemico, e di meno sotto colpi pesanti e contro più nemici insieme.",
             'Un colono beve anche quando la fame porta la sua salute sotto {{draught.healBelow}}.',
           ],
         },
@@ -304,9 +304,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Il [[good:balm_heal|Balsamo curativo]] si porta nella borsa e basta per {{balm.uses}} usi. Un uso restituisce {{balm.health}} di salute ({{balm.pct}}%) in {{balm.seconds}} s, {{balm.perSecond}} al secondo, oltre alla rigenerazione. Mentre agisce, sotto i piedi del colono si vede una debole luce calda, e la barra della salute dice quanto dà il balsamo.',
+            'Il [[good:balm_heal|Balsamo curativo]] si porta nella borsa e basta per {{balm.uses}} usi. Un uso agisce per {{balm.seconds}} s e restituisce {{balm.perSecond}} di salute al secondo, oltre alla rigenerazione.',
             'Un colono inizia un uso quando una ferita lo lascia sotto {{balm.below}} di salute, e il successivo quando il primo è finito ed è ancora sotto. La salute che il balsamo darebbe oltre il pieno va persa. Non lo salva da un colpo mortale.',
-            'Un colono con un balsamo in azione, o uno ancora da usare, lascia le pozioni di guarigione finché una ferita non lo porterebbe sotto {{balm.potionBelow}}.',
+            'Il balsamo e la pozione agiscono ognuno per conto suo e possono curare insieme. Mentre uno dei due agisce, sotto i piedi del colono si vede una debole luce calda, la barra della salute diventa turchese e, passandoci sopra, mostra quanto danno in tutto.',
             "Lo producono solo gli Egizi: il loro [[job:druid|Druido]] ne prepara uno nella [[building:work_druid_01|Capanna dell'alchimista 2]] o [[building:work_druid_02|3]] con {{balm.water}} di [[good:water|Acqua]] e {{balm.herb}} [[good:herb|Erbe]]. Ogni nazione può immagazzinare e portare il Balsamo che si è procurata. L'interruttore Balsamo curativo dell'Assistente manda i gruppi scelti a prenderlo.",
           ],
         },
@@ -438,7 +438,12 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:potion_agility|Pozione dell’agilità]], i primi {{agility.hasteSeconds}} s',
               ],
               [
-                '[[state:mending|In guarigione]]',
+                '[[state:potionMending|Curato dalla pozione]]',
+                'Guadagna {{draught.healPerSecond}} di salute al secondo oltre al normale recupero.',
+                '[[good:potion_heal_big|Pozione di guarigione]] per {{draught.healSeconds}} s',
+              ],
+              [
+                '[[state:mending|Curato dal balsamo]]',
                 'Guadagna {{balm.perSecond}} di salute al secondo oltre al normale recupero.',
                 '[[good:balm_heal|Balsamo curativo]] per {{balm.seconds}} s',
               ],

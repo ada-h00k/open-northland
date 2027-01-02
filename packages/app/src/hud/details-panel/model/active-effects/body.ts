@@ -173,7 +173,7 @@ function careEffect(comps: Comp, tick: number): ActiveEffect | null {
 }
 
 /** What a draught or a balm does in the body: a rage and the weakness after it, agility and its
- *  haste, slow healing. */
+ *  haste, healing. */
 function draughtEffects(ent: SnapshotEntity, tick: number): ActiveEffect[] {
   const copy = messages().hud.effects;
   const comps = ent.components as Comp;
@@ -222,15 +222,11 @@ function draughtEffects(ent: SnapshotEntity, tick: number): ActiveEffect[] {
       ),
     );
   }
-  const mending = mendingOf(ent);
-  if (mending !== undefined) {
-    effects.push(
-      effect(
-        'mending',
-        { title: copy.mending.title, text: formatMessage(copy.mending.text, { hp: mending.perSecond }) },
-        { secondsLeft: num((comps.Mending as { secondsLeft?: unknown }).secondsLeft) ?? 0 },
-      ),
-    );
+  for (const { kind, perSecond, until } of mendingOf(ent)) {
+    const shown = kind === 'potion' ? 'potionMending' : 'mending';
+    const { title, text } = copy[shown];
+    const secondsLeft = Math.max(0, until - tick) / TICKS_PER_SECOND;
+    effects.push(effect(shown, { title, text: formatMessage(text, { hp: perSecond }) }, { secondsLeft }));
   }
   return effects;
 }

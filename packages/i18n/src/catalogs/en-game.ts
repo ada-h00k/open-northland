@@ -534,7 +534,7 @@ export const enGame = {
     health: 'Health',
     poisonedHealth: '{points} · poison -{damage}/s',
     burningHealth: '{points} · fire -{damage}/s',
-    mendingHealth: '{points} · balm +{healing}/s',
+    mendingHealth: '{points} · healing +{healing}/s',
     hunger: 'Energy',
     sleep: 'Stamina',
     company: 'Social Motivation',
@@ -629,8 +629,12 @@ export const enGame = {
         title: 'Hastened',
         text: 'Walks {pct}% faster.',
       },
+      potionMending: {
+        title: 'Healing by Potion',
+        text: 'The Healing Potion restores {hp} Health a second.',
+      },
       mending: {
-        title: 'Healing',
+        title: 'Healing by Balm',
         text: 'The Healing Balm restores {hp} Health a second.',
       },
       relief: {
@@ -1272,7 +1276,6 @@ export const enGame = {
       },
     },
     goodEffect: {
-      heal: 'Heals {pct}% health',
       hunger: 'Restores {pct}% Energy',
       fatigue: 'Restores {pct}% Stamina',
       mealBonus: 'Each meal also restores {hunger}% Energy and {fatigue}% Stamina',
@@ -1313,6 +1316,7 @@ export const enGame = {
       doses: 'Poisoned blows: {count}',
       shots: '{count} shots',
       mend: 'Heals {pct}% health over {seconds} s',
+      mendSteady: 'Restores {hp} health a second for {seconds} s',
       experienceGain: 'Work and combat experience ×{times}',
       fullExperienceBonus: 'At full experience like a tool: work ×{factor}, +{amount} piece per cycle',
       applications: '{count} uses',

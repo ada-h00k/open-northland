@@ -71,7 +71,6 @@ export function heroMayCarry(content: ContentSet, goodType: number): boolean {
 export function heroMayCarryClass(equip: EquipClass): boolean {
   if (!heroMayChangeSlot(equip.category)) return false;
   return (
-    equip.restorePct?.healthMax !== undefined ||
     equip.mend !== undefined ||
     equip.damageDealtPct !== undefined ||
     equip.criticalHit !== undefined ||

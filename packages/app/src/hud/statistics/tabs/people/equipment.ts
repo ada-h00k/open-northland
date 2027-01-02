@@ -118,7 +118,6 @@ function carriedHelp(content: ContentSet): CarriedHelp {
     const restore = equip.restorePct;
     const helps = effects.flatMap(([effect, help]) => (has(equip, effect) ? [help] : []));
     if (restore?.hunger !== undefined || restore?.fatigue !== undefined) helps.push(man);
-    if (restore?.healthMax !== undefined) helps.push(carrier);
     return (person) =>
       (equip.soldierOnly !== true || person.kind === 'soldier') && helps.some((help) => help(person));
   };

@@ -106,7 +106,7 @@ export function equipFromStore(
   else if (previous !== null) shedTakenOff(world, ctx, settler, previous);
   if (group === 'misc') {
     packBag(world, ctx, settler); // loose units may start a bundle where the one swapped out was
-    startMending(world, ctx, settler); // a settler already wounded starts the balm it has just taken
+    startMending(world, ctx, settler); // a settler already wounded starts the healing it has just taken
   }
   advanceOrder(world, settler, stows ? 'stow' : 'return');
 }

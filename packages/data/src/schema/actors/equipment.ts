@@ -33,12 +33,10 @@ export const PersonEquipment = z
   .refine((equipment) => Object.values(equipment).some((held) => held !== undefined), 'holds nothing');
 export type PersonEquipment = z.infer<typeof PersonEquipment>;
 
-/** What one sip of a drinkable equipment good restores, in whole percent of each bar; `healthMax` is a
- *  percent of the bearer's max hitpoints. */
+/** What one sip of a drinkable equipment good restores, in whole percent of each bar. */
 export const EquipRestorePct = z.strictObject({
   hunger: z.number().int().min(1).max(100).optional(),
   fatigue: z.number().int().min(1).max(100).optional(),
-  healthMax: z.number().int().min(1).max(100).optional(),
 });
 export type EquipRestorePct = z.infer<typeof EquipRestorePct>;
 
@@ -210,14 +208,33 @@ export const EquipFire = z.strictObject({
 });
 export type EquipFire = z.infer<typeof EquipFire>;
 
-/**
- * The slow healing one use of a carried good starts in its bearer, our rule: `healthMaxPct` percent of
- * the bearer's max hitpoints, given back evenly over `seconds`.
- */
-export const EquipMend = z.strictObject({
-  healthMaxPct: z.number().int().min(1).max(100),
+/** The kinds of healing a carried good starts. A body runs one use of each kind at a time, both kinds at once. */
+export const MEND_KINDS = ['potion', 'balm'] as const;
+export type MendKind = (typeof MEND_KINDS)[number];
+
+const mendTiming = {
   seconds: z.number().int().positive(),
-});
+  /** The bearer starts a use once he lives under this percent of his max hitpoints. */
+  belowPct: z.number().int().min(1).max(100),
+};
+
+/**
+ * The healing over time one use of a carried good starts in its bearer, our rule: a potion gives
+ * `healthMaxPct` percent of his max hitpoints evenly over `seconds`, a balm the same `hitpointsPerSecond` to
+ * everybody.
+ */
+export const EquipMend = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('potion'),
+    healthMaxPct: z.number().int().min(1).max(100),
+    ...mendTiming,
+  }),
+  z.strictObject({
+    kind: z.literal('balm'),
+    hitpointsPerSecond: z.number().int().positive(),
+    ...mendTiming,
+  }),
+]);
 export type EquipMend = z.infer<typeof EquipMend>;
 
 /** The first blow, shot or throw of a man a good hid (`hidesAfterSeconds`), one each time he hides. Our rule. */
@@ -321,7 +338,7 @@ export const EquipClass = z
     companyHoldSeconds: z.number().int().positive().optional(),
     /** What a meal the bearer eats gains from one use of it (spices). */
     mealBonusPct: EquipMealBonusPct.optional(),
-    /** The slow healing a wounded bearer starts with one rated use (the healing balm). */
+    /** The healing over time a wounded bearer starts with one rated use (the healing potions, the balm). */
     mend: EquipMend.optional(),
     /** Percent of the experience each work and each blow earns its bearer, on every trade's tracks and on his
      *  fight, catapult and defence counters, but not of a coin drill or a lesson (the parchment). What it adds above the
@@ -379,11 +396,6 @@ export const EquipClass = z
     message: 'a full experience bonus belongs on an equip good that raises experience',
   })
   .refine((e) => e.mealBonusPct === undefined || e.wears, { message: 'a meal bonus good must wear down' })
-  // A permanent good may top up hunger or fatigue (the amulets do), but a wounded bearer would drink a
-  // healing one forever.
-  .refine((e) => e.restorePct?.healthMax === undefined || e.wears, {
-    message: 'a healing equip good must wear down',
-  })
   // The sim starts a drain relief only as a clip ends, so a relief on the spot would never start; and a
   // good its bearer stops for must ease hunger or fatigue, since nothing else is waited on with a clip.
   .refine((e) => e.needDrainRelief === undefined || e.stopsToDrink === true, {
@@ -405,9 +417,6 @@ export const EquipClass = z
   // A permanent good would be eaten or drunk forever on a stop.
   .refine((e) => e.stopsToDrink !== true || e.wears, {
     message: 'a good its bearer stops for must wear down',
-  })
-  .refine((e) => e.stopsToDrink !== true || e.restorePct?.healthMax === undefined, {
-    message: 'a good its bearer stops for does not heal',
   })
   .refine((e) => e.category === 'misc' || (e.soldierOnly === undefined && e.bundle === undefined), {
     message: 'only a misc good is kept to soldiers or bundles carried goods',

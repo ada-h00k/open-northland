@@ -4068,6 +4068,16 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
 .on-hud .on-meter-row--poisoned .on-meter::before {
   background: linear-gradient(#c8ff5a, #2f9a1c);
 }
+/* After the poison, so a body with both heals in this colour beside a percent in the poison's. */
+.on-hud .on-meter-row--healing .on-meter {
+  box-shadow:
+    0 0 0 1px var(--bronze-lo),
+    0 0 7px 1px #5fe3d08c;
+}
+.on-hud .on-meter-row--healing .on-meter::before {
+  background: linear-gradient(#c9fff2, #2fb5a4);
+  transition: width 0.12s linear;
+}
 .on-hud .on-meter--mini {
   height: 5px;
   margin: -2px 0 6px;

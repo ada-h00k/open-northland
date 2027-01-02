@@ -1,8 +1,9 @@
-import type { ContentSet, PersonJobView, PersonReads, PlayedJobRows } from '@open-northland/data';
+import type { ContentSet, MendKind, PersonJobView, PersonReads, PlayedJobRows } from '@open-northland/data';
 import {
   armedClassOf,
   foldPerson,
   isPersonStage,
+  MEND_KINDS,
   MISSION_BEHAVIOUR,
   personJobOfView,
   postingJobOf,
@@ -23,6 +24,7 @@ import {
   type SettlerIdentity,
   type SettlerNeedsView,
   systems,
+  TICKS_PER_SECOND,
   type WorldSnapshot,
 } from '@open-northland/sim';
 import { entitiesOfIds, entitiesUnder, idsGroupedBy, idsGroupedByEach, idsWhere } from './id-index.js';
@@ -144,17 +146,29 @@ export function ablazeOf(e: SnapshotEntity): { perSecond: number } | undefined {
   return perSecond !== undefined ? { perSecond } : undefined;
 }
 
-/** The hitpoints a second a healing balm gives back to a body (`Mending`), less in a poisoned one. */
-export function mendingOf(e: SnapshotEntity): { perSecond: number } | undefined {
-  const held = e.components.Mending as { pending?: unknown; secondsLeft?: unknown } | undefined;
-  const pending = num(held?.pending);
-  const secondsLeft = num(held?.secondsLeft);
-  if (pending === undefined || secondsLeft === undefined) return undefined;
-  const perSecond = components.mendingPerSecond({ pending, secondsLeft });
+/** A healing potion or balm at work in a body: the hitpoints a second it gives back, less in a poisoned
+ *  body, and the tick it ends at. */
+export interface MendingAtWork {
+  readonly kind: MendKind;
+  readonly perSecond: number;
+  readonly until: number;
+}
+
+/** The healing at work in a body (`Mending`), at most one of each kind. */
+export function mendingOf(e: SnapshotEntity): readonly MendingAtWork[] {
+  const held = e.components.Mending as Partial<Record<MendKind, unknown>> | undefined;
+  if (held === undefined) return [];
   const healingPct = num((e.components.Poison as { healingPct?: unknown } | undefined)?.healingPct);
-  return {
-    perSecond: healingPct === undefined ? perSecond : components.healedUnderPoison(perSecond, healingPct),
-  };
+  return MEND_KINDS.flatMap((kind) => {
+    const use = held[kind] as Partial<Record<keyof components.MendingUse, unknown>> | null | undefined;
+    const hitpoints = num(use?.hitpoints);
+    const startedAt = num(use?.startedAt);
+    const until = num(use?.until);
+    if (hitpoints === undefined || startedAt === undefined || until === undefined) return [];
+    const perSecond = Math.round((hitpoints * TICKS_PER_SECOND) / (until - startedAt));
+    const given = healingPct === undefined ? perSecond : components.healedUnderPoison(perSecond, healingPct);
+    return [{ kind, perSecond: given, until }];
+  });
 }
 
 /** Whether the needs mechanic runs, so a surface can drop what the rule has stopped moving. An absent

@@ -1094,7 +1094,7 @@ export const plContent = {
     'settler-effects': {
       title: 'Stany osadników',
       summary:
-        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamykają żołnierz pod Boską Opieką, kowal po Kursie mistrzowskim i żołnierz podpalony Amuletem Ognia.',
+        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony miksturą i balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamykają żołnierz pod Boską Opieką, kowal po Kursie mistrzowskim i żołnierz podpalony Amuletem Ognia.',
       stages: {
         row: 'Rząd',
         chill: 'Schłodź ponownie',
@@ -1466,7 +1466,7 @@ export const plContent = {
     'potion-sips': {
       title: 'Łyki mikstur',
       summary:
-        'Osadnicy piją sami i to widać: czterej głodni zbieracze po kolei piją miksturę odżywczą, czterej zmęczeni miksturę wytrzymałości, a ranny wojownik z miksturami leczenia broni się przed trzema rywalami. Każdy łyk rozświetla pijącego kolorem mikstury, puszcza po ziemi krąg i kilka iskier w górę.',
+        'Osadnicy piją sami i to widać: czterej głodni zbieracze po kolei piją miksturę odżywczą, czterej zmęczeni miksturę wytrzymałości, a ranny wojownik z miksturami leczenia broni się przed dwoma rywalami. Każdy łyk rozświetla pijącego kolorem mikstury, puszcza po ziemi krąg i kilka iskier w górę.',
     },
     amulets: {
       title: 'Amulety',

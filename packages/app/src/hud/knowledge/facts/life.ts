@@ -120,10 +120,21 @@ const burnOf = (base: KnowledgeBase, size: BlazeSize, material: number): FactVal
 };
 const lossPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : PERCENT - pct);
 
-const healSip: FactReader = (base) => {
-  const pct = equipOf(base, 'potion_heal_small')?.restorePct?.healthMax;
-  return pct === undefined ? undefined : (HUMAN_HITPOINTS * pct) / PERCENT;
-};
+/** The hitpoints one use of a healing good gives back. */
+const mendedBy =
+  (id: string): FactReader =>
+  (base) => {
+    const mend = equipOf(base, id)?.mend;
+    return mend === undefined ? undefined : systems.mendedHitpoints(mend, HUMAN_HITPOINTS);
+  };
+
+/** The health under which a healing good is used. */
+const mendedBelow =
+  (id: string): FactReader =>
+  (base) => {
+    const pct = equipOf(base, id)?.mend?.belowPct;
+    return pct === undefined ? undefined : (HUMAN_HITPOINTS * pct) / PERCENT;
+  };
 
 const regenTicks = HUMAN_HITPOINTS / systems.REGENERATION_HITPOINTS_PER_TICK;
 
@@ -220,11 +231,14 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
     return typeof units === 'number' ? (units * systems.OIL_HITPOINTS) / surplus : undefined;
   }),
   'blessing.priests': whole((base) => postsOf(base, 'work_temple', JOB_PRIEST)),
-  'draught.healBelow': whole((HUMAN_HITPOINTS * systems.HEALING_DRAUGHT_BELOW_PCT) / PERCENT),
-  'draught.healSmallTotal': whole((base) =>
-    scaled(healSip, equipOf(base, 'potion_heal_small')?.uses ?? 0)(base),
-  ),
-  'draught.healTotal': whole((base) => scaled(healSip, equipOf(base, 'potion_heal_big')?.uses ?? 0)(base)),
+  'draught.healBelow': whole(mendedBelow('potion_heal_big')),
+  'draught.healSip': whole(mendedBy('potion_heal_big')),
+  'draught.healSeconds': whole((base) => equipOf(base, 'potion_heal_big')?.mend?.seconds),
+  'draught.healPerSecond': whole((base) => {
+    const sip = mendedBy('potion_heal_big')(base);
+    const seconds = equipOf(base, 'potion_heal_big')?.mend?.seconds;
+    return sip === undefined || seconds === undefined ? undefined : sip / seconds;
+  }),
   'draught.healUses': whole((base) => equipOf(base, 'potion_heal_big')?.uses),
   'draught.healSmallUses': whole((base) => equipOf(base, 'potion_heal_small')?.uses),
   'draught.foodPotionUses': whole((base) => equipOf(base, 'potion_food_small')?.uses),
@@ -265,19 +279,13 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'draught.beerUses': whole((base) => equipOf(base, 'beer')?.uses),
   'draught.beerHold': duration((base) => equipOf(base, 'beer')?.companyHoldSeconds),
   'balm.uses': whole((base) => equipOf(base, 'balm_heal')?.uses),
-  'balm.pct': whole((base) => equipOf(base, 'balm_heal')?.mend?.healthMaxPct),
   'balm.seconds': whole((base) => equipOf(base, 'balm_heal')?.mend?.seconds),
   'balm.perSecond': whole((base) => {
     const mend = equipOf(base, 'balm_heal')?.mend;
-    return mend === undefined ? undefined : (HUMAN_HITPOINTS * mend.healthMaxPct) / PERCENT / mend.seconds;
-  }),
-  'balm.health': whole((base) => {
-    const pct = equipOf(base, 'balm_heal')?.mend?.healthMaxPct;
-    return pct === undefined ? undefined : (HUMAN_HITPOINTS * pct) / PERCENT;
+    return mend?.kind === 'balm' ? mend.hitpointsPerSecond : undefined;
   }),
   'gear.keptPct': whole(systems.KEPT_USES_PCT),
-  'balm.below': whole((HUMAN_HITPOINTS * systems.MENDING_BELOW_PCT) / PERCENT),
-  'balm.potionBelow': whole((HUMAN_HITPOINTS * systems.HEALING_DRAUGHT_MENDING_BELOW_PCT) / PERCENT),
+  'balm.below': whole(mendedBelow('balm_heal')),
   'balm.water': whole((base) => recipeAmountOf(base, 'balm_heal', 'water')),
   'balm.herb': whole((base) => recipeAmountOf(base, 'balm_heal', 'herb')),
   'spice.uses': whole((base) => equipOf(base, 'spice')?.uses),

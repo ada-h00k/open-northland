@@ -228,6 +228,24 @@ describe('user messages read off the snapshot', () => {
     expect(out).toEqual([]);
   });
 
+  it('holds the note back while a potion heals the settler, not for a balm', () => {
+    const source = createSnapshotMessageSource(LOCAL);
+    const nearDeath = snapshot(100, [
+      { id: 1, hitpoints: 1 },
+      { id: 2, hitpoints: 1 },
+    ]);
+    const use = { hitpoints: 100, startedAt: 90, until: 200 };
+    const mending = [
+      { potion: use, balm: null },
+      { potion: null, balm: use },
+    ];
+    const entities = nearDeath.entities.map((e, i) => ({
+      ...e,
+      components: { ...e.components, ...(mending[i] === undefined ? {} : { Mending: mending[i] }) },
+    }));
+    expect(sweep(source, { ...nearDeath, entities })).toEqual([[USER_MESSAGE_TYPE.willDie, 2]]);
+  });
+
   it('warns about a wounded settler even where the needs rule is off', () => {
     const source = createSnapshotMessageSource(LOCAL);
     const out = sweep(source, snapshot(100, [{ id: 1, hunger: ONE, hitpoints: 1 }], false));

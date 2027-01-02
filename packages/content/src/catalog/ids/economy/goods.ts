@@ -113,8 +113,8 @@ const TOOL_USES = 100;
  *  times". */
 const SMALL_BOTTLE_USES = 2;
 const BIG_BOTTLE_USES = 5;
-/** The healing potion, the one potion still brewed: four sips. Our balance. */
-const HEALING_POTION_USES = 4;
+/** The healing potion, the one potion still brewed: three sips. Our balance. */
+const HEALING_POTION_USES = 3;
 /** The sim's tick rate, in ticks per minute of game time. */
 const TICKS_PER_MINUTE = 60 * 12;
 /** Mead's sips. Our balance, departing from the original's two of a small bottle. */
@@ -138,11 +138,15 @@ const PROVISIONS_MEALS = 2;
  *  needing no water, makes about a quarter more units than a brewery. */
 const SPICE_PINCHES = 5;
 const SPICE_MEAL_BONUS_PCT = { hunger: 20, fatigue: 15 } as const;
-/** One sip's restore in percent of a need bar or of max hitpoints. The original's value for a food or
+/** One sip's restore in percent of a need bar. The original's value for a food or
  *  stamina potion: a whole bar. */
 const NEED_POTION_RESTORE_PCT = 100;
-/** Our balance, departing from the original's 40 (2000 of a settler's 5000 hitpoints). */
-const HEALING_POTION_RESTORE_PCT = 30;
+/** What a sip of a healing potion starts. Our balance, departing from the original's 40 percent at once, which
+ *  kept a man alive under any blow. Over seconds it is worth most in armor that answers the enemy's weapon and
+ *  little under heavy blows or several enemies, and a man killed in the middle of it leaves the rest of his
+ *  bottle. The pace decides a battle: measured in even fights of 30 with 20 carriers, a potion stands in for
+ *  0.42 of a man, under the defense amulet's 0.52, and a fighter drinks 1.8 sips. */
+const HEALING_POTION_MEND = { kind: 'potion', healthMaxPct: 50, seconds: 4, belowPct: 50 } as const;
 /** Percent of the recipe outputs a worn tool adds per cycle, summed with the experience bonus rather
  *  than multiplied with it. Our balance, departing from the original's 20 and 70 so the wooden tool
  *  stays worth making beside iron. */
@@ -192,11 +196,13 @@ const POISON_VIAL_USES = 100;
 const POISON_ON_HIT = { damagePct: 35, seconds: 4, healingPct: 50 } as const;
 
 /**
- * The healing balm, our item and our balance: cheap to make and slow, so it heals between fights
- * where a healing potion saves a life in one.
+ * The healing balm, our item and our balance: cheap to make and steady, so it heals most between fights that
+ * follow each other. Measured as the potion: 0.07 of a man in one battle, three times that in Egypt's
+ * sandstorm, which slows the blows, and thirty men with it beat 6 waves of fifteen a minute apart instead of 4.
+ * Started early, as one blow is usually followed by more.
  */
 const HEALING_BALM_USES = 2;
-const HEALING_BALM_MEND = { healthMaxPct: 60, seconds: 120 } as const;
+const HEALING_BALM_MEND = { kind: 'balm', hitpointsPerSecond: 100, seconds: 60, belowPct: 80 } as const;
 
 /** The parchment, our item and our balance: it doubles job and fight experience until it has added 5000 raw XP,
  *  half the work to full experience in a trade, or some 17 fight points, for one leather, so one teaches a
@@ -230,8 +236,8 @@ const BERSERKER_RAGE = {
   spentAttackPacePct: 75,
   spentWalkPacePct: 75,
 } as const;
-/** The agility potion's sips: it costs what the healing potion costs and holds as many. Our balance. */
-const AGILITY_SIPS = HEALING_POTION_USES;
+/** The agility potion's sips. Our balance. */
+const AGILITY_SIPS = 4;
 /** Our balance. The dodge chance was measured at 60 and 75 percent with unarmoured long swords charging long
  *  bows: twenty swords under the draught lose to forty bowmen at 60 and beat them at 75. A step takes whole
  *  ticks, rounded up, so 130 percent would leave the four-tick step of a shod soldier as it is. */
@@ -446,7 +452,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: true,
     uses: SMALL_BOTTLE_USES,
-    restorePct: { healthMax: HEALING_POTION_RESTORE_PCT },
+    mend: HEALING_POTION_MEND,
   },
   {
     typeId: GOOD_POTION_HEAL_BIG,
@@ -454,7 +460,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: true,
     uses: HEALING_POTION_USES,
-    restorePct: { healthMax: HEALING_POTION_RESTORE_PCT },
+    mend: HEALING_POTION_MEND,
   },
   {
     typeId: GOOD_AMULET_FOOD,

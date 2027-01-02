@@ -2,6 +2,7 @@ import type {
   ContentSet,
   EquipClass,
   EquipFire,
+  EquipMend,
   EquipRage,
   EquipThrown,
   WeaponType,
@@ -25,7 +26,8 @@ import { fireVs, ignitionChances } from '../../conflict/ablaze.js';
 import { TOWER_SHOT_PACE_PCT } from '../../conflict/tower-post.js';
 import { armedWith, attackClipTiming, targetMaterial } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
-import { carriedCombatEffects, HEALTH_TENTHS, healingReserveOf } from '../../equipment/effects.js';
+import { mendedHitpoints } from '../../equipment/draughts.js';
+import { carriedCombatEffects, HEALTH_TENTHS } from '../../equipment/effects.js';
 import { HUMAN_HITPOINTS } from '../../lifecycle/unit-health.js';
 import { ruledUnitPool, scaledByRulePct } from '../../match/strength-rules.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
@@ -94,6 +96,11 @@ const FIGHT_SECONDS = 30;
  *  measured for the poison in even fights, from half under long swords to four fifths under long bows.
  *  Approximation. */
 const LINGERING_LANDED_PCT = 65;
+
+/** How long a man lives on in a fight after the wound that starts his healing, against which a slower healing
+ *  counts by the share it gets to give: one use of each kind, whatever is left of the good. Approximation: a
+ *  potion that waited ten seconds between two sips gave a fighter 1.3 of them in an even battle. */
+const WOUNDED_SECONDS = 8;
 
 /** What a fighter carries beyond his weapon and armour, each read off the unit where the sim exposes it. */
 export interface FighterBuffs {
@@ -284,7 +291,8 @@ interface BattleGoods {
   rage?: EquipClass['rage'];
   agility?: EquipClass['agility'];
   thrown?: EquipClass['thrown'];
-  mend?: EquipClass['mend'];
+  potion?: EquipMend;
+  balm?: EquipMend;
 }
 
 const NO_BATTLE_GOODS: BattleGoods = {};
@@ -305,7 +313,7 @@ function battleGoodsOf(world: World, content: ContentSet, e: Entity): Readonly<B
     goods.rage ??= equip.rage;
     goods.agility ??= equip.agility;
     goods.thrown ??= equip.thrown;
-    goods.mend ??= equip.mend;
+    if (equip.mend !== undefined) goods[equip.mend.kind] ??= equip.mend;
   }
   return goods ?? NO_BATTLE_GOODS;
 }
@@ -412,9 +420,7 @@ function fighterBuffsOf(
   const hitpoints =
     health === undefined
       ? HUMAN_HITPOINTS
-      : health.hitpoints +
-        healingReserveOf(world, content, e, health.max) +
-        mendedInFight(health.max, goods.mend);
+      : health.hitpoints + mendedInFight(health.max, goods.potion) + mendedInFight(health.max, goods.balm);
   let takenPct = Math.floor(
     ((effects.damageTakenPct ?? PERCENT) * fightExperienceTakenFactor(settlerFightUnits(world, e))) /
       FIGHT_EXPERIENCE_FACTOR_SCALE,
@@ -430,10 +436,10 @@ function fighterBuffsOf(
   return { dealtPct, takenPct, arrowsTakenPct, hitpoints };
 }
 
-/** The hitpoints a balm gives a man of `max` back while one fight lasts. */
-function mendedInFight(max: number, mend: EquipClass['mend']): number {
+/** The hitpoints a healing good gives a man of `max` back while one fight lasts. */
+function mendedInFight(max: number, mend: EquipMend | undefined): number {
   if (mend === undefined) return 0;
-  return Math.floor((pctOf(max, mend.healthMaxPct) * Math.min(FIGHT_SECONDS, mend.seconds)) / mend.seconds);
+  return Math.floor((mendedHitpoints(mend, max) * Math.min(WOUNDED_SECONDS, mend.seconds)) / mend.seconds);
 }
 
 /** `pct` averaged over a fight whose first `seconds` it holds. */

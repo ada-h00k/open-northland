@@ -283,9 +283,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_big|Mikstura Lecznicza]] ma {{draught.healUses}} łyki, razem {{draught.healTotal}} zdrowia; tylko ją warzy druid. [[good:potion_heal_small|Mała Mikstura Lecznicza]] ma {{draught.healSmallUses}} łyki, razem {{draught.healSmallTotal}} zdrowia, i nie jest już wytwarzana: można ją znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
-            'Gdy cios zbiłby zdrowie poniżej {{draught.healBelow}}, osadnik od razu pije łyk za łykiem, aż znów ma co najmniej {{draught.healBelow}} albo skończy mu się mikstura.',
-            'Nawet śmiertelny cios nie zabije, jeśli łyki pokryją ranę.',
+            '[[good:potion_heal_big|Mikstura Lecznicza]] ma {{draught.healUses}} łyki; tylko ją warzy druid. [[good:potion_heal_small|Mała Mikstura Lecznicza]] ma {{draught.healSmallUses}} łyki, działa tak samo i nie jest już wytwarzana: można ją znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
+            'Gdy rana zostawi osadnika poniżej {{draught.healBelow}} zdrowia, pije łyk, który oddaje {{draught.healSip}} zdrowia w ciągu {{draught.healSeconds}} s. Następny pije dopiero wtedy, gdy poprzedni przestanie działać, a on nadal jest poniżej.',
+            'Zabójczy cios zabija mimo mikstury, a niedopita butelka zostaje przy poległym. Mikstura daje więc najwięcej w zbroi dobrej na broń wroga, a najmniej pod mocnymi ciosami i przeciw kilku wrogom naraz.',
             'Osadnik pije też, gdy głód zbije zdrowie poniżej {{draught.healBelow}}.',
           ],
         },
@@ -294,9 +294,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:balm_heal|Balsam Leczniczy]] nosi się w torbie; liczba użyć: {{balm.uses}}. Jedno użycie oddaje {{balm.health}} zdrowia ({{balm.pct}}%) w ciągu {{balm.seconds}} s, czyli {{balm.perSecond}} na sekundę, ponad zwykłą regenerację. Gdy działa, pod stopami osadnika leży słabe, ciepłe światło, a ile daje balsam, pokazuje pasek zdrowia.',
+            '[[good:balm_heal|Balsam Leczniczy]] nosi się w torbie; liczba użyć: {{balm.uses}}. Jedno użycie działa {{balm.seconds}} s i oddaje {{balm.perSecond}} zdrowia na sekundę, ponad zwykłą regenerację.',
             'Osadnik zaczyna użycie, gdy rana zostawi go poniżej {{balm.below}} zdrowia, a następne, gdy pierwsze się skończy i nadal jest poniżej. Zdrowie, które balsam dałby ponad pełne, przepada. Przed zabójczym ciosem balsam nie ratuje.',
-            'Osadnik, w którym działa balsam albo który ma go jeszcze w torbie, zostawia Mikstury Lecznicze, dopóki rana nie zabierze go poniżej {{balm.potionBelow}}.',
+            'Balsam i mikstura działają niezależnie od siebie i mogą leczyć naraz. Gdy coś z nich działa, pod stopami osadnika leży słabe, ciepłe światło, pasek zdrowia świeci na turkusowo, a po najechaniu pokazuje, ile razem oddają.',
             'Wytwarzają go tylko Egipcjanie: ich [[job:druid|Druid]] uciera jeden w [[building:work_druid_01|Chatce alchemika 2]] lub [[building:work_druid_02|3]] z {{balm.water}} [[good:water|Wody]] i {{balm.herb}} [[good:herb|Ziół]]. Każda nacja może magazynować i nosić Balsam, który zdobyła. Przełącznik Balsam Leczniczy u Asystenta wysyła po niego wybrane grupy.',
           ],
         },
@@ -428,7 +428,12 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:potion_agility|Mikstura Zwinności]], pierwsze {{agility.hasteSeconds}} s',
               ],
               [
-                '[[state:mending|Leczony]]',
+                '[[state:potionMending|Leczony miksturą]]',
+                'Co sekundę odzyskuje {{draught.healPerSecond}} zdrowia ponad zwykłą regenerację.',
+                '[[good:potion_heal_big|Mikstura Lecznicza]] na {{draught.healSeconds}} s',
+              ],
+              [
+                '[[state:mending|Leczony balsamem]]',
                 'Co sekundę zyskuje {{balm.perSecond}} zdrowia ponad zwykłą regenerację.',
                 '[[good:balm_heal|Balsam Leczniczy]] na {{balm.seconds}} s',
               ],

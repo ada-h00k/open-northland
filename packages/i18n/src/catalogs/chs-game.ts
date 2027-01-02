@@ -523,7 +523,7 @@ export const chsGame = {
     health: '生命值',
     poisonedHealth: '{points} · 中毒 -{damage}/秒',
     burningHealth: '{points} · 火焰 -{damage}/秒',
-    mendingHealth: '{points} · 药膏 +{healing}/秒',
+    mendingHealth: '{points} · 治疗 +{healing}/秒',
     hunger: '体力',
     sleep: '耐力',
     company: '社交',
@@ -610,8 +610,12 @@ export const chsGame = {
         title: '加速',
         text: '行走快 {pct}%。',
       },
+      potionMending: {
+        title: '药水治疗中',
+        text: '治疗药水每秒恢复 {hp} 点生命值。',
+      },
       mending: {
-        title: '治疗中',
+        title: '药膏治疗中',
         text: '治疗药膏每秒恢复 {hp} 点生命值。',
       },
       relief: { title: '精神振奋', text: '喝过蜂蜜酒后，体力和耐力下降减慢 {pct}%。' },
@@ -1206,7 +1210,6 @@ export const chsGame = {
       },
     },
     goodEffect: {
-      heal: '恢复 {pct}% 生命值',
       hunger: '恢复 {pct}% 体力',
       fatigue: '恢复 {pct}% 耐力',
       mealBonus: '每餐额外恢复 {hunger}% 体力和 {fatigue}% 耐力',
@@ -1245,6 +1248,7 @@ export const chsGame = {
       doses: '带毒攻击次数：{count}',
       shots: '{count} 箭',
       mend: '{seconds}秒内恢复{pct}%生命值',
+      mendSteady: '每秒恢复{hp}点生命值，持续{seconds}秒',
       experienceGain: '工作和战斗经验×{times}',
       fullExperienceBonus: '经验满时相当于工具：工作×{factor}，每轮多得{amount}份',
       applications: '可用{count}次',

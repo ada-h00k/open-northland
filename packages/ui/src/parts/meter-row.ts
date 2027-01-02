@@ -35,6 +35,9 @@ export interface MeterRowModel {
   readonly tooltip: string;
   /** Draws the fill in the poison's colour, whatever its level. */
   readonly poisoned?: boolean;
+  /** Draws the fill in the healing's colour and lets it glide to each new level; the percent keeps the
+   *  colour of the level or the poison. */
+  readonly healing?: boolean;
 }
 
 /** One 18 px stat line: label, quarter-ticked meter, percent. With `onPress` the row is a button whose
@@ -83,6 +86,7 @@ export function createMeterRow(options: MeterRowOptions = {}): MeterRow {
       setClass(root, 'on-meter-row--critical', tone === 'critical');
       setClass(root, 'on-meter-row--over', model.pct > FULL_PCT);
       setClass(root, 'on-meter-row--poisoned', model.poisoned === true);
+      setClass(root, 'on-meter-row--healing', model.healing === true);
     },
   };
 }

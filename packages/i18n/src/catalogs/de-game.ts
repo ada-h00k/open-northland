@@ -567,7 +567,7 @@ export const deGame = {
     health: 'Gesundheit',
     poisonedHealth: '{points} · Gift -{damage}/s',
     burningHealth: '{points} · Feuer -{damage}/s',
-    mendingHealth: '{points} · Balsam +{healing}/s',
+    mendingHealth: '{points} · Heilung +{healing}/s',
     hunger: 'Energie',
     sleep: 'Kondition',
     company: 'Soziale Motivation',
@@ -662,8 +662,12 @@ export const deGame = {
         title: 'Beschleunigt',
         text: 'Geht {pct}% schneller.',
       },
+      potionMending: {
+        title: 'Heilt durch Trank',
+        text: 'Der Heiltrank stellt {hp} Gesundheit pro Sekunde wieder her.',
+      },
       mending: {
-        title: 'Heilt',
+        title: 'Heilt durch Balsam',
         text: 'Der Heilbalsam stellt {hp} Gesundheit pro Sekunde wieder her.',
       },
       relief: {
@@ -1356,7 +1360,6 @@ export const deGame = {
       },
     },
     goodEffect: {
-      heal: 'Stellt {pct}% der Lebenspunkte wieder her',
       hunger: 'Stellt {pct}% Energie wieder her',
       fatigue: 'Stellt {pct}% Kondition wieder her',
       mealBonus: 'Jede Mahlzeit stellt zusätzlich {hunger}% Energie und {fatigue}% Kondition wieder her',
@@ -1397,6 +1400,7 @@ export const deGame = {
       doses: 'Vergiftete Hiebe: {count}',
       shots: 'Schüsse: {count}',
       mend: 'Heilt {pct}% Gesundheit über {seconds} s',
+      mendSteady: 'Stellt {seconds} s lang {hp} Gesundheit pro Sekunde wieder her',
       experienceGain: 'Arbeits- und Kampferfahrung ×{times}',
       fullExperienceBonus:
         'Bei voller Erfahrung wie Werkzeug: Arbeit ×{factor}, +{amount} Stück je Durchlauf',

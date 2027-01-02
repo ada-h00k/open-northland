@@ -17,8 +17,9 @@ const SPACING = 3;
 const BALM_ROW_Y = 5;
 const BARE_ROW_Y = 9;
 const WOUNDED_PCT = 30;
-const RUN_SECONDS = 30;
-const PERCENT = 100;
+/** Short enough that no balm bearer is whole again before its end. */
+const RUN_SECONDS = 20;
+const RUN_TICKS = RUN_SECONDS * TICKS_PER_SECOND;
 
 function woundedRow(sim: Simulation, y: number, balm: boolean): void {
   for (let i = 0; i < ROW_SIZE; i++) {
@@ -42,13 +43,10 @@ function row(sim: Simulation, balm: boolean): Entity[] {
 
 const hitpoints = (sim: Simulation, e: Entity): number => sim.world.get(e, Health).hitpoints;
 
-/** What a balm gives a bearer of `e`'s pool over the scene's run. */
-function balmShare(sim: Simulation, e: Entity): number {
+/** What a balm gives its bearer over the scene's run. */
+function balmShare(sim: Simulation): number {
   const mend = sim.content.goods.find((good) => good.id === 'balm_heal')?.equip?.mend;
-  if (mend === undefined) return 0;
-  return Math.floor(
-    (sim.world.get(e, Health).max * mend.healthMaxPct * RUN_SECONDS) / (PERCENT * mend.seconds),
-  );
+  return mend?.kind === 'balm' ? mend.hitpointsPerSecond * RUN_SECONDS : 0;
 }
 
 export const healingBalmScene: SceneDefinition = {
@@ -56,7 +54,7 @@ export const healingBalmScene: SceneDefinition = {
   seed: 5,
   terrain: grassTerrain(MAP_W, MAP_H),
   build,
-  runTicks: RUN_SECONDS * TICKS_PER_SECOND,
+  runTicks: RUN_TICKS,
   checks: [
     {
       label: 'every wounded balm bearer opened his balm',
@@ -74,9 +72,9 @@ export const healingBalmScene: SceneDefinition = {
         const bare = Math.max(...row(sim, false).map((e) => hitpoints(sim, e)));
         return row(sim, true).every((e) => {
           const ahead = hitpoints(sim, e) - bare;
-          const share = balmShare(sim, e);
-          // The first share lands on the beat after the wound, so the run may hold one second less.
-          return share > 0 && ahead <= share && ahead >= share - Math.ceil(share / RUN_SECONDS) - 1;
+          const share = balmShare(sim);
+          // The wound takes a tick of the run, and so the balm's share of it.
+          return share > 0 && ahead <= share && ahead >= share - Math.ceil(share / RUN_TICKS) - 1;
         });
       },
     },

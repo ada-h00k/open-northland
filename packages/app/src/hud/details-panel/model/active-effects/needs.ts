@@ -103,8 +103,7 @@ function carriesHealing(ctx: UnitPanelModelContext, comps: Comp): boolean {
   return bag.some((held: { goodType?: unknown } | null) => {
     const good = num(held?.goodType);
     const equip = good === undefined ? undefined : goodDef(ctx, good)?.equip;
-    if (equip?.mend !== undefined) return true;
-    return equip?.restorePct?.healthMax !== undefined && equip.stopsToDrink !== true;
+    return equip?.mend !== undefined;
   });
 }
 

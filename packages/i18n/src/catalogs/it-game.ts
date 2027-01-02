@@ -533,7 +533,7 @@ export const itGame = {
     health: 'Salute',
     poisonedHealth: '{points} · veleno -{damage}/s',
     burningHealth: '{points} · fuoco -{damage}/s',
-    mendingHealth: '{points} · balsamo +{healing}/s',
+    mendingHealth: '{points} · cura +{healing}/s',
     hunger: 'Energia',
     sleep: 'Resistenza',
     company: 'Socialità',
@@ -628,8 +628,12 @@ export const itGame = {
         title: 'Accelerato',
         text: 'Cammina il {pct}% più velocemente.',
       },
+      potionMending: {
+        title: 'Curato dalla pozione',
+        text: 'La Pozione di guarigione ripristina {hp} di Salute al secondo.',
+      },
       mending: {
-        title: 'In guarigione',
+        title: 'Curato dal balsamo',
         text: 'Il Balsamo curativo ripristina {hp} di Salute al secondo.',
       },
       relief: {
@@ -1286,7 +1290,6 @@ export const itGame = {
       },
     },
     goodEffect: {
-      heal: 'Cura il {pct}% della salute',
       hunger: 'Ripristina il {pct}% di energia',
       fatigue: 'Ripristina il {pct}% di resistenza',
       mealBonus: 'Ogni pasto ripristina in più il {hunger}% di energia e il {fatigue}% di resistenza',
@@ -1328,6 +1331,7 @@ export const itGame = {
       doses: 'Colpi avvelenati: {count}',
       shots: '{count} tiri',
       mend: 'Cura il {pct}% di salute in {seconds} s',
+      mendSteady: 'Ripristina {hp} di salute al secondo per {seconds} s',
       experienceGain: 'Esperienza di lavoro e combattimento ×{times}',
       fullExperienceBonus: 'A piena esperienza come un attrezzo: lavoro ×{factor}, +{amount} pezzi per ciclo',
       applications: 'Usi: {count}',

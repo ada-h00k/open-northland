@@ -13,7 +13,7 @@ const body = (hitpoints: number, mending: boolean) => ({
   id: WALKER,
   components: {
     Health: { hitpoints, max: POOL },
-    ...(mending ? { Mending: { pending: 100, secondsLeft: 10 } } : {}),
+    ...(mending ? { Mending: { potion: null, balm: { hitpoints: 100, startedAt: 0, until: 120 } } } : {}),
   },
 });
 

@@ -219,7 +219,7 @@ export const SYSTEM_ORDER: readonly ScheduledSystem[] = [
   { name: 'groundFire', system: groundFireSystem },
   // After this tick's blows and before cleanup, so a hull the fire ends sinks this tick.
   { name: 'hullFire', system: hullFireSystem },
-  // After this tick's wounds, so a balm a blow starts on a beat gives its first share that tick.
+  // After this tick's wounds; a use they start gives its first share on the next one.
   { name: 'mending', system: mendingSystem },
   // Before cleanup reaps their dead.
   { name: 'poison', system: poisonSystem },

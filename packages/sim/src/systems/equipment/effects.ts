@@ -21,7 +21,7 @@ import {
   withTakenBonuses,
 } from '../progression/bonus.js';
 import { isCarrierJob } from '../stores/index.js';
-import { applyEquipWear, usesLeftOf, wearStepOf } from './wear.js';
+import { applyEquipWear, wearStepOf } from './wear.js';
 
 // The worn-equipment effect reads: what a worn good grants its bearer, resolved from the content equip
 // axis with no id-specific rules. A spent unit (degreeOfUse >= ONE) grants nothing.
@@ -263,22 +263,6 @@ export function carriedCombatEffects(world: World, content: ContentSet, e: Entit
     return NO_COMBAT_EFFECTS;
   }
   return { damageDealtPct, criticalHit, damageTakenPct, shockOnHit };
-}
-
-/** The hitpoints the healing potions in `e`'s misc row still hold: each live slot's sip of its bearer's
- *  `max` times the sips left, rounded up as a part-used potion still gives a whole sip. */
-export function healingReserveOf(world: World, content: ContentSet, e: Entity, max: number): number {
-  let reserve = 0;
-  const misc = world.tryGet(e, Equipment)?.misc ?? [];
-  for (let i = 0; i < misc.length; i++) {
-    const slot = misc[i];
-    if (slot === undefined) continue;
-    const equip = liveEquipOf(content, slot);
-    const sip = equip?.restorePct?.healthMax;
-    if (slot == null || equip?.uses === undefined || sip === undefined) continue;
-    reserve += Math.floor((max * sip) / PERCENT) * usesLeftOf(equip.uses, slot.degreeOfUse);
-  }
-  return reserve;
 }
 
 /** Ticks `e`'s carried items take off each walked step (the speed amulet's 2). `equipment` is `e`'s

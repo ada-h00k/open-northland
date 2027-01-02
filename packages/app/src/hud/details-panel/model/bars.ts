@@ -20,6 +20,8 @@ export interface PanelBar {
   readonly need?: NeedKind;
   /** The health of a poisoned body, whose bar is drawn in the poison's colour. */
   readonly poisoned?: true;
+  /** The health of a body a potion or a balm heals, whose fill is drawn in the healing's colour. */
+  readonly healing?: true;
 }
 
 /**
@@ -34,8 +36,10 @@ export function healthBar(ent: SnapshotEntity): PanelBar | null {
   const points = `${health.hitpoints}/${health.max}`;
   const poison = poisonOf(ent);
   const fire = ablazeOf(ent);
-  // A balm gives nothing to a full pool; a poisoned or burning body can mend at the same time.
-  const mended = healthHover(points, health.hitpoints < health.max ? mendingOf(ent) : undefined);
+  // Nothing heals a full pool; a poisoned or burning body can mend at the same time.
+  const healing =
+    health.hitpoints < health.max ? mendingOf(ent).reduce((sum, { perSecond }) => sum + perSecond, 0) : 0;
+  const mended = healthHover(points, healing);
   const burnt =
     fire === undefined
       ? mended
@@ -48,14 +52,13 @@ export function healthBar(ent: SnapshotEntity): PanelBar | null {
         ? burnt
         : formatMessage(hud.poisonedHealth, { points: burnt, damage: poison.perSecond }),
     ...(poison === undefined ? {} : { poisoned: true as const }),
+    ...(healing === 0 ? {} : { healing: true as const }),
   };
 }
 
-/** The health bar's hover: the points, then what a balm gives back each second. */
-function healthHover(points: string, mending: { readonly perSecond: number } | undefined): string {
-  return mending === undefined
-    ? points
-    : formatMessage(messages().hud.mendingHealth, { points, healing: mending.perSecond });
+/** The health bar's hover: the points, then what a potion and a balm give back each second. */
+function healthHover(points: string, healing: number): string {
+  return healing === 0 ? points : formatMessage(messages().hud.mendingHealth, { points, healing });
 }
 
 /** A stat's share of its full as a percent, not capped: a temple's blessing lifts health, and a meal or a

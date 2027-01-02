@@ -288,9 +288,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_big|Healing Potion]] has {{draught.healUses}} sips, {{draught.healTotal}} health in total; it is the only one the druid brews. [[good:potion_heal_small|Small Healing Potion]] has {{draught.healSmallUses}} sips, {{draught.healSmallTotal}} health in total, and is no longer made: it is found on maps or comes by trade or as tribute.',
-            'When a blow would take his health below {{draught.healBelow}}, a settler drinks sip after sip at once, until he has at least {{draught.healBelow}} again or the potion runs out.',
-            "Even a killing blow doesn't kill, if the sips cover the wound.",
+            '[[good:potion_heal_big|Healing Potion]] has {{draught.healUses}} sips; it is the only one the druid brews. [[good:potion_heal_small|Small Healing Potion]] has {{draught.healSmallUses}} sips, works the same and is no longer made: it is found on maps or comes by trade or as tribute.',
+            'When a wound leaves a settler below {{draught.healBelow}} health, he drinks a sip that gives back {{draught.healSip}} health over {{draught.healSeconds}} s. He drinks the next one only when the first has run out and he is still below it.',
+            'A killing blow kills in spite of the potion, and the unfinished bottle stays with the fallen. So a potion gives most in armor that suits the enemy’s weapon, and least under heavy blows and against several enemies at once.',
             'A settler also drinks when hunger takes his health below {{draught.healBelow}}.',
           ],
         },
@@ -299,9 +299,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:balm_heal|Healing Balm]] is carried in the bag and is good for {{balm.uses}} uses. One use gives back {{balm.health}} health ({{balm.pct}}%) over {{balm.seconds}} s, {{balm.perSecond}} a second, on top of regeneration. A faint warm light lies under the feet of the settler while it works, and the health bar says how much the balm gives.',
+            '[[good:balm_heal|Healing Balm]] is carried in the bag and is good for {{balm.uses}} uses. One use works for {{balm.seconds}} s and gives back {{balm.perSecond}} health a second, on top of regeneration.',
             'A settler starts a use when a wound leaves him below {{balm.below}} health, and the next one when the first has run out and he is still below it. Health the balm would give above full is lost. It does not save him from a killing blow.',
-            'A settler with a balm at work, or one to start, leaves his healing potions until a wound would take him below {{balm.potionBelow}}.',
+            'The balm and a potion work on their own and can heal at the same time. While either works, a faint warm light lies under the feet of the settler, the health bar turns turquoise, and pointing at it shows how much they give together.',
             "Only the Egyptians make it: their [[job:druid|Druid]] mixes one in the [[building:work_druid_01|Alchemist's Hut 2]] or [[building:work_druid_02|3]] from {{balm.water}} [[good:water|Water]] and {{balm.herb}} [[good:herb|Herbs]]. Every nation can store and carry a balm it has got hold of. The Healing Balm switch of the Assistant sends the chosen groups for it.",
           ],
         },
@@ -433,7 +433,12 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:potion_agility|Agility Potion]], the first {{agility.hasteSeconds}} s',
               ],
               [
-                '[[state:mending|Healing]]',
+                '[[state:potionMending|Healing by Potion]]',
+                'He gains {{draught.healPerSecond}} health a second on top of the usual recovery.',
+                '[[good:potion_heal_big|Healing Potion]] for {{draught.healSeconds}} s',
+              ],
+              [
+                '[[state:mending|Healing by Balm]]',
                 'He gains {{balm.perSecond}} health a second on top of the usual recovery.',
                 '[[good:balm_heal|Healing Balm]] for {{balm.seconds}} s',
               ],

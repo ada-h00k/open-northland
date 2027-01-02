@@ -1,9 +1,15 @@
-import type { EquipMend } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import { addPerson, Equipment, Health, Mending, Owner, Position } from '../../../src/components/index.js';
 import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { fx, Simulation } from '../../../src/index.js';
+import {
+  exportSaveGame,
+  fx,
+  parseSaveGame,
+  restoreSimulation,
+  Simulation,
+  serializeSaveGame,
+} from '../../../src/index.js';
 import { poison } from '../../../src/systems/conflict/poison.js';
 import { woundBearer } from '../../../src/systems/equipment/index.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/index.js';
@@ -17,14 +23,17 @@ const PLAYER = 0;
 const BALM = 998;
 const POTION = 999;
 const USES = 2;
-const MEND: EquipMend = { healthMaxPct: 20, seconds: 5 };
-const SIP_PCT = 30;
+const POTION_MEND = { kind: 'potion', healthMaxPct: 24, seconds: 5, belowPct: 50 } as const;
+const BALM_MEND = { kind: 'balm', hitpointsPerSecond: 50, seconds: 10, belowPct: 80 } as const;
 const POOL = 10_000;
-const USE_HITPOINTS = (POOL * MEND.healthMaxPct) / 100;
-const USE_TICKS = MEND.seconds * TICKS_PER_SECOND;
+/** 24 percent of the pool, and the twelfth of a fifth of that each tick. */
+const SIP = 2400;
+const SIP_PER_TICK = 40;
+const SIP_PER_SECOND = 480;
+const SIP_TICKS = POTION_MEND.seconds * TICKS_PER_SECOND;
 const UNUSED = fx.fromInt(0);
 
-function balmContent() {
+function healingContent() {
   const base = testContent();
   const sample = base.goods[0];
   if (sample === undefined) throw new Error('expected at least one good in testContent');
@@ -33,13 +42,13 @@ function balmContent() {
     ...carried,
     typeId: BALM,
     id: 'balm_heal',
-    equip: { category: 'misc' as const, wears: true, uses: USES, mend: MEND },
+    equip: { category: 'misc' as const, wears: true, uses: USES, mend: BALM_MEND },
   };
   const potion = {
     ...carried,
     typeId: POTION,
     id: 'potion_heal_big',
-    equip: { category: 'misc' as const, wears: true, uses: USES, restorePct: { healthMax: SIP_PCT } },
+    equip: { category: 'misc' as const, wears: true, uses: USES, mend: POTION_MEND },
   };
   return { ...base, goods: [...base.goods, balm, potion] };
 }
@@ -78,89 +87,109 @@ function usesLeft(sim: Simulation, e: Entity, slot: number): number {
 }
 
 function newSim(): Simulation {
-  const sim = new Simulation({ seed: 1, content: balmContent(), map: grassCellMap(12, 4) });
-  // Wounds land a tick after a beat, as most do.
-  sim.step();
-  return sim;
+  return new Simulation({ seed: 1, content: healingContent(), map: grassCellMap(12, 4) });
 }
 
-describe('healing balm', () => {
-  it('gives one use back evenly over its seconds to a bearer wounded under the start level', () => {
-    const sim = newSim();
-    const e = bearer(sim, [BALM]);
+const hitpoints = (sim: Simulation, e: Entity): number => sim.world.get(e, Health).hitpoints;
+const wound = (sim: Simulation, e: Entity, share: number): boolean =>
+  woundBearer(sim.world, ctxOf(sim), e, POOL * share);
+/** What a body heals by itself meanwhile. */
+const ownHealing = (ticks: number): number => ticks * REGENERATION_HITPOINTS_PER_TICK;
 
-    woundBearer(sim.world, ctxOf(sim), e, POOL * 0.1);
+function stepTicks(sim: Simulation, ticks: number): void {
+  for (let i = 0; i < ticks; i++) sim.step();
+}
+
+describe('healing goods', () => {
+  it('give a sip back evenly, tick by tick, to a bearer wounded under the start level', () => {
+    const sim = newSim();
+    const e = bearer(sim, [POTION]);
+
+    wound(sim, e, 0.5);
     expect(sim.world.has(e, Mending)).toBe(false);
-    woundBearer(sim.world, ctxOf(sim), e, POOL * 0.2);
-    expect(sim.world.get(e, Mending)).toEqual({ pending: USE_HITPOINTS, secondsLeft: MEND.seconds });
+    wound(sim, e, 0.1);
+    expect(hitpoints(sim, e)).toBe(POOL * 0.4);
     expect(usesLeft(sim, e, 0)).toBe(1);
 
-    const wounded = sim.world.get(e, Health).hitpoints;
-    for (let i = 0; i < TICKS_PER_SECOND; i++) sim.step();
-    // A body heals by itself meanwhile.
-    const healed = (ticks: number) => ticks * REGENERATION_HITPOINTS_PER_TICK;
-    expect(sim.world.get(e, Health).hitpoints).toBe(
-      wounded + USE_HITPOINTS / MEND.seconds + healed(TICKS_PER_SECOND),
-    );
-    for (let i = TICKS_PER_SECOND; i < USE_TICKS; i++) sim.step();
-    expect(sim.world.get(e, Health).hitpoints).toBe(wounded + USE_HITPOINTS + healed(USE_TICKS));
-    // Back over the start level, so the second use stays in the bag.
+    stepTicks(sim, 1);
+    expect(hitpoints(sim, e)).toBe(POOL * 0.4 + SIP_PER_TICK + ownHealing(1));
+    stepTicks(sim, SIP_TICKS - 1);
+    expect(hitpoints(sim, e)).toBe(POOL * 0.4 + SIP + ownHealing(SIP_TICKS));
+    // Back over the start level, so the second sip stays in the bottle.
     expect(sim.world.has(e, Mending)).toBe(false);
     expect(usesLeft(sim, e, 0)).toBe(1);
   });
 
-  it('starts the next use when one runs out in a bearer still under the start level', () => {
+  it('start the next sip only when the last one has run out in a bearer still under the level', () => {
     const sim = newSim();
-    const e = bearer(sim, [BALM]);
+    const e = bearer(sim, [POTION]);
 
-    woundBearer(sim.world, ctxOf(sim), e, POOL * 0.9);
-    for (let i = 0; i < USE_TICKS; i++) sim.step();
+    wound(sim, e, 0.7);
+    wound(sim, e, 0.2);
+    expect(usesLeft(sim, e, 0)).toBe(1);
 
-    expect(sim.world.get(e, Mending)).toEqual({ pending: USE_HITPOINTS, secondsLeft: MEND.seconds });
+    stepTicks(sim, SIP_TICKS);
+    expect(sim.world.get(e, Mending).potion).toEqual({
+      hitpoints: SIP,
+      startedAt: sim.tick,
+      until: sim.tick + SIP_TICKS,
+    });
     expect(usesLeft(sim, e, 0)).toBe(0);
   });
 
-  it('leaves the healing potion of a balm bearer until a wound takes him under a quarter', () => {
+  it('let a potion and a balm heal side by side, the balm by the same hitpoints in any pool', () => {
     const sim = newSim();
     const e = bearer(sim, [BALM, POTION]);
 
-    woundBearer(sim.world, ctxOf(sim), e, POOL * 0.6);
-    expect(sim.world.has(e, Mending)).toBe(true);
-    expect(usesLeft(sim, e, 1)).toBe(USES);
+    wound(sim, e, 0.3);
+    expect(sim.world.get(e, Mending)).toMatchObject({
+      potion: null,
+      balm: { hitpoints: BALM_MEND.hitpointsPerSecond * BALM_MEND.seconds },
+    });
+    wound(sim, e, 0.3);
+    expect([usesLeft(sim, e, 0), usesLeft(sim, e, 1)]).toEqual([1, 1]);
 
-    woundBearer(sim.world, ctxOf(sim), e, POOL * 0.2);
-    expect(usesLeft(sim, e, 1)).toBe(USES - 1);
-    expect(sim.world.get(e, Health).hitpoints).toBe(POOL * 0.2 + (POOL * SIP_PCT) / 100);
+    stepTicks(sim, TICKS_PER_SECOND);
+    expect(hitpoints(sim, e)).toBe(
+      POOL * 0.4 + SIP_PER_SECOND + BALM_MEND.hitpointsPerSecond + ownHealing(TICKS_PER_SECOND),
+    );
   });
 
-  it('gives a poisoned bearer the share of a sip and of a balm his poison leaves', () => {
+  it('give a poisoned bearer the share his poison leaves', () => {
     const sim = newSim();
-    const mended = bearer(sim, [BALM]);
-    const sipping = bearer(sim, [POTION]);
-    // Too little to wound them, and over long after the second it is read in.
-    const dose = { seconds: MEND.seconds, healingPct: 50 };
-    for (const e of [mended, sipping]) poison(sim.world, e, 1, dose, null, null);
+    const e = bearer(sim, [POTION]);
+    // Too little to wound him but for its one hitpoint, and over long after the second it is read in.
+    poison(sim.world, e, 1, { seconds: POTION_MEND.seconds, healingPct: 50 }, null, null);
 
-    woundBearer(sim.world, ctxOf(sim), sipping, POOL * 0.6);
-    expect(usesLeft(sim, sipping, 0)).toBe(USES - 1);
-    expect(sim.world.get(sipping, Health).hitpoints).toBe(POOL * 0.4 + (POOL * SIP_PCT) / 100 / 2);
-
-    woundBearer(sim.world, ctxOf(sim), mended, POOL * 0.6);
-    const wounded = sim.world.get(mended, Health).hitpoints;
-    for (let i = 0; i < TICKS_PER_SECOND; i++) sim.step();
-    const share = USE_HITPOINTS / MEND.seconds;
-    const healed = TICKS_PER_SECOND * REGENERATION_HITPOINTS_PER_TICK;
-    expect(sim.world.get(mended, Health).hitpoints).toBe(wounded + share / 2 + healed - 1);
+    wound(sim, e, 0.6);
+    stepTicks(sim, TICKS_PER_SECOND);
+    expect(hitpoints(sim, e)).toBe(POOL * 0.4 + SIP_PER_SECOND / 2 + ownHealing(TICKS_PER_SECOND) - 1);
   });
 
-  it('does not open a balm for a killing blow', () => {
+  it('do not save from a killing blow, which leaves the bottle as full as it was', () => {
     const sim = newSim();
-    const e = bearer(sim, [BALM]);
+    const e = bearer(sim, [POTION, BALM]);
 
-    woundBearer(sim.world, ctxOf(sim), e, POOL);
+    wound(sim, e, 1);
 
-    expect(sim.world.get(e, Health).hitpoints).toBe(0);
+    expect(hitpoints(sim, e)).toBe(0);
     expect(sim.world.has(e, Mending)).toBe(false);
-    expect(usesLeft(sim, e, 0)).toBe(USES);
+    expect([usesLeft(sim, e, 0), usesLeft(sim, e, 1)]).toEqual([USES, USES]);
+  });
+
+  it('go on after a loaded save as if it had not been interrupted', () => {
+    const sim = newSim();
+    const e = bearer(sim, [POTION, BALM]);
+    wound(sim, e, 0.6);
+    stepTicks(sim, TICKS_PER_SECOND / 2);
+
+    const save = parseSaveGame(JSON.parse(serializeSaveGame(exportSaveGame(sim))));
+    const loaded = restoreSimulation(save, { content: healingContent(), map: grassCellMap(12, 4) });
+    expect(loaded.world.get(e, Mending)).toEqual(sim.world.get(e, Mending));
+    stepTicks(sim, SIP_TICKS);
+    stepTicks(loaded, SIP_TICKS);
+
+    expect(hitpoints(loaded, e)).toBeGreaterThan(POOL * 0.4 + SIP);
+    expect(loaded.hashState()).toBe(sim.hashState());
   });
 });

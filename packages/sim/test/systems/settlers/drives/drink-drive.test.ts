@@ -7,6 +7,7 @@ import {
   Equipment,
   type EquipmentSlot,
   Health,
+  Mending,
   MISC_EQUIP_SLOTS,
   MoveGoal,
   NeedOrder,
@@ -52,12 +53,12 @@ const ATTACK_SWING = { atomicId: 81, elapsed: 4, duration: 4 } as const;
 
 /**
  * Carried potions are drunk on the spot with no clip: a pressing hunger or fatigue bar takes a sip before
- * anything else, and a blow or starvation bite that would leave a bearer under half its max hitpoints
- * is softened by healing sips first, even a lethal one. Mead `stopsToDrink`: it is drunk on the eat clip,
+ * anything else, and a blow or starvation bite that leaves a bearer alive under half its max hitpoints
+ * starts a healing sip, which works over seconds (`lifecycle/mending.test.ts`). Mead `stopsToDrink`: it is drunk on the eat clip,
  * on a stop of the way, once a bar is half spent, and restores nothing: a sip starts a drain relief.
  * Fixture draughts (2 sips each): mead 13 (hunger and fatigue fall at half pace for 2160 ticks),
  * potion_food_small 14 (a whole hunger bar), potion_stamina_small 15 (a whole fatigue bar),
- * potion_heal_small 16 (40% of max hitpoints).
+ * potion_heal_small 16 (40% of max hitpoints over 4 seconds).
  */
 
 const FOOD = 3;
@@ -433,14 +434,15 @@ describe('healing draught - below half of max hitpoints', () => {
     );
   }
 
-  it('a blow that leaves the bearer under half its max takes one sip', () => {
+  it('a blow that leaves the bearer under half its max starts one sip, and lands whole', () => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(4, 1) });
     const settler = woundedBearer(sim, HP_MAX, [fresh(POTION_HEAL)]);
     const attacker = needsSettlerAt(sim, 1, 0, {});
 
     const blow = (HP_MAX * 3) / 5; // leaves two fifths of the pool, under half
     strike(sim, attacker, settler, blow);
-    expect(sim.world.get(settler, Health).hitpoints).toBe(HP_MAX - blow + SIP_HP);
+    expect(sim.world.get(settler, Health).hitpoints).toBe(HP_MAX - blow);
+    expect(sim.world.get(settler, Mending).potion?.hitpoints).toBe(SIP_HP);
     expect(sim.events.current().find((event) => event.kind === 'combatHit')).toMatchObject({
       damage: blow,
       targetMaxHealth: HP_MAX,
@@ -457,19 +459,6 @@ describe('healing draught - below half of max hitpoints', () => {
     expect(sim.world.get(settler, Equipment).misc[0]).toEqual(fresh(POTION_HEAL));
   });
 
-  it('a blow that would kill is survived when the sips cover it', () => {
-    const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(4, 1) });
-    const settler = woundedBearer(sim, HP_MAX, [fresh(POTION_HEAL)]);
-    const attacker = needsSettlerAt(sim, 1, 0, {});
-    strike(sim, attacker, settler, HP_MAX + 50);
-    expect(sim.world.get(settler, Health).hitpoints).toBe(2 * SIP_HP - 50);
-    expect(sim.events.current().find((event) => event.kind === 'combatHit')).toMatchObject({
-      damage: HP_MAX,
-      targetMaxHealth: HP_MAX,
-    });
-    expect(sim.world.get(settler, Equipment).misc[0]).toBeNull();
-  });
-
   it('a blow on hitpoints a temple raised above the max takes only the damage off', () => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(4, 1) });
     const blessed = HP_MAX + HP_MAX / 2;
@@ -479,13 +468,14 @@ describe('healing draught - below half of max hitpoints', () => {
     expect(sim.world.get(settler, Health).hitpoints).toBe(blessed - 10);
   });
 
-  it('a starvation bite that drops the bearer under half takes a sip', () => {
+  it('a starvation bite that drops the bearer under half starts a sip', () => {
     const sim = new Simulation({ seed: 1, content: testContent(), map: grassMap(4, 1) });
     const half = HP_MAX / 2;
     const settler = woundedBearer(sim, half, [fresh(POTION_HEAL)]);
     setNeeds(sim, settler, { hunger: ONE }); // starving: this tick bites
     needsSystem(sim.world, ctxOf(sim));
-    expect(sim.world.get(settler, Health).hitpoints).toBe(half - STARVATION_HITPOINTS_PER_TICK + SIP_HP);
+    expect(sim.world.get(settler, Health).hitpoints).toBe(half - STARVATION_HITPOINTS_PER_TICK);
+    expect(sim.world.get(settler, Mending).potion?.hitpoints).toBe(SIP_HP);
     expect(sim.world.get(settler, Equipment).misc[0]).toEqual({ goodType: POTION_HEAL, degreeOfUse: HALF });
   });
 });

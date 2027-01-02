@@ -23,6 +23,7 @@ export const ACTIVE_EFFECT_ORDER = [
   'raging',
   'agile',
   'hastened',
+  'potionMending',
   'mending',
   'relief',
   'merry',

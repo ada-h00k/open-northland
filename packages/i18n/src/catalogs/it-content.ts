@@ -1103,7 +1103,7 @@ export const itContent = {
     'settler-effects': {
       title: 'Stati dei coloni',
       summary:
-        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c'è un fabbro senza Religione. Nella seconda fila ci sono un uomo avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce. Chiudono la fila un soldato sotto la Cura Divina, un fabbro che ha seguito il Corso da maestro e un soldato incendiato da un Amuleto del fuoco.",
+        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c'è un fabbro senza Religione. Nella seconda fila ci sono un uomo avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da una pozione e un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce. Chiudono la fila un soldato sotto la Cura Divina, un fabbro che ha seguito il Corso da maestro e un soldato incendiato da un Amuleto del fuoco.",
       stages: {
         row: 'La fila',
         chill: 'Raffredda di nuovo',
@@ -1479,7 +1479,7 @@ export const itContent = {
     'potion-sips': {
       title: 'Sorsi di pozione',
       summary:
-        "I coloni bevono da soli e si vede: quattro estrattori affamati sorseggiano uno dopo l'altro la pozione nutriente, quattro stanchi la pozione di resistenza, e uno spadaccino ferito resiste a tre rivali grazie alle pozioni curative. Ogni sorso illumina chi beve con il colore della pozione, manda un anello sul terreno e qualche scintilla verso l'alto.",
+        "I coloni bevono da soli e si vede: quattro estrattori affamati sorseggiano uno dopo l'altro la pozione nutriente, quattro stanchi la pozione di resistenza, e uno spadaccino ferito resiste a due rivali grazie alle pozioni curative. Ogni sorso illumina chi beve con il colore della pozione, manda un anello sul terreno e qualche scintilla verso l'alto.",
     },
     amulets: {
       title: 'Amuleti',

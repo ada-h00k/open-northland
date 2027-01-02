@@ -118,7 +118,7 @@ function soldierContent(): ContentSet {
             damage: columns([3000, 1500, 1900, 750, 750]),
           },
         }),
-        misc(BALM, { mend: { healthMaxPct: 60, seconds: 120 } }),
+        misc(BALM, { mend: { kind: 'balm', hitpointsPerSecond: 100, seconds: 60, belowPct: 80 } }),
         misc(FIRE_AMULET, {
           fireOnHit: {
             damage: 15,

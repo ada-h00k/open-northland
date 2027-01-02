@@ -1,4 +1,4 @@
-import type { EquipClass } from '@open-northland/data';
+import type { EquipClass, EquipMend } from '@open-northland/data';
 import { bcp47Tag, countText, formatMessage, formatNumber, messages, pluralForm } from '@open-northland/i18n';
 import { systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import { orOpeningHouses } from '@open-northland/world/game/technology';
@@ -169,7 +169,6 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
       : [formatMessage(text.production, { amount: numberTextOfFactor(productionBonusPct / PERCENT) })]),
     ...pct(text.energy, restorePct?.hunger),
     ...pct(text.stamina, restorePct?.fatigue),
-    ...pct(text.health, restorePct?.healthMax),
     ...(mealBonusPct === undefined
       ? []
       : [formatMessage(text.mealBonus, { hunger: mealBonusPct.hunger, fatigue: mealBonusPct.fatigue })]),
@@ -187,9 +186,7 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
       : [formatMessage(text.hides, { seconds: equip.hidesAfterSeconds })]),
     ...factor(text.ambush, equip.ambush?.damagePct),
     ...(equip.soldierOnly === true ? [text.soldierOnly] : []),
-    ...(equip.mend === undefined
-      ? []
-      : [formatMessage(text.mend, { pct: equip.mend.healthMaxPct, seconds: equip.mend.seconds })]),
+    ...(equip.mend === undefined ? [] : [mendText(equip.mend)]),
     ...factor(text.experienceGain, equip.experienceGainPct),
     ...(equip.fullExperienceBonusPct === undefined
       ? []
@@ -244,6 +241,13 @@ export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => nu
   ];
 }
 
+function mendText(mend: EquipMend): string {
+  const text = copy().equip;
+  return mend.kind === 'potion'
+    ? formatMessage(text.mend, { pct: mend.healthMaxPct, seconds: mend.seconds })
+    : formatMessage(text.mendSteady, { hp: mend.hitpointsPerSecond, seconds: mend.seconds });
+}
+
 /** How long a piece lasts, a good eaten on a stop in portions and a burning-shots good in shots; null for
  *  one that never wears out. */
 export function equipDurability(equip: EquipClass): string | null {
@@ -257,7 +261,7 @@ export function equipDurability(equip: EquipClass): string | null {
   if (equip.mealBonusPct !== undefined) return countText(text.usesPinch, equip.uses);
   // Its uses are the raw experience it adds; the experience article counts them in works.
   if (equip.experienceGainPct !== undefined) return text.usesExperience;
-  if (equip.mend !== undefined) return countText(text.usesBalm, equip.uses);
+  if (equip.mend?.kind === 'balm') return countText(text.usesBalm, equip.uses);
   return countText(eatenInPortions(equip) ? text.usesPortion : text.usesSip, equip.uses);
 }
 

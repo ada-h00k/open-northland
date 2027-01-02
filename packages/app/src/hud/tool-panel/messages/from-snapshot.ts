@@ -17,6 +17,7 @@ import {
   isInvulnerable,
   isMonster,
   marriageOf,
+  mendingOf,
   needsRuleEnabled,
   num,
   ownerPlayerOf,
@@ -218,10 +219,16 @@ class PostHistory {
   }
 }
 
-/** A living settler whose pool has nearly run out, and that a script has not made unharmable. */
+/** A living settler whose pool has nearly run out, and that neither a script has made unharmable nor a
+ *  healing potion is bringing back. */
 function isDying(e: SnapshotEntity): boolean {
   const health = healthOf(e);
-  return health !== undefined && !isInvulnerable(e) && systems.isNearDeath(health.hitpoints, health.max);
+  return (
+    health !== undefined &&
+    !isInvulnerable(e) &&
+    systems.isNearDeath(health.hitpoints, health.max) &&
+    !mendingOf(e).some(({ kind }) => kind === 'potion')
+  );
 }
 
 /** Share of the pool, per mille, a dying settler heals past the sim's near-death line before its note
@@ -274,9 +281,8 @@ function raiseNeeds(
 /**
  * A settler close to death, whatever brought it there. The original reads the hitpoint margin alone, so
  * a wounded fighter is warned about as loudly as a starving one, and holds the note back for a
- * script-invulnerable settler and while one carries a healing draught. Approximation: the draught check
- * is left out, since a bearer drinks before falling to half its pool; only a draught put in its slot
- * after the wound, and not yet drunk, would have held the note back. The note retires on
+ * script-invulnerable settler and while one carries a healing draught. Ours reads the sip at work instead of
+ * the bag: a bearer starts one well above the line, and the next as it runs out. The note retires on
  * {@link isStillDying}, past a margin above the line it is raised on.
  */
 function raiseDying(raiser: MessageRaiser, e: SnapshotEntity): void {

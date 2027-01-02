@@ -1100,7 +1100,7 @@ export const enContent = {
     'settler-effects': {
       title: 'Settler states',
       summary:
-        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row. The second row holds a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up. A soldier under Divine Care, a smith who took the Master course and a soldier set alight by an Amulet of Fire close the row.',
+        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row. The second row holds a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a potion and a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up. A soldier under Divine Care, a smith who took the Master course and a soldier set alight by an Amulet of Fire close the row.',
       stages: {
         row: 'The row',
         chill: 'Chill again',
@@ -1472,7 +1472,7 @@ export const enContent = {
     'potion-sips': {
       title: 'Potion sips',
       summary:
-        "Settlers drink by themselves and it shows: four hungry extractors sip their food potions one after another, four tired ones their stamina potions, and a wounded swordsman holds against three rivals on healing potions. Each sip flushes the drinker in the potion's colour, sends a ring over the ground and a few sparks up.",
+        "Settlers drink by themselves and it shows: four hungry extractors sip their food potions one after another, four tired ones their stamina potions, and a wounded swordsman holds against two rivals on healing potions. Each sip flushes the drinker in the potion's colour, sends a ring over the ground and a few sparks up.",
     },
     amulets: {
       title: 'Amulets',

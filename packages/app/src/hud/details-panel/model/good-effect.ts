@@ -28,7 +28,7 @@ interface EffectLines {
 /** Content goods are stable for a session, so a line is built once per good and locale. */
 const shown = new WeakMap<EquipClass, EffectLines>();
 
-/** What a carried draught, ration or amulet does, in one short line ("Heals 30% health · 2 sips"); empty
+/** What a carried draught, ration or amulet does, in one short line ("Heals 50% health over 4 s · 3 sips"); empty
  *  for any other good. `counted` false leaves out the rated sips or portions, for a line that says the
  *  uses left. The full numbers belong to a knowledge page, not a tooltip. */
 export function goodEffectText(equip: EquipClass | undefined, counted = true): string {
@@ -158,7 +158,6 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   const copy = messages().hud.goodEffect;
   const parts: string[] = [];
   const restore = equip.restorePct;
-  if (restore?.healthMax !== undefined) parts.push(formatMessage(copy.heal, { pct: restore.healthMax }));
   if (restore?.hunger !== undefined) parts.push(formatMessage(copy.hunger, { pct: restore.hunger }));
   if (restore?.fatigue !== undefined) parts.push(formatMessage(copy.fatigue, { pct: restore.fatigue }));
   const relief = equip.needDrainRelief;
@@ -216,7 +215,11 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   }
   const mend = equip.mend;
   if (mend !== undefined) {
-    parts.push(formatMessage(copy.mend, { pct: mend.healthMaxPct, seconds: mend.seconds }));
+    parts.push(
+      mend.kind === 'potion'
+        ? formatMessage(copy.mend, { pct: mend.healthMaxPct, seconds: mend.seconds })
+        : formatMessage(copy.mendSteady, { hp: mend.hitpointsPerSecond, seconds: mend.seconds }),
+    );
   }
   if (equip.experienceGainPct !== undefined) {
     parts.push(formatMessage(copy.experienceGain, { times: equip.experienceGainPct / WHOLE_PCT }));
@@ -236,7 +239,7 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   else if (counted && uses !== undefined) {
     // A burning-shots good wears one use per shot, a seasoning one per pinch; a good eaten on a stop comes
     // in portions, and a single one needs no count.
-    const usesCopy = equip.mend !== undefined ? copy.applications : copy.uses;
+    const usesCopy = equip.mend?.kind === 'balm' ? copy.applications : copy.uses;
     if (equip.thrown !== undefined) parts.push(formatMessage(copy.throws, { count: uses }));
     else if (meal !== undefined) parts.push(formatMessage(copy.pinches, { count: uses }));
     else if (poison !== undefined) parts.push(formatMessage(copy.doses, { count: uses }));

@@ -79,6 +79,7 @@ export function createNeedsSection(deps: SettlerPanelDeps, entity: () => number)
           pct: bar.pct,
           tooltip: needTooltip(bar, deps.uiString),
           poisoned: bar.poisoned === true,
+          healing: bar.healing === true,
         });
       });
       if (hovered !== null) showChip();

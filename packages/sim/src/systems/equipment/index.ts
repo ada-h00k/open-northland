@@ -16,6 +16,7 @@ export {
   type CarriedDraught,
   draughtFor,
   isCarriedMeal,
+  mendedHitpoints,
   spendSip,
   startMending,
   woundBearer,

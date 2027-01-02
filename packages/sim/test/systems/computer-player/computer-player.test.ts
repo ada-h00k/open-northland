@@ -72,7 +72,12 @@ function outfitContent(): ContentSet {
         typeId: HEAL_BIG,
         id: 'potion_heal_big',
         weight: 0,
-        equip: { category: 'misc', wears: true, uses: 5, restorePct: { healthMax: 40 } },
+        equip: {
+          category: 'misc',
+          wears: true,
+          uses: 5,
+          mend: { kind: 'potion', healthMaxPct: 40, seconds: 4, belowPct: 50 },
+        },
       },
     ],
   });

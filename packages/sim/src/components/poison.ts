@@ -19,13 +19,12 @@ export const Poison = defineComponent<
   }
 >('Poison', 'combat', { simOnlyFields: ['by', 'player'] });
 
-/** What a poisoned body gets of the `hitpoints` a potion's sip or a balm's second holds. */
+/** What a poisoned body gets of the `hitpoints` a potion or a balm gives. */
 export function healedUnderPoison(hitpoints: number, healingPct: number): number {
   return Math.trunc((hitpoints * healingPct) / PERCENT);
 }
 
-/** What a potion's sip or a balm's second gives `e` of the `hitpoints` it holds: less while poison is at
- *  work in the body. */
+/** What a potion or a balm gives `e` of `hitpoints`: less while poison is at work in the body. */
 export function healedOf(world: World, e: Entity, hitpoints: number): number {
   const poison = world.tryGet(e, Poison);
   return poison === undefined ? hitpoints : healedUnderPoison(hitpoints, poison.healingPct);

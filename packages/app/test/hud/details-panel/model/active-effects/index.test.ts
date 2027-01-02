@@ -331,10 +331,14 @@ describe('active effects', () => {
     const untilFed = 'Mija po posiłku.';
     expect(starving({})).not.toBe(untilFed);
     expect(starving({ Poison: { pending: 90, perSecond: 20, strength: 1 } })).toBe(untilFed);
-    expect(starving({ Mending: { pending: 100, secondsLeft: 20 } })).toBe(untilFed);
+    expect(
+      starving({
+        Mending: { potion: null, balm: { hitpoints: 100, startedAt: 0, until: 20 * TICKS_PER_SECOND } },
+      }),
+    ).toBe(untilFed);
   });
 
-  it('lists agility with its shorter haste and a balm at work', () => {
+  it('lists agility with its shorter haste, and a potion and a balm at work each by itself', () => {
     const helped = soldier(
       GOOD_SWORD_SHORT,
       0,
@@ -346,17 +350,26 @@ describe('active effects', () => {
           hasteUntil: TICKS_PER_SECOND,
           walkPacePct: 130,
         },
-        Mending: { pending: 100, secondsLeft: 20 },
+        Mending: {
+          potion: { hitpoints: 60, startedAt: 0, until: 2 * TICKS_PER_SECOND },
+          balm: { hitpoints: 100, startedAt: 0, until: 20 * TICKS_PER_SECOND },
+        },
       },
     );
     expect(effectsOf(helped)).toMatchObject([
       { kind: 'agile', text: 'Każda strzała ma 70% szans wbić się w ziemię u jego stóp.', secondsLeft: 3 },
       { kind: 'hastened', text: 'Chodzi o 30% szybciej.', secondsLeft: 1 },
+      {
+        kind: 'potionMending',
+        text: 'Mikstura Lecznicza przywraca 30 Zdrowia na sekundę.',
+        secondsLeft: 2,
+      },
       { kind: 'mending', text: 'Balsam Leczniczy przywraca 5 Zdrowia na sekundę.', secondsLeft: 20 },
     ]);
     expect(kindsOf(effectsOf(helped, { needs: false, foreign: true }))).toEqual([
       'agile',
       'hastened',
+      'potionMending',
       'mending',
     ]);
   });

@@ -262,9 +262,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_big|治療藥水]]有{{draught.healUses}}口，共{{draught.healTotal}}點生命值，德魯伊只釀造這一種。[[good:potion_heal_small|小型治療藥水]]有{{draught.healSmallUses}}口，共{{draught.healSmallTotal}}點生命值，已不再製作：只能在地圖上找到，或通過貿易和貢品獲得。',
-            '一擊會讓生命值降到{{draught.healBelow}}以下時，居民會立刻一口接一口地喝，直到生命值重新至少有{{draught.healBelow}}點，或者藥水喝完。',
-            '只要喝下的口數夠抵消傷害，致命一擊也殺不死。',
+            '[[good:potion_heal_big|治療藥水]]有{{draught.healUses}}口，德魯伊只釀造這一種。[[good:potion_heal_small|小型治療藥水]]有{{draught.healSmallUses}}口，效果相同，已不再製作：只能在地圖上找到，或通過貿易和貢品獲得。',
+            '受傷後生命值低於{{draught.healBelow}}時，居民會喝一口，在{{draught.healSeconds}}秒內恢復{{draught.healSip}}點生命值。這一口的效果結束後若仍低於該值，才會喝下一口。',
+            '致命一擊不會被藥水擋下，沒喝完的藥水會留在陣亡者身邊。因此，身穿克制敵方武器的護甲時藥水最有用，面對重擊或多名敵人時作用最小。',
             '餓到生命值低於{{draught.healBelow}}時也會喝。',
           ],
         },
@@ -273,9 +273,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:balm_heal|治療藥膏]]放在背包裡，可用{{balm.uses}}次。每次在{{balm.seconds}}秒內恢復{{balm.health}}點生命值（{{balm.pct}}%），即每秒{{balm.perSecond}}點，與自然恢復疊加。藥膏生效時，定居者腳下會有一片淡淡的暖光；藥膏恢復多少可在生命條上看到。',
+            '[[good:balm_heal|治療藥膏]]放在背包裡，可用{{balm.uses}}次。每次持續{{balm.seconds}}秒，每秒恢復{{balm.perSecond}}點生命值，與自然恢復疊加。',
             '當傷害使定居者的生命值低於{{balm.below}}時，他會開始使用一次；這一次用完後若仍低於該值，就開始下一次。藥膏超出滿生命值的部分會作廢。它無法擋下致命一擊。',
-            '藥膏正在生效或背包裡還有藥膏的定居者，會留著治療藥水，直到傷害會使他低於{{balm.potionBelow}}。',
+            '藥膏和藥水各自生效，可以同時治療。任意一種生效時，定居者腳下會有一片淡淡的暖光，生命條會變成青綠色，把滑鼠移到上面可看到兩者一共恢復多少。',
             '只有埃及人能製作藥膏：他們的[[job:druid|德魯伊]]在[[building:work_druid_01|二級鍊金小屋]]或[[building:work_druid_02|三級鍊金小屋]]中用{{balm.water}}份[[good:water|水]]和{{balm.herb}}份[[good:herb|草藥]]調製一份。任何民族都可以儲存和攜帶得到的藥膏。助手的治療藥膏開關會讓所選群體去領取。',
           ],
         },
@@ -399,7 +399,12 @@ export const SETTLERS: ArticleGroup = {
                 '[[good:potion_agility|敏捷藥水]]，最初{{agility.hasteSeconds}}秒',
               ],
               [
-                '[[state:mending|治療中]]',
+                '[[state:potionMending|藥水治療中]]',
+                '生命值每秒+{{draught.healPerSecond}}，與自然恢復疊加。',
+                '[[good:potion_heal_big|治療藥水]]，持續{{draught.healSeconds}}秒',
+              ],
+              [
+                '[[state:mending|藥膏治療中]]',
                 '生命值每秒+{{balm.perSecond}}，與自然恢復疊加。',
                 '[[good:balm_heal|治療藥膏]]，持續{{balm.seconds}}秒',
               ],

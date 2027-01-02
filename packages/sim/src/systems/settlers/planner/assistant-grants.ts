@@ -583,12 +583,14 @@ const grantSpecMemo = new WeakMap<
 >();
 
 /** The effects of a drink (a misc good that wears: mead, a potion, food, spices), as the keys of its
- *  `restorePct`, its drain relief and its meal bonus, or null for any other wearable. */
+ *  `restorePct`, its drain relief, its meal bonus and the kind of healing it starts, or null for any other
+ *  wearable. */
 function drinkEffects(equip: EquipClass): ReadonlySet<string> | null {
   if (equip.category !== 'misc' || !equip.wears) return null;
   const effects = new Set(Object.keys(equip.restorePct ?? {}));
   if (equip.needDrainRelief !== undefined) effects.add('drainRelief');
   if (equip.mealBonusPct !== undefined) effects.add('mealBonus');
+  if (equip.mend !== undefined) effects.add(equip.mend.kind);
   return effects.size === 0 ? null : effects;
 }
 

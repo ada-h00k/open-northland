@@ -9,7 +9,7 @@ import {
   type SandboxPerson,
   spawnSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
-import { carry } from '../staging.js';
+import { carry, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 const { Equipment, Health, MISC_EQUIP_SLOTS, Settler } = components;
@@ -25,7 +25,8 @@ const STAMINA_ROW_Y = 7;
 const SIP_GAP_TICKS = 36;
 /** The stamina row sips between the food row's turns. */
 const STAMINA_ROW_DELAY_TICKS = SIP_GAP_TICKS / 2;
-/** A wounded swordsman with healing potions holds against two rivals, sipping as their blows land. */
+/** A wounded swordsman with healing potions holds against two rivals, sipping as their blows land. Mail keeps
+ *  those light enough for his sips to outrun them. */
 const DUEL_Y = 11;
 const DEFENDER_X = 11;
 const RIVAL_XS = [13, 14] as const;
@@ -57,6 +58,7 @@ function build(sim: Simulation): void {
 
   const defender = spawnSettlerDirect(sim, ARMED.shortSword, DEFENDER_X, DUEL_Y, HUMAN_PLAYER);
   carry(sim, defender, new Array<string>(MISC_EQUIP_SLOTS).fill('potion_heal_big'));
+  wearArmor(sim, defender, 'armor_chain');
   const health = sim.world.mut(defender, Health);
   health.hitpoints = Math.round((health.max * DEFENDER_HEALTH_PCT) / PERCENT);
   for (const x of RIVAL_XS) spawnSettlerDirect(sim, ARMED.shortSword, x, DUEL_Y, ENEMY_PLAYER);

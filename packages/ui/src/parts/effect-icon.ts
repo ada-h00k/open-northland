@@ -74,6 +74,10 @@ export const EFFECT_GLYPH = {
   ),
   /* Two strides forward. */
   hastened: glyph('<path d="m4 5 7 7-7 7M12.5 5l7 7-7 7"/>'),
+  /* A flask with a healing cross. */
+  potionMending: glyph(
+    '<path d="M9.5 2.5h5M10.5 2.5v6L5 18.4a2.1 2.1 0 0 0 1.8 3.1h10.4a2.1 2.1 0 0 0 1.8-3.1L13.5 8.5v-6M12 12.5v5.5M9.3 15.2h5.4"/>',
+  ),
   /* A healing cross. */
   mending: glyph('<path d="M9 3.5h6V9h5.5v6H15v5.5H9V15H3.5V9H9Z"/>'),
   /* A foaming tankard. */

@@ -225,10 +225,8 @@ function buildSecondRow(sim: Simulation): SecondRow {
   const mending = man(ARMED.shortSword, 'mending');
   const health = world.mut(mending, Health);
   health.hitpoints = Math.trunc(health.max / 2);
-  world.add(mending, Mending, {
-    pending: MENDING_PER_SECOND * LASTING_SECONDS,
-    secondsLeft: LASTING_SECONDS,
-  });
+  const use = { hitpoints: MENDING_PER_SECOND * LASTING_SECONDS, startedAt: tick, until };
+  world.add(mending, Mending, { potion: use, balm: { ...use } });
   const merry = man(JOB_SMITH, 'merry');
   systems.mutNeeds(world, merry, tick).companyHeldThrough = until;
   const gifted = man(ARMED.shortSword, 'gifted');
