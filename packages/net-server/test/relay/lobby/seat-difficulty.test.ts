@@ -1,5 +1,7 @@
 import { type RoomSeatSetup, TICK_MS } from '@open-northland/net-protocol';
+import { components, parseCommandEnvelope, Simulation } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
+import { testContent } from '../../../../sim/test/fixtures/content.js';
 import { SETTINGS, stage, TOKEN_A, TOKEN_B } from '../../support/message-stage.js';
 
 /** How many ticks after everybody loaded the match surely runs. */
@@ -84,7 +86,7 @@ describe('computer seat levels in the lobby', () => {
   });
 });
 
-it('shows the level the computer takes a left seat over at, not the one chosen before', () => {
+it('shows the level the sim plays a left seat at, not the one chosen before', () => {
   const s = stage();
   const a = s.introduce(TOKEN_A, 'Ania');
   const b = s.introduce(TOKEN_B, 'Bartek');
@@ -100,9 +102,17 @@ it('shows the level the computer takes a left seat over at, not the one chosen b
   for (const peer of [a, b]) peer.send({ kind: 'loaded', tick: 0, world: 0 });
   for (let i = 0; i < STARTED_AFTER_TICKS; i++) s.advance(TICK_MS);
   b.send({ kind: 'leaveRoom' });
+  s.advance(TICK_MS);
+
+  const sim = new Simulation({ seed: 1, content: testContent() });
+  for (const { envelope } of a.of('frame').flatMap(({ commands }) => commands))
+    sim.enqueue(parseCommandEnvelope(envelope));
+  sim.step();
+  const carrier = components.aiControlEntity(sim.world, 1);
+  if (carrier === null) throw new Error('the relay handed the seat to no computer');
   expect(a.last('room')?.room.seats.find((row) => row.player === 1)).toMatchObject({
     mode: 'computer',
-    difficulty: 'hard',
+    difficulty: sim.world.get(carrier, components.AiControl).difficulty,
   });
 });
 
