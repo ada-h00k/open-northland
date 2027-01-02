@@ -51,14 +51,17 @@ const IRON_AND_WOOD: readonly PlacementAffinity[] = [
   { kind: 'resource', good: 'wood' },
 ];
 
+/** The most wells a seat owns (authored): past one for every water drinker the lines raise, so that
+ *  {@link WELL_REACH_NODES} alone decides which of them gets one. */
+const WELLS_CAP = 25;
+
 /** A well beside the first `building` with none in reach; the entry is skipped once every such building
- *  has one. `cap` counts every well of the seat, whichever step raised it: once it owns that many the step is
- *  met, in reach or not. */
-function wellBeside(building: string, cap: number): PlaceEntry {
+ *  has one. */
+function wellBeside(building: string): PlaceEntry {
   return {
     kind: 'place',
     building: 'work_well_00',
-    count: cap,
+    count: WELLS_CAP,
     near: [{ kind: 'building', id: building }],
     unlessWithin: { building, radius: WELL_REACH_NODES },
   };
@@ -72,14 +75,10 @@ const MASON_HUT: PlaceEntry = {
   near: [{ kind: 'resource', good: 'stone' }],
 };
 
-/** The wells the seat may own when the bread line raises one beside its mill (authored): the mill's own,
- *  and one more the seat may own already out of the mill's reach. */
+/** The wells the seat may own when the bread line raises one beside its mill (authored): that one, and one
+ *  more the seat may own already out of the mill's reach. The mill drinks no water, its well serves the first
+ *  bakery, so the later mills get none. */
 const OPENING_WELLS_CAP = 2;
-
-/** The wells the seat may own when the first brewery gets one beside it (authored): those of the mill, the
- *  bakeries and the animal farm stand by then, seldom in the brewery's reach, and its one carrier fetches the
- *  water, the honey and the herbs of every bottle. */
-const BREWERY_WELLS_CAP = 8;
 
 /** Our rule: the second joinery belongs to the late game (authored figure). */
 const SECOND_JOINERY_FROM_SETTLERS = 105;
@@ -374,9 +373,8 @@ export const NEEDED_ANIMAL_FARMS: BuildOrderEntry = {
   onlyWhen: 'livestock',
 };
 
-/** A well beside the second animal farm when the first one's stands out of reach; its cap counts every
- *  water drinker the lines raise before the late druid huts. */
-export const SECOND_ANIMAL_FARM_WELL: BuildOrderEntry = wellBeside('work_animal_farm', 12);
+/** A well beside the second animal farm when the first one's stands out of reach. */
+export const SECOND_ANIMAL_FARM_WELL: BuildOrderEntry = wellBeside('work_animal_farm');
 
 export const FIRST_BAKERY: Extract<BuildOrderEntry, { kind: 'place' }> = {
   kind: 'place',
@@ -423,7 +421,7 @@ const FOOD_GROWS: StepHold = { kind: 'tick', tick: FOOD_GROWS_FROM_TICKS };
  *  the bakeries are upgraded before a further one goes up. */
 function moreFood(drink: (typeof DRINK_HOUSES)[number]): BuildLine {
   const besideDrink = [{ kind: 'building', id: drink }] as const;
-  const wells = drink === BREWERY ? [wellBeside(drink, BREWERY_WELLS_CAP + DRINK_MAKERS_CAP)] : [];
+  const wells = drink === BREWERY ? [wellBeside(drink)] : [];
   return {
     id: MORE_FOOD_LINE,
     steps: [
@@ -438,8 +436,7 @@ function moreFood(drink: (typeof DRINK_HOUSES)[number]): BuildLine {
         ...neededCopies('work_bakery_00', [{ kind: 'building', id: 'work_mill_00' }]),
         holdUntil: { kind: 'built', building: 'work_bakery_01' },
       },
-      // Counted after every other water drinker the order raises, the last druid well's 17 included.
-      { ...wellBeside('work_bakery_00', 17 + NEEDED_COPIES_CAP), holdUntil: FOOD_GROWS },
+      { ...wellBeside('work_bakery_00'), holdUntil: FOOD_GROWS },
     ],
   };
 }
@@ -586,7 +583,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
         // so one bakery follows the mill at once. Its well goes up first, beside the mill, while the baker
         // is still being earned, so it stands when the bakery does; a mill with a well in reach, or with no
         // room for one, passes it over. The cap counts a far well the seat may already own.
-        { ...wellBeside('work_mill_00', OPENING_WELLS_CAP), atUnlock: true },
+        { ...wellBeside('work_mill_00'), count: OPENING_WELLS_CAP, atUnlock: true },
         FIRST_BAKERY,
         // A seat dressing its army in tunics only (`./seat-order.ts`).
         SECOND_ANIMAL_FARM,
@@ -594,7 +591,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
         SECOND_BAKERY,
         // Every bakery drinks water like the brewery: one standing beyond a well's reach gets a well
         // beside it.
-        wellBeside('work_bakery_00', 7),
+        wellBeside('work_bakery_00'),
         // Our rule: the seat upgrades the bakeries it has and fills their crews before it raises a third.
         { kind: 'upgrade', building: 'work_bakery_01', count: 1 },
         { kind: 'upgrade', building: 'work_bakery_01', count: 2 },
@@ -656,7 +653,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
           near: [{ kind: 'building', id: 'work_brewery' }],
           firstRank: true,
         },
-        { ...wellBeside('work_brewery', BREWERY_WELLS_CAP), firstRank: true },
+        { ...wellBeside('work_brewery'), firstRank: true },
       ],
     },
     moreFood(BREWERY),
@@ -683,9 +680,9 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
         // The upper tier wants wool armour, which only a sewer working the lower tier learns to make. A seat
         // dressing its army in tunics only raises and upgrades both its tailors first (`./seat-order.ts`).
         EARLY_SECOND_TAILOR,
-        // The animal farm drinks water like the brewery, so it gets a well beside it when none stands in
+        // An animal farm drinks water like the brewery, so each gets a well beside it when none stands in
         // reach. Behind the tailor, whose first shoes it would hold back.
-        wellBeside('work_animal_farm', 3),
+        wellBeside('work_animal_farm'),
         SECOND_UPPER_TAILOR,
         { kind: 'upgrade', building: 'work_tailor_01', count: 1, onlyWhen: 'cloth' },
         // The second tailor, counted with the upgraded one, so this adds one building: the upper tier
@@ -812,18 +809,18 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
         FIRST_UPPER_DRUID_HUT,
         // The druids brew with water: each druid step is followed by a well beside the hut with none in
         // reach.
-        wellBeside('work_druid_01', 5),
+        wellBeside('work_druid_01'),
         TEMPLE,
         // Our rule: one druid until he has learned the big healing potion. The huts after him brew in
         // volume, so they wait for the top pottery's crockery too, with a second mushroom gatherer to feed
         // them once they stand.
         SECOND_DRUID_HUTS,
         { kind: 'collector', good: 'mushroom', count: 2, stockedAt: MUSHROOMS_STOCKED },
-        wellBeside('work_druid_01', 10),
+        wellBeside('work_druid_01'),
         FOURTH_DRUID_HUTS,
-        wellBeside('work_druid_01', 13),
+        wellBeside('work_druid_01'),
         { ...druidHuts(6), holdUntil: POTION_HUTS },
-        wellBeside('work_druid_01', 17),
+        wellBeside('work_druid_01'),
         SECOND_TOP_POTTERY,
       ],
     },
