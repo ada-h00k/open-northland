@@ -64,7 +64,6 @@ export function withLookValues(looks: readonly BuildingLook[], sources: LookValu
       sources.buildings.flatMap((b) => (b.upgradeTarget === undefined ? [] : [[b.typeId, b.upgradeTarget]])),
     ),
   );
-  const typeCosts = new Map(sources.buildings.map((b) => [b.typeId, b.construction]));
   const types = new Map(sources.buildings.map((b) => [b.typeId, b]));
 
   const sameRecord = (a: BuildingLook, b: BuildingLook) =>
@@ -91,8 +90,9 @@ export function withLookValues(looks: readonly BuildingLook[], sources: LookValu
 
   return looks.map((look) => {
     const { footprint, hitpoints, construction, posts } = own(look);
-    const workers = posts === undefined ? undefined : recountedPosts(types.get(look.typeId), posts, look);
-    const priced = construction !== undefined && !sameGoods(construction, typeCosts.get(look.typeId) ?? []);
+    const type = types.get(look.typeId);
+    const workers = posts === undefined ? undefined : recountedPosts(type, posts, look);
+    const priced = construction !== undefined && !sameGoods(construction, type?.construction ?? []);
     const others = chainLooks(look).flatMap((member): BuildingFootprint[] => {
       const memberFootprint = own(member).footprint;
       return memberFootprint === undefined ? [] : [memberFootprint];
