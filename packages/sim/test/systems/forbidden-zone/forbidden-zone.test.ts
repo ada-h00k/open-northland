@@ -182,7 +182,8 @@ describe('forbidden zone', () => {
     expect(runTicks(sim, CROSSING_TICKS)).toEqual([]);
     expect(inZone(sim, civilian)).toBe(false);
     expect(inZone(sim, gatherer)).toBe(false);
-    expect(sim.world.has(gatherer, LostWay)).toBe(true);
+    expect(sim.world.has(gatherer, LostWay)).toBe(false);
+    expect(sim.workStatus(gatherer)).toEqual({ kind: 'forbiddenZone' });
     expect(inZone(sim, soldier)).toBe(true);
   });
 

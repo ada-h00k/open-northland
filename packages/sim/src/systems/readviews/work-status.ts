@@ -38,7 +38,7 @@ import { doesPriestTask, graceHold, holdsBlessingOil, templeHasOil } from '../li
 import { marketPurseFull, marketWorkOf } from '../market/index.js';
 import { operatorRecipeEnabled } from '../progression/index.js';
 import { jobCanBuild } from '../settlers/atomics/start.js';
-import { strandedWorkplaceDoor } from '../settlers/drives/cut-off.js';
+import { strandedPost, strandedWorkplaceDoor, zoneKeepsFrom } from '../settlers/drives/cut-off.js';
 import { carriedGoodForm } from '../settlers/drives/economy/delivery-targets.js';
 import { isBoundToStorageSink } from '../settlers/drives/economy/store-policy.js';
 import { StoreSinks } from '../settlers/targets/stores/sinks.js';
@@ -148,6 +148,8 @@ export type WorkStatus =
   | { readonly kind: 'nothingToCarry' }
   /** A priest waiting in his temple: every soldier round it is blessed. */
   | { readonly kind: 'nobodyToBless' }
+  /** His workplace or flag lies in his player's forbidden zone, or behind it. */
+  | { readonly kind: 'forbiddenZone' }
   /** A priest waiting for oil neither his temple nor a store in reach has. */
   | { readonly kind: 'noBlessingOil' }
   /** A priest who only gathers grace, while his owner's pool is full. */
@@ -178,6 +180,11 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
   const workplace =
     assigned !== undefined && world.isAlive(assigned) && world.has(assigned, Building) ? assigned : undefined;
   const terrain = ctx.terrain;
+  if (terrain !== undefined) {
+    const limit = navigationLimitFor(world, ctx.content, terrain, entity);
+    const post = strandedPost(world, ctx, terrain, entity, limit);
+    if (post !== null && zoneKeepsFrom(world, ctx, terrain, entity, post)) return { kind: 'forbiddenZone' };
+  }
   if (
     workplace !== undefined &&
     terrain !== undefined &&

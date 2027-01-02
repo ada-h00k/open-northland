@@ -6,6 +6,13 @@ import {
   pointOverMinimapHole,
 } from '@open-northland/world-view/minimap/model';
 
+/** A brush held over the map, in world px: it takes the left and the right button. */
+export interface MinimapBrush {
+  /** True when the brush took the press. */
+  readonly press: (x: number, y: number, event: MouseEvent) => boolean;
+  readonly drag: (x: number, y: number) => void;
+}
+
 export interface MinimapInputOptions {
   readonly canvas: HTMLCanvasElement;
   readonly bounds: WorldBounds;
@@ -14,6 +21,7 @@ export interface MinimapInputOptions {
   readonly toScreenPx: (x: number, y: number) => { x: number; y: number };
   readonly onJump: (x: number, y: number) => void;
   readonly onOrder?: (x: number, y: number, event: MouseEvent) => boolean;
+  readonly brush?: MinimapBrush;
   readonly onZoom: (delta: number, anchor: { x: number; y: number }) => void;
   readonly onPan: (dx: number, dy: number) => void;
 }
@@ -24,7 +32,7 @@ export function createMinimapInput(opts: MinimapInputOptions): {
   cancel(): void;
   dispose(): void;
 } {
-  let drag: 'camera' | 'atlas' | null = null;
+  let drag: 'camera' | 'atlas' | 'brush' | null = null;
   let last = { x: 0, y: 0 };
   const spotAt = (x: number, y: number): { x: number; y: number } => {
     const layout = opts.layout();
@@ -49,6 +57,11 @@ export function createMinimapInput(opts: MinimapInputOptions): {
       last = point;
     } else {
       const spot = spotAt(point.x, point.y);
+      if (opts.brush?.press(spot.x, spot.y, event) === true) {
+        drag = 'brush';
+        event.preventDefault();
+        return;
+      }
       if (opts.onOrder?.(spot.x, spot.y, event) === true) {
         event.preventDefault();
         return;
@@ -68,10 +81,12 @@ export function createMinimapInput(opts: MinimapInputOptions): {
       last = point;
     } else {
       const spot = spotAt(point.x, point.y);
-      opts.onJump(spot.x, spot.y);
+      if (drag === 'brush') opts.brush?.drag(spot.x, spot.y);
+      else opts.onJump(spot.x, spot.y);
     }
   };
   const up = (event: MouseEvent): void => {
+    if (drag === 'brush' && event.button !== 1) drag = null;
     if ((drag === 'camera' && event.button === 0) || (drag === 'atlas' && event.button === 1)) drag = null;
   };
   const cancel = (): void => {

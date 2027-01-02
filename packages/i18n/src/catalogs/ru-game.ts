@@ -23,6 +23,12 @@ export const ruGame = {
       signposts: 'Знаки',
       tip: 'Сети знаков',
       noSeat: 'Выберите игрока, чтобы увидеть его сеть знаков.',
+      forbiddenZone: 'Запретная зона',
+      forbiddenZoneTip: 'Запретная зона: поселенцы туда не ходят',
+      forbiddenZoneHint: 'левой кнопкой рисуете, правой стираете',
+      forbiddenZoneNoSeat: 'Вы только наблюдаете и не можете рисовать зону.',
+      brushSmaller: 'Кисть меньше',
+      brushLarger: 'Кисть больше',
     },
     minimap: {
       label: 'Мини-карта',
@@ -920,6 +926,7 @@ export const ruGame = {
         inputAmount: '{good} ×{missing} (в наличии {available}/{required})',
         outputAmount: '{good} (запас {available}/{capacity}, партия ×{required})',
         noWorkplace: 'Рабочее место не назначено',
+        forbiddenZone: 'Место работы в запретной зоне или за ней',
         workplaceOutOfReach: 'Место работы вне досягаемости знаков. Соедините его с сетью знаков',
         productsLocked: 'Заблокированная продукция: {goods}. Проверьте условия производства',
         herd: {

@@ -72,6 +72,7 @@ import type { HudSummaryDeps } from '../dom/system/summary.js';
 import type { CentralWindows } from '../dom/trade-window/window.js';
 import { createUpgradeGroundSwitch } from '../dom/upgrade-ground-switch.js';
 import { createWallPiecePalette } from '../dom/wall-piece-palette.js';
+import { createZoneBrushSize } from '../dom/zone-brush-size.js';
 import { FigureFrames } from '../figures/figure-frames.js';
 import { LiveFigures } from '../figures/live-figures.js';
 import type { HudControls } from '../highlights.js';
@@ -83,6 +84,11 @@ import type { SeatArmy, SeatStanding } from '../summary/standings.js';
 import type { MadeGoods } from '../summary/stock.js';
 import { CONSTRUCTION_TOOLS, type ConstructionTool, type MenuBuildingEntry } from './building-menu.js';
 import type { PanelContext } from './context.js';
+import {
+  createForbiddenZoneBrush,
+  type ForbiddenZoneBrush,
+  ZONE_BRUSH_RADII,
+} from './forbidden-zone-brush.js';
 import type { GameSpeedChangeCause, GameSpeedControl, GameSpeedStateSpec } from './game-speed.js';
 import { createHeldPaperController } from './held-paper.js';
 import { createToolPanelInput, type HeldMode, type ToolPanelInput } from './input.js';
@@ -243,6 +249,10 @@ export interface ToolPanelOptions extends PlacementSeams {
   readonly seatNameOf?: (player: number) => string | undefined;
   /** The seat's own wall or gate drawn on top under each client point, which the wall brush tears down. */
   readonly ownWallsAt: (points: readonly ClientPoint[]) => readonly (number | null)[];
+  /** The map in cells. */
+  readonly mapSize: { readonly width: number; readonly height: number };
+  /** The seat the player gives orders for, null while he only watches. */
+  readonly commandSeat: () => number | null;
   /** The placement rules a click asks the sim as it lands. */
   readonly placementClickAsks: PlacementClickAsks;
   /** The wall and closed-gate graphics rows the quick row's palisade and gate tools place; a missing
@@ -379,6 +389,8 @@ export interface ToolPanelController {
   roadActive(): boolean;
   /** The seat the held road tool lays for; null while it is not held. */
   roadOwner(): number | null;
+  /** The brush that closes ground to the seat's own people. */
+  readonly forbiddenZone: ForbiddenZoneBrush;
   /** The wall brush's doomed mark on the wall under `pointer`; null while the brush is not held. */
   wallDemolishHighlight(pointer: ClientPoint | null): readonly TargetMark[] | null;
   roadPreview(tile: LineNode | null): RoadPreview | null;
@@ -542,6 +554,28 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       demolish: (wall) => enqueue({ kind: 'demolishPalisade', palisade: wall as Entity }),
       cue: ctx.cue,
     });
+    const brushSize = createZoneBrushSize(strip.attach, opts.assistant.tooltip, (by) => {
+      ctx.cue('confirm');
+      zoneBrush.resize(by);
+    });
+    domParts.push(brushSize);
+    const zoneBrush = createForbiddenZoneBrush({
+      strip,
+      mapSize: opts.mapSize,
+      tileAt: opts.screenToTile,
+      seat: opts.commandSeat,
+      paint: (stroke) => {
+        const player = opts.commandSeat();
+        if (player !== null) enqueue({ kind: 'paintForbiddenZone', player, ...stroke });
+      },
+      cue: ctx.cue,
+      onHold: () => {
+        wallBrush.cancel();
+        placement.cancel();
+        heldPaper.cancel();
+      },
+      onRadius: (step) => brushSize.show(step, ZONE_BRUSH_RADII.length),
+    });
     const piecePalette = createWallPiecePalette(
       strip.attach,
       palisadeTools.kit,
@@ -572,7 +606,10 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       ctx,
       strip,
       // The brush and a placement share the strip and the canvas: holding one drops the other.
-      onHold: () => wallBrush.cancel(),
+      onHold: () => {
+        wallBrush.cancel();
+        zoneBrush.cancel();
+      },
       refused: () => refusal.reason() !== null,
       labelByType,
       clickAsks: opts.placementClickAsks,
@@ -607,7 +644,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
     };
     // A cancel runs the modes in this order, so the plan a cancelled placement hands back stays held
     // until the next cancel drops it: one rung per press.
-    const held: readonly HeldMode[] = [heldPaper, placement, wallBrush];
+    const held: readonly HeldMode[] = [heldPaper, placement, wallBrush, zoneBrush];
     const cancelHeld = (): void => {
       for (const mode of held) mode.cancel();
     };
@@ -745,6 +782,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
                 return;
               case 'wallDemolish':
                 placement.cancel();
+                zoneBrush.cancel();
                 wallBrush.enter();
                 return;
             }
@@ -1155,6 +1193,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       palisadeOwner: () => placement.activePalisadeOwner(),
       roadActive: () => placement.activeRoadOwner() !== null,
       roadOwner: () => placement.activeRoadOwner(),
+      forbiddenZone: zoneBrush,
       wallDemolishHighlight: (pointer) => wallBrush.highlight(pointer),
       roadPreview: (tile) => placement.roadPreview(tile),
       enterStanding: (structure, owner, tribe): boolean => {

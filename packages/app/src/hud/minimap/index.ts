@@ -37,15 +37,17 @@ import {
 import { createRoadLayer } from '@open-northland/world-view/minimap/road-layer';
 import { MARKER_SIZE_SCALES, stampMark } from '@open-northland/world-view/minimap/stamps';
 import { type Application, BufferImageSource, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import type { ShownZone } from '../tool-panel/forbidden-zone-brush.js';
 import { createAlarmLayer } from './alarms.js';
 import { createMinimapChrome, type MinimapSignalState } from './chrome.js';
 import { createFogMaskLayer } from './fog-mask.js';
 import { createGoalMarks, type GoalNode } from './goal-marks.js';
-import { createMinimapInput } from './input.js';
+import { createMinimapInput, type MinimapBrush } from './input.js';
 import { createOverviewCanvas, type OverviewCanvas } from './overview-canvas.js';
 import { createDotReplotGate } from './replot-gate.js';
 import { createSignalLayer } from './signals.js';
 import { createMinimapSurface } from './surface.js';
+import { createZoneMaskLayer } from './zone-mask.js';
 
 const NO_GOALS: readonly GoalNode[] = [];
 const NO_IDS: ReadonlySet<number> = new Set();
@@ -102,6 +104,10 @@ export interface MinimapOptions {
   readonly onJump: (worldX: number, worldY: number) => void;
   readonly onOrder?: (worldX: number, worldY: number, event: MouseEvent) => boolean;
   readonly toScreenPx: (clientX: number, clientY: number) => { x: number; y: number };
+  /** A held brush paints on the map in place of moving the camera. */
+  readonly brush?: MinimapBrush;
+  /** The forbidden zone to show, null while its brush is down. */
+  readonly forbiddenZone?: (snapshot: WorldSnapshot) => ShownZone | null;
   /** The button over the corner frame was pressed. */
   readonly onOverviewButton: () => void;
   /** The corner frame's ping button was pressed; absent, the frame has none. */
@@ -316,6 +322,7 @@ function mountMinimapView(
     now: () => performance.now(),
   });
   const fogMask = createFogMaskLayer(world, raster);
+  const zoneMask = createZoneMaskLayer(world, raster);
   // The half-cell lattice is two nodes per cell across.
   const roads = createRoadLayer(world, raster, { bounds, scale: rasterScale, nodeWidth: 2 * terrain.width });
   const dotsW = Math.max(1, Math.round(raster.w));
@@ -447,6 +454,7 @@ function mountMinimapView(
     enabled: () => !hidden && layout.scaleX > 0 && layout.scaleY > 0,
     toScreenPx: opts.toScreenPx,
     onJump: opts.onJump,
+    ...(opts.brush === undefined ? {} : { brush: opts.brush }),
     ...(opts.onOrder === undefined ? {} : { onOrder: opts.onOrder }),
     onZoom: zoomAt,
     onPan: (dx, dy) => {
@@ -488,6 +496,8 @@ function mountMinimapView(
       }
       surface.sync(snapshot, fog);
       fogMask.draw(fog);
+      zoneMask.draw(opts.forbiddenZone?.(snapshot) ?? null);
+      chrome.refreshZoneButton();
       const viewer = opts.viewer();
       // A spectator can switch between watching a seat and the whole map.
       if ((viewer !== null) !== hasSeat) {
@@ -578,6 +588,7 @@ function mountMinimapView(
       if (place === 'corner') setMinimapReserve(plane, null, uiScale);
       surface.dispose();
       fogMask.dispose();
+      zoneMask.dispose();
       roads.dispose();
       container.destroy({ children: true });
       texture.destroy(true);

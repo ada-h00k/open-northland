@@ -23,6 +23,12 @@ export const itGame = {
       signposts: 'Cartelli',
       tip: 'Reti di cartelli indicatori',
       noSeat: 'Scegli un giocatore per vedere la sua rete di cartelli.',
+      forbiddenZone: 'Zona vietata',
+      forbiddenZoneTip: 'Zona vietata: i coloni ne restano fuori',
+      forbiddenZoneHint: 'con il sinistro dipingi, con il destro cancelli',
+      forbiddenZoneNoSeat: 'Stai solo guardando, non puoi disegnare una zona.',
+      brushSmaller: 'Pennello più piccolo',
+      brushLarger: 'Pennello più grande',
     },
     minimap: {
       label: 'Minimappa',
@@ -895,6 +901,7 @@ export const itGame = {
         inputAmount: '{good} ×{missing} (ha {available}/{required})',
         outputAmount: '{good} (scorta {available}/{capacity}, lotto ×{required})',
         noWorkplace: 'Nessun luogo di lavoro assegnato',
+        forbiddenZone: 'Luogo di lavoro nella zona vietata o al di là di essa',
         workplaceOutOfReach: 'Luogo di lavoro fuori dal raggio dei cartelli. Collegalo con i cartelli',
         productsLocked: 'Prodotti bloccati: {goods}. Controlla i requisiti di produzione',
         herd: {

@@ -32,6 +32,7 @@ export {
 // render and app consumers.
 /** The four need bars, the vocabulary the `orderNeed` command addresses one by. */
 export type { NeedKind } from './components/needs.js';
+export { FORBIDDEN_ZONE_STROKE_MAX } from './components/players/forbidden-zone.js';
 export {
   PAPER_KINDS,
   PAPER_SLOTS,
@@ -312,6 +313,8 @@ export {
   dynamicBlockOverlay,
   type ResourceNodeSpec,
 } from './systems/footprint/index.js';
+export { stampBrush } from './systems/forbidden-zone/brush.js';
+export { cellsOfRuns } from './systems/forbidden-zone/view.js';
 export {
   createLandscapeCountsCache,
   type LandscapeCountsCache,

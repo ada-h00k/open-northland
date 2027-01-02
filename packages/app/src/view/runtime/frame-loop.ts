@@ -22,6 +22,7 @@ import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { peaceHoldsUntilTickOf } from '@open-northland/world/game/snapshot/index';
 import { pickableSeat, type ViewerSeat } from '@open-northland/world/game/viewer-seat';
 import { stopsClockForHandover } from '@open-northland/world/session/handover-stop';
+import type { ForbiddenZoneOverlay } from '@open-northland/world-view/map-overlays/forbidden-zone';
 import type { SignpostMapOverlay } from '@open-northland/world-view/map-overlays/signposts';
 import type { Tile } from '@open-northland/world-view/picking';
 import type { GhostPlotAt } from '@open-northland/world-view/placement/ghost-plot';
@@ -86,6 +87,7 @@ export interface FrameLoopDeps {
   readonly minimap: MinimapHandle;
   readonly diplomacyMap: Pick<DiplomacyMap, 'refresh'>;
   readonly mapOverlay: SignpostMapOverlay;
+  readonly zoneOverlay: ForbiddenZoneOverlay;
   readonly controls: UnitControls;
   /** The map pings showing on the world view; absent in a local game. */
   readonly mapPings?: () => readonly MapPing[];
@@ -542,6 +544,13 @@ export function startFrameLoop(loop: FrameLoopDeps): RafLoop {
     const worldMs = performance.now() - world0;
     stage = 'overlays';
     loop.mapOverlay.update(snap, drawnCamera, app.screen, loop.viewer.seat(), fogView);
+    const { forbiddenZone } = toolPanel.controller;
+    loop.zoneOverlay.update(
+      forbiddenZone.shown(snap),
+      forbiddenZone.aim(worldPointer === null ? null : { x: worldPointer.clientX, y: worldPointer.clientY }),
+      drawnCamera,
+      app.screen,
+    );
     controls.refreshCursor(snap);
     worldHover.update(snap, nowMs); // after controls, so the pointer-claim state is current
     presentation?.frame(snap, drawnCamera, nowMs);

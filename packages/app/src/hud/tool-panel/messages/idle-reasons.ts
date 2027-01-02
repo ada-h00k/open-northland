@@ -61,6 +61,7 @@ export function idleReasonOf(status: WorkStatus | undefined): IdleReason | null 
     case 'crafting':
     case 'workplaceUnderConstruction':
     case 'workplaceOutOfReach':
+    case 'forbiddenZone':
     case 'unknown':
     case undefined:
       return null;

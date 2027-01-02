@@ -6,6 +6,13 @@ export type MapOverlay = 'signposts';
 /** Session-local view state; overlays never enter a save or simulation command. */
 export interface MapOverlayControls {
   active: MapOverlay | null;
+  /** The forbidden zone brush; absent, the toolbar has no button for it. */
+  readonly zoneBrush?: {
+    /** Whether the player gives orders, so may paint. */
+    readonly available: () => boolean;
+    readonly held: () => boolean;
+    readonly toggle: () => void;
+  };
 }
 
 export function createMapOverlayToolbar(parent: HTMLElement, state: MapOverlayControls) {
@@ -30,12 +37,34 @@ export function createMapOverlayToolbar(parent: HTMLElement, state: MapOverlayCo
     refresh();
   });
   root.append(toggle);
+  const { zoneBrush } = state;
+  const zone = zoneBrush === undefined ? null : button('on-minimap-chrome__button on-map-overlays__toggle');
+  if (zone !== null && zoneBrush !== undefined) {
+    zone.setAttribute('aria-label', copy.forbiddenZone);
+    zone.innerHTML =
+      '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M4.9 15.1 15.1 4.9"/></svg>';
+    zone.addEventListener('click', () => {
+      if (zoneBrush.available()) zoneBrush.toggle();
+      refreshZone();
+    });
+    root.append(zone);
+  }
+  function refreshZone(): void {
+    if (zone === null || zoneBrush === undefined) return;
+    const available = zoneBrush.available();
+    setAttribute(zone, 'aria-pressed', String(available && zoneBrush.held()));
+    setDisabled(zone, !available);
+    setTip(zone, available ? copy.forbiddenZoneTip : copy.forbiddenZoneNoSeat);
+  }
   parent.append(root);
   refresh();
+  refreshZone();
   return {
     update(seated: boolean): void {
       hasSeat = seated;
       refresh();
     },
+    /** Per frame: the brush is put down by Esc and by other tools too. */
+    refreshZone,
   };
 }

@@ -166,6 +166,7 @@ export async function mountGameToolPanel(deps: GameToolPanelDeps): Promise<GameT
 
   const controller = await mountToolPanel({
     ...panel,
+    mapSize,
     screenToTile: tileAt,
     screenScale: (canvas) => screenScale(canvas, app.renderer.resolution),
     onSpeedChange: onSpeed,

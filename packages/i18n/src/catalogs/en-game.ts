@@ -22,6 +22,12 @@ export const enGame = {
       signposts: 'Signposts',
       tip: 'Signpost networks',
       noSeat: 'Choose a player to see their signpost network.',
+      forbiddenZone: 'Forbidden zone',
+      forbiddenZoneTip: 'Forbidden zone: your settlers stay out',
+      forbiddenZoneHint: 'left button paints, right button erases',
+      forbiddenZoneNoSeat: 'You are only watching, so you cannot draw a zone.',
+      brushSmaller: 'Smaller brush',
+      brushLarger: 'Larger brush',
     },
     minimap: {
       label: 'Minimap',
@@ -890,6 +896,7 @@ export const enGame = {
         inputAmount: '{good} ×{missing} (has {available}/{required})',
         outputAmount: '{good} (stock {available}/{capacity}, batch ×{required})',
         noWorkplace: 'No workplace assigned',
+        forbiddenZone: 'Workplace inside the forbidden zone or behind it',
         workplaceOutOfReach: 'Workplace beyond signpost reach. Link it with signposts',
         productsLocked: 'Locked products: {goods}. Check production requirements',
         herd: {

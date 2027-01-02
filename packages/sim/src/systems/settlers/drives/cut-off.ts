@@ -16,8 +16,10 @@ import type { ContentContext, SystemContext } from '../../context.js';
 import { jobCanHarvest } from '../../economy/work-flag.js';
 import { homeUsedBy } from '../../family/households.js';
 import { interactionNodeId } from '../../footprint/interaction.js';
+import { tradeZone } from '../../forbidden-zone/index.js';
 import { personJobOf } from '../../readviews/people/stage.js';
 import { confinedJob, type NavigationLimit, navigationLimitFor } from '../../signposts/index.js';
+import { entityNode } from '../../spatial/nodes.js';
 import { isCarrierJob } from '../../stores/index.js';
 import { jobCanBuild } from '../atomics/start.js';
 import { announceLostWay, clearLostWay, markCutOff } from '../lost-way.js';
@@ -136,6 +138,20 @@ export function strandedPost(
   return strandedWorkplaceDoor(world, ctx, terrain, e, limit) ?? strandedFlagCell(world, terrain, e, limit);
 }
 
+/** Whether `e`'s owner closed the way to `goal` himself with his forbidden zone, so `e` is not lost. */
+export function zoneKeepsFrom(
+  world: World,
+  ctx: ContentContext,
+  terrain: TerrainGraph,
+  e: Entity,
+  goal: NodeId,
+): boolean {
+  const owner = ownerOf(world, e);
+  if (owner === undefined) return false;
+  const zone = tradeZone(world, ctx.content, terrain, owner, personJobOf(world, ctx.content, e));
+  return zone !== null && !zone.mayWalk(entityNode(world, terrain, e), goal);
+}
+
 /** Tell the player as soon as an order posts, flags or houses `e` beyond its reach. A far workplace or
  *  flag marks it cut off, and the idle tail keeps that mark until the network reaches the post; a far home
  *  is only reported, since a settler visits it between other work. Owner ruling on the timing, before any
@@ -146,6 +162,7 @@ export function markIfPostedOutOfReach(world: World, ctx: SystemContext, e: Enti
   if (terrain === undefined) return;
   const limit = navigationLimitFor(world, ctx.content, terrain, e);
   const post = strandedPost(world, ctx, terrain, e, limit);
+  if (post !== null && zoneKeepsFrom(world, ctx, terrain, e, post)) return;
   if (post !== null) {
     markCutOff(world, ctx, e, post);
     return;
@@ -203,7 +220,7 @@ export function reconcileCutOff(
       goal = workBeyondReach?.() ?? null;
     }
   }
-  if (goal !== null) markCutOff(world, ctx, e, goal);
+  if (goal !== null && !zoneKeepsFrom(world, ctx, terrain, e, goal)) markCutOff(world, ctx, e, goal);
   else if (marked) clearLostWay(world, e);
 }
 

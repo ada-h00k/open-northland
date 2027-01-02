@@ -1,4 +1,3 @@
-import { hexDistanceBetween } from '@open-northland/data';
 import {
   FORBIDDEN_ZONE_BRUSH_MAX,
   FORBIDDEN_ZONE_STROKE_MAX,
@@ -14,16 +13,13 @@ import {
 } from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
 import type { World } from '../../ecs/world.js';
-import { cellAnchorNode, cellOfNode } from '../../nav/halfcell.js';
 import type { TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { stopAtNextNode } from '../movement/nav-state.js';
 import { wakeIdle } from '../settlers/planner/idle-replan.js';
 import { walkZone } from './bound.js';
+import { stampBrush } from './brush.js';
 import { cellsHigh, cellsOfRuns, cellsWide, forbiddenZoneOf, runsOfCells } from './view.js';
-
-/** Nodes across one cell, for a brush measured in cells. */
-const NODES_PER_CELL = 2;
 
 /** Close or open the ground under one stroke - see the command doc. A stroke that changes nothing writes
  *  nothing. */
@@ -38,45 +34,18 @@ export function paintForbiddenZone(
   const radius = Math.min(FORBIDDEN_ZONE_BRUSH_MAX, Math.max(0, Math.trunc(command.radius)));
   const carrier = forbiddenZoneEntity(world, player);
   const before = carrier === null ? [] : world.get(carrier, ForbiddenZone).runs;
-  const cells = cellsOfRuns(before, cellsWide(terrain) * cellsHigh(terrain));
+  const wide = cellsWide(terrain);
+  const high = cellsHigh(terrain);
+  const cells = cellsOfRuns(before, wide * high);
   let changed = false;
   for (const stamp of command.stamps.slice(0, FORBIDDEN_ZONE_STROKE_MAX))
-    if (stampCells(terrain, cells, stamp.x, stamp.y, radius, closed ? 1 : 0)) changed = true;
+    if (stampBrush(cells, wide, high, stamp.x, stamp.y, radius, closed ? 1 : 0)) changed = true;
   if (!changed) return;
   const runs = runsOfCells(cells);
   if (carrier === null) world.add(world.create(), ForbiddenZone, { player, runs });
   else if (runs.length === 0) world.destroy(carrier);
   else world.mut(carrier, ForbiddenZone).runs = runs;
   recallPeople(world, ctx, terrain, player);
-}
-
-/** Set the cells whose anchors lie within `radius` cells of node `(x, y)` to `value`; false when all held it. */
-function stampCells(
-  terrain: TerrainGraph,
-  cells: Uint8Array,
-  x: number,
-  y: number,
-  radius: number,
-  value: 0 | 1,
-): boolean {
-  if (!terrain.inBounds(x, y)) return false;
-  const wide = cellsWide(terrain);
-  const centre = cellOfNode(x, y);
-  const at = cellAnchorNode(centre.cx, centre.cy);
-  let changed = false;
-  const lastRow = Math.min(cellsHigh(terrain) - 1, centre.cy + radius);
-  const lastColumn = Math.min(wide - 1, centre.cx + radius);
-  for (let cy = Math.max(0, centre.cy - radius); cy <= lastRow; cy++) {
-    for (let cx = Math.max(0, centre.cx - radius); cx <= lastColumn; cx++) {
-      const node = cellAnchorNode(cx, cy);
-      if (hexDistanceBetween(at.hx, at.hy, node.hx, node.hy) > radius * NODES_PER_CELL) continue;
-      const cell = cy * wide + cx;
-      if (cells[cell] === value) continue;
-      cells[cell] = value;
-      changed = true;
-    }
-  }
-  return changed;
 }
 
 /**

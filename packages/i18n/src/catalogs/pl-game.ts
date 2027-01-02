@@ -23,6 +23,12 @@ export const plGame = {
       signposts: 'Drogowskazy',
       tip: 'Sieci drogowskazów',
       noSeat: 'Wybierz gracza, aby zobaczyć jego sieć drogowskazów.',
+      forbiddenZone: 'Zakazana strefa',
+      forbiddenZoneTip: 'Zakazana strefa: osadnicy tam nie chodzą',
+      forbiddenZoneHint: 'lewym malujesz, prawym wymazujesz',
+      forbiddenZoneNoSeat: 'Tylko obserwujesz, strefy nie narysujesz.',
+      brushSmaller: 'Mniejszy pędzel',
+      brushLarger: 'Większy pędzel',
     },
     minimap: {
       label: 'Minimapa',
@@ -874,6 +880,7 @@ export const plGame = {
         inputAmount: '{good} ×{missing} (jest {available}/{required})',
         outputAmount: '{good} (stan {available}/{capacity}, partia ×{required})',
         noWorkplace: 'Brak przypisanego miejsca pracy',
+        forbiddenZone: 'Miejsce pracy w zakazanej strefie albo za nią',
         workplaceOutOfReach: 'Miejsce pracy poza zasięgiem drogowskazów. Połącz je drogowskazami',
         productsLocked: 'Zablokowane produkty: {goods}. Sprawdź wymagania produkcji',
         herd: {

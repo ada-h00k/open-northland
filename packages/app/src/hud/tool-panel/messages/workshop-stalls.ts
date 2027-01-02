@@ -157,6 +157,7 @@ export function stallOf(status: WorkStatus): ProductionStall | null {
     case 'awaitingOrders':
     case 'noWorkplace':
     case 'workplaceOutOfReach':
+    case 'forbiddenZone':
     case 'workplaceUnderConstruction':
     case 'crafting':
       return null;

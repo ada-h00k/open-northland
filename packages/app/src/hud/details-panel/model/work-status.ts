@@ -86,6 +86,7 @@ export function workStatusDetail(ctx: UnitPanelModelContext, status: SettlerWork
     case 'awaitingOrders':
     case 'noWorkplace':
     case 'workplaceOutOfReach':
+    case 'forbiddenZone':
       return copy[status.kind];
     case 'crafting':
     case 'hunting':

@@ -23,6 +23,12 @@ export const deGame = {
       signposts: 'Wegweiser',
       tip: 'Wegweisernetze',
       noSeat: 'Wähle einen Spieler, um sein Wegweisernetz zu sehen.',
+      forbiddenZone: 'Verbotene Zone',
+      forbiddenZoneTip: 'Verbotene Zone: deine Siedler bleiben draußen',
+      forbiddenZoneHint: 'links malen, rechts löschen',
+      forbiddenZoneNoSeat: 'Du schaust nur zu und kannst keine Zone zeichnen.',
+      brushSmaller: 'Kleinerer Pinsel',
+      brushLarger: 'Größerer Pinsel',
     },
     minimap: {
       label: 'Minikarte',
@@ -931,6 +937,7 @@ export const deGame = {
         inputAmount: '{good} ×{missing} (vorhanden: {available}/{required})',
         outputAmount: '{good} (Bestand {available}/{capacity}, Charge ×{required})',
         noWorkplace: 'Kein Arbeitsplatz zugewiesen',
+        forbiddenZone: 'Arbeitsplatz in der verbotenen Zone oder dahinter',
         workplaceOutOfReach: 'Arbeitsplatz nicht über Wegweiser erreichbar. Verbinde ihn mit Wegweisern',
         productsLocked: 'Gesperrte Erzeugnisse: {goods}. Prüfe die Produktionsvoraussetzungen',
         herd: {

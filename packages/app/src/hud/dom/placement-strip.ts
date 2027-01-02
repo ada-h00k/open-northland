@@ -8,6 +8,8 @@ export interface PlacementStripView {
   readonly label: string;
   readonly hint: string;
   readonly raised?: boolean;
+  /** False for a tool the right button works rather than calls off. */
+  readonly rightButtonCancels?: boolean;
 }
 
 /** The strip at the head of the central region while a building or a paper is held: what is held,
@@ -43,6 +45,7 @@ export function createPlacementStrip(plane: HTMLElement): PlacementStrip {
       label.textContent = view.label;
       hint.textContent = ` · ${view.hint}`;
       element.classList.toggle('on-strip--raised', view.raised === true);
+      rightButton.hidden = view.rightButtonCancels === false;
       element.hidden = false;
     },
     clear: () => {

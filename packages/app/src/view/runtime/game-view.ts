@@ -87,11 +87,12 @@ import { createGoodIconPainter } from '@open-northland/world-view/art/good-art';
 import { DRAG_SCROLL_CLASS } from '@open-northland/world-view/camera/drag-capture';
 import type { CameraController } from '@open-northland/world-view/camera/index';
 import { holdWorldOnContextLoss } from '@open-northland/world-view/graphics/context-restore';
+import { createForbiddenZoneOverlay } from '@open-northland/world-view/map-overlays/forbidden-zone';
 import { createSignpostMapOverlay } from '@open-northland/world-view/map-overlays/signposts';
 import type { MapOverlayControls } from '@open-northland/world-view/map-overlays/toolbar';
 import { minimapFeatureOfGoodTypes } from '@open-northland/world-view/minimap/live-objects';
 import { minimapPlayerColour } from '@open-northland/world-view/minimap/palette';
-import { nodeBounds } from '@open-northland/world-view/picking';
+import { nodeBounds, worldToTile } from '@open-northland/world-view/picking';
 import { makeGhostPlotAt } from '@open-northland/world-view/placement/ghost-plot';
 import { mountScriptTints } from '@open-northland/world-view/script/tints';
 import { createWeatherFeed } from '@open-northland/world-view/weather-feed';
@@ -1025,6 +1026,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       roadAnswersKey,
       ownRoadSiteAt: (col, row) => ownRoadSiteAt(host.snapshot(), localPlayer, col, row),
       ownWallsAt: (points) => unitSelection?.ownWallsAt(points) ?? [],
+      commandSeat: () => (watching() ? null : localPlayer),
       placementClickAsks: placementGates,
       palisadeTools: palisadeToolsOf(host),
       wallPiecesOf,
@@ -1426,7 +1428,17 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
 
     // Mounted after the tool panel (draw order) and before the unit controls, so that a minimap click
     // never falls through to unit selection or a world order.
-    const mapOverlayState: MapOverlayControls = { active: null };
+    const { forbiddenZone } = toolPanel.controller;
+    const mapOverlayState: MapOverlayControls = {
+      active: null,
+      zoneBrush: {
+        available: () => !watching(),
+        held: forbiddenZone.isActive,
+        toggle: forbiddenZone.toggle,
+      },
+    };
+    const zoneOverlay = createForbiddenZoneOverlay(app.stage, deps.mapSize, deps.elevation);
+    cleanup.push(() => zoneOverlay.dispose());
     const mapOverlay = createSignpostMapOverlay(
       app.stage,
       mapOverlayState,
@@ -1467,6 +1479,13 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       onOrder: (worldX, worldY, event) =>
         toolPanel.controller.callOffHeld(event) || (overviewPress?.(worldX, worldY, event) ?? false),
       toScreenPx: jumps.clientToScreen,
+      brush: {
+        press: (worldX, worldY, event) =>
+          (event.button === 0 || event.button === 2) &&
+          forbiddenZone.pressAt(worldToTile(worldX, worldY, deps.elevation), event.button === 2),
+        drag: (worldX, worldY) => forbiddenZone.dragTo(worldToTile(worldX, worldY, deps.elevation)),
+      },
+      forbiddenZone: forbiddenZone.shown,
       onOverviewButton: toolPanel.controller.toggleDiplomacyMap,
       ...(mapPing === undefined ? {} : { onSignalButton: () => toggleMapPing?.() }),
     });
@@ -1963,6 +1982,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
       minimap: mountedMinimap,
       diplomacyMap: mountedDiplomacyMap,
       mapOverlay,
+      zoneOverlay,
       controls,
       ...(mapPing === undefined ? {} : { mapPings: mapPing.live }),
       rallyColourOf: (player) => pingColour(deps.playerColourOf?.(player) ?? player),

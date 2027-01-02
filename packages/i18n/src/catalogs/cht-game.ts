@@ -21,6 +21,12 @@ export const chtGame = {
       signposts: '路標',
       tip: '路標網路',
       noSeat: '選擇一名玩家以查看其路標網路。',
+      forbiddenZone: '禁區',
+      forbiddenZoneTip: '禁區：居民不會進入',
+      forbiddenZoneHint: '左鍵繪製，右鍵擦除',
+      forbiddenZoneNoSeat: '您只是在觀戰，無法繪製禁區。',
+      brushSmaller: '縮小筆刷',
+      brushLarger: '放大筆刷',
     },
     minimap: {
       label: '小地圖',
@@ -832,6 +838,7 @@ export const chtGame = {
         inputAmount: '{good} ×{missing}（現有 {available}/{required}）',
         outputAmount: '{good}（庫存 {available}/{capacity}，批量 ×{required}）',
         noWorkplace: '尚未指派工作地點',
+        forbiddenZone: '工作地點在禁區內或禁區另一側',
         workplaceOutOfReach: '工作地點超出路標範圍。請用路標連接',
         productsLocked: '已鎖定的產品：{goods}。請檢查生產條件',
         herd: {

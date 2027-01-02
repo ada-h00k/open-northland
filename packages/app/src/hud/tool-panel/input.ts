@@ -17,9 +17,12 @@ export interface HeldMode {
   /** True when this mode took the press; the first claimer wins. `keep` (Ctrl or Cmd held) keeps a tool
    *  armed after the press completes its work. */
   handleClick(clientX: number, clientY: number, mods?: { readonly keep: boolean }): boolean;
-  /** The pointer moved with the left button down; a brush paints along it from the press it took. */
+  /** The right button, for a brush that erases with it; true when this mode took the press, which then calls
+   *  nothing off. */
+  handleRightClick?(clientX: number, clientY: number): boolean;
+  /** The pointer moved with the button of a taken press down; a brush paints along it from the press it took. */
   handleDrag?(clientX: number, clientY: number): void;
-  /** The left button went up, wherever the pointer is. */
+  /** The button went up, wherever the pointer is. */
   handleRelease?(): void;
   /** Undo the mode's last step without leaving it, as a line tool drops its started line; false when
    *  there is no step to undo and the press should cancel the mode. */
@@ -85,8 +88,9 @@ export interface ToolPanelInputDeps {
   readonly ctrlClickIsRightButton?: boolean;
 }
 
-/** `MouseEvent.buttons` bit of the left button. */
+/** `MouseEvent.buttons` bits. */
 const LEFT_BUTTON_HELD = 1;
+const RIGHT_BUTTON_HELD = 2;
 
 /** macOS turns Ctrl with the left button into a right-button press. */
 function platformCtrlClickIsRightButton(): boolean {
@@ -114,8 +118,9 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
   // Where Ctrl+left-click arrives as button 2, a Ctrl press counts as the primary press, so a wall tool
   // stays armed for the next line.
   const isRightPress = (e: ButtonPress): boolean => e.button === 2 && !(e.ctrlKey && ctrlClickIsRightButton);
+  const erasesWithRight = (): boolean => held.some((m) => m.isActive() && m.handleRightClick !== undefined);
   const callOffHeld = (e: ButtonPress): boolean => {
-    if (!isRightPress(e) || !anyHeld()) return false;
+    if (!isRightPress(e) || !anyHeld() || erasesWithRight()) return false;
     deps.cue('fail');
     cancelOneRung();
     return true;
@@ -152,6 +157,12 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
 
     // Right button cancels an active placement or held paper; otherwise it is a world order for unit controls.
     if (isRightPress(e)) {
+      if (deps.deferToOverlay?.(e.clientX, e.clientY) !== true && erasesWithRight()) {
+        if (deps.refusesOrder?.() !== true)
+          for (const mode of held) if (mode.handleRightClick?.(e.clientX, e.clientY) === true) break;
+        consume();
+        return;
+      }
       // Order-independent with unit controls: when it runs first the still-held claim makes it
       // defer; when it runs later, stopping the event keeps the now-clear claim from reading the
       // press as a world move order.
@@ -173,12 +184,13 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
 
   const onMouseMove = (e: MouseEvent): void => {
     syncModifiers(e);
-    if ((e.buttons & LEFT_BUTTON_HELD) === 0) return;
+    const painting = erasesWithRight() ? LEFT_BUTTON_HELD | RIGHT_BUTTON_HELD : LEFT_BUTTON_HELD;
+    if ((e.buttons & painting) === 0) return;
     for (const mode of held) mode.handleDrag?.(e.clientX, e.clientY);
   };
 
   const onMouseUp = (e: MouseEvent): void => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 && !(e.button === 2 && erasesWithRight())) return;
     for (const mode of held) mode.handleRelease?.();
   };
 

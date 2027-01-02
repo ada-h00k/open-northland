@@ -80,6 +80,8 @@ export interface MinimapChrome {
   /** Name the key of the overview button in its tip; `null` when the player left it unbound. */
   setOverviewKey(key: string | null): void;
   setSignal(state: MinimapSignalState): void;
+  /** Per frame: press or release the forbidden zone's button with its brush. */
+  refreshZoneButton(): void;
   focusOverviewButton(): void;
   /** Shut the open filter drawer; false when it was shut. */
   closeFilters(): boolean;
@@ -496,6 +498,7 @@ export function createMinimapChrome(
     setOverviewKey: (key) => {
       if (overviewButton !== null) setTip(overviewButton, tipWithKey(copy.overview, key));
     },
+    refreshZoneButton: () => overlayToolbar?.refreshZone(),
     setSignal: (state) => {
       if (signalButton === null) return;
       setHidden(signalButton, !state.available);

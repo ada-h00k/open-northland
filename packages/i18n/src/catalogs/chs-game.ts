@@ -21,6 +21,12 @@ export const chsGame = {
       signposts: '路标',
       tip: '路标网络',
       noSeat: '选择一名玩家以查看其路标网络。',
+      forbiddenZone: '禁区',
+      forbiddenZoneTip: '禁区：居民不会进入',
+      forbiddenZoneHint: '左键绘制，右键擦除',
+      forbiddenZoneNoSeat: '您只是在观战，无法绘制禁区。',
+      brushSmaller: '缩小画笔',
+      brushLarger: '放大画笔',
     },
     minimap: {
       label: '小地图',
@@ -832,6 +838,7 @@ export const chsGame = {
         inputAmount: '{good} ×{missing}（现有 {available}/{required}）',
         outputAmount: '{good}（库存 {available}/{capacity}，每批 ×{required}）',
         noWorkplace: '未分配工作场所',
+        forbiddenZone: '工作场所在禁区内或禁区另一侧',
         workplaceOutOfReach: '工作场所超出路标范围。请用路标连接',
         productsLocked: '已锁定的产品：{goods}。请检查生产要求',
         herd: {
