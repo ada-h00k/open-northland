@@ -80,6 +80,8 @@ export interface ToolPanelInputDeps {
   readonly gateTool?: () => void;
   /** Hold the stone wall tool; absent where the game offers none. */
   readonly stoneWallTool?: () => void;
+  /** Take up the forbidden zone brush, or put it down. */
+  readonly forbiddenZoneBrush?: () => void;
   /** The GUI click: a held mode called off by right-click or Esc fails (Esc is an approximation: only
    *  the mouse cancel is original behavior). */
   readonly cue: (cue: UiCue) => void;
@@ -288,6 +290,7 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
       ['palisadeTool', deps.palisadeTool],
       ['gateTool', deps.gateTool],
       ['stoneWallTool', deps.stoneWallTool],
+      ['forbiddenZoneBrush', deps.forbiddenZoneBrush],
       ['loadGame', deps.openLoad],
       ['saveGame', deps.openSave],
       ['quickLoad', deps.quickLoad],

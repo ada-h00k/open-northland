@@ -12,6 +12,8 @@ export interface MapOverlayControls {
     readonly available: () => boolean;
     readonly held: () => boolean;
     readonly toggle: () => void;
+    /** The key that takes it up, as the keyboard names it; null while unbound. */
+    readonly key: () => string | null;
   };
 }
 
@@ -54,7 +56,9 @@ export function createMapOverlayToolbar(parent: HTMLElement, state: MapOverlayCo
     const available = zoneBrush.available();
     setAttribute(zone, 'aria-pressed', String(available && zoneBrush.held()));
     setDisabled(zone, !available);
-    setTip(zone, available ? copy.forbiddenZoneTip : copy.forbiddenZoneNoSeat);
+    const key = zoneBrush.key();
+    const tip = key === null ? copy.forbiddenZoneTip : `${copy.forbiddenZoneTip} · ${key}`;
+    setTip(zone, available ? tip : copy.forbiddenZoneNoSeat);
   }
   parent.append(root);
   refresh();

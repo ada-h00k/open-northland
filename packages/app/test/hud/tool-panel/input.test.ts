@@ -112,6 +112,7 @@ function mount(
     quickSave: () => ran.push('quicksave'),
     palisadeTool: () => ran.push('wall'),
     gateTool: () => ran.push('gate'),
+    forbiddenZoneBrush: () => ran.push('zone'),
     toggleDiplomacyMap: () => ran.push('diplomacy map'),
     toggleReveal: () => ran.push('reveal'),
     toggleHud: () => {
@@ -483,14 +484,15 @@ describe('tool panel Escape ladder', () => {
       key('KeyL'),
       key('KeyD'),
       Object.assign(key('KeyD'), { shiftKey: true }),
+      Object.assign(key('KeyS'), { shiftKey: true }),
     ]) {
       windowTarget.dispatchEvent(press);
     }
-    expect(ran).toEqual(['load', 'save', 'quicksave', 'quickload', 'speed', 'wall', 'gate']);
+    expect(ran).toEqual(['load', 'save', 'quicksave', 'quickload', 'speed', 'wall', 'gate', 'zone']);
     owned = true;
     windowTarget.dispatchEvent(key('F4'));
     windowTarget.dispatchEvent(key('F9'));
-    expect(ran).toHaveLength(7);
+    expect(ran).toHaveLength(8);
     input.dispose();
   });
 

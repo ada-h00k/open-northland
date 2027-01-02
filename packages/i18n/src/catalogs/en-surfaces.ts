@@ -643,6 +643,7 @@ export const enSurfaces = {
         assignHome: 'Assign home',
         gateTool: 'Gate tool',
         stoneWallTool: 'Stone wall tool',
+        forbiddenZoneBrush: 'Forbidden zone brush',
         turnWallPiece: 'Stone wall: next piece',
         upgradeBuilding: 'Upgrade the selected building',
         prioritizeSite: 'Give or take away priority on the selected building site',

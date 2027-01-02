@@ -686,6 +686,7 @@ export const deSurfaces = {
         assignHome: 'Wohnhaus zuweisen',
         gateTool: 'Torwerkzeug',
         stoneWallTool: 'Steinmauer-Werkzeug',
+        forbiddenZoneBrush: 'Pinsel für die verbotene Zone',
         turnWallPiece: 'Steinmauer: nächstes Stück',
         upgradeBuilding: 'Ausgewähltes Gebäude ausbauen',
         prioritizeSite: 'Priorität der gewählten Baustelle setzen oder aufheben',

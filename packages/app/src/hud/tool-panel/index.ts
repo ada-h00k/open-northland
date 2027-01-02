@@ -1144,6 +1144,10 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
             stoneWallTool: () => holdTool(() => placement.enterWallPieces()),
           }
         : {}),
+      forbiddenZoneBrush: () => {
+        zoneBrush.toggle();
+        ctx.cue(opts.commandSeat() === null ? 'fail' : 'confirm');
+      },
       cue: ctx.cue,
       deferToOverlay: (clientX, clientY) => opts.deferToOverlay?.(clientX, clientY) === true,
     });

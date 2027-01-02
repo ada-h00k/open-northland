@@ -1435,6 +1435,10 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
         available: () => !watching(),
         held: forbiddenZone.isActive,
         toggle: forbiddenZone.toggle,
+        key: () => {
+          const binding = keyBindings.forbiddenZoneBrush;
+          return binding === null ? null : keyDisplayLabel(binding);
+        },
       },
     };
     const zoneOverlay = createForbiddenZoneOverlay(app.stage, deps.mapSize, deps.elevation);

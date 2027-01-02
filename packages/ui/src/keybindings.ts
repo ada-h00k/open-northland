@@ -102,6 +102,7 @@ export const KEYBINDING_ACTIONS = [
   'upgradeGround',
   'gateTool',
   'stoneWallTool',
+  'forbiddenZoneBrush',
   'turnWallPiece',
   'upgradeBuilding',
   'prioritizeSite',
@@ -221,6 +222,8 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   upgradeGround: 'KeyG',
   gateTool: 'Shift+KeyD',
   stoneWallTool: 'KeyK',
+  // Every letter is taken, so it sits over the road key among the tools drawn on the ground.
+  forbiddenZoneBrush: 'Shift+KeyS',
   // Answers only while a wall piece is held, where it outranks the shown building's Upgrade on R.
   turnWallPiece: 'KeyR',
   upgradeBuilding: 'KeyR',

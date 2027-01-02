@@ -686,6 +686,7 @@ export const itSurfaces = {
         assignHome: 'Assegna la casa',
         gateTool: 'Strumento cancello',
         stoneWallTool: 'Strumento muro di pietra',
+        forbiddenZoneBrush: 'Pennello della zona vietata',
         turnWallPiece: 'Muro di pietra: pezzo successivo',
         upgradeBuilding: "Migliora l'edificio selezionato",
         prioritizeSite: 'Dai o togli la priorità al cantiere selezionato',

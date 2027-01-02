@@ -621,6 +621,7 @@ export const chtSurfaces = {
         assignHome: '指派住所',
         gateTool: '柵門工具',
         stoneWallTool: '石牆工具',
+        forbiddenZoneBrush: '禁區筆刷',
         turnWallPiece: '石牆：下一種牆段',
         upgradeBuilding: '升級選取的建築',
         prioritizeSite: '開啟或關閉選取工地的優先建造',

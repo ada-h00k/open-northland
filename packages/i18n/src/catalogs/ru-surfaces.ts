@@ -674,6 +674,7 @@ export const ruSurfaces = {
         assignHome: 'Назначить жилище',
         gateTool: 'Строительство ворот',
         stoneWallTool: 'Строительство каменной стены',
+        forbiddenZoneBrush: 'Кисть запретной зоны',
         turnWallPiece: 'Каменная стена: следующая часть',
         upgradeBuilding: 'Улучшить выбранное здание',
         prioritizeSite: 'Включить или выключить приоритет выбранной стройки',
