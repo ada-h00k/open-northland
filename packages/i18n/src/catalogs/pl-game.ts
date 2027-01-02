@@ -2348,9 +2348,6 @@ export const plGame = {
         fighterTime: 'Żołnierze: zwykły głód',
         fighterWalking: 'Żołnierze: marsz',
         fighterDeeds: 'Żołnierze: walka',
-        births: 'Narodziny dzieci',
-        crafting: 'Składnik wyrobów',
-        tribute: 'Daniny',
       },
       reasonTips: {
         time: 'Energia spada sama, także gdy człowiek odpoczywa. Bez żołnierzy, oni mają osobne wiersze.',
@@ -2361,9 +2358,6 @@ export const plGame = {
         fighterTime: 'Energia żołnierzy spada cały czas, także gdy stoją.',
         fighterWalking: 'Każdy krok zabiera żołnierzowi trochę Energii, bez butów więcej.',
         fighterDeeds: 'Energia, którą zabierają ciosy i strzały.',
-        births: 'Żywność, którą para zużywa na dziecko.',
-        crafting: 'Żywność zużyta jako składnik w warsztatach.',
-        tribute: 'Żywność oddana jako danina.',
       },
     },
     statisticsPeople: {
@@ -2431,14 +2425,12 @@ export const plGame = {
     },
     statisticsMilitary: {
       figures: {
-        now: 'Żołnierze',
         trained: 'Wyszkoleni',
         lost: 'Straty',
         killed: 'Zabici żołnierze wroga',
         razed: 'Zburzone budynki wroga',
       },
       figureTips: {
-        now: 'Żołnierze, bohaterowie i potwory teraz.',
         trained: 'Osadnicy przyjęci do koszar przez całą grę.',
         lost: 'Żołnierze zmarli przez całą grę, z każdej przyczyny, jak na wykresie walk.',
         killed: 'Żołnierze innych graczy zabici przez całą grę. Bez bohaterów i potworów.',

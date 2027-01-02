@@ -2270,9 +2270,6 @@ export const chtGame = {
         fighterTime: '士兵：日常飢餓',
         fighterWalking: '士兵：行軍',
         fighterDeeds: '士兵：戰鬥',
-        births: '生育',
-        crafting: '工坊原料',
-        tribute: '貢品',
       },
       reasonTips: {
         time: '體力會自行下降，休息時也一樣。不含士兵，他們另有單獨的行。',
@@ -2281,9 +2278,6 @@ export const chtGame = {
         fighterTime: '士兵的體力一直在下降，站著不動也一樣。',
         fighterWalking: '士兵每走一步都會消耗少許體力，沒有鞋子時更多。',
         fighterDeeds: '揮擊和射擊消耗的體力。',
-        births: '夫妻為生育孩子花費的食物。',
-        crafting: '在工坊中用作原料的食物。',
-        tribute: '作為貢品交出的食物。',
       },
     },
     statisticsPeople: {
@@ -2349,14 +2343,12 @@ export const chtGame = {
     },
     statisticsMilitary: {
       figures: {
-        now: '士兵',
         trained: '已訓練',
         lost: '損失',
         killed: '擊殺敵方士兵',
         razed: '摧毀敵方建築',
       },
       figureTips: {
-        now: '現在的士兵、英雄和怪物。',
         trained: '整局遊戲中在兵營入伍的移民。',
         lost: '整局遊戲中因任何原因死亡的士兵，與戰鬥圖表的計數一致。',
         killed: '整局遊戲中擊殺的其他玩家的士兵。不計英雄和怪物。',

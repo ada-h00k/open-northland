@@ -2375,9 +2375,6 @@ export const enGame = {
         fighterTime: 'Soldiers: everyday hunger',
         fighterWalking: 'Soldiers: marching',
         fighterDeeds: 'Soldiers: fighting',
-        births: 'Births',
-        crafting: 'Workshop ingredient',
-        tribute: 'Tribute',
       },
       reasonTips: {
         time: 'Energy drops by itself, at rest too. Without the soldiers, who have rows of their own.',
@@ -2388,9 +2385,6 @@ export const enGame = {
         fighterTime: "Soldiers' Energy drops all the time, standing still too.",
         fighterWalking: "Every step takes a little of a soldier's Energy, more without shoes.",
         fighterDeeds: 'The Energy blows and shots take.',
-        births: 'The food a couple spends on a child.',
-        crafting: 'Food used as an ingredient in workshops.',
-        tribute: 'Food handed over as tribute.',
       },
     },
     statisticsPeople: {
@@ -2458,14 +2452,12 @@ export const enGame = {
     },
     statisticsMilitary: {
       figures: {
-        now: 'Soldiers',
         trained: 'Trained',
         lost: 'Lost',
         killed: 'Enemy soldiers killed',
         razed: 'Enemy buildings razed',
       },
       figureTips: {
-        now: 'Soldiers, heroes and monsters now.',
         trained: 'Settlers enlisted at the barracks over the whole game.',
         lost: 'Soldiers who died over the whole game, of any cause, as the fights chart counts them.',
         killed: "Other players' soldiers killed over the whole game. Heroes and monsters not counted.",

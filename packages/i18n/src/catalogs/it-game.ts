@@ -2396,9 +2396,6 @@ export const itGame = {
         fighterTime: 'Soldati: fame normale',
         fighterWalking: 'Soldati: marcia',
         fighterDeeds: 'Soldati: combattimento',
-        births: 'Nascite',
-        crafting: 'Ingrediente di merci',
-        tribute: 'Tributi',
       },
       reasonTips: {
         time: "L'energia cala da sola, anche a riposo. Senza i soldati, che hanno righe proprie.",
@@ -2409,9 +2406,6 @@ export const itGame = {
         fighterTime: "L'energia dei soldati cala di continuo, anche da fermi.",
         fighterWalking: "Ogni passo toglie un po' di energia al soldato, di più senza scarpe.",
         fighterDeeds: "L'energia che tolgono i colpi e i tiri.",
-        births: 'Il cibo che una coppia spende per un figlio.',
-        crafting: 'Cibo usato come ingrediente nelle officine.',
-        tribute: 'Cibo ceduto come tributo.',
       },
     },
     statisticsPeople: {
@@ -2479,14 +2473,12 @@ export const itGame = {
     },
     statisticsMilitary: {
       figures: {
-        now: 'Soldati',
         trained: 'Addestrati',
         lost: 'Perdite',
         killed: 'Soldati nemici uccisi',
         razed: 'Edifici nemici distrutti',
       },
       figureTips: {
-        now: 'Soldati, eroi e mostri ora.',
         trained: 'Coloni arruolati in caserma in tutta la partita.',
         lost: 'Soldati morti in tutta la partita, per qualsiasi causa, come li conta il grafico degli scontri.',
         killed: 'Soldati di altri giocatori uccisi in tutta la partita. Senza eroi e mostri.',

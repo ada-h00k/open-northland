@@ -2504,9 +2504,6 @@ export const deGame = {
         fighterTime: 'Soldaten: normaler Hunger',
         fighterWalking: 'Soldaten: Marsch',
         fighterDeeds: 'Soldaten: Kampf',
-        births: 'Geburten',
-        crafting: 'Zutat für Waren',
-        tribute: 'Tribut',
       },
       reasonTips: {
         time: 'Energie sinkt von selbst, auch beim Ausruhen. Ohne die Soldaten, die eigene Zeilen haben.',
@@ -2517,9 +2514,6 @@ export const deGame = {
         fighterTime: 'Die Energie der Soldaten sinkt ständig, auch im Stehen.',
         fighterWalking: 'Jeder Schritt kostet einen Soldaten etwas Energie, ohne Schuhe mehr.',
         fighterDeeds: 'Die Energie, die Hiebe und Schüsse kosten.',
-        births: 'Die Nahrung, die ein Paar für ein Kind verbraucht.',
-        crafting: 'Nahrung, die in Werkstätten als Zutat verbraucht wurde.',
-        tribute: 'Als Tribut abgegebene Nahrung.',
       },
     },
     statisticsPeople: {
@@ -2587,14 +2581,12 @@ export const deGame = {
     },
     statisticsMilitary: {
       figures: {
-        now: 'Soldaten',
         trained: 'Ausgebildet',
         lost: 'Verluste',
         killed: 'Getötete Feindsoldaten',
         razed: 'Zerstörte Feindgebäude',
       },
       figureTips: {
-        now: 'Soldaten, Helden und Monster jetzt.',
         trained: 'In der Kaserne angeworbene Siedler im ganzen Spiel.',
         lost: 'Im ganzen Spiel gestorbene Soldaten, aus jedem Grund, so wie das Kampfdiagramm sie zählt.',
         killed: 'Im ganzen Spiel getötete Soldaten anderer Spieler. Ohne Helden und Monster.',
