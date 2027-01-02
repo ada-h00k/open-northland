@@ -26,7 +26,7 @@ export function setBurningShots(world: World, e: Entity, on: boolean): void {
 /** Percent of its damage a burning arrow deals, to a body and to a house, a wall or a vehicle. Our
  *  balance: a jar is cheap, so it serves a siege far more than a field battle. A burning siege shot deals its
  *  own, and leaves a {@link GroundFire} besides the fire it may set what it strikes to. */
-export const BURNING_ARROW_VS_BODY_PCT = 125;
+export const BURNING_ARROW_VS_BODY_PCT = 115;
 export const BURNING_ARROW_VS_STRUCTURE_PCT = 200;
 
 /**

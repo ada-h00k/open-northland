@@ -223,13 +223,13 @@ const BEER_COMPANY_HOLD_SECONDS = 720;
 
 /** The shots a jar of Greek fire lights, one use each. Our balance. */
 const GREEK_FIRE_SHOTS = 60;
-/** The fire of a jar's shots: the fire amulet's, a third as often and without its damage at once. Our balance:
- *  a jar gives a bowman less than the strength amulet does, but no amulet or draught brings a house down as
- *  fast. */
+/** The fire of a jar's shots: the fire amulet's, without its damage at once and rarer, on buildings most of
+ *  all. Our balance: a jar is easier to make than a healing potion, so in a battle it is worth a little less to
+ *  a bowman, but no amulet or draught brings a house down as fast. */
 const GREEK_FIRE_SHOT_FIRE = {
   ...AMULET_FIRE_ON_HIT,
   damage: 0,
-  ignite: { bare: 12, metal: 4, structure: 10 },
+  ignite: { bare: 20, metal: 6, structure: 10 },
 } as const;
 /** The fire a burning stone of the Byzantine catapult strikes with: the fire amulet's, twice as often. Our
  *  balance: it tells at a siege, and little in a field, where few outlive the stone. */
