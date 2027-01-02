@@ -181,7 +181,7 @@ export { startTreeGrowth, TREE_GROWTH_PERIOD_TICKS } from './economy/tree-growth
 // The harvest gate a spawn's `gatherGood` passes.
 export { jobCanHarvestGood, jobUsesWorkFlag } from './economy/work-flag.js';
 // `packBag` packs a bag a scene fills past the commands as one filled in play is.
-export { isBundleGood, packBag, unitsPerPlace } from './equipment/bundle.js';
+export { isBundleGood, packBag } from './equipment/bundle.js';
 export { mendedHitpoints } from './equipment/draughts.js';
 // The goods that meet a drink's want.
 export { drinkEquivalents } from './equipment/drink-equivalents.js';
@@ -608,7 +608,6 @@ export { gameFoundPct } from './wildlife/house-game.js';
 export { BREEDING_SPAN_TICKS, BREEDING_SPANS_PER_ROUND } from './wildlife/index.js';
 export {
   TOWN_SIGN_PCT,
-  TRAIL_BUILDING_CLEARANCE_NODES,
   TRAIL_FARTHEST_NODES,
   TRAIL_NEAREST_NODES,
   WILD_GROUND_NODES,
