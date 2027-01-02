@@ -4,15 +4,19 @@ import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { System } from '../context.js';
 import { isShipVehicle } from '../readviews/index.js';
 
-// Hull fire, a named addition (owner rule): a ship beaten below a share of its hull catches fire and burns
-// down slowly on its own, so a crippled ship cannot sit out a fight forever.
+// Hull fire, our rule: a ship beaten below a share of its hull catches fire and burns down slowly on its own,
+// so a crippled ship cannot sit out a fight forever.
 
-/** The hull share, in percent, under which a ship burns. The renderer lights its flames at the same
- *  share. Owner rule. */
+/**
+ * The hull share, in percent, under which a ship burns. The renderer lights its flames at the same share. Our
+ * rule.
+ */
 export const SHIP_FIRE_HEALTH_PERCENT = 40;
 
-/** Hitpoints a burning hull loses each second: a 10000-point ship left alone goes down a little under seven
- *  minutes after it catches. Owner rule: slowly. */
+/**
+ * Hitpoints a burning hull loses each second: a 10000-point ship left alone goes down a little under seven
+ * minutes after it catches. Authored.
+ */
 export const SHIP_FIRE_DAMAGE_PER_SECOND = 10;
 
 const PERCENT = 100;

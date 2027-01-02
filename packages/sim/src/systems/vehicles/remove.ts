@@ -46,16 +46,14 @@ interface CrewEnd {
 export type VehicleRemovalCause = 'destroyed' | 'defeated' | 'script';
 
 /**
- * Take a vehicle off the map (docs/formats/VEHICLES.md "Ships and docking"). Riders and carried vehicles
- * still on the map are merely detached where they stand. With the door on land, the riders aboard step
- * onto it and a carried vehicle aboard is set down there; with the door at sea, or none, the crew aboard
- * dies and a carried vehicle aboard goes with it: drowned when a ship at sea takes it down, else killed by
- * the blow that wrecked the vehicle, if one did.
- * Deviation (owner's choice): the original also frees every rider and carried vehicle still on the map
- * when the door is not on land. A wrecked cart or catapult draws ruins on {@link VEHICLE_RUIN_PERCENT} of
- * its footprint through the seeded RNG, and one destroyed in play also heaps its cargo around it; a
- * script removal leaves neither and draws nothing, and a ship leaves nothing. The event goes out before
- * the destroy so the owner and position are still readable.
+ * Take a vehicle off the map (docs/formats/VEHICLES.md "Ships and docking"). With the door on land, the
+ * riders aboard step onto it and a carried vehicle is set down there; with the door at sea, or none, both are
+ * lost with it. Deviation: those still on the map are merely detached where they stand, which the original
+ * does only with the door off land.
+ *
+ * A wrecked cart or catapult draws ruins on {@link VEHICLE_RUIN_PERCENT} of its footprint through the seeded
+ * RNG, and one destroyed in play heaps its cargo around it; a script removal draws nothing, and a ship leaves
+ * nothing. The event goes out before the destroy, so the owner and position are still readable.
  */
 export function removeVehicle(world: World, ctx: SystemContext, e: Entity, cause: VehicleRemovalCause): void {
   takeOffMap(world, ctx, e, cause, undefined);

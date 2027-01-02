@@ -45,11 +45,10 @@ interface HelperShift {
 }
 
 /**
- * A carrier seated on a pinned ship helps its trader by hand (our rule, not original behavior): on a crossing
- * route between the player's own houses, while the ship lies moored at the trader's current stop, it carries a
- * handful of one good a trip ({@link growRun}) between the ship's door and the stop's house. Its `CargoRun`
- * books the units, so the trader and the other helpers count them (`ferryHoldOf`). Everyone else, and a helper
- * with no work, is left to the rungs below, which stand it by the door.
+ * A carrier seated on a pinned ship helps its trader by hand (our rule): while the ship lies moored at the
+ * current stop of a crossing route between the player's own houses, it carries a handful of one good a trip
+ * ({@link growRun}). Its `CargoRun` books the units, so the trader and the other helpers count them
+ * (`ferryHoldOf`). Everyone else, and a helper with no work, is left to the rungs below.
  */
 export function planShipHelper(plan: PlannerContext, load: DeepReadonly<CarriedLoad> | undefined): boolean {
   const { world, ctx, entity: e } = plan;

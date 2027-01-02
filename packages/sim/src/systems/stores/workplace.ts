@@ -23,10 +23,9 @@ import { recipeTablesOf } from './recipe-cost.js';
 // and who fills them is ./operators.ts.
 
 /**
- * The union of a building's per-product recipes at the match's production cost, its nation's own in place
- * ({@link recipesByProductOf}): inputs summed, one output line per product; a market's orders read as one
- * too ({@link marketRecipeOf}). An operator fetches against its own rotation's narrower `operatorRecipes`
- * instead.
+ * The union of a building's per-product recipes at the match's production cost ({@link recipesByProductOf}):
+ * inputs summed, one output line per product; a market's orders read as one too ({@link marketRecipeOf}). An
+ * operator fetches against its own rotation's narrower `operatorRecipes` instead.
  */
 export function mergedRecipeOf(world: World, ctx: ContentContext, building: Entity): Recipe | undefined {
   const b = world.tryGet(building, Building);
@@ -118,11 +117,10 @@ export function buildingProduces(world: World, ctx: ContentContext, building: En
 const EMPTY_PRODUCES: readonly number[] = [];
 
 /**
- * Whether `building` turns `goodType` out rather than keeping it: a good its type either produces
- * (`logicproduction`), makes by a recipe or, a home, pays as its tax. The `produces` half is wider than the
- * recipes on purpose - the animal farm's wool, leather and meat come off the breeder's slaughter clip, not
- * from a recipe of its own - and the recipe half covers a synthetic catalog that declares recipes alone. A
- * species good is neither: its row counts the animals grazing outside, so nobody may carry one off a shelf.
+ * Whether `building` turns `goodType` out rather than keeping it: a good its type produces
+ * (`logicproduction`), makes by a recipe or, a home, pays as its tax. `produces` is wider than the recipes on
+ * purpose: the animal farm's wares come off the slaughter clip. A species good is neither: its row counts the
+ * animals grazing outside, so nobody may carry one off a shelf.
  */
 export function isWorkplaceOutput(
   world: World,

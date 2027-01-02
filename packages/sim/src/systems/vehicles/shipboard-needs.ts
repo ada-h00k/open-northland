@@ -47,13 +47,11 @@ import { consumeVehicleGood } from './stock.js';
 const { REST, HUNGER, LEISURE } = ATOMIC_EVENT_CHANNEL;
 
 /**
- * SHIPBOARD NEEDS - a settler riding inside a ship answers its needs aboard (owner's choice; whether the
- * original serves a rider aboard is unconfirmed): hungry or tired, it first drinks what it carries, as on
- * land; still hungry, it steps ashore for a meal where the ship lies moored ({@link eatAshore}) and
- * otherwise eats a unit of food out of the ship's hold; tired, it sleeps; short of company, it chats with
- * a fellow passenger. Each is worth what the clip the settler would play on land pays in, rest counting
- * half as out of doors, and a rider is served at most once per length of that clip, phased by its id, so a
- * voyage paces its meals as a day ashore would. Piety waits for land.
+ * Shipboard needs: a settler riding inside a ship answers its needs aboard (our rule; whether the original
+ * serves a rider aboard is unconfirmed). It drinks what it carries, then steps ashore for a meal where the
+ * ship lies moored ({@link eatAshore}) or eats out of the hold; it sleeps and chats aboard, and piety waits
+ * for land. Each pays what its clip on land does, rest counting half as out of doors, at most once per length
+ * of that clip.
  */
 export const shipboardNeedsSystem: System = (world, ctx) => {
   if (!needsEnabled(world)) return;

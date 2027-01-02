@@ -33,10 +33,9 @@ interface HeldRecipe {
 const recipes = new WeakMap<readonly MarketDealEntry[], HeldRecipe>();
 
 /**
- * A market's orders as the recipe its carrier and its shelves are run by: a good to sell is an input, kept
- * for the merchants and restocked, and every other good it trades an output, so what it buys and what
- * is left of a good taken off sale is carried out to the stores. No cycle of it ever runs. Undefined for a
- * house with no market.
+ * A market's orders as the recipe its carrier and its shelves are run by: a good to sell is an input,
+ * restocked for the merchants, and every other good it trades an output, carried out to the stores. No cycle
+ * of it ever runs. Undefined for a house with no market.
  */
 export function marketRecipeOf(world: World, ctx: ContentContext, house: Entity): Recipe | undefined {
   const market = marketOf(world, ctx, house);

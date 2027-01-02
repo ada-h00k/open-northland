@@ -27,12 +27,10 @@ import {
 export const HULL_GAP_NODES = 4;
 
 /**
- * Whether a ship of `type` lying on a node would come within {@link HULL_GAP_NODES} of another ship's
- * resting hull: one lying still where it lies, one sailing to dock at its dock node, and for a ship
- * `anchoring` at sea any other under way at its goal too, or at the goal it holds until its crew is aboard,
- * which one docking takes for passing. One that `leaves` is left out. Ships sent
- * to one place so lie apart instead of racing for one node, where both may give up behind the no-path note
- * or lie through each other. Walks the vehicles once per order.
+ * Whether a ship of `type` lying on a node would come within {@link HULL_GAP_NODES} of another ship's resting
+ * hull: where one lies still, where one sails to dock, and for a ship `anchoring` at sea also the goal of any
+ * other under way. One that `leaves` is left out. Ships sent to one place so lie apart instead of racing for
+ * one node. Walks the vehicles once per order.
  */
 export function nearHulls(
   world: World,

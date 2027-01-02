@@ -150,10 +150,9 @@ function shipTrail(world: World, ship: Entity): readonly HalfCellNode[] {
 
 /**
  * Start the drive to `aimed` a held goto found its route for when the crew was asked in: the vehicle has
- * stood still since, so the route still leads from its node, and a node that closed meanwhile re-routes
- * at step time. A goal another vehicle took meanwhile moves beside it ({@link freeGoal}). Without such a
- * route, ending at the goal and leaving from beside the vehicle, the route is found now. False when none
- * exists.
+ * stood still since, so the route still leads from its node, and a node that closed meanwhile re-routes at
+ * step time. A goal another vehicle took meanwhile moves beside it ({@link freeGoal}). Without such a route
+ * one is found now; false when none exists.
  */
 export function startHeldDrive(
   world: World,
@@ -199,10 +198,9 @@ export function cutRoute(world: World, vehicle: Entity): boolean {
 }
 
 /**
- * {@link cutRoute} for a fight, keeping a march's route to rejoin: the drive ends after the leg under way,
- * or, where that leg ends on a node the vehicle may only pass or in another vehicle's cells, after the
- * first node ahead it may stand on. Cut in such a gap, the drive's end would start a drive out of it
- * (`settleOutOfGap` in `movement.ts`) that the next pass's cut ends again, and the vehicle would stand
+ * {@link cutRoute} for a fight, keeping a march's route to rejoin: the drive ends after the leg under way, or
+ * after the first node ahead the vehicle may stand on. Cut in a gap, the drive's end would start a drive out
+ * of it (`settleOutOfGap` in `movement.ts`) that the next pass's cut ends again, and the vehicle would stand
  * there for good. False when no drive stands.
  */
 export function cutRouteAtRest(
@@ -277,10 +275,9 @@ export function keepMarchRoute(world: World, vehicle: Entity): void {
 }
 
 /**
- * Drive `vehicle` back onto the march route to `goal` a fight cut short: a short hop onto the kept
- * route near where it stands, then the kept rest of the way (`joinCorridor`, which also bounds the hop
- * and cuts any loop). False with no kept route to `goal` or no short way onto it, which leaves a full
- * route to the caller; the kept route is used once.
+ * Drive `vehicle` back onto the march route to `goal` a fight cut short: a short hop onto the kept route,
+ * then the rest of it (`joinCorridor`, which also bounds the hop and cuts any loop). False with no kept route
+ * to `goal` or no short way onto it, which leaves a full route to the caller. The kept route is used once.
  */
 export function rejoinMarch(
   world: World,

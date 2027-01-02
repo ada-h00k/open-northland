@@ -58,11 +58,10 @@ function standablePasses(
 }
 
 /**
- * The walk-block a vehicle routes under: ground blockers, nodes its size does not pass
- * ({@link vehiclePasses}), and every other vehicle's standing cells. Its own cells are exempt so a
- * catapult can step through its own ring, but never where another vehicle's disc covers them too, or
- * one vehicle would creep onto another. A vehicle already standing in another's disc may still leave
- * it over nodes no nearer that vehicle's anchor.
+ * The walk-block a vehicle routes under: ground blockers, nodes its size does not pass ({@link
+ * vehiclePasses}), and every other vehicle's standing cells. Its own cells are exempt so a catapult can step
+ * through its own ring, but never where another vehicle's disc covers them too. A vehicle already standing in
+ * another's disc may still leave it over nodes no nearer that vehicle's anchor.
  */
 export function vehicleWalkBlocks(
   world: World,

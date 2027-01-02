@@ -45,9 +45,8 @@ function continentOf(terrain: TerrainGraph, node: NodeId): number {
 
 /**
  * Snap a clicked target to the node the vehicle may stand on: the target itself, else the first node in
- * hexagon-ring order out to `radius` ({@link VEHICLE_TARGET_SNAP_RADIUS} by default) that is on the map,
- * open under the vehicle's rest block ({@link vehicleRestBlocks}), on the vehicle's continent and not
- * `exclude`d. Null when nothing qualifies.
+ * hexagon-ring order out to `radius` that is open under the vehicle's rest block ({@link vehicleRestBlocks}),
+ * on its continent and not `exclude`d. Null when nothing qualifies.
  */
 export function snapVehicleTarget(
   world: World,
@@ -126,12 +125,10 @@ function canLeaveFor(
 }
 
 /**
- * `goal`, or, when another vehicle has come to stand on it since it was chosen, the first node in ring
- * order around it this vehicle may stand on that is no house's doorway; `goal` itself when there is none. A
- * docking ship takes another node of its dock ring instead, once the other lies still ({@link otherBerth}).
- * Vehicles sent to one spot, such as
- * traders' carts at one house, would otherwise give up behind the no-path note as soon as the first one
- * arrives (this build's choice: the original's vehicles set no blocked bit to give up on).
+ * `goal`, or, when another vehicle has come to stand on it since it was chosen, the first node in ring order
+ * around it this vehicle may stand on that is no house's doorway; `goal` itself when there is none. A docking
+ * ship takes another node of its dock ring instead ({@link otherBerth}). Our rule: otherwise vehicles sent to
+ * one spot would give up behind the no-path note as soon as the first one arrives.
  */
 export function freeGoal(
   world: World,
@@ -199,12 +196,9 @@ function lyingVehicleCovers(
 
 /**
  * The nodes a drive from the vehicle's anchor to `goal` would enter, the first next; null when no route
- * exists or another vehicle stands on `goal`. The route keeps out of other vehicles' cells where a way
- * around them exists and passes through them where none does: the original's parked vehicles set no
- * blocked bit, and going around is this build's preference, never a wall. The search that ignores
- * vehicles runs first, so an unreachable goal costs one search, and the one around them runs only when
- * that route enters another vehicle's cells. A ship's route is led round them on the spot ({@link ledRound}),
- * clear of the hulls lying there or else of their footprints.
+ * exists or another vehicle stands on `goal`. Our rule: the route goes around other vehicles' cells where it
+ * can and through them where it cannot. The search that ignores vehicles runs first, so an unreachable goal
+ * costs one search. A ship's route is led round them on the spot ({@link ledRound}).
  */
 export function vehicleRouteTo(
   world: World,

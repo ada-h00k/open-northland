@@ -136,18 +136,13 @@ export function relocateWorkFlag(
 }
 
 /**
- * Push every work flag standing inside `building`'s claimed walls out to the nearest legal field of its shore,
- * so a `placeBuilding` over already-flagged ground cannot seal one inside walls no flag may be planted on.
+ * Push every work flag standing inside `building`'s claimed walls out to the nearest legal field of its
+ * shore. Authored: chosen over refusing the placement, so the building rule keeps ignoring markers; the
+ * original's handling is unobserved.
  *
- * The body is {@link buildingFlagBodyNodes}, not the walk-blocked set the settler twin uses: no flag may stand
- * on the walls of this level or of one above it, so a construction finish or a home tier upgrade encloses no
- * cell that was not already flag-blocked the moment the {@link Building} appeared, and only `placeBuilding` and
- * the upgrade of a {@link LevelPlot} need this pass. Flags relocate in canonical ascending-id order and each
- * search re-reads the live blocker set, so an earlier evictee's new cell already blocks the next pick and no
- * claimed-set has to be threaded.
- *
- * Authored: push-out, chosen over refusing the placement so the building rule keeps ignoring markers; the
- * original's handling of a house raised over a standing flag is unobserved.
+ * The body is {@link buildingFlagBodyNodes}, which covers the levels above, so only `placeBuilding` and the
+ * upgrade of a {@link LevelPlot} need this pass. Flags relocate in ascending-id order and each search
+ * re-reads the live blockers, so no claimed-set has to be threaded.
  */
 export function evictWorkFlagsFromFootprint(world: World, ctx: SystemContext, building: Entity): void {
   const terrain = ctx.terrain;

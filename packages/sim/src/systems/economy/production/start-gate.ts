@@ -55,10 +55,9 @@ function startRulesGeneration(world: World): number {
 const NO_CYCLES: readonly { readonly goodType: number }[] = [];
 
 /**
- * {@link anyCycleStartable}, answered from memory while a workshop keeps the stock, charge, batches,
- * building, owner, crew tribes, unlocks and match rules its last answer read. A tribe without a technology
- * table and a breeding recipe read state outside those (the alive trades, the herd), so they are always
- * asked.
+ * {@link anyCycleStartable}, answered from memory while the workshop keeps every state its last answer read.
+ * A tribe without a technology table and a breeding recipe read state outside those (the alive trades, the
+ * herd), so they are always asked.
  */
 export function cycleStartable(
   world: World,

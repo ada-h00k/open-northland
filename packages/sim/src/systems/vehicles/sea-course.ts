@@ -9,10 +9,10 @@ import {
 } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 
-// The course a ship lays over a found route (owner's choice; the original sails the route as found, along
-// the lattice's own directions and round its corners on the spot). Over open water the way to a goal is a
-// straight line of single steps, no longer than the route it replaces, and a ship sent well off the way
-// its hull lies comes about on an arc where the water has room for one.
+// The course a ship lays over a found route (our rule; the original sails the route as found, along the
+// lattice's own directions and round its corners on the spot). Over open water the way to a goal is a
+// straight line of single steps, no longer than the route it replaces, and a ship sent well off the way its
+// hull lies comes about on an arc where the water has room for one.
 
 /** The water a hull may lay its course over: open to it, and joined step by step. */
 export interface OpenWater {
@@ -109,9 +109,8 @@ const ARC_REJOIN_STEPS = 48;
 
 /**
  * The steps of `route` from `start` for a hull lying on `bearing`: `route` itself where it leads about the
- * way the hull lies, else one step ahead and round the shorter side, or the other where that is closed,
- * until a straight line leads on to the route. A ship with no room for either takes `route` and swings
- * round on the spot.
+ * way the hull lies, else round the shorter side, or the other where that is closed, until a straight line
+ * leads on to the route. A ship with no room for either takes `route` and swings round on the spot.
  */
 export function comeAbout(
   water: OpenWater,

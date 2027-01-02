@@ -55,10 +55,9 @@ function underRouteFootprint(
 /**
  * Send every owned settler standing inside the footprint arriving at `entered` to the nearest open node
  * outside the footprints of the whole remaining route, so one shove clears the way. `standing` holds the
- * stationary owned settlers by node; a settler mid-walk, or sent off by a shove earlier this tick, leaves
- * on its own and one held by an atomic finishes it first; a standing settler's own goal and chat give
- * way. An unowned animal is not shoved: its next wander leg steps off the disc. Approximation: how the
- * original picks the spot it sends a settler to is unconfirmed.
+ * stationary owned settlers by node; one held by an atomic finishes it first. An unowned animal is not
+ * shoved: its next wander leg steps off the disc. Approximation: how the original picks the spot is
+ * unconfirmed.
  */
 export function shoveSettlers(
   world: World,

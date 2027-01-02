@@ -97,10 +97,10 @@ export function worksWithHaulingCart(world: World, content: ContentSet, settler:
 }
 
 /**
- * Whether the attach order would hand `vehicle` to `settler` as its hauling cart rather than seat it as
- * crew: a posted carrier or a trader (owner's choice: the original's trader commands its cart), and an own cart its trade may ride that nobody else pulls, commands, rides or
- * carries, standing on the map with its door on the settler's continent. The ring's "Assign Vehicle" pick
- * lights carts by it beside the crew gate.
+ * Whether the attach order would hand `vehicle` to `settler` as its hauling cart rather than seat it as crew:
+ * a posted carrier or a trader (our rule; the original's trader commands its cart), and an own cart its trade
+ * may ride that nobody else pulls, commands, rides or carries, standing on the map with its door on the
+ * settler's continent. The ring's "Assign Vehicle" pick lights carts by it beside the crew gate.
  */
 export function canTakeHaulingCart(world: World, ctx: MapContext, settler: Entity, vehicle: Entity): boolean {
   if (!worksWithHaulingCart(world, ctx.content, settler) || world.has(settler, Rider)) return false;
@@ -374,12 +374,11 @@ export function cartLiftContinues(
 }
 
 /**
- * Resolve one completed `haulLoad`: what the carrier's hands hold of `goodType` ({@link handsUnitsOf}), at
- * most the lift's units left and the cart's room, off `from` into its hands, the same move a pick-up makes
- * ({@link pickupFromStore}: the claim ends, a dish lands as its edible, the storage minimum holds). Beside a
- * ground pile the load goes on into the standing cart's hold; from a house the carrier walks it to the cart
- * ({@link carriesBetweenCartAndDoor}). What the hold refuses stays in hand, and hands still holding another
- * good end the lift with nothing taken.
+ * Resolve one completed `haulLoad`: what the carrier's hands hold of `goodType` ({@link handsUnitsOf}),
+ * within the lift's units left and the cart's room, moves off `from` as a pick-up does ({@link
+ * pickupFromStore}). Beside a ground pile the load goes on into the standing cart's hold; from a house the
+ * carrier walks it there ({@link carriesBetweenCartAndDoor}). What the hold refuses stays in hand, and hands
+ * holding another good end the lift.
  */
 export function loadHaulingCart(
   world: World,
@@ -414,12 +413,10 @@ export function loadHaulingCart(
 }
 
 /**
- * Resolve one completed `haulUnload`: the load of `goodType` in the carrier's hands, or a handful
- * ({@link handsUnitsOf}) out of the standing cart's hold beside a ground pile, onto `store`'s shelf, the
- * same deposit a pile-up makes ({@link pileupIntoStore}). A load the store refuses whole marks the lift
- * refused, so the planner ends it and the carrier finds another store for the rest of that good; it goes
- * back aboard beside a pile and stays in hand at a house, whose cart stands a walk away. True when a unit
- * landed, which settles the lift as a trip ({@link settleTrip}); what the shelf had no room for stays in hand.
+ * Resolve one completed `haulUnload`: the load of `goodType` in the carrier's hands, or beside a ground pile
+ * a handful out of the standing cart's hold, onto `store`'s shelf ({@link pileupIntoStore}). A load refused
+ * whole marks the lift refused, so the carrier finds another store; it goes back aboard beside a pile and
+ * stays in hand at a house. True when a unit landed, which settles the lift as a trip ({@link settleTrip}).
  */
 export function unloadHaulingCart(
   world: World,
@@ -644,8 +641,10 @@ export function cartStandNear(
   return null;
 }
 
-/** The side of a standing cart its puller works it from, below and right of it whichever way the cart
- *  faces (owner's choice, by how the lift reads against the cart's art). */
+/**
+ * The side of a standing cart its puller works it from, below and right of it whichever way the cart faces
+ * (authored, by how the lift reads against the cart's art).
+ */
 const CART_WORK_SIDE: HexDirection = 'southEast';
 
 /**

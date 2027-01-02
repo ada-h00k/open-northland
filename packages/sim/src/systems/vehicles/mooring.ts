@@ -33,10 +33,9 @@ function moorAtMooring(world: World, ctx: SystemContext, vehicle: Entity): void 
 }
 
 /**
- * A ship ending a drive that was no dock moors by itself when its commander is not aboard and open
- * land lies on the ring at its door distance, the first such node in ring order becoming its mooring
- * point; with the commander aboard it stays at sea (original behavior, unconfirmed against the running
- * original).
+ * A ship ending a drive that was no dock moors by itself when its commander is not aboard, at the first open
+ * land node in ring order at its door distance; with the commander aboard it stays at sea (original behavior,
+ * unconfirmed against the running original).
  */
 export function moorByShore(world: World, ctx: SystemContext, terrain: TerrainGraph, vehicle: Entity): void {
   const state = world.get(vehicle, Vehicle);

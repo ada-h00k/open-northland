@@ -35,10 +35,9 @@ function stockedAt(world: World, house: Entity, goodType: number): number {
 }
 
 /**
- * The unit the house sells next: of the goods set to sell that lie on its shelf at a price not below the
- * floor, the one selling best against its value, so several goods on offer go out by turns. The fuller
- * shelf, then the market's own order, breaks a tie. None while the sale would run the trade value past
- * what the house may hold.
+ * The unit the house sells next: of the goods on sale at a price not below the floor, the one selling best
+ * against its value, so several goods go out by turns. The fuller shelf, then the market's own order, breaks
+ * a tie. None while the sale would run the trade value past what the house may hold.
  */
 export function nextSale(world: World, house: Entity, market: Market): Offer | null {
   const player = ownerOf(world, house);

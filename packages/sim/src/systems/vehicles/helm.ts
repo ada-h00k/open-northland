@@ -32,11 +32,11 @@ export function facingOfStep(from: HalfCellNode, to: HalfCellNode): WalkDirectio
   return headingToward(positionOfNode(from.hx, from.hy), positionOfNode(to.hx, to.hy)) ?? WALK_DIRECTION.E;
 }
 
-// A ship has weight (owner's choice; the original pivots every vehicle on its node and drives it at one
-// pace): its hull swings toward the course at a limited rate that builds up and eases off, it gathers and
-// loses way slowly, and it loses way while it turns. The course is the line through the track a few legs
-// behind the ship and a few legs ahead, so the hull lies along the curve the renderer draws through the
-// lattice's corners. The values are an approximation tuned by eye.
+// A ship has weight (our rule; the original pivots every vehicle on its node and drives it at one pace): its
+// hull swings toward the course at a limited rate that builds up and eases off, it gathers and loses way
+// slowly, and it loses way while it turns. The course is the line through the track a few legs behind the
+// ship and a few legs ahead, so the hull lies along the curve the renderer draws through the lattice's
+// corners. The values are an approximation tuned by eye.
 
 /** How many legs of the track a ship's course is read over on either side of it. The drawn track is
  *  rounded over the same stretch. */
@@ -153,10 +153,9 @@ function easeWay(helm: ShipHelm, target: number): void {
 
 /**
  * One tick of a ship's leg onto the node its drive entered last on `track`: the hull swings toward the
- * course, the way eases toward the most the hull's lie, its swing and the goal ahead allow, and the leg
- * gains its increment scaled by that way. A leg just `entered` that leads astern drops the way at once, so
- * a ship turning about on the spot never runs backwards at speed. Clears `from` once the leg is complete,
- * and leaves what it sailed past the node to the next leg, so the pace stays even across nodes.
+ * course, and the leg gains its increment scaled by the way the ship has on. A leg just `entered` that leads
+ * astern drops the way at once, so a ship never runs backwards at speed. Clears `from` once the leg is
+ * complete, and leaves what it sailed past the node to the next leg, so the pace stays even.
  */
 export function sailLeg(world: World, e: Entity, track: readonly HalfCellNode[], entered: boolean): void {
   const drive = world.mut(e, VehicleDrive);

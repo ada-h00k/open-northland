@@ -16,12 +16,10 @@ import { houseNationOf, type StandingHouseFields } from '../readviews/house.js';
 import { assignedWorkers } from './assigned-workers.js';
 
 /**
- * Whether a house of `type` and `nation` takes `goodType` in as an input: true unless a recipe of it
- * consumes the good, none turns it out, and every recipe consuming it makes a product `allowed` refuses.
- * The recipes are the nation's (`recipesForNation`), and a good only another nation's own recipe consumes
- * is refused. A building type is shared by every nation, so one nation's recipe may bring in an input no
- * other nation uses. The same holds for the good some nation's temple rites burn, `riteGood` being the
- * house's nation's own.
+ * Whether a house of `type` and `nation` takes `goodType` in as an input: true unless a recipe of it consumes
+ * the good, none turns it out, and every recipe consuming it makes a product `allowed` refuses. Every nation
+ * shares a building type, so a good only another nation's own recipe (`recipesForNation`) or temple rite
+ * burns is refused; `riteGood` is the house's nation's own.
  */
 export function inputWantedBy(
   type: Pick<BuildingType, 'recipes' | 'nationRecipes' | 'produces' | 'stock' | 'prayerSite'>,

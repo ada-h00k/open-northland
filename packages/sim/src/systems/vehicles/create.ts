@@ -56,11 +56,11 @@ function nearestShore(
 }
 
 /**
- * The shore node a ship lying at `anchor` is moored to: the nearest walkable node out to the door
- * distance that `admits`, on one of `crewLands` when any lies there. Null when open water surrounds the ship.
+ * The shore node a ship lying at `anchor` is moored to: the nearest walkable node out to the door distance
+ * that `admits`, on one of `crewLands` when any lies there. Null when open water surrounds the ship.
  * Approximation: the original searches the ring at exactly the door distance for land of any continent
- * (`docs/formats/VEHICLES.md`, "Ships and docking"); the crew's land first is an owner ruling, so a hull
- * nearer an islet than its crew's shore moors where that crew can board it.
+ * (`docs/formats/VEHICLES.md`, "Ships and docking"); the crew's land first is our rule, so a hull nearer an
+ * islet than its crew's shore moors where that crew can board it.
  */
 export function shoreMooring(
   terrain: TerrainGraph,

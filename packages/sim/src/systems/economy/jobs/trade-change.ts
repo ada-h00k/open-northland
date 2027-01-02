@@ -238,10 +238,9 @@ function setDownOrDiscard(world: World, ctx: MapContext, e: Entity, slot: Equipm
 }
 
 /**
- * Our rule: a man leaving the soldier's trade sets down every carried good kept to soldiers (the food, loose or
- * in his provisions) and calls off an errand fetching one. The mead and spices of his provisions stay in his
- * bag, a place each while it has one. A unit set down goes to the ground where he stands, and a nearly spent
- * one is destroyed, as with any gear the new trade may not hold.
+ * Our rule: a man leaving the soldier's trade sets down every carried good kept to soldiers and calls off an
+ * errand fetching one. The mead and spices of his provisions stay in his bag, a place each while it has one.
+ * A nearly spent unit is destroyed, as with any gear the new trade may not hold.
  */
 function shedSoldierGoods(world: World, ctx: SystemContext, e: Entity): void {
   const goods = contentIndex(ctx.content).goods;

@@ -48,10 +48,9 @@ const mannedSiegeEngine: VehicleWorkFilter = (content, state) => {
 };
 
 /**
- * The meals of a siege engine's crew (named addition, not taken from the original). A hungry man inside
- * first uses what he carries; at the level where hunger takes a soldier off his orders on foot he steps out
- * on a meal break, one man at a time, keeping his seat, and the rider rung brings him back once he has
- * eaten. A man still aboard takes command and drives on; with nobody left inside the engine stops and holds
+ * The meals of a siege engine's crew (our rule). A hungry man inside first uses what he carries; at the level
+ * where hunger takes a soldier off his orders he steps out on a meal break, one man at a time, keeping his
+ * seat. A man still aboard takes command and drives on; with nobody left inside the engine stops and holds
  * its order for the man's return ({@link holdOrderForCrew}).
  */
 export const siegeCrewMealsSystem: System = (world, ctx) => {

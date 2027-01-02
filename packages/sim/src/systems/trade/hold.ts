@@ -468,12 +468,12 @@ function liftIntoHold(
 }
 
 /**
- * At a foreign stop the map's agreement trades, not the house: it pays one unit of its take good into
- * the trader's hold, counted toward the take and the player's trade tally with the house's owner, and
- * {@link handOverToAgreement} takes the give goods, whatever the house holds or has shelves for. Owner
- * ruling: the original pays out of the house's stock, which the computer seat refills, and refuses a
- * good the house type keeps no shelf for, so the corpus's offers on workshops and barracks never trade
- * there. An offer paid out of a house's real stock would be a second kind of agreement.
+ * At a foreign stop the map's agreement trades, not the house: it pays one unit of its take good into the
+ * trader's hold, counted toward the take and the player's trade tally with the house's owner, and
+ * {@link handOverToAgreement} takes the give goods, whatever the house holds or has shelves for. Our rule:
+ * the original pays out of the house's stock, which the computer seat refills, and refuses a good the house
+ * type keeps no shelf for, so the corpus's offers on workshops and barracks never trade there. An offer paid
+ * out of a house's real stock would be a second kind of agreement.
  */
 function takeFromAgreement(
   world: World,

@@ -14,12 +14,10 @@ export interface DockRing {
 }
 
 /**
- * The nodes a ship may dock at for a point, in the original's ring order: the map points at exactly the
- * door distance from the point that lie in a part of the sea the ship can sail into, however far
- * (deviation: the original holds the dock to the goto's walk range), and are open under `blocked`, its
- * walk-block, which is the free-size class test plus the other vehicles' cells. The ship's own node
- * qualifies as an in-place mooring, whoever lies beside it. The sea and the hulls are read once, for every
- * point asked about.
+ * The nodes a ship may dock at for a point, in the original's ring order: the map points at exactly the door
+ * distance that lie in water the ship can sail into, however far (deviation: the original holds the dock to
+ * the goto's walk range), and are open under `blocked`, its walk-block. The ship's own node qualifies as an
+ * in-place mooring, whoever lies beside it.
  */
 export function dockRing(
   world: World,

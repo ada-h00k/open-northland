@@ -525,11 +525,10 @@ export function advanceConstructionLabor(
 }
 
 /**
- * Train `worker` by a swing of `swingTicks` worth `steps` that installed work at `site`. A builder's track
- * counts a novice's swings at a building, each standing for its own time and a step's part of carrying the
- * material in; the one strike that finishes a wall segment or a road piece stands for all of its material.
- * The trades that build vehicles count wares, so a swing at one teaches the part of an ordinary ware its time
- * takes. Our rule.
+ * Train `worker` by a swing of `swingTicks` worth `steps` that installed work at `site`. At a building a
+ * swing stands for its own time and a part of carrying the material in; the one strike that finishes a wall
+ * segment or a road piece stands for all of its material. The trades that build vehicles count wares, so a
+ * swing at one teaches the part of an ordinary ware its time takes. Our rule.
  */
 export function trainBySwing(
   world: World,

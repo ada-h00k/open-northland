@@ -6,12 +6,10 @@ import { makerMeetsNeed } from '../../progression/index.js';
 import { emptyNeedSubject, needSubjectInto } from '../../progression/need-subject.js';
 
 /**
- * The products of `recipes` this operator may craft, in rotation order: every product whose
- * {@link ProductionCounters} counter is at least one, in recipe order, narrowed to what the operator has
- * earned. Observed: a `needforgood` XP threshold locks a ware until the operator's repeats clear it. When
- * every live product is still locked, the pool degrades to every earned product, stopped ones included,
- * rather than stalling a staffed workshop; with every counter at `0` it is empty and the operator starts
- * nothing.
+ * The products of `recipes` this operator may craft, in recipe order: every one whose
+ * {@link ProductionCounters} counter is at least one and whose `needforgood` threshold he has cleared
+ * (observed). When every live product is still locked, the pool degrades to every earned product, stopped
+ * ones included, rather than stalling a staffed workshop; with every counter at `0` it is empty.
  */
 export function craftablePool(
   world: World,

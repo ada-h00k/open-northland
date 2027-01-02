@@ -299,11 +299,10 @@ function bearCalf(world: World, ctx: SystemContext, farm: Entity, species: numbe
 }
 
 /**
- * Bear the young one feeding gives beside `cycle`'s own: none, unless its breeder's nation keeps a mixed herd
- * ({@link mixedHerdOf}). Then every other species he tends and has unlocked that holds its pair and has room
- * takes the next chance of the nation's list, starting past the fed species in recipe order, so the turn of
- * the feeding decides which species stands first. A calf spends a unit of the species' finite production
- * count as a started cycle does.
+ * Bear the young one feeding gives beside `cycle`'s own, in a nation that keeps a mixed herd ({@link
+ * mixedHerdOf}): every other species he has unlocked that holds its pair and has room takes the next chance
+ * of the nation's list, starting past the fed species in recipe order. A calf spends a unit of the species'
+ * finite production count as a started cycle does.
  */
 function bearAlong(
   world: World,
@@ -343,10 +342,9 @@ export function cycleOutputs(
 }
 
 /**
- * Deposit a completed cycle's product into the workplace's stockpile, or its sandstorm's charge, and emit
- * `goodProduced` per output.
- * Capacity is not re-checked: the room was reserved at cycle start and production is the only writer of a
- * workplace's own outputs.
+ * Deposit a completed cycle's product into the workplace's stockpile, or its sandstorm's charge. Capacity is
+ * not re-checked: the room was reserved at cycle start and production is the only writer of a workplace's own
+ * outputs.
  */
 export function depositCycleOutput(
   world: World,

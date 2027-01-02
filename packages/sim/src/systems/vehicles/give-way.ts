@@ -24,10 +24,10 @@ import { SHIP_FULL_WAY, shipCourse } from './helm.js';
 import { alongPoint, type HullPose, hullPose, hullsTouch, nodeOfWater, waterX, waterY } from './hull.js';
 import { type OpenWater, openLine } from './sea-course.js';
 
-// Ships keep clear of each other (owner's choice; the original's pass through one another). Before each leg
-// a ship looks along its track for a hull it would touch and, by the rules of the road, holds its course,
-// steers round the other or slows and waits for it to pass. The one exception keeps a narrow strait or a
-// full harbour from jamming for good: a ship that has waited out its patience pushes past. The values are an
+// Ships keep clear of each other (our rule; the original's pass through one another). Before each leg a ship
+// looks along its track for a hull it would touch and, by the rules of the road, holds its course, steers
+// round the other or slows and waits for it to pass. The one exception keeps a narrow strait or a full
+// harbour from jamming for good: a ship that has waited out its patience pushes past. The values are an
 // approximation tuned by eye.
 
 /** How many legs ahead a ship keeps a lookout. */

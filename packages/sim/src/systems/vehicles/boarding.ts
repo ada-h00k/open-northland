@@ -107,9 +107,9 @@ export function boardCrew(world: World, ctx: SystemContext, vehicle: Entity): bo
 
 /**
  * Whether a rider steps in as soon as it reaches the door, unasked: everyone but the crew that works its
- * vehicle from outside, a carrier serving the hold or another cargo hand with cargo to move, who wait by
- * the door for their own rungs until the vehicle asks. Deviation (owner's choice): the
- * original keeps every rider outside until the vehicle's order asks it in.
+ * vehicle from outside, a carrier serving the hold or another cargo hand with cargo to move, who wait by the
+ * door for their own rungs until the vehicle asks. Deviation: the original keeps every rider outside until
+ * the vehicle's order asks it in.
  */
 function boardsUnasked(world: World, ctx: SystemContext, vehicle: Entity, e: Entity): boolean {
   const jobType = heldJobOf(world, ctx.content, e);
@@ -177,11 +177,10 @@ export function planRider(
 }
 
 /**
- * Keep riders consistent with their seats: a rider whose vehicle is gone or whose seat was taken away is
- * released, one holding a script's detach steps out as soon as its ship lies moored, and one that cannot
- * find a way to the door is dropped where it stands with a lost note, but for one its player's forbidden zone
- * keeps from it, which waits. A cargo hand's failed walk to a cargo source or store is not a lost door: it
- * takes the planner's ordinary stranded recovery and keeps its seat. Before the planner, so the ladder's
+ * Keep riders consistent with their seats: one whose vehicle is gone or whose seat was taken is released, one
+ * holding a script's detach steps out once its ship lies moored, and one that finds no way to the door is
+ * dropped where it stands with a lost note, unless its player's forbidden zone keeps it out. A cargo hand's
+ * failed walk to a store takes the planner's ordinary stranded recovery. Before the planner, so the ladder's
  * rider rung only sees riders that still belong somewhere.
  */
 export const riderSystem: System = (world, ctx) => {

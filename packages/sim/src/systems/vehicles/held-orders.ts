@@ -22,11 +22,10 @@ export function commanderAboard(state: VehicleStateView): boolean {
 }
 
 /**
- * Free `rider`'s seat on `vehicle`. A land vehicle left with no commander stops after the leg under way,
- * since no commander means no drive, and its march and target lapse with it; the drive's end still
- * settles it out of a gap. One whose last man inside left a comrade still outside holds its order for him
- * ({@link holdOrderForCrew}). Its own drive into a ship goes on, as the load order needs no crew. A ship
- * sails on: nobody can board one at sea, so stopping it there would strand it for good.
+ * Free `rider`'s seat on `vehicle`. A land vehicle left with no commander stops after the leg under way, and
+ * its march and target lapse; the drive's end still settles it out of a gap. One with a comrade still outside
+ * holds its order for him ({@link holdOrderForCrew}). Its own drive into a ship goes on, as the load order
+ * needs no crew. A ship sails on: nobody can board one at sea, so stopping it would strand it for good.
  */
 export function vacateSeat(world: World, vehicle: Entity, rider: Entity): void {
   unseatPassenger(world, vehicle, rider);

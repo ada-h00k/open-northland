@@ -159,11 +159,10 @@ export function accrueBonusOutput(
 }
 
 /**
- * Put one ware of a slaughter in `farm`, a frame of the slaughter clip rather than a production cycle. The
- * original pays it the same job efficiency a produced good earns, with the tenths past a whole unit kept as
- * the workplace's remainder. Only the ware is paid: the calf a breeding yields is one animal at any skill.
- * Our rule: a nation's `slaughterYieldPct` scales the ware and its bonus together, so a nation of poor
- * herders shelves whole units more seldom.
+ * Put one ware of a slaughter in `farm`, a frame of the slaughter clip rather than a production cycle.
+ * Original behavior: it earns the same job efficiency a produced good does, the tenths past a whole unit kept
+ * as the workplace's remainder; a bred calf is one animal at any skill. Our rule: a nation's
+ * `slaughterYieldPct` scales the ware and its bonus together.
  */
 export function shelveSlaughterWare(
   world: World,
@@ -207,9 +206,8 @@ function creditUnits(
 
 /**
  * Add `tenths` of output of `goodType` to the workplace's remainder and shelve every whole unit it makes,
- * past the stock capacity if need be: the work that earned them was admitted under the capacity, so the
- * overflow is at most its bonus. Original behavior: the produced amount lands in the house's stock whole,
- * with no capacity check.
+ * past the stock capacity if need be: the work that earned them was admitted under the capacity. Original
+ * behavior: the produced amount lands in the house's stock with no capacity check.
  */
 function creditTenths(
   world: World,
