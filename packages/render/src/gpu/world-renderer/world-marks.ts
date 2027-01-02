@@ -146,6 +146,10 @@ export interface WorldMarksFrame {
   readonly groupNumbers: ReadonlyMap<number, readonly string[]>;
 }
 
+interface EventLayer {
+  ingest(events: readonly SimEvent[], tick: number, snapshot?: WorldSnapshot): void;
+}
+
 export class WorldMarks {
   private readonly wakes = new ShipWakeLayer();
   private readonly selection = new SelectionLayer();
@@ -193,6 +197,10 @@ export class WorldMarks {
   private readonly groupNumbers = new GroupNumberLayer();
   private readonly geometryDebug = new GeometryDebugLayer();
   readonly slots: MarkSlots;
+  /** The layers that read sim events, in the order they take them. */
+  private readonly eventLayers: readonly EventLayer[];
+  /** Every layer, in the order {@link destroy} frees them. One left out leaks its GPU objects. */
+  private readonly layers: readonly { destroy(): void }[];
 
   constructor(
     spriteLayer: Container,
@@ -260,25 +268,64 @@ export class WorldMarks {
       mapPings: this.mapPings.container,
       geometryDebug: this.geometryDebug.container,
     };
+    this.eventLayers = [
+      this.blood,
+      this.effects,
+      this.collapses,
+      this.shots,
+      this.burningShots,
+      this.deflections,
+      this.dodgeBlurs,
+      this.familyEffects,
+      this.draughtGlows,
+      this.blessings,
+      this.riteLights,
+      this.taxGlints,
+      this.ice,
+      this.lightning,
+    ];
+    this.layers = [
+      this.wakes,
+      this.selection,
+      this.orderPaths,
+      this.orderMarkers,
+      this.mapPings,
+      this.rallyBanners,
+      this.effects,
+      this.blood,
+      this.collapses,
+      this.shots,
+      this.burningShots,
+      this.deflections,
+      this.dodgeBlurs,
+      this.badges,
+      this.familyEffects,
+      this.draughtGlows,
+      this.blessings,
+      this.riteLights,
+      this.taxGlints,
+      this.amuletArcs,
+      this.stunStars,
+      this.mendingGlows,
+      this.ice,
+      this.lightning,
+      this.windTrails,
+      this.glimpses,
+      this.footfall,
+      this.constructionSigns,
+      this.bubbles,
+      this.hearts,
+      this.experienceStars,
+      this.importMarkers,
+      this.groupNumbers,
+      this.geometryDebug,
+    ];
   }
 
   /** Fold this frame's sim events into the event-driven layers; `tick` is the integer sim tick they
    *  decay against. */
   ingest(events: readonly SimEvent[], tick: number, snapshot?: WorldSnapshot): void {
-    this.blood.ingest(events, tick, snapshot);
-    this.effects.ingest(events, tick);
-    this.collapses.ingest(events, tick);
-    this.shots.ingest(events, tick);
-    this.burningShots.ingest(events, tick);
-    this.deflections.ingest(events, tick, snapshot);
-    this.dodgeBlurs.ingest(events, tick);
-    this.familyEffects.ingest(events, tick);
-    this.draughtGlows.ingest(events, tick);
-    this.blessings.ingest(events, tick);
-    this.riteLights.ingest(events, tick);
-    this.taxGlints.ingest(events, tick);
-    this.ice.ingest(events, tick);
-    this.lightning.ingest(events, tick);
+    for (const layer of this.eventLayers) layer.ingest(events, tick, snapshot);
   }
 
   /** Call once per map; `null` leaves every step without a mark. */
@@ -493,39 +540,6 @@ export class WorldMarks {
   }
 
   destroy(): void {
-    this.wakes.destroy();
-    this.selection.destroy();
-    this.orderPaths.destroy();
-    this.orderMarkers.destroy();
-    this.mapPings.destroy();
-    this.rallyBanners.destroy();
-    this.effects.destroy();
-    this.blood.destroy();
-    this.collapses.destroy();
-    this.shots.destroy();
-    this.burningShots.destroy();
-    this.deflections.destroy();
-    this.dodgeBlurs.destroy();
-    this.badges.destroy();
-    this.familyEffects.destroy();
-    this.draughtGlows.destroy();
-    this.blessings.destroy();
-    this.riteLights.destroy();
-    this.taxGlints.destroy();
-    this.amuletArcs.destroy();
-    this.stunStars.destroy();
-    this.mendingGlows.destroy();
-    this.ice.destroy();
-    this.lightning.destroy();
-    this.windTrails.destroy();
-    this.glimpses.destroy();
-    this.footfall.destroy();
-    this.constructionSigns.destroy();
-    this.bubbles.destroy();
-    this.hearts.destroy();
-    this.experienceStars.destroy();
-    this.importMarkers.destroy();
-    this.groupNumbers.destroy();
-    this.geometryDebug.destroy();
+    for (const layer of this.layers) layer.destroy();
   }
 }
