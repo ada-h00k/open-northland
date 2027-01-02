@@ -19,7 +19,9 @@ import { femaleDemand } from '../../female-stock.js';
 import { homeStockOf } from '../../home-stock.js';
 import { flagFishers } from '../../workforce/fisher.js';
 import { FOOD_SHORT_UNITS_PER_SETTLER, inFoodChain, storedFoodUnits } from '../../workforce/food.js';
+import { BREWERY, DRYING_HOUSE } from '../order/drink-houses.js';
 import type { BuildOrderEntry } from '../order/entries.js';
+import { OWN_TOP_HOUSES } from '../order/nation-steps.js';
 import { towerFocusSite } from '../towers/tower-focus.js';
 import { HOUSING_WOMEN_PER_FOOD_SOURCE, housingStage } from './housing.js';
 
@@ -98,93 +100,63 @@ const EARNED_TRADE_WORKSHOPS: readonly string[] = [
   'work_bakery_00',
 ];
 
-/** The hut every brew a nation has of its own is made in. */
-const UPPER_DRUID_HUT = 'work_druid_01';
+/** What a seat hurries a focus row for: always, where its soldiers drill further on coins, or where it may make
+ *  crossbows. */
+type HurryCause = 'always' | 'coinDrill' | 'crossbow';
 
-const MINT = 'work_coin_mint';
+/** One kind of house every builder goes to past {@link FOCUS_CHAIN}, until one of its tier or above stands. */
+interface FocusRow {
+  readonly id: string;
+  /** The site it rises on: a new house's, or an upgrade to it. */
+  readonly by: 'site' | 'upgrade';
+  /** Skipped on a seat that does not hurry it ({@link hurriedKinds}), unless it is `lastGoodsOnly`. */
+  readonly hurried?: HurryCause;
+  /** While the seat does not hurry it, ahead of the other sites only for the last {@link LAST_GOODS_UNITS} of its
+   *  bill. Coming first from the first unit on it holds the builders off the home upgrades (measured). */
+  readonly lastGoodsOnly?: true;
+  /** The towers a seat needs soon ({@link towerFocusSite}) and a hungry seat's food houses
+   *  ({@link foodHouseSite}) take their turn behind it. */
+  readonly thenTowers?: true;
+}
 
-const DRYING_HOUSE = 'work_drying_house';
-
-/** The house that makes crossbows, of the nation that may. */
-const CROSSBOW_ARMORY = 'work_armory_01';
-
-/** The top houses one nation alone raises (`../order/nation-steps.ts`), each an upgrade of the common one. */
-const OWN_TOP_HOUSES: readonly string[] = [
-  'work_druid_02',
-  'work_coin_mint_01',
-  'work_tailor_02',
-  'work_smithy_02',
-  'work_brewery_01',
+/** The houses past the chain, in the order the builders go to them (authored; our rule: a seat's own brews and its
+ *  temple come ahead of its other sites). The lastGoodsOnly rows make the seat's first drinks. */
+const FOCUS_AFTER_CHAIN: readonly FocusRow[] = [
+  { id: 'barracks', by: 'site', thenTowers: true },
+  { id: 'work_herb_hut', by: 'site', lastGoodsOnly: true },
+  { id: BREWERY, by: 'site', lastGoodsOnly: true },
+  { id: 'work_hive_00', by: 'site', lastGoodsOnly: true },
+  { id: DRYING_HOUSE, by: 'site', lastGoodsOnly: true, hurried: 'always' },
+  { id: 'work_druid_00', by: 'site' },
+  { id: 'work_armory_01', by: 'upgrade', hurried: 'crossbow' },
+  { id: 'work_druid_01', by: 'upgrade', hurried: 'always' },
+  { id: 'work_coin_mint', by: 'site', hurried: 'coinDrill' },
+  { id: 'work_temple', by: 'site' },
+  { id: 'work_pyramid', by: 'site' },
+  ...OWN_TOP_HOUSES.map((id) => ({ id, by: 'upgrade', hurried: 'always' }) as const),
 ];
 
-/** The sites past the chain every builder goes to, in this order: a seat's first barracks, the buildings of its
- *  first mead or spices ({@link FIRST_DRINK_KINDS}), its first druid hut, its temple and Egypt's pyramid. Authored: observed on
- *  arabskie_wyspy_wolna_gra_mieszana, a seat's barracks stood unbuilt for most of an hour with its goods in
- *  stock, its builders spread over many sites and the towers beside them, and a rival's landing razed a seat
- *  with no soldier. The druid hut follows because its nation's brews (owner ruling: a focus of every seat) take
- *  a long training: with both, the seats of nine maps were measured to brew two to three times as many by game
- *  minute 90. The temple follows because no priest blesses the army before it stands (owner ruling: the computer
- *  uses its temple and priests): over fifteen maps its site took 6 to 25 game minutes, empty for most of them
- *  with its goods in store, and mostly under 7 once the builders went to it, for an even score in 32 duels.
- *  The pyramid's bill keeps builders walking so long that among a grown seat's thirty sites it stood unfinished
- *  for half an hour. */
-const FOCUS_AFTER_CHAIN: readonly string[] = [
-  'barracks',
-  'work_herb_hut',
-  'work_brewery',
-  'work_hive_00',
-  'work_drying_house',
-  'work_druid_00',
-  CROSSBOW_ARMORY,
-  UPPER_DRUID_HUT,
-  MINT,
-  'work_temple',
-  'work_pyramid',
-  ...OWN_TOP_HOUSES,
-];
-
-/** The kinds of {@link FOCUS_AFTER_CHAIN} reached by an upgrade. */
-const UPGRADED_KINDS: ReadonlySet<string> = new Set([CROSSBOW_ARMORY, UPPER_DRUID_HUT, ...OWN_TOP_HOUSES]);
-
-/** The kinds of {@link FOCUS_AFTER_CHAIN} a seat hurries for its nation's sake ({@link hurriedKinds}). */
-const HURRIED_KINDS: ReadonlySet<string> = new Set([...UPGRADED_KINDS, MINT]);
+const FIRST_DRINK_KINDS: ReadonlySet<string> = new Set(
+  FOCUS_AFTER_CHAIN.filter((row) => row.lastGoodsOnly === true).map((row) => row.id),
+);
 
 const NOTHING_HURRIED: ReadonlySet<string> = new Set();
 
-/**
- * The {@link FOCUS_AFTER_CHAIN} kinds the seat hurries, since every seat is fond of its special goods (owner ruling):
- * the upgrades of the houses that make its goods, whose three or four units were seen to take four to nine game
- * minutes while nobody works there, the crossbow's armoury where it may make one, the mint of a nation whose soldiers
- * drill further on coins, since a mint's site was seen to stand open for ten to forty, and the first drying house
- * from the first unit of its bill on, unlike the other {@link FIRST_DRINK_KINDS}: over 17 seats it stood seven game
- * minutes sooner, the first spice came six sooner and half as many spices more were dried by game minute 90, for as
- * many births and people.
- */
+/** The {@link FOCUS_AFTER_CHAIN} kinds the seat hurries for its nation's special goods (our rule: every seat is
+ *  fond of its own). Nobody works in a house while it goes up a tier. */
 export function hurriedKinds(world: World, ctx: SystemContext, player: number): ReadonlySet<string> {
   const nation = seatNation(world, player);
   if (nation === undefined) return NOTHING_HURRIED;
-  const hurried = new Set([UPPER_DRUID_HUT, DRYING_HOUSE, ...OWN_TOP_HOUSES]);
-  if (soldierDrillLimitOf(ctx.content, nation) !== undefined) hurried.add(MINT);
   const crossbow = goodTypeByContentId(ctx.content, 'crossbow')?.typeId;
-  if (crossbow !== undefined && typeAllowed(world, ctx, player, nation, 'good', crossbow))
-    hurried.add(CROSSBOW_ARMORY);
-  return hurried;
+  const holds: Readonly<Record<HurryCause, boolean>> = {
+    always: true,
+    coinDrill: soldierDrillLimitOf(ctx.content, nation) !== undefined,
+    crossbow: crossbow !== undefined && typeAllowed(world, ctx, player, nation, 'good', crossbow),
+  };
+  return new Set(
+    FOCUS_AFTER_CHAIN.filter(({ hurried }) => hurried !== undefined && holds[hurried]).map(({ id }) => id),
+  );
 }
-
-/** The kind of {@link FOCUS_AFTER_CHAIN} behind which the towers take their turn. */
-const TOWERS_AFTER = 'barracks';
-
-/** The kinds of {@link FOCUS_AFTER_CHAIN} that make the seat's first drinks. Where the seat does not hurry them
- *  ({@link hurriedKinds}) they come ahead of the other sites only for the last {@link LAST_GOODS_UNITS} of their
- *  bill: on magiczny_las a brewery stood 12 game minutes one brick short while the bricks went to towers and homes,
- *  and coming first from their first unit on they held the builders off the home upgrades, for 8 % fewer births at
- *  game minute 60 on krwawa_rzeka and 3 % fewer on the four 1v1 maps. */
-const FIRST_DRINK_KINDS: ReadonlySet<string> = new Set([
-  'work_herb_hut',
-  'work_brewery',
-  'work_hive_00',
-  'work_drying_house',
-]);
 
 const LAST_GOODS_UNITS = 2;
 
@@ -264,27 +236,23 @@ export function focusChainSite(
     if (id === BREAD_CHAIN_OPENER && !kind.owns) break;
     if (!kind.stands && kind.site !== null) return kind.site;
   }
-  for (const id of FOCUS_AFTER_CHAIN) {
-    if (HURRIED_KINDS.has(id) && !hurried.has(id)) continue;
-    if (UPGRADED_KINDS.has(id)) {
+  for (const { id, by, hurried: cause, lastGoodsOnly, thenTowers } of FOCUS_AFTER_CHAIN) {
+    const inHurry = hurried.has(id);
+    if (cause !== undefined && !inHurry && lastGoodsOnly !== true) continue;
+    if (by === 'upgrade') {
       const upgrade = firstUpgradeSite(world, ctx, owned, id);
       if (upgrade !== null) return upgrade;
       continue;
     }
     const kind = siteOfKind(world, ctx, owned, id);
-    const food =
-      hungry && id === TOWERS_AFTER && kind?.site == null ? foodHouseSite(world, ctx, owned) : null;
-    if (food !== null) return food;
-    if (id === TOWERS_AFTER && kind?.stands === true) {
-      const tower = towerFocusSite(world, ctx, owned);
+    if (thenTowers === true) {
+      const food = hungry && kind?.site == null ? foodHouseSite(world, ctx, owned) : null;
+      if (food !== null) return food;
+      const tower = kind?.stands === true ? towerFocusSite(world, ctx, owned) : null;
       if (tower !== null) return tower;
     }
     if (kind === null || kind.stands || kind.site === null) continue;
-    if (
-      FIRST_DRINK_KINDS.has(id) &&
-      !hurried.has(id) &&
-      unitsMissing(world, ctx, kind.site) > LAST_GOODS_UNITS
-    )
+    if (lastGoodsOnly === true && !inHurry && unitsMissing(world, ctx, kind.site) > LAST_GOODS_UNITS)
       continue;
     return kind.site;
   }

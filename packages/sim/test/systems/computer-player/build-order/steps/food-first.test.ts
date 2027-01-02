@@ -1,15 +1,18 @@
 import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Building, Stockpile } from '../../../../../src/components/index.js';
+import { Building, Stockpile, Upgrading } from '../../../../../src/components/index.js';
+import type { Entity } from '../../../../../src/ecs/world.js';
 import type { Simulation } from '../../../../../src/index.js';
 import { ownedBuildings } from '../../../../../src/systems/ai-shared/seat-roster.js';
 import {
   flourLiesUnbaked,
   focusChainSite,
+  hurriedKinds,
 } from '../../../../../src/systems/computer-player/build-order/steps/food-first.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import { withLooks } from '../../../../fixtures/content/looks.js';
+import { withNationTraits } from '../../../../fixtures/content/nation.js';
 import {
   aiSim,
   BAKERY_TYPE,
@@ -83,6 +86,40 @@ const content = parseContentSet(
   }),
 );
 
+/** The fixture with a one-stone house of every kind the builders go to past the chain, each with the tier it is
+ *  raised to. */
+const FOCUS_CHAINS: readonly (readonly string[])[] = [
+  ['work_coin_mint', 'work_coin_mint_01'],
+  ['work_tailor_01', 'work_tailor_02'],
+  ['work_smithy_01', 'work_smithy_02'],
+  ['work_pyramid'],
+  ['work_temple'],
+  ['work_armory_00', 'work_armory_01'],
+  ['work_druid_00', 'work_druid_01', 'work_druid_02'],
+  ['work_drying_house'],
+  ['work_hive_00'],
+  ['work_brewery', 'work_brewery_01'],
+  ['work_herb_hut'],
+];
+const FOCUS_TYPES = new Map(FOCUS_CHAINS.flat().map((id, i) => [id, DRUID_TYPE + i]));
+const focusContent = parseContentSet(
+  withLooks({
+    ...base,
+    buildings: [
+      ...base.buildings.filter((b) => !FOCUS_TYPES.has(b.id)),
+      ...FOCUS_CHAINS.flatMap((chain) =>
+        chain.map((id, tier) => ({
+          typeId: FOCUS_TYPES.get(id),
+          id,
+          kind: 'workplace',
+          upgradeTarget: FOCUS_TYPES.get(chain[tier + 1] ?? ''),
+          construction: [{ goodType: STONE, amount: 1 }],
+        })),
+      ),
+    ],
+  }),
+);
+
 /** A seat with a home and an open site of each `types`, placed apart beside the headquarters. */
 function seatWithSites(types: readonly number[]): Simulation {
   const sim = seatWithHomeSite(types);
@@ -108,8 +145,8 @@ function seatWithHomeSite(types: readonly number[]): Simulation {
   return sim;
 }
 
-const focusOf = (sim: Simulation, hurried?: ReadonlySet<string>, hungry?: boolean) =>
-  focusChainSite(sim.world, { ...ctxOf(sim), content }, ownedBuildings(sim.world, SEAT), hurried, hungry);
+const focusOf = (sim: Simulation, hurried?: ReadonlySet<string>, hungry?: boolean, of = content) =>
+  focusChainSite(sim.world, { ...ctxOf(sim), content: of }, ownedBuildings(sim.world, SEAT), hurried, hungry);
 
 const finish = (sim: Simulation, buildingType: number): void => {
   sim.enqueueSetup({ kind: 'debugCompleteConstruction', target: entityOfBuilding(sim, buildingType) });
@@ -147,6 +184,67 @@ describe('focusChainSite', () => {
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, TEMPLE_TYPE));
     finish(sim, TEMPLE_TYPE);
     expect(focusOf(sim)).toBeNull();
+  });
+
+  it('goes past the chain from house to house in one order, each upgrade opened as soon as it can', () => {
+    const sim = aiSim(1, focusContent);
+    placeHq(sim);
+    const firstTiers = [
+      ...FOCUS_CHAINS.map(([first]) => FOCUS_TYPES.get(first ?? '') ?? 0),
+      BARRACKS_TYPE,
+      HOME_TYPE,
+    ];
+    for (const [i, buildingType] of firstTiers.entries()) {
+      sim.enqueueSetup({
+        kind: 'placeBuilding',
+        ...placing(sim.content, buildingType, VIKING),
+        x: 6 + 8 * (i % 7),
+        y: i < 7 ? 6 : 26,
+        owner: SEAT,
+        underConstruction: true,
+      });
+    }
+    sim.step();
+    const types = new Map(focusContent.buildings.map((b) => [b.typeId, b]));
+    const typeOf = (e: Entity) => types.get(sim.world.get(e, Building).buildingType);
+    const raise = (e: Entity): void => {
+      sim.enqueueSetup({ kind: 'debugCompleteConstruction', target: e });
+      sim.step();
+      const target = typeOf(e)?.upgradeTarget;
+      if (target === undefined) return;
+      sim.enqueueSetup({ kind: 'upgradeBuilding', building: e, target });
+      sim.step();
+    };
+    for (const id of ['work_tailor_01', 'work_smithy_01', 'work_armory_00'])
+      raise(entityOfBuilding(sim, FOCUS_TYPES.get(id) ?? 0));
+    finish(sim, HOME_TYPE);
+
+    const everything = new Set(FOCUS_TYPES.keys());
+    const order: (string | undefined)[] = [];
+    for (let site = focusOf(sim, everything, false, focusContent); site !== null && order.length < 20; ) {
+      order.push(types.get(sim.world.tryGet(site, Upgrading)?.target ?? -1)?.id ?? typeOf(site)?.id);
+      raise(site);
+      site = focusOf(sim, everything, false, focusContent);
+    }
+    expect(order).toEqual([
+      'barracks',
+      'work_herb_hut',
+      'work_brewery',
+      'work_hive_00',
+      'work_drying_house',
+      'work_druid_00',
+      'work_armory_01',
+      'work_druid_01',
+      // The only upper hut, shut again while it rises, so its row still has none standing.
+      'work_druid_02',
+      'work_coin_mint',
+      'work_temple',
+      'work_pyramid',
+      'work_coin_mint_01',
+      'work_tailor_02',
+      'work_smithy_02',
+      'work_brewery_01',
+    ]);
   });
 
   it('names the first upper druid hut and the mint only on a seat that hurries them', () => {
@@ -195,6 +293,33 @@ describe('focusChainSite', () => {
     sim.step();
     expect(hungryFocus()).toBe(first);
     expect(focusOf(sim)).toBe(entityOfBuilding(sim, DRUID_TYPE));
+  });
+});
+
+describe('hurriedKinds', () => {
+  const ALWAYS = [
+    'work_brewery_01',
+    'work_coin_mint_01',
+    'work_druid_01',
+    'work_druid_02',
+    'work_drying_house',
+    'work_smithy_02',
+    'work_tailor_02',
+  ];
+
+  /** What a seat of the fixture's nation hurries, its traits and the goods changed. */
+  function hurries(traits: { soldierDrillLimit?: number }, goods: readonly { typeId: number; id: string }[]) {
+    const made = parseContentSet(withLooks({ ...base, goods: [...base.goods, ...goods] }));
+    const nation = withNationTraits(made, VIKING, traits);
+    const sim = aiSim(1, nation);
+    sim.step();
+    return [...hurriedKinds(sim.world, { ...ctxOf(sim), content: nation }, SEAT)].sort();
+  }
+
+  it('adds the mint where soldiers drill further on coins and the armoury where crossbows are made', () => {
+    expect(hurries({}, [])).toEqual(ALWAYS);
+    expect(hurries({ soldierDrillLimit: 200 }, [])).toEqual([...ALWAYS, 'work_coin_mint'].sort());
+    expect(hurries({}, [{ typeId: 90, id: 'crossbow' }])).toEqual(['work_armory_01', ...ALWAYS].sort());
   });
 });
 

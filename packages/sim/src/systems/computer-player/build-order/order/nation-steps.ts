@@ -209,9 +209,20 @@ const HUNTING_LINE: BuildLine = {
 /** The most houses of a kind an {@link ownHouse} step lifts (authored): every copy the richest seat raises. */
 const EVERY_COPY = 6;
 
-/** The steps to a top house its nation alone raises, whose third post serves its own goods: the first copy the moment one man has done the works that open it, the others once that one stands, so
- *  the trade is never out of work whole. A line of its own, since the trade's line waits on far more. */
-function ownHouse(building: string): readonly BuildOrderEntry[] {
+/** The top houses one nation alone raises, each an upgrade of the common one, in the order a seat's builders go
+ *  to them (`../steps/food-first.ts`). */
+export const OWN_TOP_HOUSES = [
+  'work_druid_02',
+  'work_coin_mint_01',
+  'work_tailor_02',
+  'work_smithy_02',
+  'work_brewery_01',
+] as const;
+
+/** The steps to one of {@link OWN_TOP_HOUSES}, whose third post serves its own goods: the first copy the moment
+ *  one man has done the works that open it, the others once that one stands, so the trade is never out of work
+ *  whole. A line of its own, since the trade's line waits on far more. */
+function ownHouse(building: (typeof OWN_TOP_HOUSES)[number]): readonly BuildOrderEntry[] {
   return [
     { kind: 'upgrade', building, count: 1, lockPasses: true },
     {
