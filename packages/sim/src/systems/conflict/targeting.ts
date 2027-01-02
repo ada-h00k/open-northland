@@ -277,8 +277,8 @@ function siegeable(world: World, self: Entity, t: Entity): boolean {
  * Whether `t` is a target an explicit player attack order may keep swinging at: {@link isValidTarget},
  * widened by an indestructible house and by the wild creature any ordered striker may go for. Source
  * basis: the original offers its "attack animal" order to every adult man and to heroes, not only to a
- * hunter, so the predation rule that gates autonomous engagement must not drop an ordered one. Claimed livestock carries an owner and stays
- * property, decided by the rule above.
+ * hunter, so the predation rule that gates autonomous engagement must not drop an ordered one. Claimed
+ * livestock carries an owner and stays property, decided by the rule above.
  */
 export function isValidOrderedTarget(
   world: World,

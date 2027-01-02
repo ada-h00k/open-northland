@@ -163,7 +163,8 @@ export const exploreOrderSystem: System = (world, ctx) => {
 };
 
 /** Re-aim a walking scout whose leg's goal has come into view, or shrunk to a sliver not worth the walk,
- *  at the next spiral pick, so it does not walk on into ground it already sees. A tired scout lets the leg run out instead, to sleep at its end. */
+ *  at the next spiral pick, so it does not walk on into ground it already sees. A tired scout lets the leg
+ *  run out instead, to sleep at its end. */
 function reaimRevealedLeg(
   world: World,
   ctx: SystemContext,
@@ -279,11 +280,11 @@ class UnseenPatches {
 
 /**
  * The next goal of a sweep from `from`: among the walkable nodes of unseen cells on the scout's static
- * ground that sit in a patch worth the walk ({@link PATCH_MIN_UNSEEN_LAND}), off the live walk-block layer (trees, rocks, buildings) and clear of the goals the sweep found it
- * cannot reach, those in the band of {@link SPIRAL_BAND_RINGS} fog-cell rings from the first ring around
- * the origin that holds one, and of them the nearest to the scout, ties on the lower node id. `ring` is
- * that first ring. Null when the landmass holds no such ground, which is also what an off fog mode reads,
- * since then nothing is hidden.
+ * ground that sit in a patch worth the walk ({@link PATCH_MIN_UNSEEN_LAND}), off the live walk-block layer
+ * (trees, rocks, buildings) and clear of the goals the sweep found it cannot reach, those in the band of
+ * {@link SPIRAL_BAND_RINGS} fog-cell rings from the first ring around the origin that holds one, and of them
+ * the nearest to the scout, ties on the lower node id. `ring` is that first ring. Null when the landmass
+ * holds no such ground, which is also what an off fog mode reads, since then nothing is hidden.
  *
  * Seen ground only grows, so the search starts at the order's `frontierRing`; finding nothing from there
  * it searches once more from the origin, since a felled tree or a forgotten unreachable goal can open a

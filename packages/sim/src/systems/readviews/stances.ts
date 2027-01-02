@@ -7,7 +7,8 @@ import { speciesOf } from './tribes/monsters.js';
 
 /**
  * The ids are verbatim from `logicdefines.inc` `MILITARY_MODE_{NONE, ATTACK, DEFEND, IGNORE, FLEE}`, except
- * HOLD_FIRE, a stance of our own past them. The radii and leashes live with the combat engagement (`conflict/engagement.ts`).
+ * HOLD_FIRE, a stance of our own past them. The radii and leashes live with the combat engagement
+ * (`conflict/engagement.ts`).
  *
  *  - NONE: no assigned mode, treated as IGNORE so a stray value never becomes an aggressor.
  *  - ATTACK: look for an enemy around the unit, walk up to it and fight.
@@ -91,8 +92,9 @@ export function stanceMode(world: World, content: ContentSet, e: Entity): Milita
 
 /**
  * Whether a unit under `mode` keeps an anchor in its {@link Stance}: the DEFEND or IGNORE leash anchor, the
- * place a fighter holds its fire at, or the one an ATTACK fighter walks back to once nothing is left to fight. Original behavior: one point,
- * the soldier's work centre, serves all three, and a move order or an attack order moves it.
+ * place a fighter holds its fire at, or the one an ATTACK fighter walks back to once nothing is left to
+ * fight. Original behavior: one point, the soldier's work centre, serves all three, and a move order or an
+ * attack order moves it.
  */
 export function keepsAnchor(
   content: ContentSet,

@@ -50,8 +50,9 @@ export const POSTED_SWING_SHARE_PCT = (FULL_PACE_PCT * FULL_PACE_PCT) / TOWER_SH
 /**
  * The post `e` is entitled to man: the built building its {@link JobAssignment} binds it to, when that
  * building offers a fighter's post of his trade and the weapon he fights with (the towers' `logicworker 41`
- * posts, a soldier's with any bow; `jobtypes.ini` marks the bow classes `canHaveWorkHouseFlag 1`). Null for every settler that is not a posted fighter. Re-derived rather than
- * remembered, so a garrison whose tower fell or whose weapon changed stops qualifying the same tick.
+ * posts, a soldier's with any bow; `jobtypes.ini` marks the bow classes `canHaveWorkHouseFlag 1`). Null for
+ * every settler that is not a posted fighter. Re-derived rather than remembered, so a garrison whose tower
+ * fell or whose weapon changed stops qualifying the same tick.
  */
 export function towerPostFor(world: World, ctx: ContentContext, e: Entity): Entity | null {
   if (!isFighter(world, ctx.content, e)) return null;

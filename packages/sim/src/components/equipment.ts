@@ -141,7 +141,8 @@ export interface EquipOrderIntent {
   slot: number;
   goodType: number | null;
   /** The node the settler stood on at issue, so the errand ends where it began (authored: the manual
-   *  describes the window's item list, not how the settler fetches). Null ends it where the fetch or stow leaves the settler. */
+   *  describes the window's item list, not how the settler fetches). Null ends it where the fetch or stow
+   *  leaves the settler. */
   returnTo: NodeId | null;
 }
 

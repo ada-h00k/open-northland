@@ -21,10 +21,10 @@ import type { BattleFront } from './battle-alert.js';
  * unit that trades them back to back. An engaged unit first drinks what it carries, stopping where it
  * stands for mead. Then critical hunger on a unit allowed to regenerate ({@link breaksForMeal}) starts a
  * meal break, an attack-move it was on waiting at the head of its queue; and a meal break or a meal the
- * player ordered hands the unit to the planner, which walks it to food. Where nothing in reach feeds it the planner leaves a
- * {@link MealBreakRetry}, and it fights on until that runs out. An engaged unit is asked on a node, so the
- * break leaves it on the lattice; one the planner already stood idle or laid down is the fight's, since
- * nothing is feeding it. Named addition, not taken from the original.
+ * player ordered hands the unit to the planner, which walks it to food. Where nothing in reach feeds it the
+ * planner leaves a {@link MealBreakRetry}, and it fights on until that runs out. An engaged unit is asked on
+ * a node, so the break leaves it on the lattice; one the planner already stood idle or laid down is the
+ * fight's, since nothing is feeding it. Named addition, not taken from the original.
  */
 export function hungerKeepsFromFight(
   world: World,
