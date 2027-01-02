@@ -43,6 +43,19 @@ import type { SeatSupply } from '../supply.js';
  *  the content set is skipped; the build order adds its `collector` entries' goods once reached. */
 export const COLLECTED_GOOD_IDS: readonly string[] = ['mud', 'stone', 'wood'];
 
+const collectedGoodsByContent = new WeakMap<ContentSet, ReadonlySet<number>>();
+
+/** The {@link COLLECTED_GOOD_IDS} the content has, by good type. */
+export function collectedGoods(content: ContentSet): ReadonlySet<number> {
+  let goods = collectedGoodsByContent.get(content);
+  if (goods === undefined) {
+    const index = contentIndex(content);
+    goods = new Set(COLLECTED_GOOD_IDS.flatMap((id) => index.goodTypeBySlug.get(id) ?? []));
+    collectedGoodsByContent.set(content, goods);
+  }
+  return goods;
+}
+
 /** The goods the construction sites drain, by stable content id (authored): their shortage posts follow
  *  the sites from {@link BUILDING_GOODS_GROW_FROM_TICKS} on ({@link siteShortagePosts}). The opening's row
  *  is the standard one gatherer each, filled ahead of the builder reserve; what grows it by the

@@ -17,7 +17,6 @@ import type { PlayerCommand } from '../../../core/commands/index.js';
 import { CIVILIST_JOB } from '../../../core/content-index/jobs.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
 import { fighterWeaponClass, isRangedFighter } from '../../ai-shared/military/census.js';
 import { builtTowers, TOWER_GARRISON_ARCHERS } from '../../ai-shared/military/defence/posts.js';
@@ -47,7 +46,7 @@ import { WAVE_MIN_SOLDIERS } from '../military/muster.js';
 import { type ReachableStockUnits, seatArmsStock } from '../military/outfit.js';
 import { militaryOrdersOf, underAttack } from '../strategy/military.js';
 import { type FieldClass, type NationLean, seatNationLean } from '../strategy/nation-lean.js';
-import { COLLECTED_GOOD_IDS, fedAhead } from './collectors/index.js';
+import { collectedGoods, fedAhead } from './collectors/index.js';
 import { productsOf } from './craft-goods.js';
 import {
   GARRISON_WEAPON_INTENTS,
@@ -421,7 +420,7 @@ function claimSoldiers(
  * The gatherers the army floor may call to arms while the seat prepares against a forecast attack within
  * its lead (`callsGatherers`, {@link militaryOrdersOf}), or once it calls up its {@link calledArmy}: holders
  * of a good whose stock lies at or above its comfort line ({@link SeatSupply.lines}), the least practised first, never an apprentice, never a
- * building good's last gatherer ({@link COLLECTED_GOOD_IDS}) and never a holder of a good the seat feeds
+ * building good's last gatherer ({@link collectedGoods}) and never a holder of a good the seat feeds
  * ahead ({@link fedAhead}): an iron-arms seat's iron stock is mostly its smithies' shelves. Owner ruling:
  * a seat whose every man holds a post still raises an army before a forecast attack. A soldier never turns
  * back, so the posts are refilled by the seat's next civilians once the call ends with the threat.
@@ -444,26 +443,12 @@ export function calledGatherers(
     const lines = supply.lines(goodType);
     const surplus = supply.surplus(goodType);
     if (lines === undefined || surplus === undefined || surplus < lines.comfort) continue;
-    const kept = buildingGoods(ctx.content).has(goodType) ? 1 : 0;
+    const kept = collectedGoods(ctx.content).has(goodType) ? 1 : 0;
     const callable = holders.filter((e) => !apprentices.has(e) && isUnarmedBachelor(world, e));
     const spared = Math.min(callable.length, holders.length - kept);
     called.push(...callable.slice(callable.length - spared).reverse());
   }
   return called;
-}
-
-const buildingGoodsByContent = new WeakMap<ContentSet, ReadonlySet<number>>();
-
-function buildingGoods(content: ContentSet): ReadonlySet<number> {
-  const known = buildingGoodsByContent.get(content);
-  if (known !== undefined) return known;
-  const goods = new Set<number>();
-  for (const id of COLLECTED_GOOD_IDS) {
-    const good = goodTypeByContentId(content, id);
-    if (good !== undefined) goods.add(good.typeId);
-  }
-  buildingGoodsByContent.set(content, goods);
-  return goods;
 }
 
 /**

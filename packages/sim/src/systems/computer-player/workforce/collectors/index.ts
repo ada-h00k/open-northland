@@ -13,6 +13,7 @@ export {
   COLLECTED_GOOD_IDS,
   COLLECTOR_TARGET_BY_GOOD_ID,
   clearingCollectors,
+  collectedGoods,
   DEFAULT_COLLECTOR_TARGET,
   emptiestFirst,
   farGroundExtras,

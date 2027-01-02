@@ -15,7 +15,7 @@ import { ARMY_CAP_SOLDIERS } from '../military/plan.js';
 import { strandedShip } from '../sea-route.js';
 import { seatBillsOf } from '../seat-bills.js';
 import { militaryOrdersOf } from '../strategy/military.js';
-import { COLLECTED_GOOD_IDS } from './collectors/wanted-goods.js';
+import { collectedGoods } from './collectors/wanted-goods.js';
 import { standsFree } from './hauling-carts.js';
 
 /** Owner ruling: a small ship carries 20 soldiers, its 19 passengers and the commander at the helm. */
@@ -203,7 +203,7 @@ export function fleetReserve(
   const missing = Math.max(0, wanted.landing() - standing);
   const trade = Math.max(0, wanted.trade() - trading);
   if (missing === 0 && trade === 0) return NO_RESERVE;
-  const collected = new Set(COLLECTED_GOOD_IDS.flatMap((id) => index.goodTypeBySlug.get(id) ?? []));
+  const collected = collectedGoods(ctx.content);
   const reserve = new Map<number, number>();
   const bills = seatBillsOf(world, ctx, player);
   const hold = (ship: number | undefined, ships: number): void => {

@@ -21,7 +21,7 @@ import {
   TRAINING_CARRIERS_FROM_TICKS,
 } from '../game-phase.js';
 import { seatClothSource, seatHerdKept } from '../herd.js';
-import { COLLECTED_GOOD_IDS, COLLECTOR_WORKSHOP_BY_GOOD_ID } from './collectors/index.js';
+import { COLLECTED_GOOD_IDS, COLLECTOR_WORKSHOP_BY_GOOD_ID, collectedGoods } from './collectors/index.js';
 import { openingRunPending, seatCraftPlans } from './craft.js';
 import { productsOf } from './craft-goods.js';
 import type { CraftPlan } from './craft-plans.js';
@@ -400,7 +400,7 @@ function productsRest(
 }
 
 /**
- * Whether a recipe input of `type` that the sites build with ({@link COLLECTED_GOOD_IDS}) runs short for
+ * Whether a recipe input of `type` that the sites build with ({@link collectedGoods}) runs short for
  * them: under its short line, or while the
  * workshop already rests (`resting`), under its comfort line, so the rest holds until the sites have
  * enough. Authored: observed on battle_for_the_four_hills_multiplayer, a seat's mason turned the little
@@ -413,24 +413,11 @@ function inputsShortForSites(
   resting: boolean,
 ): boolean {
   const inputs = contentIndex(ctx.content).mergedRecipeByBuilding.get(type.typeId)?.inputs ?? [];
-  const siteGoods = siteGoodsOf(ctx.content);
+  const siteGoods = collectedGoods(ctx.content);
   return inputs.some(
     (input) => siteGoods.has(input.goodType) && seat.supply.isShort(input.goodType, resting),
   );
 }
-
-/** The {@link COLLECTED_GOOD_IDS} the content has, by good type: content-static, so memoized. */
-function siteGoodsOf(content: ContentSet): ReadonlySet<number> {
-  let goods = siteGoodsByContent.get(content);
-  if (goods === undefined) {
-    const index = contentIndex(content);
-    goods = new Set(COLLECTED_GOOD_IDS.flatMap((id) => index.goodTypeBySlug.get(id) ?? []));
-    siteGoodsByContent.set(content, goods);
-  }
-  return goods;
-}
-
-const siteGoodsByContent = new WeakMap<ContentSet, ReadonlySet<number>>();
 
 /** Whether one of the type's supply goods is short: below its short line, or while a carrier already
  *  works there, below its comfort line. */
