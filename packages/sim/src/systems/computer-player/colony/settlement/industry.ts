@@ -61,63 +61,97 @@ const TAILOR_TOP = 'work_tailor_01';
 const ARMORY_TOP = 'work_armory_01';
 const SMITHY_TOP = 'work_smithy_01';
 
+interface IndustryPlan {
+  readonly steps: readonly ChainStep[];
+  /** What it makes for home, by stable content id: its worth is the best of theirs. Without one it is worth a
+   *  want whatever home holds, as baking feeds the colony itself. Our rule: the joinery sends home its iron
+   *  tools alone, and the druid makes only the big healing potion. */
+  readonly goods: readonly string[];
+}
+
 /** Owner ruling: the farm, mill, well and bakery on grass, the farm's fields first; and so on per industry.
  *  The well comes once the mill stands, as only the bakery drinks of it. */
-const CHAINS: Readonly<Record<Exclude<Industry, 'temple'>, readonly ChainStep[]>> = {
-  baking: [
-    { building: FARM, ground: 'field', after: [] },
-    { building: MILL, ground: 'any', after: [FARM] },
-    { building: WELL, ground: 'grass', after: [MILL] },
-    { building: BAKERY, ground: 'any', after: [MILL, WELL], top: BAKERY_TOP },
-  ],
+const INDUSTRIES: Readonly<Record<Exclude<Industry, 'temple'>, IndustryPlan>> = {
+  baking: {
+    steps: [
+      { building: FARM, ground: 'field', after: [] },
+      { building: MILL, ground: 'any', after: [FARM] },
+      { building: WELL, ground: 'grass', after: [MILL] },
+      { building: BAKERY, ground: 'any', after: [MILL, WELL], top: BAKERY_TOP },
+    ],
+    goods: [],
+  },
   // The brewery brews with herbs and opens with the herbalist's trade, which the mushroom gatherer earns on
   // the colony when home has none.
-  brewing: [
-    { building: WELL, ground: 'grass', after: [] },
-    { building: HERB_HUT, ground: 'grass', after: [WELL], earnedBy: { gathering: 'mushroom' } },
-    { building: HIVE, ground: 'grass', after: [WELL] },
-    {
-      building: BREWERY,
-      ground: 'any',
-      after: [WELL, HERB_HUT, HIVE],
-      far: true,
-      earnedBy: { gathering: 'mushroom' },
-    },
-  ],
-  husbandry: [
-    { building: WELL, ground: 'grass', after: [] },
-    { building: ANIMAL_FARM, ground: 'any', after: [WELL], far: true },
-    { building: TAILOR, ground: 'any', after: [ANIMAL_FARM], top: TAILOR_TOP, far: true },
-  ],
-  armoury: [{ building: ARMORY, ground: 'any', after: [], top: ARMORY_TOP, far: true }],
-  smithy: [{ building: SMITHY, ground: 'any', after: [], top: SMITHY_TOP, far: true }],
+  brewing: {
+    steps: [
+      { building: WELL, ground: 'grass', after: [] },
+      { building: HERB_HUT, ground: 'grass', after: [WELL], earnedBy: { gathering: 'mushroom' } },
+      { building: HIVE, ground: 'grass', after: [WELL] },
+      {
+        building: BREWERY,
+        ground: 'any',
+        after: [WELL, HERB_HUT, HIVE],
+        far: true,
+        earnedBy: { gathering: 'mushroom' },
+      },
+    ],
+    goods: ['mead'],
+  },
+  husbandry: {
+    steps: [
+      { building: WELL, ground: 'grass', after: [] },
+      { building: ANIMAL_FARM, ground: 'any', after: [WELL], far: true },
+      { building: TAILOR, ground: 'any', after: [ANIMAL_FARM], top: TAILOR_TOP, far: true },
+    ],
+    goods: ['shoes', 'armor_leather'],
+  },
+  armoury: {
+    steps: [{ building: ARMORY, ground: 'any', after: [], top: ARMORY_TOP, far: true }],
+    goods: ['bow_short', 'spear_wooden'],
+  },
+  smithy: {
+    steps: [{ building: SMITHY, ground: 'any', after: [], top: SMITHY_TOP, far: true }],
+    goods: ['sword_short', 'sword_long', 'spear_iron'],
+  },
   // Its trades are earned on the colony when home has none: the mushroom gatherer earns the herb hut's, and
   // the herb hut's crew the druid's, whose lower hut earns the upper one by its oil.
-  druid: [
-    { building: WELL, ground: 'grass', after: [] },
-    { building: HERB_HUT, ground: 'grass', after: [WELL], earnedBy: { gathering: 'mushroom' } },
-    {
-      building: DRUID_HUT,
-      ground: 'any',
-      after: [WELL, HERB_HUT],
-      top: DRUID_TOP,
-      far: true,
-      earnedBy: 'crewBefore',
-    },
-  ],
-  amulets: [{ building: MINT, ground: 'any', after: [], far: true }],
-  carpentry: [{ building: JOINERY, ground: 'any', after: [], tier: JOINERY_TOP, far: true }],
+  druid: {
+    steps: [
+      { building: WELL, ground: 'grass', after: [] },
+      { building: HERB_HUT, ground: 'grass', after: [WELL], earnedBy: { gathering: 'mushroom' } },
+      {
+        building: DRUID_HUT,
+        ground: 'any',
+        after: [WELL, HERB_HUT],
+        top: DRUID_TOP,
+        far: true,
+        earnedBy: 'crewBefore',
+      },
+    ],
+    goods: ['potion_heal_big'],
+  },
+  amulets: {
+    steps: [{ building: MINT, ground: 'any', after: [], far: true }],
+    goods: ['amulet_strength', 'amulet_defense', 'amulet_crithit'],
+  },
+  carpentry: {
+    steps: [{ building: JOINERY, ground: 'any', after: [], tier: JOINERY_TOP, far: true }],
+    goods: ['tool_iron'],
+  },
 };
 
 /** Owner ruling: a nation that makes no mead makes spices of honey and herbs in the brewery's place, so its
  *  brewing industry is the herb hut, the hive and the drying house, judged by spice. The herb hut's crew earns
  *  the dryer's trade; neither input takes water, so no well goes with them. */
-const SPICE_CHAIN: readonly ChainStep[] = [
-  { building: HERB_HUT, ground: 'grass', after: [], earnedBy: { gathering: 'mushroom' } },
-  { building: HIVE, ground: 'grass', after: [HERB_HUT] },
-  { building: DRYING_HOUSE, ground: 'any', after: [HERB_HUT, HIVE], far: true, earnedBy: 'crewBefore' },
-];
-const SPICE_GOODS: readonly string[] = ['spice'];
+const SPICE_BREWING: IndustryPlan = {
+  steps: [
+    { building: HERB_HUT, ground: 'grass', after: [], earnedBy: { gathering: 'mushroom' } },
+    { building: HIVE, ground: 'grass', after: [HERB_HUT] },
+    { building: DRYING_HOUSE, ground: 'any', after: [HERB_HUT, HIVE], far: true, earnedBy: 'crewBefore' },
+  ],
+  goods: ['spice'],
+};
 
 /** The temple's chain where its holy oil sails in, or comes from the colony's own druids. */
 const TEMPLE_CHAIN: readonly ChainStep[] = [{ building: TEMPLE, ground: 'any', after: [], far: true }];
@@ -163,20 +197,6 @@ export type Worth = 'lacking' | 'wanted' | 'plenty';
 
 const WORTH_POINTS: Readonly<Record<Worth, number>> = { lacking: 2, wanted: 1, plenty: 0 };
 
-/** The goods an industry makes for home, by stable content id: its worth is the best of theirs. Baking feeds
- *  the colony itself, so it is worth a want whatever home holds. Owner ruling: of the joinery's output only
- *  the iron tools go home, and the druid makes the big healing potion alone. */
-const HOME_GOODS: Readonly<Record<Exclude<Industry, 'temple'>, readonly string[]>> = {
-  baking: [],
-  brewing: ['mead'],
-  husbandry: ['shoes', 'armor_leather'],
-  armoury: ['bow_short', 'spear_wooden'],
-  smithy: ['sword_short', 'sword_long', 'spear_iron'],
-  druid: ['potion_heal_big'],
-  amulets: ['amulet_strength', 'amulet_defense', 'amulet_crithit'],
-  carpentry: ['tool_iron'],
-};
-
 /** How much an industry's goods weigh against the others' (authored): the army's weapons first, the armoury
  *  ahead of the smithy as its wooden spears feed the smithy's iron ones and its bill is wood and home's
  *  materials alone, then the settlers' goods. Food for the colony's own people weighs most of all, as no
@@ -214,7 +234,7 @@ export interface SeatRead {
   readonly worth: (good: string) => Worth;
   /** Whether home boils holy oil. */
   readonly homeMakesHolyOil: boolean;
-  /** Whether the seat's nation dries spices and raises no brewery ({@link SPICE_CHAIN}). */
+  /** Whether the seat's nation dries spices and raises no brewery ({@link SPICE_BREWING}). */
   readonly driesSpices: boolean;
   /** Whether the tribe has unlocked a step at the tier it is raised at, and its trades have a man in
    *  reach. */
@@ -232,23 +252,28 @@ export interface IndustryChoice {
   readonly score: number;
 }
 
-/** The chain `industry` raises for `seat`'s nation. */
-function chainOf(industry: Exclude<Industry, 'temple'>, seat: SeatRead): readonly ChainStep[] {
-  return industry === 'brewing' && seat.driesSpices ? SPICE_CHAIN : CHAINS[industry];
+/** The plan of `industry` for `seat`'s nation. */
+function planOf(industry: Exclude<Industry, 'temple'>, seat: SeatRead): IndustryPlan {
+  return industry === 'brewing' && seat.driesSpices ? SPICE_BREWING : INDUSTRIES[industry];
 }
 
-function scoreOf(industry: Exclude<Industry, 'temple'>, seat: SeatRead): number {
-  const goods = industry === 'brewing' && seat.driesSpices ? SPICE_GOODS : HOME_GOODS[industry];
+function scoreOf(industry: Exclude<Industry, 'temple'>, { goods }: IndustryPlan, seat: SeatRead): number {
   const worth =
     goods.length === 0 ? WORTH_POINTS.wanted : Math.max(...goods.map((g) => WORTH_POINTS[seat.worth(g)]));
   return INDUSTRY_WEIGHT[industry] * worth;
 }
 
+/** Every chain, whatever the nation. */
+const ALL_CHAINS: readonly (readonly ChainStep[])[] = [
+  ...Object.values(INDUSTRIES).map(({ steps }) => steps),
+  SPICE_BREWING.steps,
+  TEMPLE_OIL_CHAIN,
+];
+
 /** The steps more than one chain holds, as the well and the temple's druid hut: raising one starts
  *  none of them. */
 const SHARED_STEPS: ReadonlySet<string> = new Set(
-  [...Object.values(CHAINS), SPICE_CHAIN, TEMPLE_OIL_CHAIN]
-    .flat()
+  ALL_CHAINS.flat()
     .map((step) => step.building)
     .filter((building, i, all) => all.indexOf(building) !== i),
 );
@@ -309,8 +334,9 @@ function templeSteps(
  */
 export function chooseIndustries(site: SiteFacts, seat: SeatRead): IndustryChoice[] {
   const candidates = INDUSTRY_ORDER.flatMap((industry) => {
-    const steps = chainOf(industry, seat);
-    const score = scoreOf(industry, seat);
+    const plan = planOf(industry, seat);
+    const { steps } = plan;
+    const score = scoreOf(industry, plan, seat);
     const begun = started(steps, seat);
     const fits =
       SITE_FITS[industry](site) &&
@@ -394,11 +420,9 @@ export function earningDeposits(
 }
 
 /** Every step of every chain, once each. */
-export const ALL_STEPS: readonly ChainStep[] = [
-  ...Object.values(CHAINS).flat(),
-  ...SPICE_CHAIN,
-  ...TEMPLE_OIL_CHAIN,
-].filter((step, i, all) => all.findIndex((s) => s.building === step.building) === i);
+export const ALL_STEPS: readonly ChainStep[] = ALL_CHAINS.flat().filter(
+  (step, i, all) => all.findIndex((s) => s.building === step.building) === i,
+);
 
 /** The step of any chain raised as `building`, at its base, its tier or its top. */
 export function chainStepOf(building: string): ChainStep | undefined {
