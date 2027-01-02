@@ -385,9 +385,9 @@ export const plKnowledge = {
           ],
         },
         frank: {
-          lead: 'Frankowie to kolebka cywilizacji: są pracowici, nieustępliwi i dobrze zorganizowani. Ich rzemieślnicy dochodzą do większej wprawy niż inni, a wojsko maszeruje wolno, ale dużo wytrzymuje.',
+          lead: 'Frankowie to pracowici rzemieślnicy, którzy dochodzą do większej wprawy niż inni. Ich wojsko maszeruje wolno, ale dużo wytrzymuje.',
           lines: [
-            'W warsztatach Frankowie uczą się szybciej i mogą nauczyć się więcej niż inni. Każda praca powiększa ich przewagę, więc najwięcej towaru robi doświadczony rzemieślnik.',
+            'W warsztatach Frankowie uczą się szybciej i mogą nauczyć się więcej niż inni. Im dłużej ktoś pracuje w zawodzie, tym większą ma przewagę.',
             'Frankijskie miecze ceniono w całej Europie. Tylko Frankowie mają [[building:work_smithy_02|Kuźnię 3]], w której może pracować więcej kowali niż na niższych poziomach.',
             'Tylko oni wytwarzają Kuszę: strzela rzadko, ale bije dużo mocniej niż Długi Łuk.',
             'Ich żołnierz otrzymuje mniejsze obrażenia, a część strzał blokuje nawet bez tarczy, dlatego sprawdza się w pierwszej linii. Maszeruje za to wolniej od innych: nie dogoni uciekającego wroga i może nie zdążyć wrócić do obrony osady.',
@@ -397,7 +397,7 @@ export const plKnowledge = {
           ],
         },
         byzantine: {
-          lead: 'Bizancjum było jednym z najbogatszych państw średniowiecza i utrzymywało zawodową armię opłacaną złotem. Bizantyjczycy rozkręcają się powoli, więc na początku broń się i rozwijaj, a atakuj dopiero z wyszkolonym wojskiem.',
+          lead: 'Bizancjum było jednym z najbogatszych państw średniowiecza i utrzymywało zawodową armię opłacaną złotem. Bizantyjczycy rozwijają się powoli, więc na początku się broń, a atakuj dopiero z wyszkolonym wojskiem.',
           lines: [
             'Bizantyjska złota moneta przez wieki krążyła po Europie i Bliskim Wschodzie. Tylko Bizantyjczycy mają [[building:work_coin_mint_01|Mennicę 2]], w której może pracować więcej mincerzy niż na niższym poziomie.',
             'Musztra w Koszarach daje ich żołnierzom więcej doświadczenia niż innym i tylko oni mogą w ten sposób zdobyć pełne. W walce uczą się za to wolniej, więc wydaj Monety na musztrę, zanim ruszysz do ataku.',
@@ -416,12 +416,12 @@ export const plKnowledge = {
             'Tylko Saraceni mają [[building:work_tailor_02|Zakład krawiecki 3]], w którym może pracować więcej krawców niż na niższych poziomach i w którym powstaje [[good:desert_cloak|Płaszcz Pustyni]]. Kto stoi w nim bez ruchu, jest niewidoczny dla wroga.',
             'Zwiadowca widzi u nich dalej, więc szybciej odkryjesz mapę i wcześniej zauważysz przeciwnika.',
             'Studnię mogą postawić na każdym terenie, nie tylko na trawie, więc mają wodę nawet na pustyni.',
-            'Ich żołnierz maszeruje szybciej od innych, w każdej broni i pancerzu. W takim samym sprzęcie dogoni każdego i każdemu ucieknie. Za to Kolczuga i Zbroja Płytowa powstają u nich dłużej i słabiej chronią.',
+            'Ich żołnierz maszeruje szybciej od innych, w każdej broni i pancerzu. Za to Kolczuga i Zbroja Płytowa powstają u nich dłużej i słabiej chronią.',
             'Krótkim Mieczem i Krótkim Łukiem zadają większe obrażenia niż inni. Krótkim Mieczem walczą jednak bez tarczy, więc nie wysyłaj mieczników prosto na wrogich łuczników. Przed starciem mogą rzucić Oszczepem, który rani bardzo mocno, ale starcza tylko na kilka rzutów.',
             'Ich budynki są średnio najtańsze, ale też najłatwiej je zburzyć. Atakuj pierwszy i walcz na terenie przeciwnika.',
             'Zamiast wieży obronnej z dwoma poziomami stawiają jedną [[building:tower|Wieżę]]. Mieści więcej łuczników niż pierwszy poziom u innych, a mniej niż drugi, i nie trzeba jej rozbudowywać.',
             'Saraceni handlowali przyprawami, dlatego zamiast Miodu Pitnego z Browaru mają Przyprawy z Suszarni. Z każdym posiłkiem dodają one osadnikowi Energii i Wytrzymałości.',
-            'Ich Kupcy prowadzą [[article:bazaar|Bazar]], w którym zamienisz nadmiar towarów na te, których brakuje, a przy okazji poprawią sąsiadom Towarzystwo.',
+            'Ich Kupcy prowadzą [[article:bazaar|Bazar]], w którym zamienisz nadmiar towarów na te, których brakuje, a rozmowy z nimi poprawiają sąsiadom Towarzystwo.',
             'Każdy zabity wróg i zburzony budynek daje ich Bazarowi [[article:bazaar|łup z walki]], czyli dodatkową wartość handlu. Częste ataki opłacają się bardziej niż jedna wielka bitwa.',
           ],
         },

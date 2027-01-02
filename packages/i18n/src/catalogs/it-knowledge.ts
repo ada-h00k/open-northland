@@ -411,9 +411,9 @@ export const itKnowledge = {
           ],
         },
         frank: {
-          lead: 'I Franchi sono una culla della civiltà: laboriosi, tenaci e ben organizzati. I loro artigiani arrivano a un’abilità maggiore degli altri, e l’esercito marcia lento ma resiste a molto.',
+          lead: 'I Franchi sono artigiani laboriosi e arrivano a un’abilità maggiore degli altri. Il loro esercito marcia lento ma resiste a molto.',
           lines: [
-            'Nelle botteghe imparano più in fretta e possono imparare più degli altri. Il vantaggio cresce con ogni lavoro, quindi è l’artigiano esperto a produrre più merci.',
+            'Nelle botteghe imparano più in fretta e possono imparare più degli altri. Più a lungo uno lavora nel suo mestiere, più grande è il suo vantaggio.',
             'Le spade franche erano apprezzate in tutta Europa. Solo i Franchi hanno la [[building:work_smithy_02|Fucina 3]], dove possono lavorare più fabbri che ai livelli inferiori.',
             'Solo loro producono la Balestra: tira di rado ma colpisce molto più forte dell’Arco lungo.',
             'Un soldato franco subisce meno danni e blocca alcune frecce anche senza scudo, perciò rende bene in prima linea. Marcia però più lento degli altri: non raggiunge un nemico in fuga e può non tornare in tempo a difendere l’insediamento.',
@@ -423,7 +423,7 @@ export const itKnowledge = {
           ],
         },
         byzantine: {
-          lead: 'Bisanzio era uno degli stati più ricchi del Medioevo e manteneva un esercito di professionisti pagato in oro. I Bizantini partono lentamente, perciò all’inizio difenditi e cresci, e attacca solo con un esercito addestrato.',
+          lead: 'Bisanzio era uno degli stati più ricchi del Medioevo e manteneva un esercito di professionisti pagato in oro. I Bizantini si sviluppano lentamente, perciò all’inizio difenditi, e attacca solo con un esercito addestrato.',
           lines: [
             'La moneta d’oro bizantina circolò per secoli in Europa e in Medio Oriente. Solo i Bizantini hanno la [[building:work_coin_mint_01|Zecca 2]], dove possono lavorare più coniatori che al livello inferiore.',
             'L’esercitazione nella Caserma dà ai loro soldati più esperienza che agli altri, e solo loro possono raggiungere così quella piena. In combattimento imparano invece più lentamente, perciò spendi le Monete nell’esercitazione prima di attaccare.',
@@ -442,12 +442,12 @@ export const itKnowledge = {
             'Solo i Saraceni hanno la [[building:work_tailor_02|Bottega del sarto 3]], dove possono lavorare più sarti che ai livelli inferiori e dove si cuce il [[good:desert_cloak|Mantello del deserto]]. Chi lo indossa e sta fermo è invisibile al nemico.',
             'L’Esploratore vede più lontano che presso gli altri popoli, così scopri prima la mappa e noti prima l’avversario.',
             'Possono costruire un Pozzo su qualsiasi terreno, non solo sull’erba, perciò hanno acqua anche nel deserto.',
-            'Il loro soldato marcia più veloce degli altri, con qualsiasi arma e armatura. A parità di equipaggiamento raggiunge chiunque e sfugge a chiunque. Per produrre Cotta di maglia e Armatura di piastre, però, impiegano più tempo e ne ricevono meno protezione.',
+            'Il loro soldato marcia più veloce degli altri, con qualsiasi arma e armatura. Per produrre Cotta di maglia e Armatura di piastre, però, impiegano più tempo e ne ricevono meno protezione.',
             'Con la Spada corta e l’Arco corto infliggono più danni degli altri. Con la Spada corta combattono però senza scudo, perciò non mandare gli spadaccini dritti contro gli arcieri nemici. Prima dello scontro possono lanciare un Giavellotto, che ferisce gravemente ma basta solo per pochi lanci.',
             'I loro edifici sono in media i più economici, ma anche i più facili da abbattere. Attacca per primo e combatti sul terreno dell’avversario.',
             'Al posto di una torre di difesa a due livelli costruiscono una sola [[building:tower|Torre]]. Contiene più arcieri del primo livello degli altri e meno del secondo, e non va migliorata.',
             'I Saraceni commerciavano in spezie, perciò al posto dell’Idromele della Distilleria hanno le Spezie dell’Essiccatoio. A ogni pasto danno a un colono Energia e Resistenza in più.',
-            'I loro mercanti gestiscono un [[article:bazaar|Bazar]], dove trasformi le merci in eccesso in quelle che ti mancano, e intanto tengono compagnia ai vicini.',
+            'I loro mercanti gestiscono un [[article:bazaar|Bazar]], dove trasformi le merci in eccesso in quelle che ti mancano, e parlare con loro fa risalire la Socialità dei vicini.',
             'Ogni nemico ucciso e ogni edificio distrutto dà al loro Bazar un [[article:bazaar|bottino di guerra]], cioè altro valore di scambio. Attacchi frequenti rendono più di una sola enorme battaglia.',
           ],
         },

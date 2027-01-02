@@ -384,9 +384,9 @@ export const enKnowledge = {
           ],
         },
         frank: {
-          lead: 'The Franks are a cradle of civilisation: hard-working, stubborn and well organised. Their craftsmen grow more skilled than any others, and their army marches slowly but can take a lot.',
+          lead: "The Franks are hard-working craftsmen who grow more skilled than any others. Their army marches slowly but can take a lot.",
           lines: [
-            'In the workshops they learn faster and can learn more than others. Every work adds to their lead, so it is the experienced craftsman who makes the most goods.',
+            'In the workshops they learn faster and can learn more than others. The longer a man works at his trade, the bigger his lead.',
             'Frankish swords were prized all over Europe. Only the Franks have the [[building:work_smithy_02|Smithy 3]], where more blacksmiths can work than at the lower levels.',
             'Only they make the Crossbow: it shoots seldom but hits much harder than the Longbow.',
             'A Frankish soldier takes less damage and blocks some arrows even without a shield, which makes him good in the front line. He marches slower than others, though: he will not catch a fleeing enemy and may not get back in time to defend the settlement.',
@@ -396,7 +396,7 @@ export const enKnowledge = {
           ],
         },
         byzantine: {
-          lead: 'Byzantium was one of the richest states of the Middle Ages and kept a professional army paid in gold. The Byzantines are slow to get going, so defend and develop at first, and attack only with a trained army.',
+          lead: 'Byzantium was one of the richest states of the Middle Ages and kept a professional army paid in gold. The Byzantines develop slowly, so defend at first, and attack only with a trained army.',
           lines: [
             'The Byzantine gold coin circulated in Europe and the Middle East for centuries. Only the Byzantines have the [[building:work_coin_mint_01|Coin Mint 2]], where more mint workers can work than at the lower level.',
             'Drill at the Barracks gives their soldiers more experience than others get, and only they can reach full experience that way. In combat they learn more slowly, so spend your Coins on drill before you attack.',
@@ -415,12 +415,12 @@ export const enKnowledge = {
             "Only the Saracens have the [[building:work_tailor_02|Tailor's Workshop 3]], where more tailors can work than at the lower levels and which alone makes the [[good:desert_cloak|Desert Cloak]]. Whoever stands still in it is hidden from the enemy.",
             'Their Scout sees farther than in other nations, so you uncover the map faster and notice the enemy earlier.',
             'They can build a Well on any ground, not only on grass, so they have water even in the desert.',
-            'Their soldier marches faster than others, with any weapon and armour. In the same gear he catches anyone and escapes from anyone. Chain Mail and Plate Armour take them longer to make and protect them less, though.',
+            'Their soldier marches faster than others, with any weapon and armour. Chain Mail and Plate Armour take them longer to make and protect them less, though.',
             'They deal more damage than others with the Shortsword and the Short Bow. With the Shortsword, though, they fight without a shield, so do not send swordsmen straight at enemy archers. Before a clash they can throw a Javelin, which wounds very heavily but lasts only a few throws.',
             'Their buildings are on average the cheapest, but also the easiest to tear down. Strike first and fight on enemy ground.',
             'Instead of a Defence Tower with two levels they build one [[building:tower|Tower]]. It holds more archers than the first level elsewhere and fewer than the second, and it needs no upgrade.',
             'The Saracens traded in spices, so instead of Mead from the Brewery they have Spices from the Drying House. With every meal these give a settler extra Energy and Stamina.',
-            'Their Merchants run a [[article:bazaar|Bazaar]], where you turn surplus goods into those you lack, and they keep the neighbours company besides.',
+            'Their Merchants run a [[article:bazaar|Bazaar]], where you turn surplus goods into those you lack, and talks with them restore the neighbours' Social Motivation.',
             'Every enemy killed and building razed brings their Bazaar [[article:bazaar|spoils of war]], more trade value. Frequent attacks pay better than one huge battle.',
           ],
         },

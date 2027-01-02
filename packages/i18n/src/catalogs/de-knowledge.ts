@@ -413,9 +413,9 @@ export const deKnowledge = {
           ],
         },
         frank: {
-          lead: 'Die Franken sind eine Wiege der Zivilisation: fleißig, zäh und gut organisiert. Ihre Handwerker bringen es zu größerem Können als andere, und ihr Heer marschiert langsam, hält aber viel aus.',
+          lead: 'Die Franken sind fleißige Handwerker und bringen es zu größerem Können als andere. Ihr Heer marschiert langsam, hält aber viel aus.',
           lines: [
-            'In den Werkstätten lernen sie schneller und können mehr lernen als andere. Der Vorsprung wächst mit jeder Arbeit, die meisten Waren macht also der erfahrene Handwerker.',
+            'In den Werkstätten lernen sie schneller und können mehr lernen als andere. Je länger jemand in seinem Beruf arbeitet, desto größer wird sein Vorsprung.',
             'Fränkische Schwerter waren in ganz Europa begehrt. Nur die Franken haben die [[building:work_smithy_02|Schmiede 3]], in der mehr Schmiede arbeiten können als auf den niedrigeren Stufen.',
             'Nur sie stellen die Armbrust her: Sie schießt selten, trifft aber viel härter als der Langbogen.',
             'Ein fränkischer Soldat erleidet weniger Schaden und wehrt manche Pfeile sogar ohne Schild ab, darum taugt er für die erste Reihe. Dafür marschiert er langsamer als andere: Einen fliehenden Feind holt er nicht ein, und zur Verteidigung der Siedlung kommt er womöglich zu spät.',
@@ -425,7 +425,7 @@ export const deKnowledge = {
           ],
         },
         byzantine: {
-          lead: 'Byzanz war einer der reichsten Staaten des Mittelalters und unterhielt ein Berufsheer, das in Gold bezahlt wurde. Die Byzantiner kommen langsam in Gang: Verteidige und entwickle dich zuerst, und greife erst mit einem ausgebildeten Heer an.',
+          lead: 'Byzanz war einer der reichsten Staaten des Mittelalters und unterhielt ein Berufsheer, das in Gold bezahlt wurde. Die Byzantiner entwickeln sich langsam: Verteidige dich zuerst, und greife erst mit einem ausgebildeten Heer an.',
           lines: [
             'Die byzantinische Goldmünze lief jahrhundertelang in Europa und im Nahen Osten um. Nur die Byzantiner haben die [[building:work_coin_mint_01|Münzpräge 2]], in der mehr Münzmacher arbeiten können als auf der niedrigeren Stufe.',
             'Das Exerzieren in der Kaserne gibt ihren Soldaten mehr Erfahrung als anderen, und nur sie erreichen so die volle. Im Kampf lernen sie dafür langsamer, gib deine Münzen also fürs Exerzieren aus, bevor du angreifst.',
@@ -444,12 +444,12 @@ export const deKnowledge = {
             'Nur die Sarazenen haben die [[building:work_tailor_02|Näherei 3]], in der mehr Näher arbeiten können als auf den niedrigeren Stufen und in der allein der [[good:desert_cloak|Wüstenumhang]] entsteht. Wer darin stillsteht, ist für den Feind unsichtbar.',
             'Ihr Kundschafter sieht weiter als bei anderen Völkern, so deckst du die Karte schneller auf und bemerkst den Gegner früher.',
             'Einen Brunnen können sie auf jedem Gelände bauen, nicht nur auf Gras, und haben so auch in der Wüste Wasser.',
-            'Ihr Soldat marschiert schneller als andere, mit jeder Waffe und Rüstung. In gleicher Ausrüstung holt er jeden ein und entkommt jedem. Dafür brauchen sie länger, um Kettenhemd und Plattenrüstung herzustellen, und sind darin schlechter geschützt.',
+            'Ihr Soldat marschiert schneller als andere, mit jeder Waffe und Rüstung. Dafür brauchen sie länger, um Kettenhemd und Plattenrüstung herzustellen, und sind darin schlechter geschützt.',
             'Mit Kurzschwert und Kurzbogen richten sie mehr Schaden an als andere. Mit dem Kurzschwert kämpfen sie aber ohne Schild, schicke Schwertkämpfer also nicht geradewegs auf feindliche Bogenschützen. Vor dem Zusammenstoß können sie einen Wurfspeer werfen, der sehr schwer verwundet, aber nur für wenige Würfe reicht.',
             'Ihre Gebäude sind im Schnitt die billigsten, aber auch am leichtesten zu zerstören. Greife zuerst an und kämpfe auf dem Gebiet des Gegners.',
             'Statt eines Wachturms mit zwei Stufen bauen sie einen einzigen [[building:tower|Turm]]. Er fasst mehr Schützen als die erste Stufe bei anderen und weniger als die zweite und braucht keinen Ausbau.',
             'Die Sarazenen handelten mit Gewürzen, darum haben sie statt Met aus der Brauerei Gewürze aus dem Dörrhaus. Mit jeder Mahlzeit geben sie einem Siedler zusätzlich Energie und Kondition.',
-            'Ihre Händler führen einen [[article:bazaar|Basar]], in dem du überschüssige Waren gegen fehlende tauschst, und leisten nebenbei den Nachbarn Gesellschaft.',
+            'Ihre Händler führen einen [[article:bazaar|Basar]], in dem du überschüssige Waren gegen fehlende tauschst, und Gespräche mit ihnen heben die Soziale Motivation der Nachbarn.',
             'Jeder getötete Feind und jedes zerstörte Gebäude bringt ihrem Basar [[article:bazaar|Kriegsbeute]], also zusätzlichen Handelswert. Häufige Angriffe lohnen sich mehr als eine riesige Schlacht.',
           ],
         },
