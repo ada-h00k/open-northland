@@ -48,8 +48,8 @@ export interface UnitSelection {
   /** Replaces the set, or extends it when `add`, under {@link selectionAfter}; true when the set
    *  actually changed. */
   readonly apply: (ids: Iterable<number>, add: boolean) => boolean;
-  /** Drops the members `snapshot` no longer holds or the viewer no longer sees; true when any went. Looks up only the selected ids,
-   *  once per snapshot and selection change. */
+  /** Drops the members `snapshot` no longer holds or the viewer no longer sees; true when any went. Looks up
+   *  only the selected ids, once per snapshot and selection change. */
   readonly dropGone: (snapshot: WorldSnapshot) => boolean;
   /** Memoized per tick and change: the renderer reads these every frame. */
   readonly flagIds: (snapshot: WorldSnapshot) => ReadonlySet<number>;

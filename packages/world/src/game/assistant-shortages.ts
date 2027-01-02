@@ -26,14 +26,10 @@ import {
   workplaceTypeOf,
 } from './snapshot/index.js';
 
-/** How many of a seat's men a give switch would still dress: those in the switch's pool with a free place for
- *  its good who carry fewer units of its goods than it hands a man, in all and by group. The pool is the
- *  working trades for a tool; all but the trades that learn nothing and the men past the seat's experience
- *  limit for an experience raise; the soldiers for a soldier's good or one with a weapon line; every grown
- *  man otherwise. A good with a weapon line leaves out the soldiers whose weapon it does nothing for or its
- *  line turns off. Approximation of the assistant's pass, which also leaves a posted guard (for all but
- *  mead), a man on an errand and a rider where they are: a count that stays above zero may hold such men; and
- *  a man whose bag is full but for room in his provisions counts as needing nothing. */
+/** How many of a seat's men a give switch would still dress, in all and by group. Approximation of the
+ *  assistant's pass, which also leaves a posted guard (for all but mead), a man on an errand and a rider where
+ *  they are, so a count that stays above zero may hold such men. A man whose bag is full but for room in his
+ *  provisions counts as needing nothing. */
 export interface AssistantShortage {
   readonly lacking: number;
   readonly byGroup: Readonly<Record<AssistantGrantGroup, number>>;

@@ -53,9 +53,10 @@ export function menuSettings(): MenuSettings {
 
 /**
  * The store advances by the patch alone, so a shared link's URL overrides never leak into the stored
- * defaults, and what other screens wrote there meanwhile stays. A new language's original tribe names are installed before the listeners hear of it and the
- * update resolves, so whatever re-renders on it shows them. A language change made during that install
- * takes over the notice: the earlier update resolves without notifying.
+ * defaults, and what other screens wrote there meanwhile stays. A new language's original tribe names are
+ * installed before the listeners hear of it and the update resolves, so whatever re-renders on it shows
+ * them. A language change made during that install takes over the notice: the earlier update resolves
+ * without notifying.
  */
 export async function updateSettings(patch: Partial<MenuSettings>): Promise<MenuSettings> {
   const next = { ...menuSettings(), ...patch };

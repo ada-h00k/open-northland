@@ -85,14 +85,10 @@ interface BandMember {
 }
 
 /**
- * The queued orders of the selected units as paths: from the unit to the order it is on, then stop by stop
- * down its queue. The path stands until the last order is done, though the queue is empty by then. Only what
- * the player queued is on it: a settler who goes off to eat keeps the path of his orders, while a lone order
- * he takes up again after shows none, and neither does one a computer decision left waiting. A patrol under
- * way of three points or more shows its whole round, though nothing is queued; one between two points shows
- * none. Units sent by the same clicks share one path
- * through the middle of their formations. Another seat's units show none, and a target the viewer cannot
- * see now is passed over.
+ * The orders the player queued for the selected units as paths, from the unit to the order it is on and down
+ * its queue until the last is done, and the round of a patrol of three points or more. A lone order, one a
+ * computer decision left waiting and another seat's units show none; a target the viewer cannot see now is
+ * passed over. Units sent by the same clicks share one path through the middle of their formations.
  */
 export type OrderPathsOf = (
   snapshot: WorldSnapshot,

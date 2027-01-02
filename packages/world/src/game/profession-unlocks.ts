@@ -3,7 +3,7 @@ import { systems } from '@open-northland/sim';
 
 /**
  * The qualification reading the details panel checks off a snapshot, mirroring the sim's
- * `makerMeetsNeed` `needforgood` rule; the profession picker asks the sim itself through `canChooseJob`.
+ * `makerMeetsNeed` `needforgood` rule.
  */
 
 /** The requirement-table slice every qualifier reads, readonly so a full {@link ContentSet} and the

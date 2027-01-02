@@ -1,8 +1,9 @@
 import { type BuildingFootprint, type FootprintCell, footprintCellDx } from '@open-northland/data';
 import type { GhostPlot } from '@open-northland/render';
 
-/** The ground a held building standing on `footprint` takes at an anchor node, for the plot under its
- *  ghost, with the ground its later levels grow onto unless `ownLevelOnly`; undefined for a footprint that blocks nothing. */
+/** The ground a held building standing on `footprint` takes at an anchor node, for the plot under its ghost,
+ *  with the ground its later levels grow onto unless `ownLevelOnly`; undefined for a footprint that blocks
+ *  nothing. */
 export type GhostPlotAt = (
   footprint: BuildingFootprint | undefined,
   col: number,
