@@ -137,7 +137,7 @@ export function runOffensive(
     const guard = homeGuardOf(world, ctx, terrain, player, null, [...army, ...wave], ground.enemyGround);
     const armed = [...army, ...wave].filter((e) => !guard.men.has(e));
     // The men awaiting a weapon stay by the barracks that arms them.
-    const stand = armedStandOf(world, ctx, terrain, player, barracks, home, ground);
+    const stand = armedStandOf(world, ctx, terrain, player, barracks, home, ground, true);
     if (stand !== null) {
       const unarmed = doorBound(awaitingWeapon, armourWaiting);
       const atStand = rallyAt(world, ctx, terrain, stand, armed);
@@ -219,13 +219,9 @@ export function runOffensive(
   const needed = kept.men.size > 0 && !marchOn.active && !setsOut(others) && setsOut(gathering);
   const guard = needed ? NO_HOME_GUARD : kept;
   const muster = needed ? gathering : others;
-  // The armed men wait, and a wave forms, under the tower line while a scripted attack is awaited and no
-  // wave is out, else at the barracks' rally flag, else inside a temple's reach; the men awaiting a weapon
-  // stay by the barracks that arms them.
-  const towerStand = marchOn.active ? null : towerStandOf(world, ctx, terrain, player, home, ground);
-  const blessed =
-    towerStand ?? flagStandOf(world, terrain, barracks) ?? templeStationToward(terrain, ground, home);
-  const station = blessed === home ? null : blessed;
+  // The armed men wait, and a wave forms, at the stand; the men awaiting a weapon stay by the barracks that arms them.
+  const stand = armedStandOf(world, ctx, terrain, player, barracks, home, ground, !marchOn.active);
+  const station = stand === home ? null : stand;
   const rally = rallyAt(
     world,
     ctx,
@@ -351,11 +347,9 @@ export function recallStands(
 }
 
 /**
- * Where the armed men at home gather apart from the door `home` of `barracks`, or null for the door: a seat
- * awaiting a scripted attack under its tower line ({@link towerStandOf}, which moves into a temple's reach
- * the towers still reach); else an outmatched seat at its base, under its towers, where a wave meets it
- * last (owner ruling: survive at any cost); else at the barracks' rally flag ({@link flagStandOf}); else
- * inside a temple's reach ({@link templeStationToward}), the base's or the door's nearest spot of it.
+ * Where the armed men at home gather apart from the door `home` of `barracks`, or null for the door: first under the
+ * tower line of a seat awaiting a scripted attack ({@link towerStandOf}), unless `underTowers` is off, as while its wave
+ * is out; else at the barracks' rally flag; else inside a temple's reach ({@link templeStationToward}).
  */
 function armedStandOf(
   world: World,
@@ -365,9 +359,11 @@ function armedStandOf(
   barracks: Entity,
   home: NodeId,
   ground: StandGround,
+  underTowers: boolean,
 ): NodeId | null {
-  const stand = towerStandOf(world, ctx, terrain, player, home, ground);
+  const stand = underTowers ? towerStandOf(world, ctx, terrain, player, home, ground) : null;
   if (stand !== null) return stand;
+  // Owner ruling: an outmatched seat survives at any cost, so its army stands at its base, where a wave meets it last.
   const base = seatOutmatched(world, player) ? seatBaseOf(world, ctx, player) : null;
   const flag = base === null ? flagStandOf(world, terrain, barracks) : null;
   if (flag !== null) return flag === home ? null : flag;
@@ -405,7 +401,7 @@ export function armyStandOf(
   home: NodeId,
   ground: StandGround,
 ): NodeId {
-  return armedStandOf(world, ctx, terrain, player, barracks, home, ground) ?? home;
+  return armedStandOf(world, ctx, terrain, player, barracks, home, ground, true) ?? home;
 }
 
 /** The men of `awaitingWeapon` called to the barracks door while the armed stand apart from it: those
