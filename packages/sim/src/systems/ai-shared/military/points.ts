@@ -18,16 +18,15 @@ import {
   SettlerProgress,
   unitDamagePct,
 } from '../../../components/index.js';
-import { contentIndex } from '../../../core/content-index.js';
-import { ONE } from '../../../core/fixed.js';
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { fireVs, ignitionChances } from '../../conflict/ablaze.js';
 import { TOWER_SHOT_PACE_PCT } from '../../conflict/tower-post.js';
 import { armedWith, attackClipTiming, targetMaterial } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
+import { liveEquipOf } from '../../equipment/carried-good.js';
 import { mendedHitpoints } from '../../equipment/draughts.js';
-import { carriedCombatEffects, HEALTH_TENTHS } from '../../equipment/effects.js';
+import { HEALTH_TENTHS } from '../../equipment/effects.js';
 import { HUMAN_HITPOINTS } from '../../lifecycle/unit-health.js';
 import { ruledUnitPool, scaledByRulePct } from '../../match/strength-rules.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
@@ -283,8 +282,12 @@ function pctOf(value: number, pct: number): number {
   return Math.floor((value * pct) / PERCENT);
 }
 
-/** The first of each battle good in a man's bag that still has a use left. */
+/** The first of each fight effect in a man's bag, of the amulets and the battle goods with a use left. */
 interface BattleGoods {
+  damageDealtPct?: EquipClass['damageDealtPct'];
+  criticalHit?: EquipClass['criticalHit'];
+  damageTakenPct?: EquipClass['damageTakenPct'];
+  shock?: EquipClass['shockOnHit'];
   poison?: EquipClass['poisonOnHit'];
   fire?: EquipClass['fireOnHit'];
   burningShots?: boolean | undefined;
@@ -302,11 +305,13 @@ function battleGoodsOf(world: World, content: ContentSet, e: Entity): Readonly<B
   if (misc === undefined) return NO_BATTLE_GOODS;
   let goods: BattleGoods | undefined;
   for (let i = 0; i < misc.length; i++) {
-    const slot = misc[i];
-    if (slot == null || slot.degreeOfUse >= ONE) continue;
-    const equip = contentIndex(content).goods.get(slot.goodType)?.equip;
+    const equip = liveEquipOf(content, misc[i]);
     if (equip === undefined) continue;
     goods ??= {};
+    goods.damageDealtPct ??= equip.damageDealtPct;
+    goods.criticalHit ??= equip.criticalHit;
+    goods.damageTakenPct ??= equip.damageTakenPct;
+    goods.shock ??= equip.shockOnHit;
     goods.poison ??= equip.poisonOnHit;
     goods.fire ??= equip.fireOnHit;
     goods.burningShots ??= equip.burningShots;
@@ -379,25 +384,24 @@ function fighterBuffsOf(
   weapon: WeaponType | null,
   material: number,
 ): FighterBuffs {
-  const effects = carriedCombatEffects(world, content, e);
+  const goods = battleGoodsOf(world, content, e);
   const experience = world.tryGet(e, SettlerProgress)?.experience;
   const dealtUnits =
     experience === undefined || weapon === null || isRangedWeapon(weapon)
       ? 0
       : fightUnitsWith(experience, weapon.mainType);
   // Our rule, as a blow lands: the experience and the amulet raises add.
-  const amuletPct = (effects.damageDealtPct ?? PERCENT) + shockRaisePct(effects.shockOnHit, weapon);
+  const amuletPct = (goods.damageDealtPct ?? PERCENT) + shockRaisePct(goods.shock, weapon);
   let dealtPct = Math.trunc(
     (PERCENT * dealtDamageFactor(dealtUnits, amuletPct)) / FIGHT_EXPERIENCE_FACTOR_SCALE,
   );
-  const critical = effects.criticalHit;
+  const critical = goods.criticalHit;
   if (critical !== undefined) {
     dealtPct = Math.floor(
       (dealtPct * (PERCENT * PERCENT + critical.chancePct * (critical.damagePct - PERCENT))) /
         (PERCENT * PERCENT),
     );
   }
-  const goods = battleGoodsOf(world, content, e);
   const armedAtRange = weapon !== null && isRangedWeapon(weapon);
   const melee = weapon !== null && !armedAtRange;
   const rage = melee ? goods.rage : undefined;
@@ -422,7 +426,7 @@ function fighterBuffsOf(
       ? HUMAN_HITPOINTS
       : health.hitpoints + mendedInFight(health.max, goods.potion) + mendedInFight(health.max, goods.balm);
   let takenPct = Math.floor(
-    ((effects.damageTakenPct ?? PERCENT) * fightExperienceTakenFactor(settlerFightUnits(world, e))) /
+    ((goods.damageTakenPct ?? PERCENT) * fightExperienceTakenFactor(settlerFightUnits(world, e))) /
       FIGHT_EXPERIENCE_FACTOR_SCALE,
   );
   if (rage !== undefined) takenPct = pctOf(takenPct, overRage(rage, rage.damageTakenPct, PERCENT));

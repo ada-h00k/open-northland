@@ -184,49 +184,6 @@ export function spendBurningShotUse(world: World, ctx: SystemContext, shooter: E
   return true;
 }
 
-/** The fight effects `e`'s misc row carries, each as {@link damageDealtBy} and {@link damageTakenBy} read
- *  them: absent when no live slot grants it. */
-export interface CarriedCombatEffects {
-  readonly damageDealtPct: number | undefined;
-  readonly criticalHit: EquipClass['criticalHit'];
-  readonly damageTakenPct: number | undefined;
-  readonly shockOnHit: EquipClass['shockOnHit'];
-}
-
-/** What a bearer of no live fight item carries, shared by every such answer. */
-const NO_COMBAT_EFFECTS: CarriedCombatEffects = {
-  damageDealtPct: undefined,
-  criticalHit: undefined,
-  damageTakenPct: undefined,
-  shockOnHit: undefined,
-};
-
-export function carriedCombatEffects(world: World, content: ContentSet, e: Entity): CarriedCombatEffects {
-  const misc = world.tryGet(e, Equipment)?.misc;
-  if (misc === undefined) return NO_COMBAT_EFFECTS;
-  let damageDealtPct: number | undefined;
-  let criticalHit: EquipClass['criticalHit'];
-  let damageTakenPct: number | undefined;
-  let shockOnHit: EquipClass['shockOnHit'];
-  for (let i = 0; i < misc.length; i++) {
-    const equip = liveEquipOf(content, misc[i]);
-    if (equip === undefined) continue;
-    damageDealtPct ??= equip.damageDealtPct;
-    criticalHit ??= equip.criticalHit;
-    damageTakenPct ??= equip.damageTakenPct;
-    shockOnHit ??= equip.shockOnHit;
-  }
-  if (
-    damageDealtPct === undefined &&
-    criticalHit === undefined &&
-    damageTakenPct === undefined &&
-    shockOnHit === undefined
-  ) {
-    return NO_COMBAT_EFFECTS;
-  }
-  return { damageDealtPct, criticalHit, damageTakenPct, shockOnHit };
-}
-
 /** Ticks `e`'s carried items take off each walked step (the speed amulet's 2). `equipment` is `e`'s
  *  {@link Equipment} for a caller that already read it. */
 export function carriedStepTicksSaved(
