@@ -36,7 +36,6 @@ export { takeCensus } from '../../ai-shared/military/census.js';
 export {
   enemyFire,
   MAP_AI_PEACE_ARCHERS_PER_POST,
-  TOWER_GARRISON_ARCHERS,
   threatWatchNodes,
 } from '../../ai-shared/military/defence/index.js';
 export { campaignObjective } from './campaign.js';

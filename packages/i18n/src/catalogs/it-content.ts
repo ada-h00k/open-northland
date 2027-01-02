@@ -1112,7 +1112,7 @@ export const itContent = {
     'settler-effects': {
       title: 'Stati dei coloni',
       summary:
-        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo c'è un fabbro senza Religione. Nella seconda fila ci sono un uomo avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da una pozione e un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce. Chiudono la fila un soldato sotto la Cura Divina, un fabbro che ha seguito il Corso da maestro e un soldato incendiato da un Amuleto del fuoco.",
+        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo ci sono un fabbro senza Religione e un soldato folgorato. Nella seconda fila ci sono un uomo avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da una pozione e un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce. Chiudono la fila un soldato sotto la Cura Divina, un fabbro che ha seguito il Corso da maestro e un soldato incendiato da un Amuleto del fuoco.",
       stages: {
         row: 'La fila',
         chill: 'Raffredda di nuovo',
@@ -1533,7 +1533,7 @@ export const itContent = {
     'ai-defence': {
       title: "Difesa dell'IA",
       summary:
-        "Il posto rosso viene affidato all'IA strategica con il solo piano militare attivo. Mette il quartier generale in modalità difensiva mentre la banda blu si avvicina, chiude tre dei suoi quattro arcieri nella torre di difesa - il quarto resta all'esercito in campo - e lancia contro i predoni tutti quelli ancora liberi. Entrambe le bande sono resistentissime, quindi la scena si assesta in uno scontro prolungato invece che in una conta dei caduti.",
+        "Il posto rosso viene affidato all'IA strategica con il solo piano militare attivo. Mette il quartier generale in modalità difensiva mentre la banda blu si avvicina, manda due dei suoi quattro arcieri nella torre di difesa, uno ogni due predoni, lascia gli altri all'esercito in campo e lancia contro i predoni tutti quelli ancora liberi. Entrambe le bande sono resistentissime, quindi la scena si assesta in uno scontro prolungato invece che in una conta dei caduti.",
     },
     'ai-siege-march': {
       title: "Marcia d'assedio dell'IA",

@@ -1112,7 +1112,7 @@ export const deContent = {
     'settler-effects': {
       title: 'Zustände der Siedler',
       summary:
-        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: gestärkt, müde, erschöpft, ausgehungert, unterkühlt, eingefroren, unter den Regeln der Karte, in sechs Zuständen zugleich, in zwei Spalten, und betäubt. Am Ende steht ein Schmied ohne Religion. In der zweiten Reihe stehen ein Vergifteter und einer im Feuer, einer in Raserei und einer danach geschwächt, einer vor Pfeilen geschützt, einer, den ein Trank und ein Balsam heilen, einer vergnügt vom Bier, ein Soldat unter den übrigen Regeln der Karte und ein Kind, das nicht erwachsen wird. Ein Soldat unter Göttlicher Obhut, ein Schmied nach dem Meisterkurs und ein vom Feueramulett in Brand gesetzter Soldat schließen die Reihe.',
+        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: gestärkt, müde, erschöpft, ausgehungert, unterkühlt, eingefroren, unter den Regeln der Karte, in sechs Zuständen zugleich, in zwei Spalten, und betäubt. Am Ende stehen ein Schmied ohne Religion und ein vom Blitz getroffener Soldat. In der zweiten Reihe stehen ein Vergifteter und einer im Feuer, einer in Raserei und einer danach geschwächt, einer vor Pfeilen geschützt, einer, den ein Trank und ein Balsam heilen, einer vergnügt vom Bier, ein Soldat unter den übrigen Regeln der Karte und ein Kind, das nicht erwachsen wird. Ein Soldat unter Göttlicher Obhut, ein Schmied nach dem Meisterkurs und ein vom Feueramulett in Brand gesetzter Soldat schließen die Reihe.',
       stages: {
         row: 'Die Reihe',
         chill: 'Wieder unterkühlen',
@@ -1532,7 +1532,7 @@ export const deContent = {
     'ai-defence': {
       title: 'KI-Verteidigung',
       summary:
-        'Der rote Spielerplatz wird von der strategischen KI gesteuert, wobei nur ihre Militärplanung aktiv ist. Als sich der blaue Kampftrupp nähert, versetzt sie ihr Hauptquartier in den Verteidigungsmodus, schickt drei ihrer vier Bogenschützen in den Wachturm und lässt den vierten bei der Feldarmee. Alle noch verfügbaren Einheiten wirft sie den Angreifern entgegen. Beide Kampftrupps sind übermäßig widerstandsfähig, sodass sich ein anhaltender Kampf statt vieler Verluste ergibt.',
+        'Der rote Spielerplatz wird von der strategischen KI gesteuert, wobei nur ihre Militärplanung aktiv ist. Als sich der blaue Kampftrupp nähert, versetzt sie ihr Hauptquartier in den Verteidigungsmodus, schickt zwei ihrer vier Bogenschützen in den Wachturm, einen für je zwei Angreifer, und lässt die anderen bei der Feldarmee. Alle noch verfügbaren Einheiten wirft sie den Angreifern entgegen. Beide Kampftrupps sind übermäßig widerstandsfähig, sodass sich ein anhaltender Kampf statt vieler Verluste ergibt.',
     },
     'ai-siege-march': {
       title: 'KI-Belagerungsmarsch',

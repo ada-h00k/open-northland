@@ -79,7 +79,7 @@ export function giveBoots(sim: Simulation, men: readonly Entity[]): void {
   }
 }
 
-/** Boots and a speed amulet: half the step of a barefoot man over grass. */
+/** Boots and a speed amulet: the shortest step there is over grass. */
 export function makeSwift(sim: Simulation, men: readonly Entity[]): void {
   giveBoots(sim, men);
   for (const e of men)

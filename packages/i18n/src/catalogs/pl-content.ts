@@ -1103,7 +1103,7 @@ export const plContent = {
     'settler-effects': {
       title: 'Stany osadników',
       summary:
-        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoi kowal, któremu brak Religii. W drugim rzędzie stoją: zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony miksturą i balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamykają żołnierz pod Boską Opieką, kowal po Kursie mistrzowskim i żołnierz podpalony Amuletem Ognia.',
+        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoją kowal, któremu brak Religii, i żołnierz porażony piorunem. W drugim rzędzie stoją: zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony miksturą i balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamykają żołnierz pod Boską Opieką, kowal po Kursie mistrzowskim i żołnierz podpalony Amuletem Ognia.',
       stages: {
         row: 'Rząd',
         chill: 'Schłodź ponownie',
@@ -1520,7 +1520,7 @@ export const plContent = {
     'ai-defence': {
       title: 'Obrona AI',
       summary:
-        'Czerwoną osadą kieruje strategiczne AI z włączonym samym planem wojskowym. Podnosi alarm nad kwaterą, gdy niebieska drużyna podchodzi, obsadza wieżę trzema z czterech łuczników - czwarty zostaje w armii polowej - i rzuca wszystkich wolnych żołnierzy na najeźdźców. Obie drużyny są przesadnie wytrzymałe, więc scena kończy się trwającą bitwą, a nie liczeniem trupów.',
+        'Czerwoną osadą kieruje strategiczne AI z włączonym samym planem wojskowym. Podnosi alarm nad kwaterą, gdy niebieska drużyna podchodzi, obsadza wieżę dwoma z czterech łuczników, po jednym na dwóch napastników, resztę zostawia armii polowej i rzuca wszystkich wolnych żołnierzy na najeźdźców. Obie drużyny są przesadnie wytrzymałe, więc scena kończy się trwającą bitwą, a nie liczeniem trupów.',
     },
     'ai-siege-march': {
       title: 'Marsz oblężniczy AI',

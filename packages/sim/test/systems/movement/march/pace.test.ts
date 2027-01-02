@@ -9,9 +9,10 @@ import { blockOf, field, makeSwift, orderShift, P0, P1, soldierAt } from './supp
 
 const WIDTH = 160;
 const HEIGHT = 40;
-/** The step over grass of a barefoot man, and of one with boots and a speed amulet. */
+/** The step over grass of a barefoot man, and of one with boots and a speed amulet: 2 + 2 - 2 for the ground
+ *  and the amulet, and half of the 2 grass adds to a road. */
 const SLOW_TICKS = 8;
-const SWIFT_TICKS = 4;
+const SWIFT_TICKS = 3;
 /** Steps walked before the men are measured, past the first rank's setting out. */
 const SETTLE_STEPS = 4;
 const STEPS = 40;

@@ -1,7 +1,7 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { BUILDING_HEADQUARTERS, BUILDING_WATCHTOWER } from '@open-northland/content/catalog/ids/index';
 import { JOB_COLLECTOR, JOB_FARMER } from '@open-northland/content/catalog/jobs';
-import { components, type Entity, type Simulation, systems } from '@open-northland/sim';
+import { components, type Entity, type Simulation } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
   ARMED,
@@ -18,7 +18,7 @@ const MAP_H = 14;
 const TOWER = { x: 7, y: 4 } as const;
 const HEADQUARTERS = { x: 7, y: 9 } as const;
 
-/** One more archer than `TOWER_GARRISON_ARCHERS`, so the garrison cap is visible. */
+/** More archers than a raid of {@link RAIDER_STARTS} calls up, so some stay with the army. */
 const ARCHER_STARTS: readonly (readonly [number, number])[] = [
   [4, 3],
   [4, 5],
@@ -45,6 +45,8 @@ const RAIDER_STARTS: readonly (readonly [number, number])[] = [
   [18, 9],
   [18, 10],
 ];
+/** One archer for every two men of a raid this small, rounded up. */
+const POSTED_ARCHERS = 2;
 /** Over-tough on both sides: nothing falls, so the scene settles into a readable standing fight. */
 const FIGHTER_HITPOINTS = 200_000;
 
@@ -129,21 +131,21 @@ export const aiDefenceScene: SceneDefinition = {
       },
     },
     {
-      label: 'three of its four archers hold the watchtower',
+      label: 'an archer for every two raiders holds the watchtower',
       predicate: (sim) => {
         const tower = ownBuilding(sim, BUILDING_WATCHTOWER);
         if (tower === undefined) return false;
         const manning = townsfolk(sim, [ARMED.shortBow]).filter(
           (e) => sim.world.tryGet(e, Garrison)?.post === tower && standsAt(sim, e, tower),
         );
-        return manning.length === systems.TOWER_GARRISON_ARCHERS;
+        return manning.length === POSTED_ARCHERS;
       },
     },
     {
-      label: 'the archer it had no room for was left to the field army',
+      label: 'the other archers were left to the field army',
       predicate: (sim) =>
         townsfolk(sim, [ARMED.shortBow]).filter((e) => !sim.world.has(e, JobAssignment)).length ===
-        ARCHER_STARTS.length - systems.TOWER_GARRISON_ARCHERS,
+        ARCHER_STARTS.length - POSTED_ARCHERS,
     },
     {
       // Swordsmen start west of the headquarters and the warband stands east of it, so passing that

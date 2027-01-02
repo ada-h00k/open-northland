@@ -28,7 +28,7 @@ import type { SceneDefinition, StageOrder } from '../types.js';
  * prohibited, so none goes to eat or sleep on his own: one under a sip of mead, a tired swordsman, an
  * exhausted bowman, a starving soldier, a chilled one, a frozen one, one the map's rules hold, one under
  * six states at once, which the strip sets in two columns, and one stunned for the whole scene. A smith with
- * no Religion left ends the row. The stage's buttons chill and freeze the cold ones again once their frost
+ * no Religion left and a soldier held by lightning for the whole scene end the row. The stage's buttons chill and freeze the cold ones again once their frost
  * has melted. The second row holds what thrown goods, poison, fire, draughts and a sandstorm do, each
  * lasting the whole scene, the rest of the map's rules and a smith who served the school's practice course. The temple's blessing and a cloak's hiding have scenes of their own (`temple-priests`,
  * `desert-cloak`).
@@ -52,6 +52,7 @@ const SLOT = {
   everything: 7,
   stunned: 8,
   faithless: 9,
+  shocked: 10,
 } as const;
 /** The second row's places, west to east. */
 const SECOND_SLOT = {
@@ -147,6 +148,7 @@ interface Cast {
   readonly everything: Entity;
   readonly stunned: Entity;
   readonly faithless: Entity;
+  readonly shocked: Entity;
   readonly second: SecondRow;
 }
 
@@ -315,18 +317,23 @@ function build(sim: Simulation): void {
   needs(everything, { fatigue: ONE, hunger: ONE, relieved: true });
   chill(everything, HALF_FROST);
   setMissionBehaviour(sim.world, everything, CROWDING_RULES, true);
-  const stunned = soldier(ARMED.shortSword, SLOT.stunned);
-  needs(stunned, { fatigue: FULL_BAR, hunger: FULL_BAR });
-  addCurrentAtomic(sim.world, stunned, {
-    atomicId: systems.ATTACKED_ATOMIC_ID,
-    duration: LASTING_TICKS,
-    effect: { kind: 'stunned' },
-    targetEntity: null,
-    targetTile: null,
-  });
+  const held = (slot: number, kind: 'stunned' | 'shocked'): Entity => {
+    const e = soldier(ARMED.shortSword, slot);
+    needs(e, { fatigue: FULL_BAR, hunger: FULL_BAR });
+    addCurrentAtomic(sim.world, e, {
+      atomicId: systems.ATTACKED_ATOMIC_ID,
+      duration: LASTING_TICKS,
+      effect: { kind },
+      targetEntity: null,
+      targetTile: null,
+    });
+    return e;
+  };
+  const stunned = held(SLOT.stunned, 'stunned');
   const faithless = spawnSandboxSettlerDirect(sim, JOB_SMITH, columnOf(SLOT.faithless), ROW_Y, HUMAN_PLAYER);
   needs(faithless, { fatigue: FULL_BAR, hunger: FULL_BAR });
   systems.mutNeeds(sim.world, faithless, sim.tick).piety = ONE;
+  const shocked = held(SLOT.shocked, 'shocked');
   casts.set(sim, {
     relieved,
     tired,
@@ -338,6 +345,7 @@ function build(sim: Simulation): void {
     everything,
     stunned,
     faithless,
+    shocked,
     second: buildSecondRow(sim),
   });
 }
@@ -426,12 +434,13 @@ export const settlerEffectsScene: SceneDefinition = {
       },
     },
     {
-      label: 'the stunned soldier cannot act and the smith has no Religion left',
+      label: 'the stunned and the shocked soldier cannot act and the smith has no Religion left',
       predicate: (sim) => {
         const cast = casts.get(sim);
         return (
           cast !== undefined &&
           sim.world.tryGet(cast.stunned, CurrentAtomic)?.effect.kind === 'stunned' &&
+          sim.world.tryGet(cast.shocked, CurrentAtomic)?.effect.kind === 'shocked' &&
           sim.world.get(cast.faithless, SettlerNeeds).piety === ONE
         );
       },

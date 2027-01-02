@@ -1109,7 +1109,7 @@ export const enContent = {
     'settler-effects': {
       title: 'Settler states',
       summary:
-        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left ends the row. The second row holds a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a potion and a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up. A soldier under Divine Care, a smith who took the Master course and a soldier set alight by an Amulet of Fire close the row.',
+        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left and a soldier struck by lightning end the row. The second row holds a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a potion and a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up. A soldier under Divine Care, a smith who took the Master course and a soldier set alight by an Amulet of Fire close the row.',
       stages: {
         row: 'The row',
         chill: 'Chill again',
@@ -1526,7 +1526,7 @@ export const enContent = {
     'ai-defence': {
       title: 'AI defence',
       summary:
-        'The red seat is handed to the strategic AI with only its military plan running. It puts its headquarters into defence mode as the blue warband closes, walls three of its four archers into the defence tower - the fourth is left to the field army - and throws everyone still free at the raiders. Both warbands are over-tough, so the scene settles into a standing fight instead of a body count.',
+        'The red seat is handed to the strategic AI with only its military plan running. It puts its headquarters into defence mode as the blue warband closes, sends two of its four archers up the defence tower, one for every two raiders, leaves the others to the field army, and throws everyone still free at the raiders. Both warbands are over-tough, so the scene settles into a standing fight instead of a body count.',
     },
     'ai-siege-march': {
       title: 'AI siege march',
