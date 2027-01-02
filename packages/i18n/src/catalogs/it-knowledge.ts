@@ -790,6 +790,7 @@ export const itKnowledge = {
       backSide: 'Fianco posteriore ×1,25',
       behind: 'Dietro ×1,5',
     },
+    heroBag: 'Un eroe mette nella borsa solo questi oggetti: {goods}.',
     armourName: 'Armatura',
     armourWeight: 'Peso',
     jobName: 'Professione',

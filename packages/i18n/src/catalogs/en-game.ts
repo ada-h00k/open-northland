@@ -2215,8 +2215,7 @@ export const enGame = {
         other: 'Equipment and other',
       },
       foodTotal: 'All food',
-      foodTotalTip:
-        'Everything people eat, counted together: stock, balance per minute over the last {minutes} minutes and how long it lasts.',
+      foodTotalTip: 'Stock, balance per minute over the last {minutes} minutes and how long it lasts.',
       foodBalance: 'balance {balance} /min',
       columns: {
         good: 'Good',
@@ -2240,7 +2239,7 @@ export const enGame = {
       steady: 'The stock is not falling.',
       early: 'Shown after {minutes} minutes of play.',
       emptyCategory: 'Nothing in this category yet.',
-      noGoodChosen: "Once there are goods, the chosen one's details show here.",
+      noGoodChosen: 'No goods yet.',
       stock: 'Stock {stock}',
       lasts: 'for {time}',
       stockChart: 'Stock',
@@ -2253,7 +2252,7 @@ export const enGame = {
       linkTipNone: '{good}: none held. Click shows its details.',
       producers: 'Production by building',
       producersNone: 'No building makes it.',
-      becomes: 'Form once collected',
+      becomes: 'Once collected',
       groupWorking: 'working {working} of {total}',
       expand: 'Show each building',
       producerNumbered: '{name}, building {number}',
@@ -2302,7 +2301,7 @@ export const enGame = {
       figureTips: {
         stock:
           'Food ready to eat, cakes included: in stores, homes and on the ground within reach of the settlement.',
-        homes: 'Only the families living there eat this food. Nobody carries it out again.',
+        homes: 'Only the families living there eat it.',
         made: 'Units made per minute, averaged over the last {minutes} minutes.',
         used: 'Units used per minute, averaged over the last {minutes} minutes.',
         balance:
@@ -2317,13 +2316,12 @@ export const enGame = {
       uses: 'Consumption',
       usesTip: 'Who ate the food and what it was spent on in the chosen period.',
       reasons: 'Causes of consumption (estimate)',
-      reasonsTip: "An estimate: the food eaten, split by what took people's Energy in the chosen period.",
+      reasonsTip: 'What used up the Energy of the food eaten in the chosen period.',
       savers: 'Gain from mead and spices (estimate)',
       saverGain: '{food} food /min saved',
       saverDetail: '{percent} less food used. One unit saves {each} food.',
       saverIdle: 'Not used in the chosen period. One unit saves {each} food.',
-      saversTip:
-        'How much less food is used thanks to these goods. An estimate: the Energy they gave or kept from being lost, counted in average meals. Stamina is not counted.',
+      saversTip: 'How much food these goods save. Only Energy counts, turned into average meals.',
       saversEmpty: 'No mead or spices have been used yet.',
       saverTips: {
         relief: 'A sip slows the loss of Energy for a few minutes.',
@@ -2373,11 +2371,9 @@ export const enGame = {
         fighterDeeds: 'Soldiers: fighting',
       },
       reasonTips: {
-        time: 'Energy drops by itself, at rest too. Without the soldiers, who have rows of their own.',
-        walking:
-          'Every step a man takes costs a little Energy, more without shoes. Without the soldiers, who have rows of their own.',
-        deeds:
-          'The Energy work takes, such as baking, forging or felling trees. Without the soldiers, who have rows of their own.',
+        time: 'Energy drops by itself, at rest too. Without soldiers.',
+        walking: 'Every step a man takes costs a little Energy, more without shoes. Without soldiers.',
+        deeds: 'The Energy work takes. Without soldiers.',
         fighterTime: "Soldiers' Energy drops all the time, standing still too.",
         fighterWalking: "Every step takes a little of a soldier's Energy, more without shoes.",
         fighterDeeds: 'The Energy blows and shots take.',
@@ -2400,7 +2396,7 @@ export const enGame = {
       diedTip: 'Deaths in the chosen period. Opens Dead.',
       homeless: 'Homeless',
       homelessTip:
-        'Adults who live in no home now, counted per person, not per family as in the header. A click selects them, Ctrl+click adds them to the selection.',
+        'Adults who live in no home, counted per person, not per family. A click selects them, Ctrl+click adds them to the selection.',
       men: 'Men',
       menTip:
         'Grown men who do not fight: workers and those without a trade. A click selects them, Ctrl+click adds them to the selection.',
@@ -2428,7 +2424,7 @@ export const enGame = {
         posts: 'Workplaces filled / all workplaces in finished buildings.',
         vacant: 'Free workplaces for this profession.',
         has: 'How many people carry it.',
-        lacks: 'How many people it would help do not carry it.',
+        lacks: 'How many people lack it.',
         who: 'The professions of the people who carry it.',
       },
       vacantTip: 'Buildings with a free workplace: {count}. Click shows the next one.',
@@ -2455,7 +2451,7 @@ export const enGame = {
       },
       figureTips: {
         trained: 'Settlers enlisted at the barracks over the whole game.',
-        lost: 'Soldiers who died over the whole game, of any cause, as the fights chart counts them.',
+        lost: 'Soldiers who died over the whole game, of any cause.',
         killed: "Other players' soldiers killed over the whole game. Heroes and monsters not counted.",
         razed: "Other players' buildings razed over the whole game.",
       },
@@ -2475,8 +2471,7 @@ export const enGame = {
         kit: 'Click a row to select these fighters, Ctrl+click adds them to the selection.',
         alive: 'How many fight with this weapon and armour now.',
         lost: 'How many of them were struck dead over the whole game.',
-        fight:
-          "The mean fighting experience of those who fight now, as a share of the full (100%), as a fighter's window shows it.",
+        fight: 'The mean fighting experience of those who fight now.',
         victim: 'Who was killed, with the weapon and armour they held.',
         killed: 'How many were killed over the whole game.',
       },
@@ -2565,8 +2560,7 @@ export const enGame = {
       earnedTip:
         'Where the work experience gained over the chosen range came from. Combat experience: the Military section.',
       units: 'Bonus from experience',
-      unitsTip:
-        'Output of craftsmen, farmers, herbalists, breeders, fishermen and mushroom pickers added by experience. The percent is its share of all they made.',
+      unitsTip: 'How many more units experience has made. The percent is their share of everything made.',
       unitsTotal: '+{units} units',
       unitsShare: '{percent}% of {made} units',
       sources: {
@@ -2592,12 +2586,11 @@ export const enGame = {
         gain: 'Bonus',
       },
       tips: {
-        name: 'The trade, and for extractors the material too. A click on a row selects its people, the arrow at its end opens its goods and buildings.',
+        name: 'A click on a row selects its people, the arrow at its end opens its goods and buildings.',
         people:
           'How many people work in this trade now. For a material: how many extractors have gathered it.',
-        level:
-          'The mean experience of these people now, as their own window shows it. The tooltip tells where the experience the trade gained over the chosen range came from. For wares: all that was made.',
-        gain: 'Bonus from experience over the chosen range: extra units and their share of everything made, or a faster pace of work. For the other trades, what the current level gives.',
+        level: 'The mean experience of these people now. For wares: all that was made.',
+        gain: 'What experience gave over the chosen range: extra units or faster work. For the other trades: what it gives now.',
       },
       gainUnits: '+{gain} units ({percent}%)',
       goodLine: '{good}: {made} in all, bonus +{gain}',
@@ -2606,10 +2599,10 @@ export const enGame = {
       gainGoldenAge: 'Besides it the Golden Age: +{gain}',
       gainLevel: 'Besides it the level of the computer player: +{gain}',
       made: '{units} units in all',
-      madeTip:
-        'Everything made over the chosen range, with the bonuses from experience, tools, the nation, buildings, the Golden Age and the level of a computer player.',
+      madeTip: 'Everything made over the chosen range, with all bonuses.',
       faster: 'pace +{percent}%',
-      fasterTip: 'Pace of strokes and fishing against a novice with the same tool. Walking not counted.',
+      fasterTip:
+        'How much faster the work goes than for a novice with the same tool. Walking does not count.',
       fasterToo: 'Pace of work with the tool: +{percent}%',
       levelTip: 'What experience gives at the mean current level.',
       gainedInRange: 'Gained over the chosen range:',
@@ -2642,10 +2635,10 @@ export const enGame = {
         warning: 'Notes',
       },
       tips: {
-        name: 'The type of building. A click opens the list of buildings of this type, and so do the right and left arrows.',
+        name: 'A click shows every building of this type.',
         count: 'Standing buildings, those being upgraded included. After the plus, those under construction.',
         staff: 'Posts taken / all posts. For homes: families living there / families they take.',
-        rate: 'Units per minute over the chosen range, all products together. For a type: everything its buildings made, per minute of the range, as in Economy. For a building: per minute since it stood. Hover to see each product.',
+        rate: 'Units per minute over the chosen range, all products together. For a single building the time runs from when it was finished.',
         goods: 'What the building made over the chosen range, the most first.',
         share:
           'What the building makes per minute since it stood, as a percent of the best building of its type.',
@@ -2661,7 +2654,7 @@ export const enGame = {
       countSites: 'Under construction: {count}',
       young: 'new',
       youngTip: 'Finished or upgraded less than {minutes} min ago, so not judged yet.',
-      refillsTip: 'Refills itself with no worker: it gives as much as is taken from it, so it is not judged.',
+      refillsTip: 'Refills itself with no worker. Not judged.',
       shareTip: '{percent}% of what the best building of its type makes.',
       goodRate: '{good}: {rate} /min',
       warnings: {
@@ -2713,7 +2706,7 @@ export const enGame = {
       summary: 'Match summary',
       summaryTip: "Every player's statistics from the match result.",
       vacatedAlert: 'Posts the dead left free: {count}',
-      pickSeat: 'Choose a player to see their statistics.',
+      pickSeat: 'Choose a player.',
       pickSeatLabel: 'Players',
     },
     matchSummary: {

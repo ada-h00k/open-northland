@@ -751,6 +751,7 @@ export const enKnowledge = {
     matrixFoot:
       'A person has {hitpoints} health. The Monster column covers weresnakes and werewolves, and a dragon is hurt like a person without armour. The target has no combat experience.',
     directions: { front: 'Front', backSide: 'Rear flank ×1.25', behind: 'Behind ×1.5' },
+    heroBag: 'A hero puts only these in his bag: {goods}.',
     armourName: 'Armour',
     armourWeight: 'Weight',
     jobName: 'Profession',

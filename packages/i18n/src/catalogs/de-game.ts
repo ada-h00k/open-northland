@@ -2342,8 +2342,7 @@ export const deGame = {
         other: 'Ausrüstung und Sonstiges',
       },
       foodTotal: 'Alle Nahrung',
-      foodTotalTip:
-        'Alles, was die Leute essen, zusammengezählt: Vorrat, Bilanz pro Minute über die letzten {minutes} Minuten und wie lange er reicht.',
+      foodTotalTip: 'Vorrat, Bilanz pro Minute über die letzten {minutes} Minuten und wie lange er reicht.',
       foodBalance: 'Bilanz {balance} /Min',
       columns: {
         good: 'Ware',
@@ -2367,7 +2366,7 @@ export const deGame = {
       steady: 'Der Vorrat sinkt nicht.',
       early: 'Erscheint nach {minutes} Spielminuten.',
       emptyCategory: 'In dieser Gruppe gibt es noch nichts.',
-      noGoodChosen: 'Sobald es Waren gibt, stehen hier die Details der gewählten.',
+      noGoodChosen: 'Noch keine Waren.',
       stock: 'Vorrat {stock}',
       lasts: 'für {time}',
       stockChart: 'Vorrat',
@@ -2380,7 +2379,7 @@ export const deGame = {
       linkTipNone: '{good}: nicht vorrätig. Klick zeigt die Details.',
       producers: 'Produktion nach Gebäude',
       producersNone: 'Kein Gebäude stellt das her.',
-      becomes: 'Form nach dem Abholen',
+      becomes: 'Nach dem Abholen',
       groupWorking: 'in Betrieb: {working} von {total}',
       expand: 'Jedes Gebäude zeigen',
       producerNumbered: '{name}, Gebäude {number}',
@@ -2429,7 +2428,7 @@ export const deGame = {
       },
       figureTips: {
         stock: 'Fertige Nahrung samt Kuchen: in Lagern, Wohnhäusern und am Boden in Reichweite der Siedlung.',
-        homes: 'Diese Nahrung essen nur die Familien, die dort wohnen. Niemand trägt sie wieder hinaus.',
+        homes: 'Nur die Familien, die dort wohnen, essen sie.',
         made: 'Hergestellt pro Minute, gemittelt über die letzten {minutes} Minuten.',
         used: 'Verbraucht pro Minute, gemittelt über die letzten {minutes} Minuten.',
         balance:
@@ -2444,14 +2443,13 @@ export const deGame = {
       uses: 'Verbrauch',
       usesTip: 'Wer die Nahrung im gewählten Zeitraum gegessen hat und wofür sie ausgegeben wurde.',
       reasons: 'Ursachen des Verbrauchs (Schätzung)',
-      reasonsTip:
-        'Eine Schätzung: die gegessene Nahrung, aufgeteilt nach dem, was den Leuten im gewählten Zeitraum Energie genommen hat.',
+      reasonsTip: 'Wofür die Energie der gegessenen Nahrung im gewählten Zeitraum verbraucht wurde.',
       savers: 'Gewinn durch Met und Gewürze (Schätzung)',
       saverGain: '{food} Nahrung /Min gespart',
       saverDetail: '{percent} weniger Nahrung verbraucht. Eine Einheit spart {each} Nahrung.',
       saverIdle: 'Im gewählten Zeitraum nicht genutzt. Eine Einheit spart {each} Nahrung.',
       saversTip:
-        'Wie viel weniger Nahrung dank dieser Waren verbraucht wird. Eine Schätzung: die Energie, die sie gegeben oder gespart haben, umgerechnet in durchschnittliche Mahlzeiten. Kondition zählt hier nicht.',
+        'Wie viel Nahrung diese Waren sparen. Nur die Energie zählt, umgerechnet in durchschnittliche Mahlzeiten.',
       saversEmpty: 'Met oder Gewürze wurden noch nicht verbraucht.',
       saverTips: {
         relief: 'Ein Schluck verlangsamt den Energieverlust für einige Minuten.',
@@ -2501,11 +2499,9 @@ export const deGame = {
         fighterDeeds: 'Soldaten: Kampf',
       },
       reasonTips: {
-        time: 'Energie sinkt von selbst, auch beim Ausruhen. Ohne die Soldaten, die eigene Zeilen haben.',
-        walking:
-          'Jeder Schritt kostet einen Mann etwas Energie, ohne Schuhe mehr. Ohne die Soldaten, die eigene Zeilen haben.',
-        deeds:
-          'Die Energie, die Arbeit kostet, etwa Backen, Schmieden oder Bäumefällen. Ohne die Soldaten, die eigene Zeilen haben.',
+        time: 'Energie sinkt von selbst, auch beim Ausruhen. Ohne Soldaten.',
+        walking: 'Jeder Schritt kostet einen Mann etwas Energie, barfuß mehr. Ohne Soldaten.',
+        deeds: 'Die Energie, die Arbeit kostet. Ohne Soldaten.',
         fighterTime: 'Die Energie der Soldaten sinkt ständig, auch im Stehen.',
         fighterWalking: 'Jeder Schritt kostet einen Soldaten etwas Energie, ohne Schuhe mehr.',
         fighterDeeds: 'Die Energie, die Hiebe und Schüsse kosten.',
@@ -2528,7 +2524,7 @@ export const deGame = {
       diedTip: 'Todesfälle im gewählten Zeitraum. Öffnet Tote.',
       homeless: 'Ohne Haus',
       homelessTip:
-        'Erwachsene, die jetzt in keinem Haus wohnen, pro Person gezählt, nicht pro Familie wie in der Kopfzeile. Ein Klick wählt sie aus, Strg+Klick fügt sie der Auswahl hinzu.',
+        'Erwachsene, die in keinem Haus wohnen, pro Person gezählt, nicht pro Familie. Ein Klick wählt sie aus, Strg+Klick fügt sie der Auswahl hinzu.',
       men: 'Männer',
       menTip:
         'Erwachsene Männer, die nicht kämpfen: Arbeiter und Männer ohne Beruf. Ein Klick wählt sie aus, Strg+Klick fügt sie der Auswahl hinzu.',
@@ -2556,7 +2552,7 @@ export const deGame = {
         posts: 'Besetzte Arbeitsplätze / alle Arbeitsplätze in fertigen Gebäuden.',
         vacant: 'Freie Arbeitsplätze für diesen Beruf.',
         has: 'Wie viele Leute es tragen.',
-        lacks: 'Wie viele Leute, denen es helfen würde, es nicht tragen.',
+        lacks: 'Wie vielen Leuten es fehlt.',
         who: 'Die Berufe der Leute, die es tragen.',
       },
       vacantTip: 'Gebäude mit freiem Arbeitsplatz: {count}. Klick zeigt das nächste.',
@@ -2583,7 +2579,7 @@ export const deGame = {
       },
       figureTips: {
         trained: 'In der Kaserne angeworbene Siedler im ganzen Spiel.',
-        lost: 'Im ganzen Spiel gestorbene Soldaten, aus jedem Grund, so wie das Kampfdiagramm sie zählt.',
+        lost: 'Im ganzen Spiel gestorbene Soldaten, aus jedem Grund.',
         killed: 'Im ganzen Spiel getötete Soldaten anderer Spieler. Ohne Helden und Monster.',
         razed: 'Im ganzen Spiel zerstörte Gebäude anderer Spieler.',
       },
@@ -2603,8 +2599,7 @@ export const deGame = {
         kit: 'Waffe und Rüstung. Klick auf eine Zeile wählt diese Kämpfer aus, Strg+Klick fügt sie der Auswahl hinzu.',
         alive: 'Wie viele jetzt mit dieser Waffe und Rüstung kämpfen.',
         lost: 'Verluste: wie viele von ihnen im ganzen Spiel erschlagen wurden.',
-        fight:
-          'Die durchschnittliche Kampferfahrung derer, die jetzt kämpfen, als Anteil der vollen (100%), wie das Fenster eines Kämpfers sie zeigt.',
+        fight: 'Die durchschnittliche Kampferfahrung derer, die jetzt kämpfen.',
         victim: 'Wer getötet wurde, mit Waffe und Rüstung.',
         killed: 'Wie viele im ganzen Spiel getötet wurden.',
       },
@@ -2694,7 +2689,7 @@ export const deGame = {
         'Woher die im gewählten Zeitraum bei der Arbeit gewonnene Erfahrung stammt. Kampferfahrung: Bereich Militär.',
       units: 'Bonus aus Erfahrung',
       unitsTip:
-        'Durch Erfahrung zusätzlich hergestellte Waren der Handwerker, Bauern, Kräutergärtner, Züchter, Fischer und Pilzsammler. Prozent: Anteil an ihrer gesamten Produktion.',
+        'Wie viele Stücke dank Erfahrung zusätzlich entstanden. Prozent: ihr Anteil an der gesamten Produktion.',
       unitsTotal: '+{units} Stück',
       unitsShare: '{percent}% von {made} Stück',
       sources: {
@@ -2720,12 +2715,11 @@ export const deGame = {
         gain: 'Bonus',
       },
       tips: {
-        name: 'Der Beruf, bei Sammlern auch der Rohstoff. Ein Klick auf die Zeile wählt die Leute aus, der Pfeil am Ende öffnet Waren und Gebäude.',
+        name: 'Ein Klick auf die Zeile wählt die Leute aus, der Pfeil am Ende öffnet Waren und Gebäude.',
         people:
           'Wie viele Leute jetzt in diesem Beruf arbeiten. Bei einem Rohstoff: wie viele Sammler ihn schon gesammelt haben.',
-        level:
-          'Die mittlere Erfahrung dieser Leute jetzt, wie ihr eigenes Fenster sie zeigt. Im Tooltip: woher die Erfahrung stammt, die der Beruf im gewählten Zeitraum gewonnen hat. Bei Waren: die ganze Produktion.',
-        gain: 'Bonus aus Erfahrung im gewählten Zeitraum: zusätzliche Stücke und ihr Anteil an allem Hergestellten oder ein höheres Arbeitstempo. Bei den anderen Berufen: was die jetzige Stufe bringt.',
+        level: 'Die mittlere Erfahrung dieser Leute jetzt. Bei Waren: die ganze Produktion.',
+        gain: 'Was die Erfahrung im gewählten Zeitraum brachte: zusätzliche Stücke oder schnellere Arbeit. Bei den anderen Berufen: was sie jetzt bringt.',
       },
       gainUnits: '+{gain} Stück ({percent}%)',
       goodLine: '{good}: insgesamt {made}, Bonus +{gain}',
@@ -2734,8 +2728,7 @@ export const deGame = {
       gainGoldenAge: 'Dazu das Goldene Zeitalter: +{gain}',
       gainLevel: 'Dazu die Stufe des Computerspielers: +{gain}',
       made: 'insgesamt {units} Stück',
-      madeTip:
-        'Gesamte Produktion im gewählten Zeitraum, mit den Boni aus Erfahrung, Werkzeug, Nation, Gebäuden, Goldenem Zeitalter und der Stufe des Computerspielers.',
+      madeTip: 'Gesamte Produktion im gewählten Zeitraum, mit allen Boni.',
       faster: 'Tempo +{percent}%',
       fasterTip:
         'Tempo der Schläge und des Fischfangs gegenüber einem Neuling mit demselben Werkzeug. Ohne Gehzeit.',
@@ -2769,10 +2762,10 @@ export const deGame = {
         warning: 'Hinweise',
       },
       tips: {
-        name: 'Die Gebäudeart. Ein Klick klappt die Gebäude dieser Art auf, ebenso die Pfeiltasten nach rechts und links.',
+        name: 'Ein Klick zeigt jedes Gebäude dieser Art.',
         count: 'Stehende Gebäude, auch die im Ausbau. Nach dem Plus die im Bau.',
         staff: 'Besetzte Arbeitsplätze / alle. Bei Wohnhäusern: wohnende Familien / Platz für Familien.',
-        rate: 'Einheiten pro Minute im gewählten Zeitraum, alle Erzeugnisse zusammen. Bei einer Art: alles, was ihre Gebäude erzeugten, pro Minute des Zeitraums, wie in Wirtschaft. Bei einem Gebäude: pro Minute, seit es steht. Darüberfahren zeigt jedes Erzeugnis.',
+        rate: 'Stücke pro Minute im gewählten Zeitraum, alle Erzeugnisse zusammen. Bei einem einzelnen Gebäude zählt die Zeit ab seiner Fertigstellung.',
         goods: 'Was das Gebäude im gewählten Zeitraum hergestellt hat, das Meiste zuerst.',
         share:
           'Was das Gebäude pro Minute erzeugt, seit es steht, in Prozent des besten Gebäudes seiner Art.',
@@ -2788,8 +2781,7 @@ export const deGame = {
       countSites: 'Im Bau: {count}',
       young: 'neu',
       youngTip: 'Vor weniger als {minutes} Min. fertiggestellt oder ausgebaut, daher noch nicht bewertet.',
-      refillsTip:
-        'Füllt sich ohne Arbeiter selbst: Es gibt so viel, wie entnommen wird, und wird daher nicht bewertet.',
+      refillsTip: 'Füllt sich ohne Arbeiter von selbst. Wird nicht bewertet.',
       shareTip: '{percent} % dessen, was das beste Gebäude dieser Art schafft.',
       goodRate: '{good}: {rate} /Min',
       warnings: {
@@ -2841,7 +2833,7 @@ export const deGame = {
       summary: 'Spielauswertung',
       summaryTip: 'Die Statistik aller Spieler aus dem Spielergebnis.',
       vacatedAlert: 'Von Toten frei gewordene Arbeitsplätze: {count}',
-      pickSeat: 'Statistik nach Auswahl eines Spielers.',
+      pickSeat: 'Wähle einen Spieler.',
       pickSeatLabel: 'Spieler',
     },
     matchSummary: {

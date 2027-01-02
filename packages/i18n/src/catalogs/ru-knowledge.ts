@@ -752,6 +752,7 @@ export const ruKnowledge = {
     matrixFoot:
       'Здоровье человека: {hitpoints}. Столбец «Монстр» относится к змеелюдам и оборотням, а дракон получает урон как человек без доспехов. У цели нет боевого опыта.',
     directions: { front: 'Спереди', backSide: 'Сзади сбоку ×1,25', behind: 'Сзади ×1,5' },
+    heroBag: 'В сумку герой берёт только: {goods}.',
     armourName: 'Доспехи',
     armourWeight: 'Вес',
     jobName: 'Профессия',

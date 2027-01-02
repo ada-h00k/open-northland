@@ -752,6 +752,7 @@ export const plKnowledge = {
     matrixFoot:
       'Człowiek ma {hitpoints} zdrowia. Kolumna Potwór dotyczy wężołaków i wilkołaków, a smoka rani się jak człowieka bez pancerza. Cel nie ma doświadczenia w walce.',
     directions: { front: 'Przód', backSide: 'Bok z tyłu ×1,25', behind: 'Tył ×1,5' },
+    heroBag: 'Do torby bohater bierze tylko: {goods}.',
     armourName: 'Pancerz',
     armourWeight: 'Ciężar',
     jobName: 'Zawód',

@@ -740,6 +740,7 @@ export const chsKnowledge = {
     matrixFoot:
       '人有{hitpoints}点生命值。“怪物”一列指蛇人和狼人，龙受到的伤害与无甲的人相同。目标没有战斗经验。',
     directions: { front: '正面', backSide: '后侧 ×1.25', behind: '背后 ×1.5' },
+    heroBag: '英雄的背包只装：{goods}。',
     armourName: '护甲',
     armourWeight: '重量',
     jobName: '职业',

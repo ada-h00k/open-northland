@@ -791,6 +791,7 @@ export const deKnowledge = {
       backSide: 'Hintere Flanke ×1,25',
       behind: 'Hinten ×1,5',
     },
+    heroBag: 'In den Rucksack nimmt ein Held nur: {goods}.',
     armourName: 'Rüstung',
     armourWeight: 'Gewicht',
     jobName: 'Beruf',
