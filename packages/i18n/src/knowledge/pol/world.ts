@@ -78,7 +78,7 @@ export const WORLD: ArticleGroup = {
           h: 'Podsumowanie po meczu',
         },
         {
-          p: 'Po końcu meczu okno wyniku pokazuje wszystkich graczy: wykres całej gry i tabelę z Punktami, szczytem, ludźmi, stratami, zabitymi i budynkami. Najedź na wykres, by odczytać wszystkich graczy w danej minucie, a kliknij wiersz, by ukryć lub pokazać jego linię. Zapisz zrzut pobiera obraz podsumowania. W grze rankingowej to samo okno podaje też punkty rankingowe i miejsca obu graczy.',
+          p: 'Po końcu meczu okno wyniku pokazuje wykres całej gry i tabelę wszystkich graczy. Najedź na wykres, żeby odczytać wybraną minutę, a kliknij wiersz, żeby ukryć albo pokazać linię gracza. "Zapisz zrzut" pobiera obraz podsumowania. W grze rankingowej okno podaje też punkty rankingowe i miejsca obu graczy. Na Punkty składają się:',
         },
         {
           list: [
@@ -88,7 +88,7 @@ export const WORLD: ArticleGroup = {
           ],
         },
         {
-          p: 'Punkty niczego nie rozstrzygają: o zwycięstwie decydują tylko cele mapy. Punkty rankingowe liczą się osobno.',
+          p: 'O zwycięstwie decydują tylko cele mapy, nie Punkty. Punkty rankingowe liczą się osobno.',
         },
       ],
       see: ['article:ranked', 'article:diplomacy', 'article:family', 'article:heroes'],
@@ -127,10 +127,9 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            '[[good:handcart|Wózek Ręczny]] jest dobry na krótkie trasy, [[good:oxcart|Zaprzęg]] na długie: wiezie {{haul.oxcart}} sztuk i z ładunkiem prawie nie zwalnia.',
+            '[[job:carrier|Tragarzom]] dawaj [[good:handcart|Wózki Ręczne]]: na krótkich kursach między budynkami przewiozą nimi więcej.',
             'Saraceni budują też [[good:caravan|Karawanę]]: wielbłąda z jukami za cenę Zaprzęgu. Wiezie {{haul.caravan}} sztuk, a na drodze i zwykłym terenie nie zwalnia nawet pełna.',
-            '[[job:carrier|Tragarzom]] dawaj Wózki Ręczne: na krótkich kursach między budynkami przewiozą więcej w tym samym czasie.',
-            '[[job:trader|Kupcom]] dawaj Zaprzęgi: na długich trasach handlowych przewiozą więcej. Od jakiej długości trasy: [[article:trade|Handel]].',
+            '[[job:trader|Kupcom]] dawaj [[good:oxcart|Zaprzęgi]]: wiozą {{haul.oxcart}} sztuk i z ładunkiem prawie nie zwalniają, więc na długiej trasie przewiozą więcej. Od jakiej długości: [[article:trade|Handel]].',
           ],
         },
         {
@@ -146,7 +145,7 @@ export const WORLD: ArticleGroup = {
               ['[[good:catapult|Katapulta]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
-            foot: 'Hexy na sekundę. Pełny to {{haul.handcart}} sztuk na Wózku, {{haul.oxcart}} na Zaprzęgu i {{haul.caravan}} na Karawanie. Po lądzie: tabela niżej. Wybór wozu na trasę: [[article:trade|Handel]].',
+            foot: 'Hexy na sekundę. Pełny to {{haul.handcart}} sztuk na Wózku, {{haul.oxcart}} na Zaprzęgu i {{haul.caravan}} na Karawanie.',
           },
         },
         {
@@ -199,7 +198,7 @@ export const WORLD: ArticleGroup = {
               ],
             ],
             num: [0, 1, 2, 3, 4],
-            foot: 'Ładunek to część pojemności wozu. Strata rośnie równo z ładunkiem: pełny Wózek Ręczny jedzie o {{vehicle.handcartLoss.100}}% wolniej, w połowie pełny o {{vehicle.handcartLoss.50}}%. Pełny Zaprzęg traci {{vehicle.oxcartLoss.100}}%. Dla porównania: osadnik w butach na lądzie idzie {{pace.walkerLand}} hexy/s (krok {{step.landBrief}} s).',
+            foot: 'Ładunek to część pojemności wozu. Dla porównania: osadnik w butach na lądzie idzie {{pace.walkerLand}} hexy/s (krok {{step.landBrief}} s).',
           },
         },
         {
@@ -606,7 +605,13 @@ export const WORLD: ArticleGroup = {
           h: 'Saraceni',
         },
         {
-          p: 'Saraceni mają najlepszą Fermę. Limit wszystkich zwierząt to na niej {{livestock.mixedHerd}}, a jednego gatunku {{livestock.farmHerd}}. Jedno karmienie u ich [[job:breeder|Hodowcy]] może dać młode kilku gatunkom, które mają parę: oprócz karmionego drugi ma na to {{livestock.alongSecond}}% szans, trzeci {{livestock.alongThird}}%, a czwarty {{livestock.alongFourth}}%. Trzeci gatunek zwiększa więc wydajność mniej niż drugi, a czwarty jeszcze mniej. [[good:goats|Kozy]] i [[good:camels|Wielbłądy]] przejmuje tylko ich [[job:scout|Zwiadowca]]. Saraceński Hodowca najpierw robi ubój nadwyżki we wszystkich stadach, zaczynając od największego, a potem karmi. Nowy saraceński Hodowca zaczyna od wszystkich gatunków, a gatunek wyłączony w jego produkcji się nie rozmnaża.',
+          list: [
+            'Saraceńska Ferma mieści do {{livestock.mixedHerd}} zwierząt, w tym do {{livestock.farmHerd}} jednego gatunku.',
+            'Jedno karmienie u ich [[job:breeder|Hodowcy]] może dać młode kilku gatunkom, które mają parę. Oprócz karmionego drugi ma na to {{livestock.alongSecond}}% szans, trzeci {{livestock.alongThird}}%, a czwarty {{livestock.alongFourth}}%.',
+            '[[good:goats|Kozy]] i [[good:camels|Wielbłądy]] przejmuje tylko ich [[job:scout|Zwiadowca]].',
+            'Ich Hodowca najpierw ubija nadwyżkę we wszystkich stadach, zaczynając od największego, a potem karmi.',
+            'Nowy Hodowca zaczyna od wszystkich gatunków. Gatunek wyłączony w jego produkcji się nie rozmnaża.',
+          ],
         },
         { h: 'Frankowie', when: 'nation.frank.slaughterLossPct' },
         {
@@ -662,7 +667,7 @@ export const WORLD: ArticleGroup = {
                 '-',
               ],
             ],
-            foot: 'We wszystkich plemionach tak samo. Inne wyroby tych zawodów Religii nie kosztują.',
+            foot: 'We wszystkich nacjach tak samo. Inne wyroby tych zawodów Religii nie kosztują.',
           },
         },
         {
@@ -680,7 +685,7 @@ export const WORLD: ArticleGroup = {
             rows: [
               [
                 'Dom',
-                'Gdy płonie w nim święty ogień, osadnik idzie najpierw do domu. Za każdym wejściem do domu, na posiłek, sen czy z innego powodu, jego Religia od razu wraca do 100%, bez modlitwy',
+                'Musi w nim płonąć święty ogień. Osadnik idzie wtedy najpierw do domu, a samo wejście, także na posiłek czy sen, od razu daje mu 100% Religii',
               ],
               [
                 '[[building:work_temple|Świątynia]], [[building:headquarters|Kwatera główna]]',
@@ -697,10 +702,14 @@ export const WORLD: ArticleGroup = {
           p: 'Rozpalisz go w Domu 3 i wyższych. 1 [[good:holy_oil|Oliwa]] starcza na {{oil.burnTime}}, pełny zapas w domu na {{oil.fullBurnTime}}. Ogień płonie także wtedy, gdy nikt nie wchodzi do domu, a wejście nie zużywa Oliwy.',
         },
         {
-          h: 'Błogosławieństwo Kapłanów',
+          h: 'Jak Kapłan błogosławi żołnierzy',
         },
         {
-          p: 'W Świątyni pracuje {{blessing.priests}} [[job:priest|Kapłanów]] i [[job:carrier|Tragarz]]. Kapłan bierze [[good:holy_oil|Oliwę]] i podchodzi do żołnierzy. Dopóki klęczy między nimi, rośnie zdrowie ich i stojących obok cywilów. Omija walczących oraz ludzi w budynkach i na statkach. Nie leczy wygłodzonych: przy Energii 0% pomoże tylko jedzenie.',
+          list: [
+            'W Świątyni pracuje {{blessing.priests}} [[job:priest|Kapłanów]] i [[job:carrier|Tragarz]]. Kapłan bierze [[good:holy_oil|Oliwę]] i podchodzi do żołnierzy. Dopóki klęczy między nimi, rośnie zdrowie ich i stojących obok cywilów.',
+            'Omija walczących oraz ludzi w budynkach i na statkach.',
+            'Nie leczy wygłodzonych: przy Energii 0% pomoże tylko jedzenie.',
+          ],
         },
         {
           table: {
@@ -725,7 +734,12 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'Oliwę przynoszą do Świątyni jej Kapłani i Tragarz, może ją też przywieźć [[job:trader|Kupiec]]. Nowa Świątynia ma na start Oliwę z kosztu budowy. Ogień możesz wygasić w panelu Świątyni: Kapłani nie biorą wtedy Oliwy, dopóki go nie rozpalisz. Kapłanem zostaje doświadczony [[job:druid|Druid]], a pierwszy Kapłan odblokowuje budowę Świątyni.',
+          list: [
+            'Oliwę przynoszą do Świątyni jej Kapłani i Tragarz, a może ją też przywieźć [[job:trader|Kupiec]].',
+            'Nowa Świątynia ma na start Oliwę z kosztu budowy.',
+            'W panelu Świątyni możesz wygasić ogień. Kapłani nie biorą wtedy Oliwy, dopóki go nie rozpalisz.',
+            'Kapłanem zostaje doświadczony [[job:druid|Druid]]. Pierwszy Kapłan odblokowuje budowę Świątyni.',
+          ],
         },
         {
           p: 'Kapłani Bizantyjczyków mogą też zbierać łaskę: [[article:rites|Błogosławieństwa Bizantyjczyków]].',
@@ -833,7 +847,7 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'Zaawansowane ustawienie "Papiery", wybierane przed startem gry, może je wyłączyć. Wtedy nikt nie dostaje papierów ze skrzyń ani z mapy; skrzynia z warsztatem daje osadnika i odkrycia, bez papieru. Gracz zachowuje tylko papier na [[building:headquarters|Kwaterę główną]], z którym zaczyna mapę.',
+          p: 'Zaawansowane ustawienie "Papiery", wybierane przed startem gry, może wyłączyć papiery ze skrzyń i z mapy. Skrzynia z warsztatem daje wtedy osadnika i odkrycia, ale bez papieru. Zostaje tylko papier na [[building:headquarters|Kwaterę główną]], z którym gracz zaczyna mapę.',
         },
       ],
       see: ['article:construction', 'article:trades', 'article:draughts'],
@@ -841,7 +855,7 @@ export const WORLD: ArticleGroup = {
     {
       id: 'match-rules',
       name: 'Zasady rozgrywki',
-      lead: 'Przed startem gry gospodarz może zmienić poniższe zasady w ustawieniach zaawansowanych. W grach rankingowych zawsze obowiązuje gra standardowa. Liczby w pozostałych miejscach Wiedzy opisują grę standardową.',
+      lead: 'Przed startem gry gospodarz może zmienić poniższe zasady w ustawieniach zaawansowanych. W grach rankingowych zawsze obowiązuje gra standardowa. Liczby w reszcie Wiedzy dotyczą gry standardowej.',
       blocks: [
         {
           table: {
@@ -849,9 +863,9 @@ export const WORLD: ArticleGroup = {
             rows: [
               ['Obrażenia AI', 'Obrażenia ciosów i strzałów jednostek graczy komputerowych i AI mapy.'],
               ['Obrażenia graczy', 'Obrażenia ciosów i strzałów jednostek graczy ludzkich.'],
-              ['Wytrzymałość budynków', 'Punkty życia budynków, murów i bram.'],
-              ['Życie jednostek AI', 'Punkty życia jednostek graczy komputerowych i AI mapy.'],
-              ['Życie jednostek graczy', 'Punkty życia jednostek graczy ludzkich.'],
+              ['Wytrzymałość budynków', 'Zdrowie budynków, murów i bram.'],
+              ['Życie jednostek AI', 'Zdrowie jednostek graczy komputerowych i AI mapy.'],
+              ['Życie jednostek graczy', 'Zdrowie jednostek graczy ludzkich.'],
               [
                 'Koszt budowy',
                 'Mnoży materiały budynków, ulepszeń, murów, bram, dróg oraz statków i pojazdów budowanych w warsztatach. Rozbiórka zwraca połowę pomnożonego kosztu.',
@@ -893,10 +907,10 @@ export const WORLD: ArticleGroup = {
               ['Trudny', 'Gra najlepiej, jak potrafi.'],
               [
                 'Ekstremalny',
-                'Gra jak trudny i ma premię: +{{level.output}} do każdej sztuki, którą jego ludzie wytworzą, zbiorą, złowią lub upolują, a jego dzieci dorastają {{level.growth}} razy szybciej.',
+                'Gra jak trudny i ma premię: +{{level.output}} do każdej sztuki, którą jego ludzie wytworzą, zbiorą, złowią lub upolują, a jego dzieci dorastają {{level.growth}} raza szybciej.',
               ],
             ],
-            foot: 'Poziom wybierasz przy miejscu komputera przed startem gry. Premię ma tylko ekstremalny. Pozostałe poziomy grają według tych samych zasad co Ty.',
+            foot: 'Poziom wybierasz przy miejscu komputera przed startem gry. Na pozostałych poziomach komputer gra według tych samych zasad co ty.',
           },
         },
       ],

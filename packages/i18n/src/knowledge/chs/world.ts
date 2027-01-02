@@ -62,7 +62,7 @@ export const WORLD: ArticleGroup = {
           h: '比赛结束后的总结',
         },
         {
-          p: '比赛结束时，结果窗口会显示所有玩家：一张整局的图表，以及一张包含分数、最高分、人口、损失、击杀和建筑的表格。将鼠标移到图表上可查看那一分钟所有玩家的数值，点击一行可隐藏或显示它的线条。“保存截图”会下载这份总结的图片。在排位赛中，同一窗口还会显示两位玩家的排位赛积分和名次。',
+          p: '比赛结束时，结果窗口会显示整局的图表和所有玩家的表格。将鼠标移到图表上可查看某一分钟，点击一行可隐藏或显示该玩家的线条。“保存截图”会下载这份总结的图片。在排位赛中，窗口还会显示两位玩家的排位赛积分和名次。分数由以下部分组成：',
         },
         {
           list: [
@@ -111,10 +111,9 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            '[[good:handcart|手推车]]适合短途，[[good:oxcart|牛车]]适合长途：它能装{{haul.oxcart}}件，装满后几乎不减速。',
+            '给[[job:carrier|搬运工]]配[[good:handcart|手推车]]：在建筑之间的短途往返中能运更多。',
             '撒拉逊人还能造[[good:caravan|骆驼商队]]：一头背着驮鞍的骆驼，造价与牛车相同。它能装{{haul.caravan}}件，在道路和普通地面上满载也不减速。',
-            '给[[job:carrier|搬运工]]配手推车：在建筑之间的短途往返中，同样时间能运更多。',
-            '给[[job:trader|商人]]配牛车：在长途贸易路线上能运更多。路线多长才划算：[[article:trade|贸易]]。',
+            '给[[job:trader|商人]]配[[good:oxcart|牛车]]：能装{{haul.oxcart}}件，装满后几乎不减速，所以长途能运更多。路线多长才划算：[[article:trade|贸易]]。',
           ],
         },
         {
@@ -130,7 +129,7 @@ export const WORLD: ArticleGroup = {
               ['[[good:catapult|投石机]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
-            foot: '单位为格/秒。满载指手推车{{haul.handcart}}份、牛车{{haul.oxcart}}份、骆驼商队{{haul.caravan}}份。陆地上的速度见下表。路线选车见[[article:trade|贸易]]。',
+            foot: '单位为格/秒。满载指手推车{{haul.handcart}}份、牛车{{haul.oxcart}}份、骆驼商队{{haul.caravan}}份。',
           },
         },
         {
@@ -177,7 +176,7 @@ export const WORLD: ArticleGroup = {
               ],
             ],
             num: [0, 1, 2, 3, 4],
-            foot: '装载指货舱占用的比例。速度损失随装载均匀增加：满载的手推车慢{{vehicle.handcartLoss.100}}%，半载慢{{vehicle.handcartLoss.50}}%。满载的牛车慢{{vehicle.oxcartLoss.100}}%。作为对比：穿鞋的居民在陆地上每秒走{{pace.walkerLand}}格（每步{{step.landBrief}}秒）。',
+            foot: '装载指货舱占用的比例。作为对比：穿鞋的居民在陆地上每秒走{{pace.walkerLand}}格（每步{{step.landBrief}}秒）。',
           },
         },
         {
@@ -561,7 +560,13 @@ export const WORLD: ArticleGroup = {
           h: '撒拉逊人',
         },
         {
-          p: '撒拉逊人的畜牧场最好。它总共容纳{{livestock.mixedHerd}}头，同一种最多{{livestock.farmHerd}}头。他们的[[job:breeder|畜牧师]]喂一次，凑成一对的几种牲畜都可能生幼崽：除了被喂的那种，第二种的几率是{{livestock.alongSecond}}%，第三种{{livestock.alongThird}}%，第四种{{livestock.alongFourth}}%。所以第三种增加的产出比第二种少，第四种更少。只有他们的[[job:scout|侦察兵]]能收服[[good:goats|山羊]]和[[good:camels|骆驼]]。撒拉逊畜牧师先宰掉各群多出的牲畜，从最大的一群开始，然后再喂养。新的撒拉逊畜牧师一开始养全部牲畜，在他的生产中关掉的牲畜不繁殖。',
+          list: [
+            '撒拉逊人的畜牧场总共容纳{{livestock.mixedHerd}}头，同一种最多{{livestock.farmHerd}}头。',
+            '他们的[[job:breeder|畜牧师]]喂一次，凑成一对的几种牲畜都可能生幼崽：除了被喂的那种，第二种的几率是{{livestock.alongSecond}}%，第三种{{livestock.alongThird}}%，第四种{{livestock.alongFourth}}%。',
+            '只有他们的[[job:scout|侦察兵]]能收服[[good:goats|山羊]]和[[good:camels|骆驼]]。',
+            '撒拉逊畜牧师先宰掉各群多出的牲畜，从最大的一群开始，然后再喂养。',
+            '新的撒拉逊畜牧师一开始养全部牲畜，在他的生产中关掉的牲畜不繁殖。',
+          ],
         },
         { h: '法兰克人', when: 'nation.frank.slaughterLossPct' },
         {
@@ -644,7 +649,11 @@ export const WORLD: ArticleGroup = {
           h: '祭司的赐福',
         },
         {
-          p: '神庙里有{{blessing.priests}}名[[job:priest|祭司]]和一名[[job:carrier|搬运工]]工作。祭司取[[good:holy_oil|油]]后走到士兵身边。他跪在他们中间时，士兵和旁边平民的生命值都会上升。他不会去找正在战斗的人，也不会去找在建筑里或船上的人。他不能治疗挨饿的人：体力为0%时，只有食物有用。',
+          list: [
+            '神庙里有{{blessing.priests}}名[[job:priest|祭司]]和一名[[job:carrier|搬运工]]工作。祭司取[[good:holy_oil|油]]后走到士兵身边。他跪在他们中间时，士兵和旁边平民的生命值都会上升。',
+            '他不会去找正在战斗的人，也不会去找在建筑里或船上的人。',
+            '他不能治疗挨饿的人：体力为0%时，只有食物有用。',
+          ],
         },
         {
           table: {
@@ -669,7 +678,12 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: '神庙的油由自己的祭司和搬运工送来，[[job:trader|商人]]也能送油。新建的神庙自带建造费用里的那份油。你可以在神庙面板里熄灭圣火：在你重新点燃之前，祭司不会取油。经验丰富的[[job:druid|德鲁伊]]可以成为祭司，第一位祭司会解锁神庙。',
+          list: [
+            '神庙的油由自己的祭司和搬运工送来，[[job:trader|商人]]也能送油。',
+            '新建的神庙自带建造费用里的那份油。',
+            '你可以在神庙面板里熄灭圣火：在你重新点燃之前，祭司不会取油。',
+            '经验丰富的[[job:druid|德鲁伊]]可以成为祭司，第一位祭司会解锁神庙。',
+          ],
         },
         {
           p: '拜占庭祭司还能积攒恩典：[[article:rites|拜占庭人的仪式]]。',

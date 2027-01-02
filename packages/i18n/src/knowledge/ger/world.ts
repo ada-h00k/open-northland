@@ -86,7 +86,7 @@ export const WORLD: ArticleGroup = {
           h: 'Die Übersicht nach der Partie',
         },
         {
-          p: 'Wenn die Partie endet, zeigt das Ergebnisfenster alle Spieler: ein Diagramm über das ganze Spiel und eine Tabelle mit Punkten, Höchststand, Menschen, Verlusten, Getöteten und Gebäuden. Fahre über das Diagramm, um alle Spieler zu dieser Minute abzulesen, und klicke auf eine Zeile, um ihre Linie aus- oder einzublenden. Bild speichern lädt ein Bild der Übersicht herunter. In einem Ranglistenspiel stehen im selben Fenster auch die Punkte und Plätze beider Spieler in der Rangliste.',
+          p: 'Wenn die Partie endet, zeigt das Ergebnisfenster ein Diagramm über das ganze Spiel und eine Tabelle aller Spieler. Fahre über das Diagramm, um eine Minute abzulesen, und klicke auf eine Zeile, um die Linie eines Spielers aus- oder einzublenden. „Bild speichern“ lädt ein Bild der Übersicht herunter. In einem Ranglistenspiel stehen im Fenster auch die Punkte und Plätze beider Spieler in der Rangliste. Die Punkte setzen sich zusammen aus:',
         },
         {
           list: [
@@ -135,10 +135,9 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            'Der [[good:handcart|Handkarren]] taugt für kurze Wege, das [[good:oxcart|Ochsenkarren]] für lange: Er fasst {{haul.oxcart}} Stück und wird beladen kaum langsamer.',
+            'Gib [[job:carrier|Trägern]] [[good:handcart|Handkarren]]: Auf kurzen Wegen zwischen Gebäuden schaffen sie damit mehr.',
             'Die Sarazenen bauen auch die [[good:caravan|Karawane]], ein Kamel mit Packsattel zum Preis eines Ochsenkarrens. Sie fasst {{haul.caravan}} Stück, und auf Straßen und ebenem Boden wird sie selbst voll beladen nicht langsamer.',
-            'Gib [[job:carrier|Trägern]] Handkarren: Auf kurzen Wegen zwischen Gebäuden schaffen sie in derselben Zeit mehr.',
-            'Gib [[job:trader|Händlern]] Ochsenkarren: Auf langen Handelswegen transportieren sie mehr. Ab welcher Weglänge: [[article:trade|Handel]].',
+            'Gib [[job:trader|Händlern]] [[good:oxcart|Ochsenkarren]]: Sie fassen {{haul.oxcart}} Stück und werden beladen kaum langsamer, auf langen Wegen transportieren sie also mehr. Ab welcher Weglänge: [[article:trade|Handel]].',
           ],
         },
         {
@@ -154,7 +153,7 @@ export const WORLD: ArticleGroup = {
               ['[[good:catapult|Katapult]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
-            foot: 'Hexfelder pro Sekunde. Voll heißt {{haul.handcart}} Stück auf dem Handkarren, {{haul.oxcart}} auf dem Ochsenkarren und {{haul.caravan}} auf der Karawane. Auf Land: Tabelle unten. Welcher Karren für eine Route: [[article:trade|Handel]].',
+            foot: 'Hexfelder pro Sekunde. Voll heißt {{haul.handcart}} Stück auf dem Handkarren, {{haul.oxcart}} auf dem Ochsenkarren und {{haul.caravan}} auf der Karawane.',
           },
         },
         {
@@ -207,7 +206,7 @@ export const WORLD: ArticleGroup = {
               ],
             ],
             num: [0, 1, 2, 3, 4],
-            foot: 'Ladung ist der belegte Anteil des Laderaums. Der Verlust wächst gleichmäßig mit der Ladung: ein voller Handkarren fährt {{vehicle.handcartLoss.100}}% langsamer, ein halb voller {{vehicle.handcartLoss.50}}%. Ein voller Ochsenkarren verliert {{vehicle.oxcartLoss.100}}%. Zum Vergleich: ein Siedler mit Schuhen geht auf Land {{pace.walkerLand}} Hexfelder/s (ein Schritt alle {{step.landBrief}} s).',
+            foot: 'Ladung ist der belegte Anteil des Laderaums. Zum Vergleich: ein Siedler mit Schuhen geht auf Land {{pace.walkerLand}} Hexfelder/s (ein Schritt alle {{step.landBrief}} s).',
           },
         },
         {
@@ -629,7 +628,13 @@ export const WORLD: ArticleGroup = {
           h: 'Sarazenen',
         },
         {
-          p: 'Die Sarazenen haben die beste Viehzüchterei. Sie fasst insgesamt {{livestock.mixedHerd}} Tiere und höchstens {{livestock.farmHerd}} einer Art. Eine Fütterung durch ihren [[job:breeder|Viehzüchter]] kann mehreren Arten mit einem Paar ein Jungtier bringen: Neben der gefütterten hat die zweite eine Chance von {{livestock.alongSecond}} %, die dritte von {{livestock.alongThird}} % und die vierte von {{livestock.alongFourth}} %. Die dritte Art steigert den Ertrag also weniger als die zweite, die vierte noch weniger. [[good:goats|Ziegen]] und [[good:camels|Kamele]] übernimmt nur ihr [[job:scout|Kundschafter]]. Ein sarazenischer Viehzüchter schlachtet zuerst den Überschuss aller Herden, die größte zuerst, und füttert dann. Ein neuer sarazenischer Viehzüchter beginnt mit allen Arten, und eine in seiner Produktion abgeschaltete Art vermehrt sich nicht.',
+          list: [
+            'Eine sarazenische Viehzüchterei fasst insgesamt {{livestock.mixedHerd}} Tiere und höchstens {{livestock.farmHerd}} einer Art.',
+            'Eine Fütterung durch ihren [[job:breeder|Viehzüchter]] kann mehreren Arten mit einem Paar ein Jungtier bringen: Neben der gefütterten hat die zweite eine Chance von {{livestock.alongSecond}} %, die dritte von {{livestock.alongThird}} % und die vierte von {{livestock.alongFourth}} %.',
+            '[[good:goats|Ziegen]] und [[good:camels|Kamele]] übernimmt nur ihr [[job:scout|Kundschafter]].',
+            'Ein sarazenischer Viehzüchter schlachtet zuerst den Überschuss aller Herden, die größte zuerst, und füttert dann.',
+            'Ein neuer sarazenischer Viehzüchter beginnt mit allen Arten, und eine in seiner Produktion abgeschaltete Art vermehrt sich nicht.',
+          ],
         },
         { h: 'Franken', when: 'nation.frank.slaughterLossPct' },
         {
@@ -685,7 +690,7 @@ export const WORLD: ArticleGroup = {
                 '-',
               ],
             ],
-            foot: 'Bei allen Stämmen gleich. Andere Produkte dieser Berufe kosten keine Religion.',
+            foot: 'Bei allen Völkern gleich. Andere Produkte dieser Berufe kosten keine Religion.',
           },
         },
         {
@@ -723,7 +728,11 @@ export const WORLD: ArticleGroup = {
           h: 'Der Segen der Priester',
         },
         {
-          p: 'Im Tempel arbeiten {{blessing.priests}} [[job:priest|Priester]] und ein [[job:carrier|Träger]]. Ein Priester nimmt [[good:holy_oil|Öl]] und geht zu den Soldaten. Solange er bei ihnen kniet, steigt ihre Gesundheit und die der Zivilisten daneben. An Kämpfenden und an Leuten in Gebäuden und auf Schiffen geht er vorbei. Ausgehungerte heilt er nicht: Bei 0% Energie hilft nur Essen.',
+          list: [
+            'Im Tempel arbeiten {{blessing.priests}} [[job:priest|Priester]] und ein [[job:carrier|Träger]]. Ein Priester nimmt [[good:holy_oil|Öl]] und geht zu den Soldaten. Solange er bei ihnen kniet, steigt ihre Gesundheit und die der Zivilisten daneben.',
+            'An Kämpfenden und an Leuten in Gebäuden und auf Schiffen geht er vorbei.',
+            'Ausgehungerte heilt er nicht: Bei 0% Energie hilft nur Essen.',
+          ],
         },
         {
           table: {
@@ -754,7 +763,12 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: 'Das Öl bringen die Priester und der Träger des Tempels selbst, auch ein [[job:trader|Händler]] kann es bringen. Ein neuer Tempel beginnt mit dem Öl aus seinen Baukosten. Du kannst das Feuer im Fenster des Tempels löschen: Die Priester nehmen dann kein Öl, bis du es wieder entzündest. Ein erfahrener [[job:druid|Druide]] kann Priester werden, und der erste Priester schaltet den Tempel frei.',
+          list: [
+            'Das Öl bringen die Priester und der Träger des Tempels selbst, auch ein [[job:trader|Händler]] kann es bringen.',
+            'Ein neuer Tempel beginnt mit dem Öl aus seinen Baukosten.',
+            'Du kannst das Feuer im Fenster des Tempels löschen: Die Priester nehmen dann kein Öl, bis du es wieder entzündest.',
+            'Ein erfahrener [[job:druid|Druide]] kann Priester werden, und der erste Priester schaltet den Tempel frei.',
+          ],
         },
         {
           p: 'Byzantinische Priester können auch Gnade sammeln: [[article:rites|Riten der Byzantiner]].',

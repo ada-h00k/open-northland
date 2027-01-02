@@ -90,7 +90,7 @@ export const WORLD: ArticleGroup = {
           h: 'Il riepilogo dopo la partita',
         },
         {
-          p: 'Quando la partita finisce, la finestra del risultato mostra tutti i giocatori: un grafico dell’intera partita e una tabella con Punti, massimo, persone, perdite, uccisioni ed edifici. Passa sul grafico per leggere tutti i giocatori in quel minuto e fai clic su una riga per nascondere o mostrare la sua linea. Salva immagine scarica un’immagine del riepilogo. In una partita classificata la stessa finestra riporta anche i punti e i posti in classifica dei due giocatori.',
+          p: "Quando la partita finisce, la finestra del risultato mostra un grafico dell'intera partita e una tabella di tutti i giocatori. Passa sul grafico per leggere un minuto e fai clic su una riga per nascondere o mostrare la linea di un giocatore. «Salva immagine» scarica un'immagine del riepilogo. In una partita classificata la finestra riporta anche i punti e i posti in classifica dei due giocatori. I Punti si compongono di:",
         },
         {
           list: [
@@ -139,10 +139,9 @@ export const WORLD: ArticleGroup = {
         },
         {
           list: [
-            'Il [[good:handcart|Carretto a mano]] è adatto ai percorsi brevi, il [[good:oxcart|Carro di buoi]] a quelli lunghi: porta {{haul.oxcart}} unità e rallenta appena quando è carico.',
+            'Dai ai [[job:carrier|trasportatori]] i [[good:handcart|carretti a mano]]: nei brevi tragitti tra gli edifici spostano così più beni.',
             'I Saraceni costruiscono anche la [[good:caravan|Carovana]], un cammello con il basto, al prezzo di un carro di buoi. Porta {{haul.caravan}} unità e, su strada e su terreno normale, non rallenta nemmeno a pieno carico.',
-            'Dai ai [[job:carrier|trasportatori]] i carretti a mano: nei brevi tragitti tra gli edifici spostano più beni nello stesso tempo.',
-            'Dai ai [[job:trader|mercanti]] i carri di buoi: sulle lunghe rotte commerciali trasportano di più. Dove sta il confine: [[article:trade|Commercio]].',
+            'Dai ai [[job:trader|mercanti]] i [[good:oxcart|carri di buoi]]: portano {{haul.oxcart}} unità e rallentano appena quando sono carichi, quindi su un percorso lungo trasportano di più. Da quale lunghezza: [[article:trade|Commercio]].',
           ],
         },
         {
@@ -158,7 +157,7 @@ export const WORLD: ArticleGroup = {
               ['[[good:catapult|Catapulta]]', '{{pace.catapultRoad}}', '-'],
             ],
             num: [1, 2],
-            foot: 'Esagoni al secondo. Pieno significa {{haul.handcart}} unità sul carretto a mano, {{haul.oxcart}} sul carro di buoi e {{haul.caravan}} sulla carovana. Fuori strada: la tabella sotto. Scegliere un carro per un percorso: [[article:trade|Commercio]].',
+            foot: 'Esagoni al secondo. Pieno significa {{haul.handcart}} unità sul carretto a mano, {{haul.oxcart}} sul carro di buoi e {{haul.caravan}} sulla carovana.',
           },
         },
         {
@@ -211,7 +210,7 @@ export const WORLD: ArticleGroup = {
               ],
             ],
             num: [0, 1, 2, 3, 4],
-            foot: 'Il carico è la parte della stiva del carro in uso. La perdita cresce in modo uniforme con il carico: un carretto a mano pieno va più lento del {{vehicle.handcartLoss.100}}%, uno pieno a metà del {{vehicle.handcartLoss.50}}%. Un carro di buoi pieno perde il {{vehicle.oxcartLoss.100}}%. Per confronto: un colono con le scarpe cammina a {{pace.walkerLand}} esagoni/s fuori strada (un passo ogni {{step.landBrief}} s).',
+            foot: 'Il carico è la parte della stiva del carro in uso. Per confronto: un colono con le scarpe cammina a {{pace.walkerLand}} esagoni/s fuori strada (un passo ogni {{step.landBrief}} s).',
           },
         },
         {
@@ -637,7 +636,13 @@ export const WORLD: ArticleGroup = {
           h: 'Saraceni',
         },
         {
-          p: "I Saraceni hanno il miglior allevamento. Contiene {{livestock.mixedHerd}} animali in tutto e al massimo {{livestock.farmHerd}} di una specie. Un solo foraggiamento del loro [[job:breeder|Allevatore]] può dare un piccolo a più specie che hanno una coppia: oltre a quella nutrita, la seconda ha una probabilità del {{livestock.alongSecond}}%, la terza del {{livestock.alongThird}}% e la quarta del {{livestock.alongFourth}}%. La terza specie aumenta quindi la resa meno della seconda, e la quarta ancora meno. Solo il loro [[job:scout|Esploratore]] reclama [[good:goats|capre]] e [[good:camels|cammelli]]. Un allevatore saraceno macella prima l'eccedenza di tutte le mandrie, cominciando dalla più grande, e poi foraggia. Un nuovo allevatore saraceno parte da tutte le specie, e una specie spenta nella sua produzione non si riproduce.",
+          list: [
+            'Un allevamento saraceno contiene {{livestock.mixedHerd}} animali in tutto e al massimo {{livestock.farmHerd}} di una specie.',
+            'Un solo foraggiamento del loro [[job:breeder|Allevatore]] può dare un piccolo a più specie che hanno una coppia: oltre a quella nutrita, la seconda ha una probabilità del {{livestock.alongSecond}}%, la terza del {{livestock.alongThird}}% e la quarta del {{livestock.alongFourth}}%.',
+            'Solo il loro [[job:scout|Esploratore]] reclama [[good:goats|capre]] e [[good:camels|cammelli]].',
+            "Un allevatore saraceno macella prima l'eccedenza di tutte le mandrie, cominciando dalla più grande, e poi foraggia.",
+            'Un nuovo allevatore saraceno parte da tutte le specie, e una specie spenta nella sua produzione non si riproduce.',
+          ],
         },
         { h: 'Franchi', when: 'nation.frank.slaughterLossPct' },
         {
@@ -693,7 +698,7 @@ export const WORLD: ArticleGroup = {
                 '-',
               ],
             ],
-            foot: 'È uguale in ogni tribù. Gli altri prodotti di queste professioni non costano religione.',
+            foot: 'È uguale in ogni popolo. Gli altri prodotti di queste professioni non costano religione.',
           },
         },
         {
@@ -731,7 +736,11 @@ export const WORLD: ArticleGroup = {
           h: 'La benedizione dei sacerdoti',
         },
         {
-          p: "Nel tempio lavorano {{blessing.priests}} [[job:priest|sacerdoti]] e un [[job:carrier|trasportatore]]. Un sacerdote prende l'[[good:holy_oil|olio]] e raggiunge i soldati. Finché resta in ginocchio tra loro, sale la loro salute e quella dei civili vicini. Salta chi combatte, chi è negli edifici e chi è a bordo delle navi. Non guarisce chi muore di fame: con l'Energia allo 0% aiuta solo il cibo.",
+          list: [
+            "Nel tempio lavorano {{blessing.priests}} [[job:priest|sacerdoti]] e un [[job:carrier|trasportatore]]. Un sacerdote prende l'[[good:holy_oil|olio]] e raggiunge i soldati. Finché resta in ginocchio tra loro, sale la loro salute e quella dei civili vicini.",
+            'Salta chi combatte, chi è negli edifici e chi è a bordo delle navi.',
+            "Non guarisce chi muore di fame: con l'Energia allo 0% aiuta solo il cibo.",
+          ],
         },
         {
           table: {
@@ -762,7 +771,12 @@ export const WORLD: ArticleGroup = {
           },
         },
         {
-          p: "L'olio lo portano al tempio i suoi sacerdoti e il trasportatore, e può portarlo anche un [[job:trader|mercante]]. Un tempio nuovo parte con l'olio del suo costo di costruzione. Puoi spegnere il fuoco nel pannello del tempio: i sacerdoti allora non prendono olio finché non lo riaccendi. Un [[job:druid|druido]] esperto può diventare sacerdote, e il primo sacerdote sblocca il tempio.",
+          list: [
+            "L'olio lo portano al tempio i suoi sacerdoti e il trasportatore, e può portarlo anche un [[job:trader|mercante]].",
+            "Un tempio nuovo parte con l'olio del suo costo di costruzione.",
+            'Puoi spegnere il fuoco nel pannello del tempio: i sacerdoti allora non prendono olio finché non lo riaccendi.',
+            'Un [[job:druid|druido]] esperto può diventare sacerdote, e il primo sacerdote sblocca il tempio.',
+          ],
         },
         {
           p: 'I sacerdoti bizantini possono anche raccogliere grazia: [[article:rites|Riti dei Bizantini]].',
