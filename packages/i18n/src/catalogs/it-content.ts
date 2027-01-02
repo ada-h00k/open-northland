@@ -264,7 +264,7 @@ export const itContent = {
     ship_big: 'Grande nave',
     catapult: 'Catapulta',
     catapult_byzantine: 'Catapulta bizantina',
-    /** The vehicle type without a good of its own: the ox cart before its ox arrives. */
+    /** Vehicle types without a good of their own: carts that wait for their animal. */
     cart_no_ox: 'Struttura del carro di buoi',
     caravan_no_camel: 'Basto',
     chest: 'Cassa',

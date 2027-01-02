@@ -268,7 +268,7 @@ export const enContent = {
     ship_big: 'Big Ship',
     catapult: 'Catapult',
     catapult_byzantine: 'Byzantine Catapult',
-    /** The vehicle type without a good of its own: the ox cart before its ox arrives. */
+    /** Vehicle types without a good of their own: carts that wait for their animal. */
     cart_no_ox: 'Ox Cart Framework',
     caravan_no_camel: 'Pack Saddle',
     chest: 'Chest',

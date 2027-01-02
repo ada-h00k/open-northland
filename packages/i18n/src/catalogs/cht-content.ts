@@ -255,7 +255,7 @@ export const chtContent = {
     ship_big: '大船',
     catapult: '投石機',
     catapult_byzantine: '拜占庭投石機',
-    /** The vehicle type without a good of its own: the ox cart before its ox arrives. */
+    /** Vehicle types without a good of their own: carts that wait for their animal. */
     cart_no_ox: '牛車框架',
     caravan_no_camel: '馱鞍',
     chest: '箱子',
