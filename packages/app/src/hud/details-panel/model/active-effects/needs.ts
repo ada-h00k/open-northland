@@ -68,6 +68,11 @@ function lacksFaith(ctx: UnitPanelModelContext, ent: SnapshotEntity, needs: Sett
   return job !== undefined && ctx.needsReligion?.(job) === true;
 }
 
+/** Whether the person's Energy has run out while his needs drain. A priest gives Health to nobody in that state. */
+export function energySpent(needs: SettlerNeedsView, tick: number): boolean {
+  return needs.drain !== 'none' && systems.needLevel(needs, 'hunger', tick) >= ONE;
+}
+
 /** Whether the sim's hitpoint step starves the person: a grown settler with a trade whose Energy has run
  *  out while its needs drain, and no script or seat rule keeps it unharmed. */
 function starves(
@@ -76,8 +81,7 @@ function starves(
   needs: SettlerNeedsView,
   tick: number,
 ): boolean {
-  if (needs.drain === 'none' || systems.needLevel(needs, 'hunger', tick) < ONE) return false;
-  return settlerJobType(ent) !== undefined && !isUnharmed(snapshot, ent);
+  return energySpent(needs, tick) && settlerJobType(ent) !== undefined && !isUnharmed(snapshot, ent);
 }
 
 /** Starving, with the time his Health lasts, unless something else changes it or a remedy he carries will. */

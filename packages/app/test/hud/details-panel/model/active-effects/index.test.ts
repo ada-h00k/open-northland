@@ -89,6 +89,18 @@ function temple(
   };
 }
 
+/** A priest of `owner` kneeling with oil `nodes` half-cell nodes east of the map's corner. */
+const priest = (nodes: number, over: Record<string, unknown> = {}, owner = OWNER): EntitySnapshot => ({
+  id: TEMPLE_ID,
+  components: {
+    BlessingOil: { hitpointsLeft: 1 },
+    CurrentAtomic: { effect: { kind: 'bless' } },
+    Owner: { player: owner },
+    Position: { x: fx.div(fx.fromInt(nodes), fx.fromInt(NODES_PER_CELL)), y: 0 },
+    ...over,
+  },
+});
+
 function besideTemple(
   ent: EntitySnapshot,
   building: EntitySnapshot,
@@ -432,16 +444,6 @@ describe('active effects', () => {
   });
 
   it('lists the blessing of a priest kneeling with oil in reach, and of no other', () => {
-    const priest = (nodes: number, over: Record<string, unknown> = {}, owner = OWNER): EntitySnapshot => ({
-      id: TEMPLE_ID,
-      components: {
-        BlessingOil: { hitpointsLeft: 1 },
-        CurrentAtomic: { effect: { kind: 'bless' } },
-        Owner: { player: owner },
-        Position: { x: fx.div(fx.fromInt(nodes), fx.fromInt(NODES_PER_CELL)), y: 0 },
-        ...over,
-      },
-    });
     expect(besideTemple(standing(), priest(systems.BLESSING_RADIUS))).toMatchObject([
       {
         kind: 'blessed',
@@ -490,6 +492,14 @@ describe('active effects', () => {
       misc: [{ goodType: GOOD_POTION_HEAL_BIG, degreeOfUse: 0 }],
     };
     expect(effectsOf(standing({ hunger: ONE }, { Health, Equipment }))[0]).toMatchObject(postponed);
+  });
+
+  it('promises a starving man no Health from a priest, and still names his hour of death', () => {
+    const starving = standing({ hunger: ONE }, { Health: { hitpoints: 900, max: 5000 } });
+    const alone = effectsOf(starving);
+    expect(kindsOf(alone)).toEqual(['starving']);
+    expect(alone[0]?.until).toContain('0:38');
+    expect(besideTemple(starving, priest(0))).toEqual(alone);
   });
 
   it('lists what the map set on the person, an entry each, but not on another seat’s', () => {

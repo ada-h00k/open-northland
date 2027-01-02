@@ -18,7 +18,7 @@ import { blessesUnfed, kneelsToBless } from '../temple-fire.js';
 import { bodyEffects } from './body.js';
 import { ACTIVE_EFFECT_ORDER, type ActiveEffect, type ActiveEffectKind, effect } from './effect.js';
 import { hidingEffect } from './hiding.js';
-import { needEffects } from './needs.js';
+import { energySpent, needEffects } from './needs.js';
 import { nodeOf, walkSpeedChangePct } from './person.js';
 
 export { ACTIVE_EFFECT_ORDER, type ActiveEffect, type ActiveEffectKind } from './effect.js';
@@ -65,7 +65,8 @@ interface Blesser {
 }
 
 /** What of the person's seat or of an ally's heals him where he stands: a map-scripted temple or a priest at
- *  his blessing (the sim's `lifecycle/temple/`), or null. Reads the map's temples and priests alone. */
+ *  his blessing (the sim's `lifecycle/temple/`), or null. A priest heals nobody whose Energy is spent, a
+ *  scripted temple does. */
 function blesserOf(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, ent: SnapshotEntity): Blesser | null {
   const owner = ownerPlayerOf(ent);
   const at = nodeOf(snapshot, ent);
@@ -80,6 +81,8 @@ function blesserOf(ctx: UnitPanelModelContext, snapshot: WorldSnapshot, ent: Sna
     (temple) => blessesUnfed(temple) && reaches(temple, systems.TEMPLE_AURA_RANGE),
   );
   if (byTemple) return { by: 'temple', hp: systems.TEMPLE_AURA_HITPOINTS };
+  const needs = storedNeedsOf(ent);
+  if (needs !== undefined && energySpent(needs, snapshot.tick)) return null;
   let hp = 0;
   for (const priest of entitiesWith(snapshot, 'BlessingOil')) {
     if (!kneelsToBless(priest)) continue;
