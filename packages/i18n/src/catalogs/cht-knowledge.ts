@@ -302,7 +302,7 @@ export const chtKnowledge = {
       purposeShip: '在水上運送貨物和人員。',
       purposeSiege: '遠距離轟擊建築和軍隊。可載{crew}人：兩人同車更快，一人去吃飯時另一人繼續駕駛。',
       purposeFire:
-        '發射燃燒的石彈。石彈落地處會燃燒{{groundFire.seconds}}秒。站在火裡的人，包括你自己的人，每秒最多失去{{groundFire.perSecond}}點生命值，穿護甲時會少一些。',
+        '發射燃燒的石彈。石彈落地處會燃燒{{groundFire.seconds}}秒。站在火裡的人，包括你自己的人，每秒最多失去{{groundFire.perSecond}}點生命值，穿護甲時會少一些。石彈本身還可能點燃擊中的目標，包括你自己的。',
       numbers: '數值',
       cargo: '貨物',
       passengers: '乘客',

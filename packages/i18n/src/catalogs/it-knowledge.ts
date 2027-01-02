@@ -334,7 +334,7 @@ export const itKnowledge = {
       purposeSiege:
         "Bombarda edifici e truppe da lontano. Porta {crew} uomini: in due va più veloce, e mentre uno mangia l'altro guida.",
       purposeFire:
-        'Tira pietre infuocate. Dove cade una pietra, il terreno brucia per {{groundFire.seconds}} s. Chi sta nel fuoco, anche la tua gente, perde fino a {{groundFire.perSecond}} di salute al secondo, meno se ha un’armatura.',
+        'Tira pietre infuocate. Dove cade una pietra, il terreno brucia per {{groundFire.seconds}} s. Chi sta nel fuoco, anche la tua gente, perde fino a {{groundFire.perSecond}} di salute al secondo, meno se ha un’armatura. La pietra stessa può incendiare ciò che colpisce, anche la tua parte.',
       numbers: 'Dati',
       cargo: 'Carico',
       passengers: 'Passeggeri',

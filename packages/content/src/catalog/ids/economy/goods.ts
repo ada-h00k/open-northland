@@ -163,14 +163,13 @@ const AMULET_SHOCK_ON_HIT = {
   metalFactor: 2,
   bolt: { chancePctPerTenth: 4, damagePct: 30, holdSeconds: 1 },
 } as const;
-/** The fire amulet, our item and our balance. Its set amounts tell most with the many light hits of a bow,
- *  its big fire with a heavy blow. A house and a vehicle bear one fire at a time, so it helps few men far more
- *  than many. */
+/** The fire amulet, our item and our balance. Its set amounts tell most with the many light hits of a bow. A
+ *  house and a vehicle bear one fire at a time, so it helps few men far more than many. */
 const AMULET_FIRE_ON_HIT = {
   damage: 20,
-  ignite: { bare: 45, metal: 15, structure: 30 },
-  small: { burn: 250, seconds: 4 },
-  big: { burn: 2500, seconds: 4 },
+  ignite: { bare: 40, metal: 12, structure: 30 },
+  small: { burn: 350, seconds: 4 },
+  big: { burn: 1400, seconds: 4 },
   house: { small: { burn: 1000, seconds: 10 }, big: { burn: 4000, seconds: 10 } },
   vehicle: { small: { burn: 500, seconds: 10 }, big: { burn: 2000, seconds: 10 } },
 } as const;
@@ -229,14 +228,14 @@ const GREEK_FIRE_SHOTS = 60;
 const GREEK_FIRE_SHOT_FIRE = {
   ...AMULET_FIRE_ON_HIT,
   damage: 0,
-  ignite: { bare: 15, metal: 5, structure: 10 },
+  ignite: { bare: 12, metal: 4, structure: 10 },
 } as const;
 /** The fire a burning stone of the Byzantine catapult strikes with: the fire amulet's, twice as often. Our
  *  balance: it tells at a siege, and little in a field, where few outlive the stone. */
 export const BURNING_STONE_FIRE = {
   ...AMULET_FIRE_ON_HIT,
   damage: 0,
-  ignite: { bare: 90, metal: 30, structure: 60 },
+  ignite: { bare: 80, metal: 25, structure: 60 },
 } as const;
 
 /**

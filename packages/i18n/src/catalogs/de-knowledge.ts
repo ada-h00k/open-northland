@@ -334,7 +334,7 @@ export const deKnowledge = {
       purposeSiege:
         'Beschießt Gebäude und Truppen aus der Ferne. Fasst {crew} Mann: Zu zweit fährt es schneller, und einer fährt weiter, während der andere isst.',
       purposeFire:
-        'Es schießt brennende Steine. Wo ein Stein einschlägt, brennt der Boden {{groundFire.seconds}} s lang. Wer im Feuer steht, auch deine eigenen Leute, verliert bis zu {{groundFire.perSecond}} Gesundheit pro Sekunde, in Rüstung weniger.',
+        'Es schießt brennende Steine. Wo ein Stein einschlägt, brennt der Boden {{groundFire.seconds}} s lang. Wer im Feuer steht, auch deine eigenen Leute, verliert bis zu {{groundFire.perSecond}} Gesundheit pro Sekunde, in Rüstung weniger. Der Stein selbst kann in Brand setzen, was er trifft, auch deine eigene Seite.',
       numbers: 'Werte',
       cargo: 'Ladung',
       passengers: 'Passagiere',

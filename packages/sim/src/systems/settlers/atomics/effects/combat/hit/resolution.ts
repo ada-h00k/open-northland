@@ -492,9 +492,9 @@ const blazeOf = (fire: BlowFire, size: BlazeSize): Blaze => ({
 });
 
 /**
- * The fire a wounding blow strikes a living body, a building or a vehicle with: its melee striker's, or what a
- * shot carries, a burning stone its vehicle's. A siege burst on a side at peace carries none. The victim's
- * armor, guard and amulets and the damage rule of the blow's `side` count against it as against the blow.
+ * The fire a wounding blow strikes a living body, a building or a vehicle with: its melee striker's, or what
+ * a shot carries. A burning stone lights its own side too, as it wounds them. The victim's armor, guard and
+ * amulets and the damage rule of the blow's `side` count against it as against the blow.
  */
 function fireOfBlow(
   world: World,
@@ -506,11 +506,7 @@ function fireOfBlow(
   from: { readonly x: Fixed; readonly y: Fixed } | undefined,
   side: number | undefined,
 ): BlowFire | null {
-  if (source === 'collateral') return null;
-  const fire =
-    source === 'projectile' || blow.vehicleShot === true
-      ? blow.fireOnHit
-      : fireOnHitOf(world, ctx.content, attacker);
+  const fire = source === 'melee' ? fireOnHitOf(world, ctx.content, attacker) : blow.fireOnHit;
   if (fire === undefined) return null;
   const structure = structureFires(world, fire, target);
   if (structure !== undefined) {

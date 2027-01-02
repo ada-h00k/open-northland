@@ -308,7 +308,7 @@ export const enKnowledge = {
       purposeSiege:
         'Bombards buildings and troops from afar. Seats {crew}: together they drive faster, and one drives on while the other eats.',
       purposeFire:
-        'It shoots burning stones. Where a stone lands, the ground burns for {{groundFire.seconds}} s. Whoever stands in the fire, your own people too, loses up to {{groundFire.perSecond}} health a second, less in armour.',
+        'It shoots burning stones. Where a stone lands, the ground burns for {{groundFire.seconds}} s. Whoever stands in the fire, your own people too, loses up to {{groundFire.perSecond}} health a second, less in armour. The stone itself can set what it hits alight, your own side too.',
       numbers: 'Numbers',
       cargo: 'Cargo',
       passengers: 'Passengers',

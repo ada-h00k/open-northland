@@ -823,7 +823,7 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          p: '拜占庭人改建[[building:catapult_byzantine|拜占庭投石机]]。它多花{{catapultByzantine.greekFire}}份[[good:greek_fire|希腊火]]，行驶快{{catapultByzantine.fasterPct}}%，石弹伤害高{{catapultByzantine.strongerPct}}%，射击间隔不变，但发射燃烧的石弹：石弹落地处会燃起持续{{groundFire.seconds}}秒的火焰。站在火里的人，包括你自己的人，每秒最多失去{{groundFire.perSecond}}点生命值，穿护甲时会少一些。这样的石弹还可能[[article:draughts|点燃]]它击中的人、建筑和载具。',
+          p: '拜占庭人改建[[building:catapult_byzantine|拜占庭投石机]]。它多花{{catapultByzantine.greekFire}}份[[good:greek_fire|希腊火]]，行驶快{{catapultByzantine.fasterPct}}%，石弹伤害高{{catapultByzantine.strongerPct}}%，射击间隔不变，但发射燃烧的石弹：石弹落地处会燃起持续{{groundFire.seconds}}秒的火焰。站在火里的人，包括你自己的人，每秒最多失去{{groundFire.perSecond}}点生命值，穿护甲时会少一些。这样的石弹还可能[[article:draughts|点燃]]它击中的人、建筑和载具，包括你自己的。',
         },
         {
           h: '石弹',

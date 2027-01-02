@@ -862,7 +862,7 @@ export const MILITARY: ArticleGroup = {
           ],
         },
         {
-          p: 'Byzantiner bauen stattdessen das [[building:catapult_byzantine|Byzantinische Katapult]]. Es kostet {{catapultByzantine.greekFire}} [[good:greek_fire|Griechisches Feuer]] mehr, fährt {{catapultByzantine.fasterPct}}% schneller, sein Stein richtet {{catapultByzantine.strongerPct}}% mehr Schaden an und es schießt genauso oft, aber mit brennenden Steinen: Wo ein Stein einschlägt, brennt {{groundFire.seconds}} s lang ein Feuer. Wer darin steht, auch deine eigenen Leute, verliert bis zu {{groundFire.perSecond}} Gesundheit pro Sekunde, in Rüstung weniger. Ein solcher Stein kann getroffene Menschen, Gebäude und Fahrzeuge auch [[article:draughts|in Brand setzen]].',
+          p: 'Byzantiner bauen stattdessen das [[building:catapult_byzantine|Byzantinische Katapult]]. Es kostet {{catapultByzantine.greekFire}} [[good:greek_fire|Griechisches Feuer]] mehr, fährt {{catapultByzantine.fasterPct}}% schneller, sein Stein richtet {{catapultByzantine.strongerPct}}% mehr Schaden an und es schießt genauso oft, aber mit brennenden Steinen: Wo ein Stein einschlägt, brennt {{groundFire.seconds}} s lang ein Feuer. Wer darin steht, auch deine eigenen Leute, verliert bis zu {{groundFire.perSecond}} Gesundheit pro Sekunde, in Rüstung weniger. Ein solcher Stein kann getroffene Menschen, Gebäude und Fahrzeuge, auch deine eigenen, [[article:draughts|in Brand setzen]].',
         },
         {
           h: 'Stein',

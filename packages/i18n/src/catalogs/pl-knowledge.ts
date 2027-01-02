@@ -308,7 +308,7 @@ export const plKnowledge = {
       purposeSiege:
         'Ostrzeliwuje budynki i wojsko z daleka. Mieści {crew} ludzi: we dwóch jadą szybciej, a gdy jeden je, drugi prowadzi.',
       purposeFire:
-        'Strzela płonącymi kamieniami. Tam, gdzie spadnie kamień, przez {{groundFire.seconds}} s pali się ziemia. Kto stoi w ogniu, także swój, traci co sekundę do {{groundFire.perSecond}} zdrowia, a w zbroi mniej.',
+        'Strzela płonącymi kamieniami. Tam, gdzie spadnie kamień, przez {{groundFire.seconds}} s pali się ziemia. Kto stoi w ogniu, także swój, traci co sekundę do {{groundFire.perSecond}} zdrowia, a w zbroi mniej. Sam kamień może podpalić to, w co trafi, także swoich.',
       numbers: 'Liczby',
       cargo: 'Ładunek',
       passengers: 'Pasażerowie',

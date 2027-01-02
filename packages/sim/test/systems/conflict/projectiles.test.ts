@@ -1,6 +1,7 @@
 import { type ContentSet, IR_VERSION, MISSION_BEHAVIOUR, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  Ablaze,
   Armor,
   addWildlife,
   BURNING_ARROW_VS_BODY_PCT,
@@ -992,6 +993,29 @@ describe('projectiles - area shots', () => {
         hitSelf ? TARGET_HP - CATAPULT_DAMAGE : TARGET_HP,
       );
     }
+  });
+
+  it('sets its own side alight as well as the enemy when it burns', () => {
+    const OWN = 0;
+    const sim = new Simulation({ seed: 1, content: content(), map: grassMap(24, 6) });
+    const shooter = marksmanAt(sim, 0, 0);
+    const enemy = onNode(sim, AIM, FRANK);
+    const comrade = onNode(sim, { hx: AIM.hx + 1, hy: AIM.hy }, VIKING);
+    sim.world.add(comrade, Owner, { player: OWN });
+    const burn = { burn: 40, seconds: 4 };
+    const burns = { small: burn, big: burn };
+    const p = stone(sim, shooter, enemy, true);
+    sim.world.mut(p, Projectile).player = OWN;
+    sim.world.mut(p, Projectile).fireOnHit = {
+      damage: 0,
+      ignite: { bare: 100, metal: 100, structure: 100 },
+      ...burns,
+      house: burns,
+      vehicle: burns,
+    };
+    sim.step();
+    for (const struck of [enemy, comrade])
+      expect(sim.world.get(struck, Ablaze)).toMatchObject({ pending: burn.burn, player: OWN });
   });
 
   it("names the shooter's side on each hit and marks its own side's as collateral", () => {
