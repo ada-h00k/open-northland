@@ -257,7 +257,7 @@ export const EXPERIENCE: ArticleGroup = {
       lead: 'A discovered profession stays with the whole settlement, even if the settler who discovered it dies.',
       blocks: [
         {
-          p: 'The lobby setting "Profession development: All unlocked from start" removes the requirements for civilian professions and products. Map bans stay. Only the [[building:barracks|Barracks]] turns a Civilian into a soldier, under either setting; a soldier, or a settler who once was one, takes any soldier profession without requirements.',
+          p: 'With the lobby setting "Profession development: All unlocked from start" civilian professions and products have no requirements, but map bans stay. Only the [[building:barracks|Barracks]] ever turn a Civilian into a soldier. Whoever is or once was a soldier takes any soldier profession without requirements.',
         },
         {
           h: 'What opens a profession',
@@ -269,7 +269,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'A requirement with two skills counts their sum. [[job:builder|Builder]], Extractor, [[job:farmer|Farmer]], [[job:hunter|Hunter]], [[job:fisher|Fisherman]], [[job:carrier|Carrier]] and [[job:scout|Scout]] are open from the start.',
         },
         {
-          p: 'Products are discovered the same way, e.g. [[good:furniture|Furniture]] needs Carpentry: {{exp.furnitureNeed}} times.',
+          p: 'Products are discovered the same way. A Carpenter, for example, discovers [[good:furniture|Furniture]] after {{exp.furnitureNeed}} works.',
         },
         {
           p: 'A settler who meets the requirement can take up the profession at once. Everyone else has to take a course at the [[building:school|School]] or earn the same requirement through work.',
@@ -299,7 +299,7 @@ export const EXPERIENCE: ArticleGroup = {
             'A pupil who leaves to eat or sleep keeps his progress. Calling him off the course wipes it.',
             'A pupil sent to a School under construction brings materials and waits until it is built.',
             'A finished course is permanent, even after a change of profession.',
-            'A course also teaches what lies on the way, if the settlement has discovered it: the professions before it and the goods of the same profession that take no more work. After a course in [[good:armor_plate|Plate Armour]] a Blacksmith also makes the [[good:sword_long|Longsword]], but not the other way round. The more work a good requires, the longer its course. The School discovers nothing itself and gives no experience.',
+            'A course also teaches the professions before it and the goods of the same profession that take no more work, if the settlement has discovered them. After a course in [[good:armor_plate|Plate Armour]] a Blacksmith also makes the [[good:sword_long|Longsword]], but not the other way round. The School itself discovers nothing and gives no experience.',
           ],
         },
         {
@@ -312,16 +312,17 @@ export const EXPERIENCE: ArticleGroup = {
           list: [
             'The course takes about {{practice.courseSeconds}} s and is taken once in each profession. His workplace waits for the worker.',
             'Only experience grows faster. Discoveries count every piece made, as without the course. With a [[good:parchment|Parchment]] in the bag learning goes ×{{practice.withParchment}}.',
-            'Whoever already has 100% in every skill of his profession that he has worked at gains nothing from the course. There is none for soldiers.',
-            'The Assistant switch "Master course at school" sends only those who make goods in a building, be it a workshop, a Farm or a Herb Hut, and have less than {{practice.belowPct}}% experience in their profession. Those idle for {{practice.idleSeconds}} s go first, and at most {{practice.atOnce}} working ones are away at a time. {{practice.seatsKeptFree}} School place stays free for your own orders. Extractors, Carriers and the others you can send yourself.',
-            'With the switch on, whoever has just learned one of these professions at the School stays for the Master course at once, unless orders of yours wait for him.',
+            'Whoever already has 100% in everything he has worked at in his profession gains nothing from the course. There is none for soldiers.',
+            'The Assistant switch "Master course at school" sends only those who make goods in a building, such as a workshop, a Farm or a Herb Hut, and have less than {{practice.belowPct}}% experience in their profession. Extractors, Carriers and the others you can send yourself.',
+            'The Assistant first sends those idle for {{practice.idleSeconds}} s. At most {{practice.atOnce}} working ones are away at a time. It also keeps {{practice.seatsKeptFree}} School place free for your own orders.',
+            'With the switch on, whoever has just learned such a profession at the School stays for the Master course at once, unless orders of yours wait for him.',
           ],
         },
         {
           h: 'Course length',
         },
         {
-          p: 'A course teaches a profession together with one of its products. The time covers both parts, also for a pupil who already has the profession.',
+          p: 'A course teaches a profession together with one of its products. The more work the product requires, the longer it takes. The time covers both parts, also for a pupil who already has the profession.',
         },
         { data: 'courses' },
         {

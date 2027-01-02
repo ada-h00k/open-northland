@@ -257,7 +257,7 @@ export const EXPERIENCE: ArticleGroup = {
       lead: 'Odkryty zawód zostaje dla całej osady, nawet gdy osadnik, który go odkrył, zginie.',
       blocks: [
         {
-          p: 'Ustawienie lobby "Rozwój zawodów: Wszystkie od początku" znosi wymogi zawodów cywilnych i wyrobów. Zakazy mapy zostają. Cywila w żołnierza zmieniają tylko [[building:barracks|Koszary]], przy każdym ustawieniu; żołnierz albo osadnik, który kiedyś nim był, bierze każdy zawód żołnierski bez wymogów.',
+          p: 'Przy ustawieniu "Rozwój zawodów: Wszystkie od początku" w lobby zawody cywilne i wyroby nie mają wymogów, ale zakazy mapy nadal działają. Żołnierza z Cywila robią zawsze tylko [[building:barracks|Koszary]]. Kto jest albo był żołnierzem, bierze każdy zawód żołnierski bez wymogów.',
         },
         {
           h: 'Co otwiera zawód',
@@ -269,10 +269,10 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Gdy wymóg podaje dwie umiejętności, liczy się ich suma. [[job:builder|Budowniczy]], Zbieracz, [[job:farmer|Farmer]], [[job:hunter|Myśliwy]], [[job:fisher|Rybak]], [[job:carrier|Tragarz]] i [[job:scout|Zwiadowca]] są otwarci od początku.',
         },
         {
-          p: 'Wyroby odkrywa się tak samo, np. [[good:furniture|Meble]] wymagają Ciesielstwa: {{exp.furnitureNeed}} razy.',
+          p: 'Wyroby odkrywa się tak samo. Na przykład [[good:furniture|Meble]] odkryje Cieśla, który wykona {{exp.furnitureNeed}} prac.',
         },
         {
-          p: 'Osadnik, który spełnił wymóg, może objąć zawód od razu. Pozostali muszą przejść kurs w [[building:school|Szkole]] albo zdobyć ten sam wymóg pracą.',
+          p: 'Osadnik, który spełnił wymóg, może objąć zawód od razu. Pozostali muszą przejść kurs w [[building:school|Szkole]] albo sami spełnić ten wymóg pracą.',
         },
         {
           h: 'Szkoła i Koszary',
@@ -296,32 +296,33 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Uczeń, który wyjdzie jeść albo spać, nie traci postępu. Odwołanie z kursu go kasuje.',
+            'Uczeń, który wyjdzie jeść albo spać, nie traci postępu. Traci go, gdy odwołasz go z kursu.',
             'Uczeń wysłany do Szkoły w budowie donosi materiał i czeka, aż budowa się skończy.',
             'Ukończony kurs zostaje na stałe, także po zmianie zawodu.',
-            'Kurs uczy też tego, co leży po drodze, jeśli osada już to odkryła: wcześniejszych zawodów i tych wyrobów tego samego zawodu, które nie wymagają więcej pracy. Po kursie na [[good:armor_plate|Zbroję Płytową]] Kowal zrobi też [[good:sword_long|Długi Miecz]], ale nie odwrotnie. Im więcej pracy wymaga wyrób, tym dłuższy kurs. Szkoła sama niczego nie odkrywa i nie daje doświadczenia.',
+            'Kurs uczy też wcześniejszych zawodów i tych wyrobów tego samego zawodu, które nie wymagają więcej pracy, jeśli osada już je odkryła. Po kursie na [[good:armor_plate|Zbroję Płytową]] Kowal zrobi też [[good:sword_long|Długi Miecz]], ale nie odwrotnie. Sama Szkoła niczego nie odkrywa i nie daje doświadczenia.',
           ],
         },
         {
           h: 'Szkoła Bizantyjczyków',
         },
         {
-          p: 'Kto przejdzie Kurs mistrzowski, uczy się swojego zawodu ×{{practice.factor}}, i to na stałe. Prowadzi go tylko Szkoła Bizantyjczyków. Zaznacz pracownika, kliknij Szkołę prawym przyciskiem i wybierz "Kurs mistrzowski". Kurs jest darmowy.',
+          p: 'Kto przejdzie Kurs mistrzowski, na stałe uczy się swojego zawodu ×{{practice.factor}}. Prowadzi go tylko Szkoła Bizantyjczyków i nic nie kosztuje. Zaznacz pracownika, kliknij Szkołę prawym przyciskiem i wybierz "Kurs mistrzowski".',
         },
         {
           list: [
             'Kurs trwa około {{practice.courseSeconds}} s i w każdym zawodzie przechodzi się go raz. Miejsce pracy czeka na pracownika.',
-            'Szybciej rośnie samo doświadczenie. Do odkryć liczy się każda wykonana sztuka, tak jak bez kursu. Z [[good:parchment|Pergaminem]] w torbie nauka idzie ×{{practice.withParchment}}.',
-            'Kto ma już 100% w każdej umiejętności swojego zawodu, w której pracował, nic na kursie nie zyska. Nie ma go też dla żołnierzy.',
-            'Przełącznik Asystenta "Kurs mistrzowski w szkole" posyła tylko tych, którzy wytwarzają towary w budynku: w warsztacie, na Farmie albo w Chatce zielarza, i mają mniej niż {{practice.belowPct}}% doświadczenia w zawodzie. Najpierw idą bezczynni od {{practice.idleSeconds}} s, a pracujących jest na kursie najwyżej {{practice.atOnce}} naraz. {{practice.seatsKeptFree}} miejsce w Szkole zostaje wolne dla twoich rozkazów. Zbieraczy, Tragarzy i innych możesz wysłać sam.',
-            'Kto przy włączonym przełączniku nauczył się w Szkole jednego z tych zawodów, od razu zostaje na Kursie mistrzowskim, chyba że czekają na niego twoje rozkazy.',
+            'Szybciej rośnie tylko doświadczenie. Do odkryć liczy się każda wykonana sztuka, tak jak bez kursu. Z [[good:parchment|Pergaminem]] w torbie nauka idzie ×{{practice.withParchment}}.',
+            'Kto ma już 100% we wszystkim, co robił w swoim zawodzie, nic na kursie nie zyska. Żołnierze go nie przechodzą.',
+            'Przełącznik Asystenta "Kurs mistrzowski w szkole" posyła tylko tych, którzy robią towary w budynku, na przykład w warsztacie, na Farmie albo w Chatce zielarza, i mają mniej niż {{practice.belowPct}}% doświadczenia w zawodzie. Zbieraczy, Tragarzy i innych możesz wysłać sam.',
+            'Asystent najpierw posyła tych, którzy od {{practice.idleSeconds}} s nie mają zajęcia. Z pracujących najwyżej {{practice.atOnce}} naraz jest na kursie. Zostawia też {{practice.seatsKeptFree}} miejsce w Szkole dla twoich rozkazów.',
+            'Przy włączonym przełączniku ten, kto właśnie nauczył się w Szkole takiego zawodu, od razu zostaje na Kursie mistrzowskim, chyba że czekają na niego twoje rozkazy.',
           ],
         },
         {
           h: 'Czas kursu',
         },
         {
-          p: 'Kurs uczy zawodu razem z jednym jego wyrobem. Czas obejmuje obie części, także gdy uczeń zna już zawód.',
+          p: 'Kurs uczy zawodu razem z jednym jego wyrobem. Im więcej pracy wymaga wyrób, tym dłużej trwa. Czas obejmuje obie części, także gdy uczeń zna już zawód.',
         },
         { data: 'courses' },
         {
@@ -352,9 +353,9 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             'Prawy klik na budynku ("Pracuj tutaj") od razu zmienia zawód i daje miejsce pracy.',
-            'Osadnik, którego zawód budynek zatrudnia, zachowuje ten zawód i zajmuje jego miejsce, także Zbieracz, Myśliwy i Rybak.',
-            'Zbieracz, Myśliwy lub Rybak, który spełnia wymóg zawodu rzemieślnika budynku, zostaje jednak rzemieślnikiem.',
-            'Osadnik, który nie spełnia wymogu tego zawodu, zajmuje w budynku wolne miejsce Tragarza, jeśli jest.',
+            'Kto ma już zawód, którego budynek potrzebuje, zachowuje go i zajmuje miejsce pracy, także Zbieracz, Myśliwy i Rybak.',
+            'Jeśli jednak Zbieracz, Myśliwy lub Rybak spełnia wymóg rzemieślnika tego budynku, zostaje rzemieślnikiem.',
+            'Kto nie spełnia wymogu rzemieślnika, zajmuje w budynku wolne miejsce Tragarza, jeśli jest.',
             'Żołnierz bierze tylko miejsce w swoim zawodzie.',
             '"Usuń miejsce pracy" i zburzenie budynku nie odbierają zawodu.',
             'Kobieta, dziecko i bohater nigdy nie dostają zawodu.',
