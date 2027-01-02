@@ -296,6 +296,11 @@ export class FigureFrames {
     this.paint(ctx, layers, this.drawImages, zoom, feetX, feetY);
   }
 
+  /** Release the recoloured bitmaps, which hold their pixels outside the garbage collector's reach. */
+  dispose(): void {
+    this.emptyStore();
+  }
+
   private bakedImage(drawable: DrawableFrame, frame: AtlasFrame): FigureFrameImage {
     let image = this.baked.get(frame);
     if (image === undefined || image.image !== drawable.image) {

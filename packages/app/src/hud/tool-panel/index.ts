@@ -667,6 +667,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       (typeId, tribe) => opts.houseLooks.standing(typeId, tribe)?.look,
     );
     const figureFrames = new FigureFrames(opts.sheet);
+    domParts.push(figureFrames);
     const paintNationEmblem = createNationEmblems(
       opts.sheet,
       thumbs,

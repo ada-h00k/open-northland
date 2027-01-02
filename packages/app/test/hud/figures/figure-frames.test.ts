@@ -75,4 +75,11 @@ describe('figure frame images', () => {
     expect(resolved(frames, small)[0]).not.toBe(first);
     expect(big.map(isClosed)).toEqual([true, true, true]);
   });
+
+  it('closes the pictures it keeps when it is disposed', () => {
+    const frames = framesWithPalette();
+    const kept = resolved(frames, layerOf(10));
+    frames.dispose();
+    expect(kept.map(isClosed)).toEqual([true]);
+  });
 });
