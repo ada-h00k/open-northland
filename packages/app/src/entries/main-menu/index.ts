@@ -150,10 +150,21 @@ export async function renderMainMenu(canvas: HTMLCanvasElement, params: URLSearc
     linksToRanking = false;
     return tab;
   };
+  let linkedArticle: string | null = null;
+  const openArticle = (article: string): void => {
+    linkedArticle = article;
+    show('knowledge');
+  };
+  /** The article Knowledge opens on, which the link that named it chooses once. */
+  const takeLinkedArticle = (): string | null => {
+    const article = linkedArticle;
+    linkedArticle = null;
+    return article;
+  };
   const screenFor = (next: MenuScreen): MountedScreen => {
     switch (next) {
       case 'main':
-        return homeScreen({ open: show, launch, news, params });
+        return homeScreen({ open: show, openArticle, launch, news, params });
       case 'newGame':
         return mapSelectScreen({
           open: show,
@@ -187,7 +198,7 @@ export async function renderMainMenu(canvas: HTMLCanvasElement, params: URLSearc
       case 'credits':
         return { element: creditsScreen(show) };
       case 'knowledge':
-        return knowledgeScreen(show);
+        return knowledgeScreen(show, takeLinkedArticle());
     }
   };
   const show = (next: MenuScreen): void => {

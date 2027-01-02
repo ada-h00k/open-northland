@@ -19,6 +19,7 @@ export const chtSurfaces = {
       catalogue: '地圖庫',
       editor: '地圖編輯器',
       knowledge: '知識',
+      nations: '民族比較',
       settings: '設定',
       credits: '關於',
       fullscreen: '全螢幕',

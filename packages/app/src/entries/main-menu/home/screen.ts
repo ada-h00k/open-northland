@@ -24,6 +24,7 @@ const NAV_GLYPHS: Partial<Record<MainNavItem['id'], string>> = {
   editor: GLYPH.pen,
   replays: GLYPH.replay,
   knowledge: GLYPH.book,
+  nations: GLYPH.scales,
   settings: GLYPH.gear,
   credits: GLYPH.info,
   fullscreen: GLYPH.enlarge,
@@ -32,13 +33,14 @@ const NAV_GLYPHS: Partial<Record<MainNavItem['id'], string>> = {
 
 export interface HomeScreenOptions {
   readonly open: (screen: MenuScreen) => void;
+  readonly openArticle: (article: string) => void;
   readonly launch: LaunchEntry;
   readonly news: Promise<MenuNews>;
   readonly params: URLSearchParams;
 }
 
 /** The menu's main screen: one column over the settlement, the news in the opposite corner. */
-export function homeScreen({ open, launch, news, params }: HomeScreenOptions): MountedScreen {
+export function homeScreen({ open, openArticle, launch, news, params }: HomeScreenOptions): MountedScreen {
   const scope = new AbortController();
   const { signal } = scope;
   const copy = messages().mainMenu;
@@ -77,6 +79,9 @@ export function homeScreen({ open, launch, news, params }: HomeScreenOptions): M
         paint();
         break;
       }
+      case 'article':
+        button.addEventListener('click', () => openArticle(item.article));
+        break;
       case 'open':
         button.addEventListener('click', () => open(item.id));
     }

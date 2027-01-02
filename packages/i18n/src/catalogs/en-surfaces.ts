@@ -19,6 +19,7 @@ export const enSurfaces = {
       catalogue: 'Map catalogue',
       editor: 'Map editor',
       knowledge: 'Knowledge',
+      nations: 'Comparing the Nations',
       settings: 'Settings',
       credits: 'About',
       fullscreen: 'Fullscreen',

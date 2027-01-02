@@ -18,6 +18,7 @@ export const deSurfaces = {
       catalogue: 'Kartenkatalog',
       editor: 'Karteneditor',
       knowledge: 'Wissen',
+      nations: 'Die Völker im Vergleich',
       settings: 'Einstellungen',
       credits: 'Über das Projekt',
       fullscreen: 'Vollbild',

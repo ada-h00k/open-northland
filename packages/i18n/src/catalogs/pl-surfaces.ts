@@ -19,6 +19,7 @@ export const plSurfaces = {
       catalogue: 'Katalog map',
       editor: 'Edytor map',
       knowledge: 'Wiedza',
+      nations: 'Porównanie nacji',
       settings: 'Ustawienia',
       credits: 'Informacje',
       fullscreen: 'Pełny ekran',

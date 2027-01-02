@@ -30,6 +30,8 @@ export type MainNavItem =
       >;
       readonly kind: 'open';
     }
+  /** Opens Knowledge on the article named. */
+  | { readonly id: 'nations'; readonly kind: 'article'; readonly article: string }
   /** Leaves the menu for the entry `entry` names. */
   | { readonly id: 'editor'; readonly kind: 'launch'; readonly entry: string }
   | { readonly id: 'fullscreen'; readonly kind: 'fullscreen' }
@@ -62,8 +64,10 @@ export function mainNavFor(device: MenuDevice): MainNav {
     more: [
       { id: 'catalogue', kind: 'open' },
       ...(device.touchOnly ? [] : [editor]),
-      { id: 'replays', kind: 'open' },
       { id: 'knowledge', kind: 'open' },
+      { id: 'replays', kind: 'open' },
+      // Fifth in two columns, so it stands under Knowledge.
+      { id: 'nations', kind: 'article', article: 'nations' },
     ],
     foot: [
       { id: 'settings', kind: 'open' },

@@ -18,6 +18,7 @@ export const itSurfaces = {
       catalogue: 'Catalogo mappe',
       editor: 'Editor di mappe',
       knowledge: 'Sapere',
+      nations: 'Confronto tra i popoli',
       settings: 'Impostazioni',
       credits: 'Informazioni',
       fullscreen: 'Schermo intero',

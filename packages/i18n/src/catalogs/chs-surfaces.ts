@@ -19,6 +19,7 @@ export const chsSurfaces = {
       catalogue: '地图库',
       editor: '地图编辑器',
       knowledge: '知识',
+      nations: '民族比较',
       settings: '设置',
       credits: '关于',
       fullscreen: '全屏',

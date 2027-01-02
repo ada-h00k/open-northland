@@ -18,6 +18,7 @@ export const ruSurfaces = {
       catalogue: 'Каталог карт',
       editor: 'Редактор карт',
       knowledge: 'Знания',
+      nations: 'Сравнение народов',
       settings: 'Настройки',
       credits: 'Информация',
       fullscreen: 'Полный экран',

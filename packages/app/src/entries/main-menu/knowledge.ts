@@ -8,8 +8,11 @@ import { screenHead } from './screen-head.js';
 import './knowledge.css';
 
 /** Knowledge with no game running: fills the view on a HUD plane at the menu's scale, reads the served
- *  content when it opens, and hands the shell's Esc to the view first. */
-export function knowledgeScreen(open: (screen: MenuScreen) => void): MountedScreen {
+ *  content when it opens, and hands the shell's Esc to the view first. Starts on `article` when given. */
+export function knowledgeScreen(
+  open: (screen: MenuScreen) => void,
+  article: string | null = null,
+): MountedScreen {
   const copy = messages().knowledge.menuScreen;
   const element = node('section', 'main-menu__screen main-menu__knowledge');
   const body = node('div', 'main-menu__knowledge-body');
@@ -33,7 +36,7 @@ export function knowledgeScreen(open: (screen: MenuScreen) => void): MountedScre
       loaded = made;
       plane.element.append(made.view.element);
       body.replaceChildren(plane.element);
-      made.view.open();
+      made.view.open(article === null ? undefined : { article });
     })
     .catch((error: unknown) => {
       status.textContent = copy.unavailable;
