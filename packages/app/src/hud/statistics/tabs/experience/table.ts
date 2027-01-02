@@ -82,8 +82,8 @@ function gainTip(naming: StatisticsNaming, goods: readonly GoodGain[]): string {
 const fasterText = (share: number): string =>
   formatMessage(messages().hud.statisticsExperience.faster, { percent: formatNumber(percentOf(share)) });
 
-/** The gain cell: what the experience gave over the range, extra units with their goods' icons or a faster pace,
- *  or for a trade that makes nothing what its present level gives. */
+/** The gain cell: what the experience gave over the range, extra units with their goods' icons or a faster
+ *  pace, or for a trade that makes nothing what its present level gives. */
 function writeGain(naming: StatisticsNaming, line: ExperienceLine, cell: HTMLElement): void {
   const copy = messages().hud.statisticsExperience;
   let icons = cell.querySelector<HTMLElement>('.on-stats-exp__icons');

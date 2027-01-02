@@ -140,11 +140,9 @@ const CIVILIAN_REASONS: readonly HungerCause[] = HUNGER_CAUSES.filter(
   (cause) => !FIGHTER_REASONS.includes(cause),
 );
 
-/**
- * The food used over the range by what it was used up on. An estimate for the meals: what a group ate is
- * split by what took its Energy over the range, so a meal pays for each cause in proportion, whenever it
- * was eaten. Fighters pay for their own causes, everyone else for the rest. Largest first.
- */
+/** The food used over the range by what it was used up on, largest first. An estimate for the meals: what
+ *  the fighters and everyone else ate is split by what took their Energy over the range, whenever it was
+ *  eaten. */
 export function foodReasons(stats: FoodStats): FoodReasonRow[] {
   const uses = new Map(foodUses(stats).map((row) => [row.use, row.perMinute]));
   const eaten = (...eaters: readonly FoodUse[]): number =>
@@ -249,11 +247,9 @@ export function usedWithoutSavers(
   );
 }
 
-/**
- * A cumulative counter as its rate per minute at each sample, averaged back over
- * {@link FLOW_AVERAGE_MINUTES} or as far as the view reaches. The first sample of a view that starts with
- * the game grows from zero; of any other it has no rate (null).
- */
+/** A cumulative counter as its rate per minute at each sample, averaged back over
+ *  {@link FLOW_AVERAGE_MINUTES} or as far as the view reaches; null at the first sample of a view that
+ *  starts after the game did. */
 export function averagedRate(stats: FoodStats, counter: Series): (number | null)[] {
   const { ticks } = stats.history;
   const span = FLOW_AVERAGE_MINUTES * TICKS_PER_MINUTE;

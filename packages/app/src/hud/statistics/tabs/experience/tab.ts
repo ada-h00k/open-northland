@@ -159,7 +159,7 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     table.update(experienceLines(rows, open));
   };
 
-  /** The people are read again once the buildings' answer lands, so the table is drawn for both of one time. */
+  /** The people are read again once the buildings' answer lands, so the table shows both as of one time. */
   const live = createLiveBuildingsRead(deps, (next) => {
     buildings = next;
     people = deps.people();

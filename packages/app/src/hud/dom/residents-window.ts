@@ -125,8 +125,7 @@ export interface ResidentsWindowDeps {
   readonly icons?: GoodIconPainter;
 }
 
-/** The residents window on the DOM plane: the search, the two profession filters and the item filter, the group, lacks and
- *  soldiers' gear rows as one grid of chips, and the parchment list with sortable heads. */
+/** The residents window on the DOM plane: search and filters over the parchment list with sortable heads. */
 export interface ResidentsWindow extends ToolWindow {
   /** Once a frame: re-place an open window, relist on a new tick or selection. */
   refresh(): void;
@@ -590,8 +589,8 @@ export function createResidentsWindow(deps: ResidentsWindowDeps): ResidentsWindo
   };
 
   let shownItems = '';
-  /** The item list: the goods the seat can come by, for the carriers also those somebody carries, each with
-   *  how many of the listed people go without or carry it. The picked one stays listed, so the filter never clears itself under the player. */
+  /** The item list with how many of the listed people go without or carry each. The picked one stays listed,
+   *  so the filter never clears itself under the player. */
   const showItems = (all: readonly ResidentRow[], counts: ReadonlyMap<ResidentItemId, number>): void => {
     const { item: picked, itemHeld } = state.filters;
     itemSide.update(copy.item.sides, itemHeld ? 'held' : 'lacking');

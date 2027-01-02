@@ -106,7 +106,8 @@ export interface ShortageWatchDeps {
 }
 
 export interface ShortageWatch {
-  /** The shortages of the model's seat; the same object for the same tally until something else changes them. */
+  /** The shortages of the model's seat; the same object for the same tally until something else changes
+   *  them. */
   read(model: Pick<HudModel, 'tick' | 'player' | 'population'>, tally: StockTally): StockShortages;
 }
 
