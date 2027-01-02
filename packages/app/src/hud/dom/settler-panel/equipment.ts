@@ -161,6 +161,13 @@ function refusedSocket(model: SocketModel, reason: string): SocketModel {
   return { ...model, inert: true, tooltip: `${model.tooltip} · ${reason}`, removeLabel: null };
 }
 
+/** The bag's places as they are shown: a bundle leftmost wherever it lies, the others in their own order. */
+function bagOrder({ slots }: EquipRow): number[] {
+  const places = [...slots.keys()];
+  const isBundle = (slot: number): boolean => slots[slot]?.packs !== undefined;
+  return [...places.filter(isBundle), ...places.filter((slot) => !isBundle(slot))];
+}
+
 /** The sockets a person's equipment rows show: a hero's arms are locked and inert, a worn slot its class
  *  leaves empty is not shown, and its bag stays open. */
 export function equipmentSockets(
@@ -178,7 +185,7 @@ export function equipmentSockets(
   const misc = rows.find((row) => row.group === 'misc');
   const bagLabel = messages().hud.settlerPanel.bag;
   const bag =
-    misc === undefined ? [] : misc.slots.map((_, slot) => held(socketOf(misc, slot, bagLabel, hero)));
+    misc === undefined ? [] : bagOrder(misc).map((slot) => held(socketOf(misc, slot, bagLabel, hero)));
   return { worn, bag };
 }
 

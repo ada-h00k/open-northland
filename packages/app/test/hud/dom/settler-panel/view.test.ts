@@ -130,9 +130,11 @@ describe('equipment sockets', () => {
           },
         ],
       } as const;
-      const [drink, packed] = equipmentSockets([row('misc', [mead, provisions])], false).bag.map(
-        (spec) => spec.model,
-      );
+      const empty = { occupied: false, conditionPct: null } as const;
+      const { bag } = equipmentSockets([row('misc', [mead, empty, provisions])], false);
+      // Provisions are shown leftmost; a press still addresses the place they lie in.
+      expect(bag.map((spec) => spec.ref.slot)).toEqual([2, 0, 1]);
+      const [packed, drink] = bag.map((spec) => spec.model);
       expect(drink?.tooltip).toBe('Bag: Mead · 2 of 3 sips · Swap\nEnergy and Stamina drop slower');
       expect(packed?.tooltip).toBe(
         'Bag: Provisions · Swap\nFood: 1 of 2 portions\nSpices: 1 of 5 pinches\nMead: 2 of 4 sips',
