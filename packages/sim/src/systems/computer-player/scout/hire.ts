@@ -50,7 +50,7 @@ export function allocateScout(
       nextSignpostTarget(world, ctx, player, order) !== null;
     return scoutWork;
   };
-  // A seat of few start men holds its scout as a builder for the first game minutes (owner ruling).
+  // A seat of few start men holds its scout as a builder for the first game minutes (our rule).
   const held = scoutHeldForBuilders(world, ctx, player);
   const lookouts = scoutingOpen(world, ctx, player) ? lookoutsWanted(world, ctx, player, scouts) : 0;
   const short = scouts.length === 0 || scouts.length < 1 + lookouts;
