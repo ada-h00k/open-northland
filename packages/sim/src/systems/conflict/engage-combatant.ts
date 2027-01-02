@@ -34,7 +34,7 @@ import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import type { SystemContext } from '../context.js';
 import { isManningShelter } from '../defence/index.js';
 import { hasBodyCollision, isStanding } from '../movement/collision/index.js';
-import { clearNavState, isTravelling, redirectRoute } from '../movement/nav-state.js';
+import { clearNavState, isTravelling, onNodeCentre, redirectRoute } from '../movement/nav-state.js';
 import { faceToward } from '../movement/turning.js';
 import {
   isAnimalTribe,
@@ -105,8 +105,8 @@ export function engageCombatant(
   // `blockedUntil` rests an attack-move's aggression after a chase that could not route: it walks as a
   // plain move until then.
   const playerOrder = world.tryGet(e, PlayerOrder);
-  const march = playerOrder?.attackMove;
-  const marching = march !== undefined && ctx.tick >= march.blockedUntil;
+  const attackMove = playerOrder?.attackMove;
+  const marching = attackMove !== undefined && ctx.tick >= attackMove.blockedUntil;
   if (suppressedByMoveOrder(world, e, playerOrder !== undefined, marching)) return;
 
   // Sheltering inside a building on alarm sits the fight out: the building fires for its people
@@ -551,10 +551,7 @@ function inReachAndStanding(dist: number, weapon: ArmedWith, moving: boolean): b
 function arrivedAtGoal(world: World, e: Entity, terrain: TerrainGraph): boolean {
   const goal = world.tryGet(e, MoveGoal)?.cell;
   if (goal === undefined || !isStanding(world, e)) return false;
-  const g = terrain.coordsOf(goal);
-  const centre = positionOfNode(g.x, g.y);
-  const p = world.get(e, Position);
-  return p.x === centre.x && p.y === centre.y;
+  return entityNode(world, terrain, e) === goal && onNodeCentre(world, e);
 }
 
 /** A person turns to the node it strikes, the facing a blow landing on it later reads for its direction.
