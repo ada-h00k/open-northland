@@ -8,6 +8,7 @@ import {
   type ReleaseFeed,
   type SiteLinks,
 } from '@open-northland/data';
+import { isTestVersion } from '@open-northland/platform/build-version';
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -126,7 +127,10 @@ export function newsPanelModel(
   lang: Language,
   build: BuildFacts,
 ): NewsPanelModel {
-  const release = feed?.releases.find(({ version }) => version === build.version) ?? feed?.releases[0];
+  // The newest release's changes are not those of a test build.
+  const release = isTestVersion(build.version)
+    ? undefined
+    : (feed?.releases.find(({ version }) => version === build.version) ?? feed?.releases[0]);
   return {
     notice: feed === null ? null : updateNotice(feed, build, lang),
     entries: news === null ? [] : visibleEntries(news.entries, nowMs).map((entry) => entryView(entry, lang)),

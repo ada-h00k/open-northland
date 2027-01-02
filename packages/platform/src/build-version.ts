@@ -9,6 +9,13 @@ export const DEV_GAME_VERSION = 'dev';
 /** The release this bundle was built as, stamped by Vite; tests and unbundled runs read `dev`. */
 export const GAME_VERSION = typeof __GAME_VERSION__ === 'string' ? __GAME_VERSION__ : DEV_GAME_VERSION;
 
+/** A public test build, a desktop app of its own beside the released game: `1.2.3-test.4`. */
+const TEST_VERSION = /^\d+\.\d+\.\d+-test\.\d+$/;
+
+export function isTestVersion(version: string): boolean {
+  return TEST_VERSION.test(version);
+}
+
 /** What {@link CLIENT_BUILD} reads in tests and in a dev run that loads the sources unbundled. */
 export const UNBUNDLED_CLIENT_BUILD = 'unbundled';
 

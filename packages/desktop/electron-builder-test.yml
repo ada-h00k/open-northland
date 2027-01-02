@@ -1,0 +1,10 @@
+# A public test build: an app of its own, installed beside the released game with its own saves and settings.
+# Its version is `X.Y.Z-test.N`, which also picks its updates (src/update/channel.ts).
+extends: ./electron-builder.yml
+appId: org.opennorthland.desktop.devbuild
+productName: Open Northland Dev Build
+extraMetadata:
+  # Names the profile folder (TEST_PROFILE_NAME of src/paths.ts).
+  productName: Open Northland Dev Build
+nsis:
+  artifactName: OpenNorthlandDevBuild-${version}-setup.exe

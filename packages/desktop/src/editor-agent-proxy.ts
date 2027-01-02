@@ -19,7 +19,8 @@ const log = (line: string): void => {
 const flagAt = process.argv.indexOf(GAME_VERSION_FLAG);
 const version = (flagAt < 0 ? undefined : process.argv[flagAt + 1]) ?? UNKNOWN_VERSION;
 const profile =
-  process.env[EDITOR_AGENT_PROFILE_ENV] ?? shellProfileRoot(process.platform, process.env, homedir());
+  process.env[EDITOR_AGENT_PROFILE_ENV] ??
+  shellProfileRoot(process.platform, process.env, homedir(), version);
 
 let listing: AgentListing | null = null;
 try {

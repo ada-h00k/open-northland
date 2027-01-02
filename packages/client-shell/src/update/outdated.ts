@@ -1,5 +1,5 @@
 import { currentLocale, type Locale, type Messages, messages } from '@open-northland/i18n';
-import { GAME_VERSION } from '@open-northland/platform/build-version';
+import { GAME_VERSION, isTestVersion } from '@open-northland/platform/build-version';
 import { servedByBrowser } from '@open-northland/platform/host';
 
 /** The game as a version gap words it: its release, and whether a reload can bring the new one. */
@@ -29,8 +29,11 @@ const DOWNLOAD_PAGES: Readonly<Record<Locale, string>> = {
   cht: 'https://opennorthland.org/zh-Hant/download/',
 };
 
+/** Where a public test build is downloaded, in every language. */
+const TEST_BUILD_PAGE = 'https://opennorthland.org/dev-build/';
+
 export function downloadPage(): string {
-  return DOWNLOAD_PAGES[currentLocale()];
+  return isTestVersion(GAME_VERSION) ? TEST_BUILD_PAGE : DOWNLOAD_PAGES[currentLocale()];
 }
 
 /** One sentence telling a player whose game is older than a server how to get the new version. */

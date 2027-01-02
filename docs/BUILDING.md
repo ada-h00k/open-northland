@@ -106,6 +106,10 @@ ON_UPDATE_BUILD=installer ON_UPDATE_PUBLIC_KEY=<base64 SPKI> ON_SITE_URL=http://
 
 A change to the install step needs a real update between two installers on Windows.
 
+A public test build has a version like `1.2.3-test.4` and is packaged with `electron-builder-test.yml`. It is an
+app of its own beside the released game, with its own saves and settings, and takes updates only from
+`downloads/dev-build/update.json`, signed with the test key in `packages/desktop/src/update/channel.ts`.
+
 ## Brand assets
 
 ```bash

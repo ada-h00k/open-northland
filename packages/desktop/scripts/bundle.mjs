@@ -15,12 +15,6 @@ const EDITOR_AGENT_LISTING_FILE = 'editor-agent-listing.json';
 /** `PROXY_FILE` of `src/editor-agent/claude-desktop/manifest.ts`, which main packs into the extension. */
 const EDITOR_AGENT_PROXY_FILE = 'editor-agent-proxy.cjs';
 
-// A test installer trusts update documents signed with another key; a release build keeps the one in
-// `src/update/release.ts`. The variable is this script's alone, so a shell run with a test key at
-// runtime never bakes it in.
-const testUpdateKey = process.env.ON_UPDATE_BAKED_PUBLIC_KEY;
-if (testUpdateKey === '') throw new Error('ON_UPDATE_BAKED_PUBLIC_KEY is set but empty');
-
 await build({
   bundle: true,
   platform: 'node',
@@ -31,11 +25,8 @@ await build({
   external: ['electron', 'koffi'],
   sourcemap: true,
   logLevel: 'warning',
-  define: {
-    // As in the web app's build: the shell sends a session's token to no other server.
-    __API_URL__: JSON.stringify(process.env.ON_API_URL ?? null),
-    ...(testUpdateKey === undefined ? {} : { __UPDATE_PUBLIC_KEY__: JSON.stringify(testUpdateKey) }),
-  },
+  // As in the web app's build: the shell sends a session's token to no other server.
+  define: { __API_URL__: JSON.stringify(process.env.ON_API_URL ?? null) },
   // A sandboxed preload can require nothing but `electron`, so each is bundled whole as well.
   entryPoints: [
     join(packageRoot, 'src/main.ts'),

@@ -1,16 +1,11 @@
 import { createPublicKey, verify } from 'node:crypto';
 
-declare const __UPDATE_PUBLIC_KEY__: string | undefined;
-
 /**
  * The Ed25519 key the release pipeline signs the update document with, as base64 SPKI DER. It is the
  * shell's only root of trust for an update: the host that serves the document and the installers is
- * not trusted. `scripts/bundle.mjs` swaps it for a test installer through `ON_UPDATE_BAKED_PUBLIC_KEY`.
+ * not trusted. Test builds trust a key of their own (`channel.ts`).
  */
-export const UPDATE_PUBLIC_KEY =
-  typeof __UPDATE_PUBLIC_KEY__ === 'string'
-    ? __UPDATE_PUBLIC_KEY__
-    : 'MCowBQYDK2VwAyEA/Knn6t8/2QQy6VjTShpQHk8TOEil8iT6qTbYxcoZTII=';
+export const UPDATE_PUBLIC_KEY = 'MCowBQYDK2VwAyEA/Knn6t8/2QQy6VjTShpQHk8TOEil8iT6qTbYxcoZTII=';
 
 export const UPDATE_DOCUMENT_SCHEMA = 1;
 
@@ -37,24 +32,30 @@ export interface UpdateTarget {
   readonly kind: UpdateFileKind;
 }
 
-const VERSION = /^(\d+)\.(\d+)\.(\d+)$/;
+/** A release `1.2.3`, or the fourth test build before it, `1.2.3-test.4`. */
+const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-test\.(\d+))?$/;
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 /** A file name the shell writes to disk as given: no folder, no leading dot. */
 const FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const HTTPS = 'https:';
 
-/** Three numeric parts; a prerelease or a `dev` build names no place in the order. */
-export function parseVersion(version: string): readonly [number, number, number] | null {
+/** The version's numbers, three of a release and four of a test build; null for any other name. */
+function versionNumbers(version: string): readonly number[] | null {
   const parts = VERSION.exec(version);
-  if (parts === null) return null;
-  return [Number(parts[1]), Number(parts[2]), Number(parts[3])];
+  return parts === null
+    ? null
+    : parts
+        .slice(1)
+        .filter((part) => part !== undefined)
+        .map(Number);
 }
 
-/** False for either version the order does not know, so an unreadable one never replaces a build. */
+/** False for a version the order does not know, and between a release and a test build: they are two
+ *  apps, and neither replaces the other. */
 export function isNewer(candidate: string, running: string): boolean {
-  const next = parseVersion(candidate);
-  const current = parseVersion(running);
-  if (next === null || current === null) return false;
+  const next = versionNumbers(candidate);
+  const current = versionNumbers(running);
+  if (next === null || current === null || next.length !== current.length) return false;
   for (const [index, part] of next.entries()) {
     const other = current[index] ?? 0;
     if (part !== other) return part > other;
@@ -89,7 +90,7 @@ function updateFile(raw: unknown, target: UpdateTarget, allowInsecure: boolean):
 export interface ReadUpdateOptions {
   readonly target: UpdateTarget;
   readonly runningVersion: string;
-  readonly publicKey?: string;
+  readonly publicKey: string;
   /** A test feed on loopback serves plain HTTP; the signature still decides what is trusted. */
   readonly allowInsecureUrls?: boolean;
 }
@@ -112,7 +113,7 @@ export function readUpdate(text: string, options: ReadUpdateOptions): ReleaseUpd
   if (document === null || document.schema !== UPDATE_DOCUMENT_SCHEMA) return null;
   const { release: signed, signature } = document;
   if (typeof signed !== 'string' || typeof signature !== 'string') return null;
-  if (!signatureHolds(signed, signature, options.publicKey ?? UPDATE_PUBLIC_KEY)) return null;
+  if (!signatureHolds(signed, signature, options.publicKey)) return null;
 
   let release: Readonly<Record<string, unknown>> | null;
   try {

@@ -1,4 +1,5 @@
 import { join, posix, resolve, win32 } from 'node:path';
+import { isTestVersion } from '@open-northland/platform/build-version';
 
 /** The `to:` names of the two `extraResources` entries in `electron-builder.yml`. */
 const APP_RESOURCE_DIR = 'app';
@@ -92,20 +93,20 @@ export function updatesRoot(userDataPath: string): string {
 /** The folder Electron names the profile after: `package.json`'s `productName`, else its `name`, in
  *  packaged and development runs alike, since electron-builder adds no `productName` to it. */
 export const PROFILE_NAME = '@open-northland/desktop';
+/** The `productName` of `electron-builder-test.yml`, whose app keeps saves and settings of its own. */
+export const TEST_PROFILE_NAME = 'Open Northland Dev Build';
 
 /** The shell's profile (Electron's `userData`) as a process outside the shell finds it: Electron's
- *  `appData` for the platform plus {@link PROFILE_NAME}. A `--user-data-dir` run is not found. */
+ *  `appData` for the platform plus the name above for `version`. A `--user-data-dir` run is not found. */
 export function shellProfileRoot(
   platform: NodeJS.Platform,
   env: Readonly<Record<string, string | undefined>>,
   home: string,
+  version: string,
 ): string {
-  if (platform === 'win32')
-    return win32.join(env.APPDATA ?? win32.join(home, 'AppData', 'Roaming'), PROFILE_NAME);
-  if (platform === 'darwin') return posix.join(home, 'Library', 'Application Support', PROFILE_NAME);
+  const name = isTestVersion(version) ? TEST_PROFILE_NAME : PROFILE_NAME;
+  if (platform === 'win32') return win32.join(env.APPDATA ?? win32.join(home, 'AppData', 'Roaming'), name);
+  if (platform === 'darwin') return posix.join(home, 'Library', 'Application Support', name);
   const config = env.XDG_CONFIG_HOME;
-  return posix.join(
-    config === undefined || config === '' ? posix.join(home, '.config') : config,
-    PROFILE_NAME,
-  );
+  return posix.join(config === undefined || config === '' ? posix.join(home, '.config') : config, name);
 }

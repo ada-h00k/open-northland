@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { downloadPageUrl, releaseNotesUrl, UPDATE_COPY } from '../../src/update/copy.js';
 import { type UpdateStage, updateScreen } from '../../src/update/screen.js';
 
-const facts = { version: '0.9.1', current: '0.9.0', context: 'startup', lang: 'en' } as const;
+const facts = { version: '0.9.1', current: '0.9.0', context: 'startup', lang: 'en', notes: true } as const;
 const actions = (stage: UpdateStage, context: 'startup' | 'game' = 'startup'): string[] =>
   updateScreen(stage, { ...facts, context }, UPDATE_COPY.eng).buttons.map((button) => button.action);
 

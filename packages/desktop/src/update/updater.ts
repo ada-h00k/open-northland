@@ -4,9 +4,10 @@ import { app, BrowserWindow, ipcMain, net, shell } from 'electron';
 import { externalPageUrl } from '../protocol/routing.js';
 import { shellLocaleFor } from '../window/leave-prompt.js';
 import type { UpdatableBuild } from './build.js';
+import { updateChannel } from './channel.js';
 import { UPDATE_ACT_CHANNEL, UPDATE_SCREEN_CHANGED_CHANNEL, UPDATE_SCREEN_CHANNEL } from './channels.js';
 import { checkForUpdate, type Fetch } from './check.js';
-import { downloadPageUrl, LANGUAGE_TAG, releaseNotesUrl, UPDATE_COPY } from './copy.js';
+import { LANGUAGE_TAG, UPDATE_COPY } from './copy.js';
 import { clearLeftovers, downloadUpdate } from './download.js';
 import { applyUpdate, canReplaceItself, downloadDir, downloadName } from './install.js';
 import type { ReleaseUpdate } from './release.js';
@@ -27,7 +28,7 @@ export interface UpdaterSetup {
   readonly runningVersion: string;
   /** The profile folder a Windows update is downloaded to. */
   readonly updatesDir: string;
-  /** Replaces the release key in a test; undefined in every packaged build. */
+  /** Replaces the channel's key in a test; undefined in every packaged build. */
   readonly publicKey: string | undefined;
 }
 
@@ -54,6 +55,7 @@ interface OpenWindow {
 
 export function createUpdater(setup: UpdaterSetup): Updater {
   const { build, site, runningVersion, updatesDir } = setup;
+  const channel = updateChannel(runningVersion);
   const dir = downloadDir(build, updatesDir);
   const fetchOver: Fetch = (url, init) => net.fetch(url, { signal: init.signal, cache: 'no-store' });
   let open: OpenWindow | null = null;
@@ -68,11 +70,12 @@ export function createUpdater(setup: UpdaterSetup): Updater {
   const check = (): Promise<ReleaseUpdate | null> =>
     checkForUpdate(
       site,
+      channel.documentPath,
       {
         target: build.target,
         runningVersion,
         allowInsecureUrls: setup.siteOverridden,
-        ...(setup.publicKey === undefined ? {} : { publicKey: setup.publicKey }),
+        publicKey: setup.publicKey ?? channel.publicKey,
       },
       fetchOver,
     );
@@ -133,14 +136,22 @@ export function createUpdater(setup: UpdaterSetup): Updater {
       },
       openPage: (page) => {
         const url = externalPageUrl(
-          page === 'notes' ? releaseNotesUrl(site, locale, update.version) : downloadPageUrl(site, locale),
+          page === 'notes'
+            ? (channel.notesPage?.(site, locale, update.version) ?? '')
+            : channel.downloadPage(site, locale),
         );
         if (url !== null) void shell.openExternal(url);
       },
       show: (stage) => {
         screen = updateScreen(
           stage,
-          { version: update.version, current: runningVersion, context, lang: LANGUAGE_TAG[locale] },
+          {
+            version: update.version,
+            current: runningVersion,
+            context,
+            lang: LANGUAGE_TAG[locale],
+            notes: channel.notesPage !== null,
+          },
           copy,
         );
         if (win.isDestroyed()) return;

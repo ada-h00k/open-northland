@@ -41,6 +41,8 @@ export interface ScreenFacts {
   readonly current: string;
   readonly context: UpdateContext;
   readonly lang: string;
+  /** Whether the website has notes for this version. */
+  readonly notes: boolean;
 }
 
 const BYTES_PER_MB = 1024 * 1024;
@@ -62,7 +64,9 @@ function screenBody(stage: UpdateStage, facts: ScreenFacts, copy: UpdateCopy): O
     label: facts.context === 'startup' ? text(copy.playCurrent) : copy.notNow,
     primary: false,
   };
-  const notes: ScreenButton = { action: 'notes', label: copy.notes, primary: false };
+  const notes: readonly ScreenButton[] = facts.notes
+    ? [{ action: 'notes', label: copy.notes, primary: false }]
+    : [];
   const downloadPage = (primary: boolean): ScreenButton => ({
     action: 'downloadPage',
     label: copy.downloadPage,
@@ -74,7 +78,7 @@ function screenBody(stage: UpdateStage, facts: ScreenFacts, copy: UpdateCopy): O
         heading: text(copy.available),
         paragraphs: [text(copy.yours), text(copy.savesWarning)],
         progress: null,
-        buttons: [{ action: 'update', label: copy.update, primary: true }, leave, notes],
+        buttons: [{ action: 'update', label: copy.update, primary: true }, leave, ...notes],
       };
     case 'manual':
       return {
@@ -85,7 +89,7 @@ function screenBody(stage: UpdateStage, facts: ScreenFacts, copy: UpdateCopy): O
           text(copy.savesWarning),
         ],
         progress: null,
-        buttons: [downloadPage(true), leave, notes],
+        buttons: [downloadPage(true), leave, ...notes],
       };
     case 'downloading': {
       const megabytes = (bytes: number): number => Math.floor(bytes / BYTES_PER_MB);

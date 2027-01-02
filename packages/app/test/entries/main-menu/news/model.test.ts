@@ -64,4 +64,8 @@ describe('news panel model', () => {
     expect(changelog('dev')).toBe('https://site.test/pl/releases/0.7.0/');
     expect(changelog('0.6.0', null)).toBeNull();
   });
+
+  it('links a test build to no changelog, since the newest one is not its own', () => {
+    expect(changelog('1.0.0-test.1')).toBeNull();
+  });
 });

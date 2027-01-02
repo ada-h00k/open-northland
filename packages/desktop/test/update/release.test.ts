@@ -22,6 +22,14 @@ describe('isNewer', () => {
     expect(isNewer('1.0.0-beta', '0.9.0')).toBe(false);
     expect(isNewer('1.0.0', 'dev')).toBe(false);
   });
+
+  it('orders test builds among themselves and never against a release', () => {
+    expect(isNewer('1.0.0-test.10', '1.0.0-test.9')).toBe(true);
+    expect(isNewer('1.0.0-test.9', '1.0.0-test.9')).toBe(false);
+    expect(isNewer('1.0.1-test.1', '1.0.0-test.9')).toBe(true);
+    expect(isNewer('1.0.0-test.1', '0.9.0')).toBe(false);
+    expect(isNewer('1.0.0', '1.0.0-test.1')).toBe(false);
+  });
 });
 
 describe('readUpdate', () => {

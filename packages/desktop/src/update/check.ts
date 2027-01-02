@@ -1,3 +1,4 @@
+import { siteUrl } from './copy.js';
 import { type ReadUpdateOptions, type ReleaseUpdate, readUpdate } from './release.js';
 
 /** The website whose downloads folder holds the update document, unless `ON_SITE_URL` names another. */
@@ -12,21 +13,20 @@ export const CHECK_TIMEOUT_MS = 3000;
 /** A signed document is a few kilobytes; a larger answer is not one. */
 const MAX_DOCUMENT_BYTES = 256 * 1024;
 
-export function updateDocumentUrl(site: string): string {
-  return `${site.replace(/\/+$/, '')}/downloads/update.json`;
-}
-
 export type Fetch = (url: string, init: { readonly signal: AbortSignal }) => Promise<Response>;
 
 /** The newer release on offer, or null on any failure: an update check never stops a start. */
 export async function checkForUpdate(
   site: string,
+  documentPath: string,
   options: ReadUpdateOptions,
   fetchDocument: Fetch,
   timeoutMs: number = CHECK_TIMEOUT_MS,
 ): Promise<ReleaseUpdate | null> {
   try {
-    const response = await fetchDocument(updateDocumentUrl(site), { signal: AbortSignal.timeout(timeoutMs) });
+    const response = await fetchDocument(siteUrl(site, documentPath), {
+      signal: AbortSignal.timeout(timeoutMs),
+    });
     if (!response.ok) return null;
     const text = await boundedText(response);
     return text === null ? null : readUpdate(text, options);

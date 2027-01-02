@@ -240,8 +240,12 @@ const SITE_LOCALE_PATH: Readonly<Record<LocaleCode, string>> = {
   cht: 'zh-Hant/',
 };
 
+export function siteUrl(site: string, path: string): string {
+  return `${site.replace(/\/+$/, '')}/${path}`;
+}
+
 function sitePage(site: string, locale: LocaleCode, path: string): string {
-  return `${site.replace(/\/+$/, '')}/${SITE_LOCALE_PATH[locale]}${path}`;
+  return siteUrl(site, `${SITE_LOCALE_PATH[locale]}${path}`);
 }
 
 export function downloadPageUrl(site: string, locale: LocaleCode): string {
