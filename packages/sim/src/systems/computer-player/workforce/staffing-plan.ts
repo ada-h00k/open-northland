@@ -24,7 +24,7 @@ import { seatClothSource, seatHerdKept } from '../herd.js';
 import { COLLECTED_GOOD_IDS, COLLECTOR_WORKSHOP_BY_GOOD_ID, collectedGoods } from './collectors/index.js';
 import { openingRunPending, seatCraftPlans } from './craft.js';
 import { productsOf } from './craft-goods.js';
-import type { CraftPlan } from './craft-plans.js';
+import type { CraftPlan } from './craft-plan-types.js';
 import { FOOD_FIRST_FARMERS } from './food.js';
 import { marketCrew } from './market-deals.js';
 import { isOperatorSlot } from './operator-slot.js';

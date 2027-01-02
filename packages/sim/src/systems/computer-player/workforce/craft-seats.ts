@@ -20,7 +20,7 @@ import {
   type CraftPlan,
   type CraftSeat,
   LANDING_FLEET,
-} from './craft-plans.js';
+} from './craft-plan-types.js';
 import type { SeatSupply } from './supply.js';
 
 /** What the seats of every workplace type read this decision, each read made once. */

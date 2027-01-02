@@ -51,19 +51,17 @@ import {
   sameGoods,
   selectedGoods,
 } from './craft-goods.js';
+import type { CraftPlan, CraftSeat, SeatCraftPlan } from './craft-plan-types.js';
 import {
   COLONY_JOINERY_PLAN,
   COLONY_SHIP_JOINERY_PLAN,
   CRAFT_OPENING_RUN_BY_BUILDING_ID,
   CRAFT_PLANS_BY_BUILDING_ID,
-  type CraftPlan,
-  type CraftSeat,
   HERD_CRAFT_PLANS,
   ISLAND_CRAFT_PLANS,
   type NationCraftTrait,
   NO_CATAPULT_ROLE_PLANS,
   nationCraftPlans,
-  type SeatCraftPlan,
   SIDE_CRAFT_PLANS,
   TUNIC_HERD_CRAFT_PLANS,
 } from './craft-plans.js';

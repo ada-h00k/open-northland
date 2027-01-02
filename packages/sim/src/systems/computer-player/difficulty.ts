@@ -3,12 +3,8 @@ import type { World } from '../../ecs/world.js';
 import type { BuildOrder, BuildOrderEntry } from './build-order/order/entries.js';
 import { BUILD_ORDER_LOOKAHEAD_ENTRIES, SITE_PACE_STEPS, type SitePace } from './build-order/order/limits.js';
 import { LATE_GAME_FROM_TICKS, minutesToTicks, SITES_GROW_FROM_TICKS, secondsToTicks } from './game-phase.js';
-import {
-  AI_CATAPULT_CAP,
-  CRAFT_PLANS_BY_JOINERY_ROLE,
-  type JoineryRolePlans,
-  joineryRolePlans,
-} from './workforce/craft-plans.js';
+import type { JoineryRolePlans } from './workforce/craft-plan-types.js';
+import { AI_CATAPULT_CAP, CRAFT_PLANS_BY_JOINERY_ROLE, joineryRolePlans } from './workforce/craft-plans.js';
 
 /** A share as an integer fraction, so the sim never multiplies by a float. */
 export interface Share {
