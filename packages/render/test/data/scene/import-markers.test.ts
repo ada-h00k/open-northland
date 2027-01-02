@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ONE } from '../../../src/data/projection/index.js';
 import { type ImportMarkerExemption, importMarkersOf } from '../../../src/data/scene/import-markers.js';
 import type { AtlasFrame } from '../../../src/data/sprites/index.js';
-import { ImportMarkerLayer } from '../../../src/gpu/overlays/import-marker-layer.js';
+import { ImportMarkerLayer } from '../../../src/gpu/overlays/icons/import-marker-layer.js';
 import { TextureCache } from '../../../src/gpu/textures/texture-cache.js';
 import { drawnGeometry, entity, snapshotOf } from '../../support/fixtures.js';
 

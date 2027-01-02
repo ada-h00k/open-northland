@@ -7,7 +7,7 @@ import { SHADOW_DEPTH_EPS } from '../../data/scene/index.js';
 import type { EntityBounds } from '../sprite-pool/index.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { softLight } from './additive-light.js';
-import { type BodyMarksFrame, BodyNodes } from './body-marks.js';
+import { type BodyMarksFrame, BodyNodes } from './body-effects/body-marks.js';
 
 /**
  * The glint of a home's tax: a few gold stars twinkle over the house. Our own effect. Extents in world px at

@@ -1,0 +1,94 @@
+import { entityById } from '@open-northland/sim';
+import { type Container, Sprite } from 'pixi.js';
+import { lerp } from '../../../data/math.js';
+import { TILE_HALF_H, TILE_HALF_W } from '../../../data/projection/index.js';
+import { SHADOW_DEPTH_EPS } from '../../../data/scene/index.js';
+import { readsMending } from '../../../data/scene/snapshot-readers/index.js';
+import { PaintedSheet } from '../../textures/painted-sheet.js';
+import { worldBatched } from '../../world-batch/batcher.js';
+import { swell } from '../additive-light.js';
+import { type BodyMarksFrame, BodyNodes, standingBody } from './body-marks.js';
+import { WalkerHits } from './walker-hits.js';
+
+/** One swell and fade of the glow, in sim ticks. */
+const GLOW_PERIOD_TICKS = 36;
+/** The glow's width on the ground, world px at zoom 1, authored. */
+const GLOW_WIDTH = 46;
+const GLOW_HEIGHT = (GLOW_WIDTH * TILE_HALF_H) / TILE_HALF_W;
+const GLOW_MIN_ALPHA = 0.05;
+const GLOW_MAX_ALPHA = 0.55;
+/** A warm cream, apart from the coloured glows of a potion's sip. */
+const GLOW_RGB = [0xff, 0xf0, 0xbc] as const;
+const GLOW_FRAME_PX = 64;
+/** How fast the light falls off from the middle of the frame to its rim. */
+const GLOW_FALLOFF = 1.6;
+const RGBA = 4;
+const OPAQUE = 255;
+
+/** A round soft light as premultiplied RGBA. */
+function glowFrame(): Uint8Array {
+  const pixels = new Uint8Array(GLOW_FRAME_PX * GLOW_FRAME_PX * RGBA);
+  const middle = (GLOW_FRAME_PX - 1) / 2;
+  for (let y = 0; y < GLOW_FRAME_PX; y++) {
+    for (let x = 0; x < GLOW_FRAME_PX; x++) {
+      const light = Math.max(0, 1 - Math.hypot(x - middle, y - middle) / middle) ** GLOW_FALLOFF;
+      const at = (y * GLOW_FRAME_PX + x) * RGBA;
+      for (let channel = 0; channel < GLOW_RGB.length; channel++) {
+        pixels[at + channel] = (GLOW_RGB[channel] ?? 0) * light;
+      }
+      pixels[at + RGBA - 1] = OPAQUE * light;
+    }
+  }
+  return pixels;
+}
+
+/**
+ * A healing balm or potion at work: a soft warm light lies on the ground under the body and slowly swells
+ * and fades for as long as either gives hitpoints back. Faint, so the flush of a sip stands out over it.
+ * A presentation addition. The sprites sit in the depth-sorted sprite layer just under the body and draw
+ * through the world batch off one frame.
+ */
+export class MendingGlowLayer {
+  private readonly sheet = new PaintedSheet(() => ({
+    pixels: glowFrame(),
+    frameWidth: GLOW_FRAME_PX,
+    frameHeight: GLOW_FRAME_PX,
+  }));
+  private readonly nodes = new BodyNodes<Sprite>(
+    () => this.mint(),
+    (glow) => glow.destroy(),
+  );
+  private readonly mending = new WalkerHits((snapshot, ref) => {
+    const components = entityById(snapshot, ref)?.components;
+    return components !== undefined && readsMending(components) ? true : undefined;
+  });
+
+  constructor(private readonly spriteLayer: Container) {}
+
+  draw(frame: BodyMarksFrame): void {
+    this.nodes.begin();
+    for (const { ref } of this.mending.of(frame.snapshot, frame.walkers)) {
+      const body = standingBody(frame, ref);
+      if (body === undefined) continue;
+      const glow = this.nodes.of(ref);
+      glow.position.set(body.feet.x, body.feet.y);
+      glow.alpha = lerp(GLOW_MIN_ALPHA, GLOW_MAX_ALPHA, swell(frame.renderTime, GLOW_PERIOD_TICKS, ref));
+      glow.zIndex = body.depth - SHADOW_DEPTH_EPS;
+    }
+    this.nodes.end();
+  }
+
+  destroy(): void {
+    this.nodes.clear();
+    this.sheet.destroy();
+  }
+
+  private mint(): Sprite {
+    const glow = worldBatched(new Sprite(this.sheet.frame()));
+    glow.anchor.set(0.5);
+    glow.width = GLOW_WIDTH;
+    glow.height = GLOW_HEIGHT;
+    this.spriteLayer.addChild(glow);
+    return glow;
+  }
+}
