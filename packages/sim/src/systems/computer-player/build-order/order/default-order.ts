@@ -52,9 +52,8 @@ const IRON_AND_WOOD: readonly PlacementAffinity[] = [
 ];
 
 /** A well beside the first `building` with none in reach; the entry is skipped once every such building
- *  has one. `cap` only caps the seat's wells: one for the opening mill and bakeries and one for every
- *  other water-drinking building the order raises up to this step, counted as if the lines ran one after
- *  another, so it bounds the wells rather than matching the other lines' progress. */
+ *  has one. `cap` counts every well of the seat, whichever step raised it: once it owns that many the step is
+ *  met, in reach or not. */
 function wellBeside(building: string, cap: number): PlaceEntry {
   return {
     kind: 'place',
@@ -208,7 +207,7 @@ export const MATERIAL_TIERS_DUE: StepHold = {
   ],
 };
 
-/** The mason hut's marble tier, the last step of the materials line. */
+/** The mason hut's marble tier. */
 export const UPPER_MASON_HUT: BuildOrderEntry = {
   kind: 'upgrade',
   building: 'work_mason_hut_01',
@@ -263,7 +262,8 @@ export const TEMPLE: BuildOrderEntry = {
 
 /** Owner ruling: from the late game a seat with room raises a second top pottery once its druid huts are
  *  placed, since one crockery potter cannot keep their potions in crockery; a cramped seat, one with no
- *  room, one without the druids and an easy seat keep to one (`./seat-order.ts`, `../../difficulty.ts`). */
+ *  room and one without the druids leave it out (`./seat-order.ts`), and an easy seat's caps cut its count to
+ *  one (`../../difficulty.ts`). */
 export const SECOND_TOP_POTTERY: BuildOrderEntry = {
   kind: 'place',
   building: 'work_pottery_02',
@@ -864,7 +864,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
   // druids, whose first steps also wait for the food and arms to stand ({@link AFTER_FOOD_AND_ARMS},
   // {@link AFTER_FIRST_FOOD_AND_ARMS}). The materials stand behind the bread for the pottery's crockery
   // ({@link EARLY_CROCKERY}, measured); their marble tier waits by its own hold ({@link MATERIAL_TIERS_DUE}).
-  // The homes line holds only lanes.
+  // The homes line holds only the warehouse lane.
   priority: [
     'opening',
     'moreFood',

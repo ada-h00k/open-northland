@@ -42,11 +42,9 @@ const FILLED_DEFENCE: DefenceWants = { village: 24, front: 30 };
 const GROUND_FILLED: StepHold = { kind: 'all', holds: [ECONOMY_SAFE, { kind: 'filledGround' }] };
 
 /** How many of the seat's towers stand at the upper tier (authored): owner ruling, every tower goes up to
- *  the upper tier over time, the cheap lower ones the filled ring puts into the gaps too; twelve is more than
- *  the rings and the gaps were seen to hold together. A tower the rings raised straight at the upper tier
- *  counts, and a step with no lower tower left is passed over (`../commands.ts`), so the upgrades lift only
- *  the lower towers: those of a seat whose attacks came early (`../supply/direct-tier.ts`) and the filled
- *  ring's. */
+ *  the upper tier over time, the cheap lower ones the filled ring puts into the gaps too. A tower raised
+ *  straight at the upper tier counts, and a step with no lower tower left is passed over (`../commands.ts`).
+ *  How many towers the seat raises is decided by `../towers/tower-wish.ts`. */
 const UPGRADED_TOWERS = 12;
 
 /** One upgrade step per tower, so each upgrade is its own site and the line's lookahead paces them. */

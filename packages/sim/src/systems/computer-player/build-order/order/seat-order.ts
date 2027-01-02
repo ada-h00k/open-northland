@@ -81,7 +81,7 @@ const SHIP_JOINERY_FIRST_MINUTES = 50;
  *  three quarters of the standard reach, twice the pull toward the base, clearing from two thirds of the
  *  standard spread, one bakery and the three first homes (owner ruling: two bakeries and more homes only
  *  where there is room), the late copies of the bigger workshops capped and
- *  eight homes, and the lines in the standard order but the homes' lanes ahead of the army, mint and druid
+ *  eight homes, and the lines in the standard order but the warehouse lane ahead of the army, mint and druid
  *  lines, which add the most buildings. */
 const CRAMPED: ArchetypeTuning = {
   priority: [
@@ -303,7 +303,7 @@ function dressesFromHerd(play: NationPlay | undefined, holds: (side: EconomicSid
 }
 
 /** The lines a phase moves up right behind the opening (authored): from the mid game the army line, from
- *  the late game also the homes line with its warehouse lane. */
+ *  the late game also the warehouse lane of the homes line. */
 const PHASE_RAISES: Readonly<Record<GamePhase, readonly BuildLineId[]>> = {
   opening: [],
   mid: ['military'],
