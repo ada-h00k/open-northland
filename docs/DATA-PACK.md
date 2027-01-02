@@ -61,9 +61,10 @@ repository's `ita` overlays per map, per object-table id, for the history book a
 ## Ids and tables the engine counts on
 
 - The pipeline adds the frost, fire and thunder amulets as goods 66, 90 and 91 with landscape types 103, 110
-  and 111 (`stages/ir/engine-amulets.ts`). Landscape types 88 to 90 are the stone wall.
-- It adds the Byzantine catapult as vehicle 10, good 93 and house type 70 (`stages/ir/engine-vehicles.ts`).
-  A pack that uses an id of these two lines for a row of its own fails the content build.
+  and 111 (`stages/ir/engine-amulets.ts`), and the Byzantine catapult as vehicle 10, house type 70 and good
+  93 (`stages/ir/engine-vehicles.ts`). The pack keeps these ids free: a row of its own on one of them fails
+  the content build.
+- Landscape types 88 to 90 are the stone wall.
 - House type 22 is the pottery's third level in every nation, as in the original; the wall is type 56, which
   the mod had at 22.
 - Tribe 42 is the dragon. A map placement or script spawn of a Byzantine `soldier_spear_wooden` (tribe 3, job
