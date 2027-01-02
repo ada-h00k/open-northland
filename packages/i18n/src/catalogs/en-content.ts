@@ -309,12 +309,12 @@ export const enContent = {
     'monster-trials': {
       title: 'Monster trials',
       summary:
-        'Weresnakes in the west column, werewolves in the middle one, one arena per weapon from north to south: wooden spear, iron spear, short sword, long sword, short bow, long bow. Each faces three of your men in leather armour. In the east a dragon faces two men of every weapon. You start each fight yourself with an order to blue; the weresnakes and werewolves charge whoever comes in sight, the dragon holds its ground. Reload the page to start over.',
+        'Weresnakes in the west, werewolves in the middle, each facing three of your men in leather armour, with a different weapon in every arena. A dragon stands in the east. You start a fight with an order to blue. Reload the page to start over.',
     },
     'bow-trials': {
       title: 'Bow trials',
       summary:
-        '34 arenas of small battles, four to a row. You start each fight yourself with an order to blue; red holds in its default stance. In rows 1-6 every bow duel comes twice: first your short bows against long ones, then your long bows against short ones. Row 1: no armour, tunic. Row 2: leather armour, chain mail. Row 3: plate armour, mixed armour. Row 4: veterans with 50 points in tunics and in leather armour. Row 5: veterans in chain mail, a line of 5 swords in front of 10 bows in tunics. Row 6: the line in leather armour and in chain mail. Row 7: short and long bows in leather armour against chain-mailed swords, then swords in leather armour against tunics and against no armour. Row 8: short and long bows against a manned small tower, then a large one. Row 9: short and long bows against a catapult. Reload the page to start over.',
+        '34 small arenas of archer fights: in different armour, with experience and without, with swords, towers and a catapult. Every bow duel comes twice: once you have the short bows, once the long ones. You start a fight with an order to blue. Reload the page to start over.',
     },
     'overhead-icons': {
       title: 'Over-head icons',
@@ -642,12 +642,12 @@ export const enContent = {
     'trade-sea-agreement': {
       title: 'A trade agreement across the sea',
       summary:
-        "A friendly tribe's warehouse on the east island offers iron and wood for coins. A merchant with the big ship pinned to its route takes coins over and brings iron back, four for a coin, and its handcart ferries between ship and warehouse on both shores. Select the merchant to see the ship and the chosen offer in its Trade section. Open the diplomacy window to see the offers: with a stance other than friendly they are greyed out.",
+        'A friendly nation on the east island sells iron and wood for coins. Your merchant takes coins there in a big ship and comes back with iron. Select him to see the route in the Trade section. All offers are in the diplomacy window.',
     },
     'trade-sea-carriers': {
       title: 'The carriers help the merchant',
       summary:
-        "Three carriers assigned to the ship help a merchant move wood between warehouses on two islands: on each shore they carry a unit a trip between the warehouse and the ship's door beside the merchant's handcart, and ride along in between. They help only between your own warehouses. Select the ship to see them in its seats, with the captain's seat still the merchant's. Ctrl click a carrier's seat to step it out.",
+        'Three carriers assigned to the ship help a merchant move wood between your warehouses on two islands. Select the ship to see their seats. Ctrl click on a seat puts the carrier ashore.',
     },
     'trade-sea-settlements': {
       title: 'Holding stock levels between islands',
@@ -677,7 +677,7 @@ export const enContent = {
     buttons: {
       title: 'Map buttons',
       summary:
-        "The map's rules show 21 buttons behind an Actions tab beside the objectives: a call for reinforcements that waits ten seconds between presses, a gift that leaves once taken and asks how the elders' warrior is armed, a council locked until the gift is taken, and further orders, among them a merchant greyed for want of wood. Eight of them also stand on the shortcut row with keys of their own. Each press acts at once; the gift's question opens in a window, and one put off waits behind a Decision plate.",
+        "The map's script adds 21 buttons on the Actions tab. Some wait between presses, others leave once used or are locked, and the gift asks how to arm the warrior. Eight also have keys of their own on the shortcut row.",
       strings: {
         '1': 'Call reinforcements',
         '2': 'A swordsman joins you by the warehouse.',
@@ -729,7 +729,7 @@ export const enContent = {
     'vehicle-damage': {
       title: 'Damaged and destroyed vehicles',
       summary:
-        'Catapults and ships stand at falling health: the hulls scar and smoke, the ships catch fire near the end and burn down on their own in about two and a half minutes, the catapults only smoke a little. Across the strait enemy archers finish a ship and a catapult: the ship burns and goes under, the catapult falls apart in a little dust. South of the strait two hurt catapults drive a round, their scars staying in place.',
+        'Catapults and ships stand in rows with less and less health. Badly hurt ships burn and sink on their own, while catapults only smoke. Across the strait enemy archers finish off a ship and a catapult.',
     },
     'vehicle-ship-archers': {
       title: 'Bowmen on deck',
@@ -764,7 +764,7 @@ export const enContent = {
     'vehicle-dock-fleet': {
       title: 'A fleet off a ragged coast',
       summary:
-        'Five crewed ships lie at sea off a coast with a bay and a cape. Select one or several and right-click by the shore, press Z, or use the Dock button of the ship or group panel: a rounded glow shows the shore they can moor at, mooring posts with their lines under the cursor show where each ship will land, and the fleet spreads along the shore with open water between the hulls. With Ctrl/Cmd (a click after Z, or a right-click by the shore) everyone but the commanders steps ashore once moored, so the ships can sail off at once, and with Alt everyone does; a group of ships has that as its Unload passengers button, beside Unload everyone, which lands the commanders too. Docked at the cape, the fleet stays on that shore and never spreads onto the islet across the strait.',
+        'Five crewed ships lie at sea off a coast with a bay and a cape. Select several and right-click by the shore, or press Z: a glow shows where they can moor, and mooring posts show where each ship will land. With Ctrl everyone but the commanders steps ashore once moored, with Alt everyone does.',
     },
     'ship-wakes': {
       title: 'Ship wakes',
@@ -844,12 +844,12 @@ export const enContent = {
     'vehicle-attack-move-fight': {
       title: 'Catapult attack-move mid-fight',
       summary:
-        'A holding catapult batters an enemy hut inside its range, with an enemy tower just beyond it. Ordered to attack-move east past both while it fires, it keeps firing from where it stands until the hut falls; only then does it march, roll up to the tower, raze it and drive on to its goal. Select the catapult, press the attack-move key and click past the tower while it fires to order it yourself.',
+        'A catapult batters an enemy hut and meanwhile gets an attack-move order to the east. It razes the hut first, and only then sets off, destroys the tower and drives on to its goal.',
     },
     'vehicle-tight-gap': {
       title: 'Vehicle tight gaps',
       summary:
-        'A stockade runs across the map, broken by lanes from west to east: two houses 1, 2, 3 and 4 nodes apart, tree lines with gaps of 1, 2 and 3 nodes, a sparse forest, and bare stockade openings of 2 and 3 nodes. Four catapults, two ox carts and a handcart drive across, some north to south, some back. A catapult fits between houses two nodes apart and through any single tree gap, but not between houses one node apart, where it goes round by the next lane, nor through a stockade opening narrower than three. Carts pass every gap. Select a vehicle and send it through a lane yourself.',
+        'A stockade across the whole map has lanes of different widths: between houses, between trees and in the stockade itself. Catapults go round those they do not fit, and carts pass them all. Select a vehicle and send it through a lane.',
     },
     'vehicle-catapult-spread': {
       title: 'Catapults spread before firing',
@@ -874,7 +874,7 @@ export const enContent = {
     'vehicle-catapult-wall': {
       title: 'A catapult shells a spot over the wall',
       summary:
-        "Two crewed catapults stand behind the player's own palisade in the default Ignorant stance. The first is ordered to attack a position past the wall and beyond its reach: it drives up to the wall on its own side and fires over it. The second waits: select it and order Attack position on the enemy hut across the wall, and it closes in, or on a spot right in front of the catapult itself, and it backs off before it fires.",
+        'The first catapult drives up to its own palisade and fires over it. Order the second to Attack position yourself: it closes in when the target is too far and backs off when it is too near.',
     },
     school: {
       title: 'Learning a profession',
@@ -915,7 +915,7 @@ export const enContent = {
     'school-graduates': {
       title: 'Graduates go to work',
       summary:
-        "Two extractors learn carpentry with the assistant sending graduates to work. The first takes the only carpenter slot in the carpenter's shop. The second finds no free slot, stays in the school yard and walks back there whenever it has nothing to do. A blacksmith learns plate armour, passes the nearer smithy that cannot make it and forges plate at the upgraded one. A baker learns cakes and bakes them. A tailor learns leather armour and makes it at the tailor's workshop.",
+        'Extractors, a blacksmith, a baker and a tailor learn at the school, and the assistant then sends them to work. The blacksmith passes the smithy that cannot make plate armour and goes to the upgraded one. The second carpenter finds no free place and stays by the school.',
     },
     'porter-flag': {
       title: "A carrier's flag at the quarry",
@@ -925,7 +925,7 @@ export const enContent = {
     'field-post-flags': {
       title: 'Flags for a posted extractor, hunter and fisherman',
       summary:
-        "An extractor, a hunter and a fisherman work for the headquarters, which has one tree beside it and no game or water in reach. The extractor holds a flag in a grove to the south-east, the hunter one by a hare meadow far east and the fisherman one on the shore of a pond. All three work at their flag and carry the haul home, where meat and fish are stored as food, and the tree by the headquarters stays standing. Select any of them to move or take away the flag in the settler panel's Area row; without it the extractor fells the near tree and the other two stand idle by the headquarters.",
+        'An extractor, a hunter and a fisherman have flags far from the headquarters. Each works at his own and carries home what he gets. Select one to move or take away his flag in the Area row.',
     },
     'assistant-reminder': {
       title: 'Assistant switches start off',
@@ -1015,7 +1015,7 @@ export const enContent = {
     presentation: {
       title: 'Script presentation',
       summary:
-        'What a map script shows rather than changes: the briefing page it opens, two info lines in the top-right corner (one with a live head-count), the hero it names, the camera it moves and then sets to follow the hero, the marker it plants, the rain it starts and the ground it shakes. A few seconds on, a second page joins the first, which the window walks with its prev and next buttons, a magic ring surrounds the ford inside a ring of fire and the first info line clears.',
+        "The map's script shows what it can display: a briefing, info lines in the corner, a hero's name, a camera move, a marker, rain and a shaking ground. A few seconds on, the briefing gets a second page, and a magic ring and a ring of fire surround the ford.",
       strings: {
         '1': 'Read the briefing the elders sent.',
         '2': 'Hold the ford until the thaw.',
@@ -1034,7 +1034,7 @@ export const enContent = {
     highlights: {
       title: 'Highlights tutorial',
       summary:
-        "A tutorial that shows every kind of interface highlight in turn. The info line at the top says what to do in each step. First arrows with a bubble stand over the man and follow him when he moves. Select him: the orders medallion and, in the ring, the change-profession order pulse with bubbles until you make him a builder. Then the build button on the beam and the home's card in the construction window, then the road tool without a bubble, highlighted for every player, and last three beam buttons one after another. Each step clears the highlights of the one before. From the second step on, the tutorial moves on by itself after a while.",
+        'A tutorial that shows every kind of interface highlight in turn. The line at the top says what to do. Start by selecting the man and make him a builder. From there the tutorial moves on by itself.',
       strings: {
         '1': 'Select the man and click here.',
         '2': 'Change profession: pick the builder.',
@@ -1282,7 +1282,7 @@ export const enContent = {
     'piles-under-towers': {
       title: 'Gear under enemy towers',
       summary:
-        "Your headquarters with two carriers, an empty enemy tower to the north and, further east, one with a bowman on it beside the enemy headquarters. Swords and chain armor of the fallen lie in two bands: the near one under the empty tower, the far one in the bowman's reach. The carriers bring in the near band and leave the far one, though it lies inside their pickup area. Plant a work flag for a carrier by the far band and he goes for it under fire.",
+        'Swords and chain mail of the fallen lie in two places: under an empty enemy tower and in reach of a tower with a bowman. The carriers bring in only those by the empty one. They go for the rest when you plant them a work flag there.',
     },
     signposts: {
       title: 'Signposts',
@@ -1444,7 +1444,7 @@ export const enContent = {
     'net-panel': {
       title: 'Network panel',
       summary:
-        'The design preview of the multiplayer network panel over a small local camp: the window (N or the game menu), which opens by itself while the game is held, the status line and the speed segments, fed by a script that cycles every six seconds through a calm room, a player catching up, a player slowing the room, a held game with a kick vote, and this player catching up or slowing the room. ?netstate=held (or ok, catchingUp, slowing, selfCatchingUp, selfSlowing) pins one state.',
+        'A preview of the multiplayer network panel. The window opens by itself when the game is held, or with N. A script shows another state every six seconds. ?netstate=held (or ok, catchingUp, slowing, selfCatchingUp, selfSlowing) pins one of them.',
     },
     'equipment-effects': {
       title: 'Equipment effects',
@@ -1501,7 +1501,7 @@ export const enContent = {
     'barracks-mixed-orders': {
       title: 'Mixed barracks orders',
       summary:
-        'The assistant has orders for two swordsmen and two archers, but the armory by the headquarters holds one long sword and two bows. Three of four colonists drill and walk out a long-swordsman and two archers. Nobody is drafted for the missing second sword: the fourth colonist stays home and no soldier stands without a weapon. Back from the armory, the armed spread out around the barracks door instead of crowding one spot.',
+        'The assistant is to train two swordsmen and two archers, but the armory holds only one sword and two bows. So it trains three, and the fourth settler stays home because there is no weapon for him.',
     },
     'barracks-exit': {
       title: 'Barracks exit',
@@ -1526,12 +1526,12 @@ export const enContent = {
     'ai-defence': {
       title: 'AI defence',
       summary:
-        'The red seat is handed to the strategic AI with only its military plan running. It puts its headquarters into defence mode as the blue warband closes, sends two of its four archers up the defence tower, one for every two raiders, leaves the others to the field army, and throws everyone still free at the raiders. Both warbands are over-tough, so the scene settles into a standing fight instead of a body count.',
+        'The computer defends the red settlement against a blue warband: it raises the alarm, sends two archers up the tower and throws every free soldier at the raiders. Both sides are very tough, so the fight lasts long.',
     },
     'ai-siege-march': {
       title: 'AI siege march',
       summary:
-        'The red AI seat drafts its four bare-handed men as catapult commanders and sends its first wave across the map. The wave walks to a gathering point short of the blue settlement and, once most of its men have arrived, goes in on the headquarters without waiting for the slower catapults. The catapults come up behind, break the defence tower beside the base, then drive in on the headquarters too. The headquarters is made extra tough so the men are still at it when the catapults arrive.',
+        'The red AI sends its first wave across the map with four catapults. The soldiers gather short of the blue settlement and attack the headquarters without waiting for the slower catapults. Those arrive later, break the tower and go for the headquarters too.',
     },
     'ai-siege-band': {
       title: 'AI siege march meets a band',

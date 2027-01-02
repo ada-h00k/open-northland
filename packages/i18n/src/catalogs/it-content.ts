@@ -305,12 +305,12 @@ export const itContent = {
     'monster-trials': {
       title: 'Prova dei mostri',
       summary:
-        "Serpenti mannari nella colonna ovest, lupi mannari in quella centrale, un'arena per arma da nord a sud: lancia di legno, lancia di ferro, spada corta, spada lunga, arco corto, arco lungo. Ognuno ha di fronte tre tuoi uomini in armatura di cuoio. A est un drago affronta due uomini per ogni arma. Ogni combattimento lo inizi tu con un ordine ai blu; serpenti e lupi mannari si lanciano su chiunque vedano, il drago resta fermo. Ricarica la pagina per ricominciare.",
+        "Serpenti mannari a ovest, lupi mannari al centro, ognuno di fronte a tre tuoi uomini in armatura di cuoio, con un'arma diversa in ogni arena. A est c'è un drago. Cominci uno scontro con un ordine ai blu. Ricarica la pagina per ricominciare.",
     },
     'bow-trials': {
       title: 'Prova degli archi',
       summary:
-        "34 arene di piccole battaglie, quattro per fila. Ogni scontro lo avvii tu con un ordine al blu; il rosso resta nella sua postura predefinita. Nelle file 1-6 ogni duello d'arco compare due volte: prima i tuoi archi corti contro quelli lunghi, poi i tuoi archi lunghi contro quelli corti. Fila 1: senza armatura, tunica. Fila 2: armatura di cuoio, cotta di maglia. Fila 3: armatura di piastre, armature miste. Fila 4: veterani con 50 punti in tunica e in armatura di cuoio. Fila 5: veterani in cotta di maglia, una linea di 5 spade davanti a 10 archi in tunica. Fila 6: la linea in armatura di cuoio e in cotta di maglia. Fila 7: archi corti e lunghi in armatura di cuoio contro spade in cotta di maglia, poi spade in armatura di cuoio contro tuniche e contro nessuna armatura. Fila 8: archi corti e lunghi contro una piccola torre presidiata, poi contro una grande. Fila 9: archi corti e lunghi contro una catapulta. Ricarica la pagina per ricominciare.",
+        "34 piccole arene con scontri di arcieri: con armature diverse, con e senza esperienza, con spade, torri e una catapulta. Ogni duello di archi c'è due volte: una hai gli archi corti, una quelli lunghi. Cominci uno scontro con un ordine ai blu. Ricarica la pagina per ricominciare.",
     },
     'overhead-icons': {
       title: 'Icone sopra la testa',
@@ -642,12 +642,12 @@ export const itContent = {
     'trade-sea-agreement': {
       title: 'Un accordo commerciale oltremare',
       summary:
-        "Il magazzino di una tribù amichevole sull'isola orientale offre ferro e legno in cambio di monete. Un mercante con la grande nave fissata alla sua rotta porta le monete e riporta il ferro, quattro per una moneta, e il suo carretto a mano fa la spola tra nave e magazzino su entrambe le sponde. Seleziona il mercante per vedere la nave e l'offerta scelta nella sua sezione Commercio. Apri la finestra della diplomazia per vedere le offerte: con un atteggiamento diverso da amichevole sono in grigio.",
+        "Un popolo amico sull'isola orientale vende ferro e legno in cambio di monete. Il tuo mercante vi porta le monete con una grande nave e torna con il ferro. Selezionalo per vedere la rotta nella sezione Commercio. Tutte le offerte sono nella finestra della diplomazia.",
     },
     'trade-sea-carriers': {
       title: 'I trasportatori aiutano il mercante',
       summary:
-        "Tre trasportatori assegnati alla nave aiutano un mercante a spostare legno tra magazzini su due isole: su ogni sponda portano un'unità per viaggio tra il magazzino e la porta della nave accanto al carretto del mercante, e nel frattempo viaggiano a bordo. Aiutano solo tra i tuoi magazzini. Seleziona la nave per vederli nei suoi posti, con il posto del capitano sempre al mercante. Ctrl+clic sul posto di un trasportatore per farlo scendere.",
+        'Tre trasportatori assegnati alla nave aiutano un mercante a spostare legno tra i tuoi magazzini su due isole. Seleziona la nave per vedere i loro posti. Ctrl+clic su un posto fa scendere il trasportatore.',
     },
     'trade-sea-settlements': {
       title: 'Mantenere le scorte tra le isole',
@@ -677,7 +677,7 @@ export const itContent = {
     buttons: {
       title: 'Pulsanti della mappa',
       summary:
-        'Le regole della mappa mostrano 21 pulsanti dietro la linguetta Azioni accanto agli obiettivi: una richiesta di rinforzi che attende dieci secondi tra due pressioni, un dono che sparisce una volta accettato e chiede come armare il guerriero degli anziani, un consiglio bloccato finché il dono non è accettato e altri ordini, tra cui un mercante in grigio per mancanza di legno. Otto di essi stanno anche nella fila delle scorciatoie, con tasti propri. Ogni pressione agisce subito; la domanda del dono si apre in una finestra, e una rimandata attende dietro la targa Decisione.',
+        "Lo script della mappa aggiunge 21 pulsanti nella scheda Azioni. Alcuni aspettano tra un clic e l'altro, altri spariscono dopo l'uso o sono bloccati, e il dono chiede come armare il guerriero. Otto hanno anche tasti propri nella riga delle scorciatoie.",
       strings: {
         '1': 'Chiama i rinforzi',
         '2': 'Uno spadaccino ti raggiunge al magazzino.',
@@ -729,7 +729,7 @@ export const itContent = {
     'vehicle-damage': {
       title: 'Veicoli danneggiati e distrutti',
       summary:
-        "Catapulte e navi con salute via via minore: gli scafi sono squarciati e fumano, le navi alla fine prendono fuoco e bruciano da sole in circa due minuti e mezzo, le catapulte fumano appena. Oltre lo stretto gli arcieri nemici finiscono una nave e una catapulta: la nave brucia e affonda, la catapulta va in pezzi in un po' di polvere. A sud dello stretto due catapulte danneggiate fanno il giro, e i loro squarci restano al loro posto.",
+        'Catapulte e navi stanno in fila con sempre meno salute. Le navi molto danneggiate bruciano e affondano da sole, le catapulte fumano soltanto. Oltre lo stretto gli arcieri nemici finiscono una nave e una catapulta.',
     },
     'vehicle-ship-archers': {
       title: 'Arcieri sul ponte',
@@ -764,7 +764,7 @@ export const itContent = {
     'vehicle-dock-fleet': {
       title: 'Una flotta davanti a una costa frastagliata',
       summary:
-        "Cinque navi con equipaggio sono in mare davanti a una costa con una baia e un capo. Selezionane una o più e fai clic destro vicino alla riva, premi Z, oppure usa il pulsante Attracca nel pannello della nave o del gruppo: un alone arrotondato mostra la riva dove possono attraccare, i pali d'ormeggio con le cime sotto il cursore mostrano dove approderà ogni nave, e la flotta si distribuisce lungo la riva lasciando acqua libera tra gli scafi. Con Ctrl/Cmd (un clic dopo Z o un clic destro vicino alla riva) tutti tranne i comandanti scendono a terra una volta attraccati, così le navi possono ripartire subito, e con Alt scendono tutti; un gruppo di navi ha questa funzione nel pulsante Sbarca i passeggeri, accanto a Sbarca tutti, che fa scendere anche i comandanti. Attraccata al capo, la flotta resta su quella riva e non si sparpaglia mai sull'isolotto oltre lo stretto.",
+        "Cinque navi con equipaggio stanno al largo di una costa con una baia e un capo. Selezionane alcune e fai clic destro presso la riva, oppure premi Z: un alone mostra dove si può ormeggiare, e le bitte dove approderà ogni nave. Con Ctrl, dopo l'ormeggio scendono tutti tranne i comandanti, con Alt scendono tutti.",
     },
     'ship-wakes': {
       title: 'Scie delle navi',
@@ -844,12 +844,12 @@ export const itContent = {
     'vehicle-attack-move-fight': {
       title: 'Attacco in movimento durante il tiro',
       summary:
-        "Una catapulta in posizione di tenuta bersaglia una capanna nemica a portata, con una torre nemica appena oltre. Se riceve un attacco in movimento verso est mentre tira, continua a tirare da dove si trova finché la capanna non crolla; solo allora si muove, si avvicina alla torre, la rade al suolo e prosegue verso il suo obiettivo. Seleziona la catapulta, premi il tasto di attacco in movimento e fai clic oltre la torre mentre tira per dare l'ordine tu.",
+        "Una catapulta bersaglia una capanna nemica e intanto riceve l'ordine di attacco in movimento verso est. Prima abbatte la capanna, e solo poi parte, distrugge la torre e prosegue verso l'obiettivo.",
     },
     'vehicle-tight-gap': {
       title: 'Varchi stretti per i veicoli',
       summary:
-        "Una palizzata attraversa la mappa, interrotta da corsie da ovest a est: due case a 1, 2, 3 e 4 nodi di distanza, file di alberi con varchi di 1, 2 e 3 nodi, una foresta rada e semplici aperture nella palizzata di 2 e 3 nodi. Quattro catapulte, due carri di buoi e un carretto a mano la attraversano, alcuni da nord a sud, altri al contrario. Una catapulta passa tra case a due nodi di distanza e attraverso qualsiasi varco tra alberi, ma non tra case a un nodo di distanza, dove fa il giro passando per la corsia successiva, né attraverso un'apertura della palizzata più stretta di tre. I carri passano ogni varco. Seleziona un veicolo e mandalo tu attraverso una corsia.",
+        'Una palizzata attraverso tutta la mappa ha passaggi di larghezza diversa: tra le case, tra gli alberi e nella palizzata stessa. Le catapulte aggirano quelli troppo stretti, i carri passano ovunque. Seleziona un veicolo e mandalo attraverso un passaggio.',
     },
     'vehicle-catapult-spread': {
       title: 'Le catapulte si distanziano prima di tirare',
@@ -874,7 +874,7 @@ export const itContent = {
     'vehicle-catapult-wall': {
       title: 'Una catapulta bombarda un punto oltre il muro',
       summary:
-        "Due catapulte con equipaggio stanno dietro la palizzata del giocatore nell'atteggiamento predefinito Indifferente. La prima riceve l'ordine di attaccare una posizione oltre il muro e fuori dalla sua portata: avanza fino al muro dal proprio lato e tira oltre. La seconda aspetta: selezionala e ordina Attacca posizione sulla capanna nemica oltre il muro, e si avvicina, oppure su un punto proprio davanti alla catapulta, e arretra prima di tirare.",
+        'La prima catapulta avanza fino alla propria palizzata e tira oltre. Alla seconda ordina tu Attacca posizione: si avvicina se il bersaglio è troppo lontano e arretra se è troppo vicino.',
     },
     school: {
       title: 'Imparare una professione',
@@ -915,7 +915,7 @@ export const itContent = {
     'school-graduates': {
       title: 'I diplomati vanno al lavoro',
       summary:
-        "Due estrattori imparano la falegnameria con l'assistente che manda i diplomati al lavoro. Il primo prende l'unico posto da carpentiere nella bottega del carpentiere. Il secondo non trova posti liberi, resta nel cortile della scuola e ci torna ogni volta che non ha niente da fare. Un fabbro impara l'armatura di piastre, ignora la fucina più vicina che non può produrla e la forgia in quella migliorata. Un fornaio impara le torte e le cuoce. Un sarto impara l'armatura di cuoio e la produce nella bottega del sarto.",
+        "Estrattori, un fabbro, un fornaio e un sarto imparano a scuola, poi l'assistente li manda al lavoro. Il fabbro supera la fucina che non produce l'armatura di piastre e va in quella migliorata. Il secondo carpentiere non trova posto e resta presso la scuola.",
     },
     'porter-flag': {
       title: 'La bandierina di un trasportatore alla cava',
@@ -925,7 +925,7 @@ export const itContent = {
     'field-post-flags': {
       title: 'Bandierine per un estrattore, un cacciatore e un pescatore distaccati',
       summary:
-        "Un estrattore, un cacciatore e un pescatore lavorano per il quartier generale, che ha un solo albero accanto e nessuna selvaggina né acqua a portata. L'estrattore tiene una bandierina in un boschetto a sud-est, il cacciatore una presso un prato di lepri lontano a est e il pescatore una sulla riva di uno stagno. Tutti e tre lavorano alla loro bandierina e portano il bottino a casa, dove carne e pesce vengono immagazzinati come cibo, e l'albero vicino al quartier generale resta in piedi. Seleziona uno di loro per spostare o togliere la bandierina nella riga Area del pannello del colono; senza di essa l'estrattore abbatte l'albero vicino e gli altri due restano inattivi presso il quartier generale.",
+        "Un estrattore, un cacciatore e un pescatore hanno le bandierine lontano dal quartier generale. Ognuno lavora presso la sua e porta al quartier generale ciò che ottiene. Selezionane uno per spostare o togliere la sua bandierina nella riga dell'area.",
     },
     'assistant-reminder': {
       title: "Gli interruttori dell'assistente partono spenti",
@@ -1015,7 +1015,7 @@ export const itContent = {
     presentation: {
       title: 'Presentazione da script',
       summary:
-        "Ciò che uno script della mappa mostra invece di cambiare: la pagina di briefing che apre, due righe informative nell'angolo in alto a destra (una con un conteggio aggiornato), l'eroe che nomina, la telecamera che sposta e che poi segue l'eroe, il segnale che pianta, la pioggia che fa cadere e il terreno che fa tremare. Pochi secondi dopo, una seconda pagina si aggiunge alla prima, che la finestra sfoglia con i pulsanti precedente e successivo, un anello magico, cinto da un anello di fuoco, circonda il guado e la prima riga informativa scompare.",
+        "Lo script della mappa mostra ciò che può visualizzare: un briefing, righe informative nell'angolo, il nome di un eroe, un movimento di camera, un segnale, la pioggia e un terremoto. Dopo qualche secondo il briefing riceve una seconda pagina, e un cerchio magico e uno di fuoco circondano il guado.",
       strings: {
         '1': 'Leggi il briefing inviato dagli anziani.',
         '2': 'Tieni il guado fino al disgelo.',
@@ -1034,7 +1034,7 @@ export const itContent = {
     highlights: {
       title: 'Tutorial delle evidenziazioni',
       summary:
-        "Un tutorial che mostra a turno ogni tipo di evidenziazione dell'interfaccia. La riga informativa in alto dice cosa fare a ogni passo. Prima sull'uomo stanno frecce con un fumetto, che lo seguono quando si muove. Selezionalo: il medaglione degli ordini e, nell'anello, l'ordine di cambio professione pulsano con i fumetti finché non lo rendi costruttore. Poi il pulsante di costruzione sulla barra e la scheda della casa nella finestra di costruzione, poi lo strumento strada senza fumetto, evidenziato per ogni giocatore, e infine tre pulsanti della barra uno dopo l'altro. Ogni passo spegne le evidenziazioni del precedente. Dal secondo passo in poi il tutorial prosegue da solo dopo un po'.",
+        "Un tutorial che mostra uno dopo l'altro tutti i tipi di evidenziazione dell'interfaccia. La riga in alto dice cosa fare. Comincia selezionando l'uomo e fanne un costruttore. Poi il tutorial va avanti da solo.",
       strings: {
         '1': "Seleziona l'uomo e clicca qui.",
         '2': 'Cambia professione: scegli il costruttore.',
@@ -1287,7 +1287,7 @@ export const itContent = {
     'piles-under-towers': {
       title: 'Equipaggiamento sotto le torri nemiche',
       summary:
-        "Il tuo quartier generale con due trasportatori, a nord una torre nemica vuota e, più a est, una con un arciere accanto al quartier generale nemico. Spade e cotte di maglia dei caduti giacciono in due fasce: quella vicina sotto la torre vuota, quella lontana a portata dell'arciere. I trasportatori raccolgono la fascia vicina e lasciano quella lontana, anche se giace nella loro area di raccolta. Pianta una bandierina di lavoro per un trasportatore vicino alla fascia lontana e ci andrà sotto il tiro.",
+        'Spade e cotte di maglia dei caduti giacciono in due punti: sotto una torre nemica vuota e a portata di una torre con un arciere. I trasportatori raccolgono solo quelle presso la torre vuota. Vanno a prendere le altre se pianti lì una bandierina di lavoro.',
     },
     signposts: {
       title: 'Cartelli',
@@ -1451,7 +1451,7 @@ export const itContent = {
     'net-panel': {
       title: 'Pannello di rete',
       summary:
-        "L'anteprima di design del pannello di rete multiplayer sopra un piccolo accampamento locale: la finestra (N o il menu di gioco), che si apre da sola mentre la partita è sospesa, la riga di stato e i segmenti di velocità, alimentati da uno script che ogni sei secondi passa per una stanza tranquilla, un giocatore che recupera, un giocatore che rallenta la stanza, una partita sospesa con un voto di espulsione, e questo giocatore che recupera o rallenta la stanza. ?netstate=held (oppure ok, catchingUp, slowing, selfCatchingUp, selfSlowing) blocca uno stato.",
+        "Un'anteprima del pannello di rete multigiocatore. La finestra si apre da sola quando la partita è ferma, oppure con N. Uno script mostra uno stato diverso ogni sei secondi. ?netstate=held (oppure ok, catchingUp, slowing, selfCatchingUp, selfSlowing) ne fissa uno.",
     },
     'equipment-effects': {
       title: "Effetti dell'equipaggiamento",
@@ -1508,7 +1508,7 @@ export const itContent = {
     'barracks-mixed-orders': {
       title: 'Ordini misti della caserma',
       summary:
-        "L'assistente ha ordini per due spadaccini e due arcieri, ma l'armeria accanto al quartier generale tiene una spada lunga e due archi. Tre coloni su quattro si addestrano ed escono come uno spadaccino con spada lunga e due arcieri. Nessuno viene arruolato per la seconda spada che manca: il quarto colono resta a casa e nessun soldato rimane senza arma. Tornati dall'armeria, gli armati si dispongono attorno alla porta della caserma invece di accalcarsi su un solo punto.",
+        "L'assistente deve addestrare due spadaccini e due arcieri, ma nell'armeria ci sono solo una spada e due archi. Ne addestra quindi tre, e il quarto colono resta a casa perché per lui non c'è un'arma.",
     },
     'barracks-exit': {
       title: 'Uscita dalla caserma',
@@ -1533,12 +1533,12 @@ export const itContent = {
     'ai-defence': {
       title: "Difesa dell'IA",
       summary:
-        "Il posto rosso viene affidato all'IA strategica con il solo piano militare attivo. Mette il quartier generale in modalità difensiva mentre la banda blu si avvicina, manda due dei suoi quattro arcieri nella torre di difesa, uno ogni due predoni, lascia gli altri all'esercito in campo e lancia contro i predoni tutti quelli ancora liberi. Entrambe le bande sono resistentissime, quindi la scena si assesta in uno scontro prolungato invece che in una conta dei caduti.",
+        "Il computer difende l'insediamento rosso da una banda blu: dà l'allarme, manda due arcieri sulla torre e lancia tutti i soldati liberi contro gli assalitori. Entrambe le parti sono molto resistenti, perciò lo scontro dura a lungo.",
     },
     'ai-siege-march': {
       title: "Marcia d'assedio dell'IA",
       summary:
-        "Il posto rosso dell'IA arruola i suoi quattro uomini disarmati come comandanti di catapulte e manda la prima ondata attraverso la mappa. L'ondata raggiunge un punto di raccolta prima dell'insediamento blu e, quando la maggior parte degli uomini è arrivata, attacca il quartier generale senza aspettare le catapulte più lente. Le catapulte arrivano da dietro, abbattono la torre di difesa accanto alla base e poi attaccano anch'esse il quartier generale. Il quartier generale è reso molto resistente così che gli uomini ci stiano ancora lavorando quando arrivano le catapulte.",
+        "L'IA rossa manda la prima ondata attraverso la mappa con quattro catapulte. I soldati si radunano davanti all'insediamento blu e attaccano il quartier generale senza aspettare le catapulte più lente. Queste arrivano dopo, abbattono la torre e vanno anch'esse verso il quartier generale.",
     },
     'ai-siege-band': {
       title: "La marcia d'assedio dell'IA incontra una banda",

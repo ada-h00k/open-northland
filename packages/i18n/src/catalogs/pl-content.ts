@@ -303,12 +303,12 @@ export const plContent = {
     'monster-trials': {
       title: 'Próba potworów',
       summary:
-        'Wężołaki w zachodniej kolumnie, wilkołaki w środkowej, jedna arena na broń z północy na południe: drewniana włócznia, żelazna włócznia, krótki miecz, długi miecz, krótki łuk, długi łuk. Naprzeciw każdego stoi trzech twoich ludzi w skórzanej zbroi. Na wschodzie smok stoi przed dwoma ludźmi z każdą bronią. Każdą walkę zaczynasz sam rozkazem dla niebieskich; wężołaki i wilkołaki rzucają się na każdego, kogo zobaczą, smok trzyma pozycję. Odśwież stronę, by zacząć od nowa.',
+        'Wężołaki na zachodzie, wilkołaki w środku, a naprzeciw każdego trzech twoich ludzi w skórzanej zbroi, na każdej arenie z inną bronią. Na wschodzie stoi smok. Walkę zaczynasz rozkazem dla niebieskich. Odśwież stronę, by zacząć od nowa.',
     },
     'bow-trials': {
       title: 'Próba łuków',
       summary:
-        '34 areny z małymi bitwami, po 4 w rzędzie. Walkę zaczynasz sam, rozkazem dla niebieskich; czerwoni stoją w domyślnej postawie. W rzędach 1-6 każdy pojedynek łuków jest dwa razy: najpierw masz krótkie łuki przeciw długim, potem długie przeciw krótkim. Rząd 1: bez zbroi, tunika. Rząd 2: skórzana zbroja, kolczuga. Rząd 3: zbroja płytowa, zbroje mieszane. Rząd 4: weterani z 50 pkt w tunikach i w skórzanych zbrojach. Rząd 5: weterani w kolczugach, szyk 5 mieczy przed 10 łukami w tunikach. Rząd 6: szyk w skórzanych zbrojach i w kolczugach. Rząd 7: krótkie i długie łuki w skórzanych zbrojach przeciw mieczom w kolczugach, potem miecze w skórzanych zbrojach przeciw tunikom i przeciw braku zbroi. Rząd 8: krótkie i długie łuki przeciw obsadzonej małej wieży, potem przeciw dużej. Rząd 9: krótkie i długie łuki przeciw katapulcie. Odśwież stronę, żeby zacząć od nowa.',
+        '34 małe areny z pojedynkami łuczników: w różnych zbrojach, z doświadczeniem i bez, z mieczami, wieżami i katapultą. Każdy pojedynek łuków jest dwa razy: raz masz krótkie łuki, raz długie. Walkę zaczynasz rozkazem dla niebieskich. Odśwież stronę, żeby zacząć od nowa.',
     },
     'overhead-icons': {
       title: 'Ikony nad głową',
@@ -637,12 +637,12 @@ export const plContent = {
     'trade-sea-agreement': {
       title: 'Umowa handlowa przez morze',
       summary:
-        'Magazyn przyjaznego plemienia na wschodniej wyspie oferuje żelazo i drewno za monety. Kupiec ze statkiem handlowym przypiętym do trasy zawozi monety i wraca z żelazem, po cztery sztuki za monetę, a jego wózek kursuje między statkiem a magazynem na obu brzegach. Zaznacz kupca, by w sekcji Handel zobaczyć statek i wybraną ofertę. Otwórz okno dyplomacji, by zobaczyć oferty: gdy stosunek nie jest przyjazny, są wyszarzone.',
+        'Przyjazna nacja na wschodniej wyspie sprzedaje żelazo i drewno za monety. Twój kupiec wozi tam monety statkiem handlowym i wraca z żelazem. Zaznacz go, by zobaczyć trasę w sekcji Handel. Wszystkie oferty są w oknie dyplomacji.',
     },
     'trade-sea-carriers': {
       title: 'Tragarze pomagają kupcowi',
       summary:
-        'Trzech tragarzy przypisanych do statku pomaga kupcowi przewozić drewno między magazynami na dwóch wyspach: na każdym brzegu noszą po sztuce między magazynem a drzwiami statku obok wózka kupca, a między brzegami płyną razem z nim. Pomagają tylko między twoimi magazynami. Zaznacz statek, by zobaczyć ich na miejscach, a miejsce kapitana nadal zajęte przez kupca. Ctrl i kliknięcie miejsca tragarza wysadza go ze statku.',
+        'Trzech tragarzy przypisanych do statku pomaga kupcowi wozić drewno między twoimi magazynami na dwóch wyspach. Zaznacz statek, by zobaczyć ich miejsca. Ctrl i kliknięcie miejsca wysadza tragarza.',
     },
     'trade-sea-settlements': {
       title: 'Wyrównywanie zapasów między wyspami',
@@ -672,7 +672,7 @@ export const plContent = {
     buttons: {
       title: 'Przyciski mapy',
       summary:
-        'Reguły mapy pokazują 21 przycisków za kartą Akcje obok celów: wezwanie posiłków, które czeka dziesięć sekund między kliknięciami, dar, który znika po przyjęciu i pyta, czym uzbroić wojownika starszyzny, naradę zablokowaną do czasu przyjęcia daru oraz dalsze rozkazy, wśród nich kupca, wyszarzonego z braku drewna. Osiem z nich stoi też w rzędzie skrótów z własnymi klawiszami. Każde kliknięcie działa od razu; pytanie daru otwiera się w oknie, a odłożone czeka za tabliczką Decyzja.',
+        'Skrypt mapy dodaje 21 przycisków na karcie Akcje. Jedne czekają między kliknięciami, inne znikają po użyciu albo są zablokowane, a dar pyta, czym uzbroić wojownika. Osiem ma też własne klawisze w rzędzie skrótów.',
       strings: {
         '1': 'Wezwij posiłki',
         '2': 'Przy magazynie dołącza do ciebie miecznik.',
@@ -724,7 +724,7 @@ export const plContent = {
     'vehicle-damage': {
       title: 'Uszkodzone i niszczone pojazdy',
       summary:
-        'Katapulty i statki stoją z coraz mniejszym zdrowiem: kadłuby są poszarpane i dymią, statki pod koniec płoną i same idą na dno po około dwóch i pół minuty, katapulty tylko lekko dymią. Po drugiej stronie cieśniny wrodzy łucznicy dobijają statek i katapultę: statek płonie i idzie na dno, katapulta rozpada się w odrobinie kurzu. Na południe od cieśniny dwie uszkodzone katapulty jeżdżą w kółko, a ich zniszczenia zostają na swoim miejscu.',
+        'Katapulty i statki stoją w rzędach z coraz mniejszym zdrowiem. Mocno uszkodzone statki płoną i toną same, a katapulty tylko dymią. Za cieśniną wrodzy łucznicy dobijają statek i katapultę.',
     },
     'vehicle-ship-archers': {
       title: 'Łucznicy na pokładzie',
@@ -759,7 +759,7 @@ export const plContent = {
     'vehicle-dock-fleet': {
       title: 'Flota przy postrzępionym brzegu',
       summary:
-        'Pięć obsadzonych statków stoi na morzu przy brzegu z zatoką i przylądkiem. Zaznacz jeden albo kilka i kliknij prawym przy brzegu, naciśnij Z albo użyj przycisku Zacumuj w panelu statku lub grupy: zaokrąglona poświata pokazuje brzeg, przy którym można zacumować, słupki cumownicze z linami pod kursorem pokazują, gdzie przybije każdy statek, a flota rozkłada się wzdłuż brzegu z wolną wodą między kadłubami. Z Ctrl/Cmd (klik po Z albo prawy klik przy brzegu) po zacumowaniu wysiadają wszyscy prócz dowódców, więc statki mogą od razu odpłynąć, a z Alt wysiadają wszyscy; panel grupy samych statków ma do tego przycisk Wysadź prócz dowódcy obok Wysadź wszystkich, który wysadza też dowódców. Zacumowana przy przylądku flota zostaje przy tym brzegu i nie rozchodzi się na wysepkę po drugiej stronie cieśniny.',
+        'Pięć statków z załogą stoi na morzu przy brzegu z zatoką i przylądkiem. Zaznacz kilka i kliknij prawym przy brzegu albo naciśnij Z: poświata pokazuje, gdzie można zacumować, a słupki, gdzie przybije każdy statek. Z Ctrl po zacumowaniu wysiadają wszyscy prócz dowódców, z Alt wszyscy.',
     },
     'ship-wakes': {
       title: 'Piana wokół statków',
@@ -839,12 +839,12 @@ export const plContent = {
     'vehicle-attack-move-fight': {
       title: 'Atak z marszu w trakcie ostrzału',
       summary:
-        'Katapulta w postawie utrzymania pozycji ostrzeliwuje wrogą chatę w swoim zasięgu, a tuż za zasięgiem stoi wroga wieża. Rozkaz ataku z marszu na wschód, wydany w trakcie ostrzału, nie rusza jej z miejsca: strzela dalej, aż chata padnie, i dopiero wtedy rusza, podjeżdża pod wieżę, burzy ją i jedzie do celu. Zaznacz katapultę, naciśnij klawisz ataku z marszu i kliknij za wieżą, gdy strzela, aby wydać rozkaz samemu.',
+        'Katapulta ostrzeliwuje wrogą chatę i dostaje w tym czasie rozkaz ataku z marszu na wschód. Najpierw burzy chatę, a dopiero potem rusza, niszczy wieżę i jedzie do celu.',
     },
     'vehicle-tight-gap': {
       title: 'Wąskie przejazdy',
       summary:
-        'Przez mapę biegnie palisada z przejściami od zachodu na wschód: dwa domy w odstępie 1, 2, 3 i 4 węzłów, rzędy drzew z lukami 1, 2 i 3 węzłów, rzadki las oraz gołe przerwy w palisadzie na 2 i 3 węzły. Cztery katapulty, dwa zaprzęgi i wózek ręczny przejeżdżają na drugą stronę, jedne z północy na południe, inne z powrotem. Katapulta mieści się między domami oddalonymi o dwa węzły i przez każdą lukę w rzędzie drzew, ale nie między domami oddalonymi o jeden węzeł, gdzie objeżdża sąsiednim przejściem, ani przez przerwę w palisadzie węższą niż trzy. Wozy przejadą każdą luką. Zaznacz wehikuł i sam poślij go przez wybrane przejście.',
+        'W palisadzie przez całą mapę są przejścia różnej szerokości: między domami, między drzewami i w samej palisadzie. Katapulty omijają te, w których się nie mieszczą, a wozy przejadą każdym. Zaznacz pojazd i poślij go przez wybrane przejście.',
     },
     'vehicle-catapult-spread': {
       title: 'Katapulty rozjeżdżają się przed strzałem',
@@ -869,7 +869,7 @@ export const plContent = {
     'vehicle-catapult-wall': {
       title: 'Katapulta ostrzeliwuje miejsce za palisadą',
       summary:
-        'Dwie obsadzone katapulty stoją za własną palisadą w domyślnej postawie Ignorowanie. Pierwsza dostaje rozkaz ostrzelania miejsca za murem, poza swoim zasięgiem: podjeżdża pod mur po swojej stronie i strzela ponad nim. Druga czeka: zaznacz ją i wydaj rozkaz Ostrzelaj miejsce na wrogą chatę za murem, a podjedzie bliżej, albo na punkt tuż przed samą katapultą, a cofnie się, zanim wystrzeli.',
+        'Pierwsza katapulta podjeżdża pod własną palisadę i strzela ponad nią. Drugiej sam wydaj rozkaz Ostrzelaj miejsce: podjedzie, gdy cel jest za daleko, a cofnie się, gdy jest za blisko.',
     },
     school: {
       title: 'Nauka zawodu',
@@ -910,7 +910,7 @@ export const plContent = {
     'school-graduates': {
       title: 'Absolwenci idą do pracy',
       summary:
-        'Dwóch zbieraczy uczy się ciesielstwa, a asystent kieruje absolwentów do pracy. Pierwszy zajmuje jedyne miejsce cieśli w warsztacie ciesielskim. Drugi nie znajduje wolnego miejsca, zostaje przy szkole i wraca tam, gdy nie ma nic do roboty. Kowal uczy się zbroi płytowej, mija bliższą kuźnię, która jej nie robi, i kuje płytówki w rozbudowanej. Piekarz uczy się ciastek i je piecze. Krawiec uczy się skórzanej zbroi i szyje ją w zakładzie krawieckim.',
+        'Zbieracze, kowal, piekarz i krawiec uczą się w szkole, a asystent wysyła ich potem do pracy. Kowal omija kuźnię, która nie robi zbroi płytowej, i idzie do rozbudowanej. Drugi cieśla nie ma wolnego miejsca, więc zostaje przy szkole.',
     },
     'porter-flag': {
       title: 'Chorągiewka tragarza w kamieniołomie',
@@ -920,7 +920,7 @@ export const plContent = {
     'field-post-flags': {
       title: 'Chorągiewki zbieracza, myśliwego i rybaka z kwatery',
       summary:
-        'Zbieracz, myśliwy i rybak pracują dla kwatery głównej, przy której stoi jedno drzewo, a w pobliżu nie ma ani zwierzyny, ani wody. Zbieracz ma chorągiewkę w zagajniku na południowym wschodzie, myśliwy przy łące z zającami daleko na wschodzie, rybak na brzegu stawu. Wszyscy trzej pracują przy swoich chorągiewkach i noszą do kwatery drewno, skóry, mięso i ryby, a mięso i ryby trafiają tam do zapasów jako jedzenie. Drzewo przy kwaterze stoi nietknięte. Zaznacz któregoś, by przenieść lub zabrać chorągiewkę w wierszu „Obszar” panelu osadnika; bez niej zbieracz ścina pobliskie drzewo, a pozostali stoją bezczynnie przy kwaterze.',
+        'Zbieracz, myśliwy i rybak mają chorągiewki daleko od Kwatery głównej. Każdy pracuje przy swojej i nosi do kwatery to, co zdobył. Zaznacz któregoś, by w wierszu „Obszar” przenieść lub zabrać mu chorągiewkę.',
     },
     'assistant-reminder': {
       title: 'Asystent startuje wyłączony',
@@ -1010,7 +1010,7 @@ export const plContent = {
     presentation: {
       title: 'Prezentacja skryptu',
       summary:
-        'To, co skrypt mapy pokazuje, a nie zmienia: otwiera stronę odprawy, wypisuje dwa wiersze informacji w prawym górnym rogu (jeden z bieżącą liczbą osadników), nadaje imię bohaterowi, przesuwa kamerę, która potem podąża za bohaterem, stawia znacznik, sprowadza deszcz i trzęsie ziemią. Po kilku sekundach do pierwszej strony dochodzi druga, a okno przechodzi między nimi przyciskami wstecz i dalej, wokół brodu staje magiczny krąg, a dalej krąg ognia, a pierwszy wiersz znika.',
+        'Skrypt mapy pokazuje, co potrafi wyświetlić: odprawę, wiersze informacji w rogu, imię bohatera, ruch kamery, znacznik, deszcz i trzęsienie ziemi. Po kilku sekundach odprawa dostaje drugą stronę, a bród otaczają magiczny krąg i krąg ognia.',
       strings: {
         '1': 'Przeczytaj odprawę od starszyzny.',
         '2': 'Utrzymaj bród do odwilży.',
@@ -1028,7 +1028,7 @@ export const plContent = {
     highlights: {
       title: 'Samouczek z podświetleniami',
       summary:
-        'Samouczek, który po kolei pokazuje każdy rodzaj podświetlenia interfejsu. Krok w linii informacji u góry mówi, co zrobić. Najpierw nad mężczyzną stoją strzałki z dymkiem, które idą za nim, gdy się rusza. Zaznacz go: medalion rozkazów i w kole rozkaz zmiany zawodu pulsują z dymkami, dopóki nie zrobisz z niego budowniczego. Potem przycisk budowy na pasku i karta domu w oknie budowy, potem narzędzie drogi bez dymka, podświetlone dla każdego gracza, a na koniec trzy przyciski paska jeden po drugim. Każdy krok gasi podświetlenia poprzedniego. Od drugiego kroku samouczek idzie dalej sam po chwili.',
+        'Samouczek, który po kolei pokazuje każdy rodzaj podświetlenia interfejsu. Wiersz u góry mówi, co zrobić. Zacznij od zaznaczenia mężczyzny i zrób z niego budowniczego. Dalej samouczek idzie sam.',
       strings: {
         '1': 'Zaznacz mężczyznę i kliknij tutaj.',
         '2': 'Zmień zawód: wybierz budowniczego.',
@@ -1275,7 +1275,7 @@ export const plContent = {
     'piles-under-towers': {
       title: 'Sprzęt pod wrogimi wieżami',
       summary:
-        'Twoja Kwatera główna z dwoma tragarzami, na północy pusta wroga wieża, a dalej na wschodzie wieża z łucznikiem obok wrogiej Kwatery głównej. Miecze i kolczugi poległych leżą w dwóch pasach: bliższy pod pustą wieżą, dalszy w zasięgu łucznika. Tragarze zbierają bliższy pas, a dalszy zostawiają, choć leży w ich obszarze zbierania. Postaw tragarzowi flagę roboczą przy dalszym pasie, a pójdzie po niego mimo ostrzału.',
+        'Miecze i kolczugi poległych leżą w dwóch miejscach: pod pustą wrogą wieżą i w zasięgu wieży z łucznikiem. Tragarze zbierają tylko te spod pustej. Po resztę pójdą, gdy postawisz im tam flagę roboczą.',
     },
     signposts: {
       title: 'Drogowskazy',
@@ -1437,7 +1437,7 @@ export const plContent = {
     'net-panel': {
       title: 'Panel sieci',
       summary:
-        'Podgląd projektu panelu sieci gry wieloosobowej nad małym obozem: okno (N albo menu gry), które otwiera się samo, gdy gra stoi, linia stanu i przyciski tempa. Skrypt co sześć sekund przechodzi przez spokojny pokój, gracza nadrabiającego zaległości, gracza spowalniającego grę, zatrzymaną grę z głosowaniem za wyrzuceniem oraz własne nadrabianie i spowalnianie. ?netstate=held (albo ok, catchingUp, slowing, selfCatchingUp, selfSlowing) zatrzymuje jeden stan.',
+        'Podgląd panelu sieci gry wieloosobowej. Okno otwiera się samo, gdy gra stoi, albo po naciśnięciu N. Skrypt co sześć sekund pokazuje inny stan. Dopisek ?netstate=held (albo ok, catchingUp, slowing, selfCatchingUp, selfSlowing) zatrzymuje jeden z nich.',
     },
     'equipment-effects': {
       title: 'Efekty ekwipunku',
@@ -1494,7 +1494,7 @@ export const plContent = {
     'barracks-mixed-orders': {
       title: 'Mieszane zamówienia koszar',
       summary:
-        'Asystent ma zamówienie na dwóch mieczników i dwóch łuczników, ale w zbrojowni przy siedzibie leży jeden długi miecz i dwa łuki. Trzech z czterech osadników ćwiczy i wychodzi jako długi miecznik i dwóch łuczników. Pod brakujący drugi miecz nikt nie zostaje powołany: czwarty osadnik zostaje w domu i żaden żołnierz nie stoi bez broni. Po powrocie ze zbrojowni uzbrojeni rozchodzą się wokół drzwi koszar, zamiast tłoczyć się na jednym polu.',
+        'Asystent ma wyszkolić dwóch mieczników i dwóch łuczników, ale w zbrojowni jest tylko jeden miecz i dwa łuki. Szkoli więc trzech, a czwarty osadnik zostaje w domu, bo nie ma dla niego broni.',
     },
     'barracks-exit': {
       title: 'Wyjście z koszar',
@@ -1519,12 +1519,12 @@ export const plContent = {
     'ai-defence': {
       title: 'Obrona AI',
       summary:
-        'Czerwoną osadą kieruje strategiczne AI z włączonym samym planem wojskowym. Podnosi alarm nad kwaterą, gdy niebieska drużyna podchodzi, obsadza wieżę dwoma z czterech łuczników, po jednym na dwóch napastników, resztę zostawia armii polowej i rzuca wszystkich wolnych żołnierzy na najeźdźców. Obie drużyny są przesadnie wytrzymałe, więc scena kończy się trwającą bitwą, a nie liczeniem trupów.',
+        'Komputer broni czerwonej osady przed niebieskim oddziałem: podnosi alarm, obsadza wieżę dwoma łucznikami i rzuca na napastników wszystkich wolnych żołnierzy. Obie strony są bardzo wytrzymałe, więc walka trwa długo.',
     },
     'ai-siege-march': {
       title: 'Marsz oblężniczy AI',
       summary:
-        'Czerwone AI sadza czterech nieuzbrojonych żołnierzy na katapultach i wysyła pierwszą falę przez mapę. Fala idzie do punktu zbiórki przed niebieską osadą, a gdy dotrze tam większość ludzi, rusza na kwaterę główną, nie czekając na wolniejsze katapulty. Katapulty dojeżdżają za nią, burzą wieżę obok osady, a potem też ruszają na kwaterę. Kwatera jest wyjątkowo wytrzymała, żeby żołnierze wciąż ją burzyli, gdy katapulty dotrą.',
+        'Czerwone AI wysyła przez mapę pierwszą falę z czterema katapultami. Żołnierze zbierają się przed niebieską osadą i atakują kwaterę główną, nie czekając na wolniejsze katapulty. Te dojeżdżają później, burzą wieżę i też ruszają na kwaterę.',
     },
     'ai-siege-band': {
       title: 'Marsz oblężniczy AI i oddział na drodze',

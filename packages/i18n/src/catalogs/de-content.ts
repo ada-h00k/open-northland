@@ -307,12 +307,12 @@ export const deContent = {
     'monster-trials': {
       title: 'Monsterprobe',
       summary:
-        'Schlangenmenschen in der westlichen Spalte, Werwölfe in der mittleren, eine Arena je Waffe von Norden nach Süden: Holzspeer, Eisenspeer, Kurzschwert, Langschwert, Kurzbogen, Langbogen. Jedem stehen drei deiner Männer in Lederrüstung gegenüber. Im Osten steht ein Drache vor zwei Männern jeder Waffe. Jeden Kampf beginnst du selbst mit einem Befehl an Blau; Schlangenmenschen und Werwölfe stürmen auf jeden los, den sie sehen, der Drache bleibt stehen. Lade die Seite neu, um von vorn zu beginnen.',
+        'Schlangenmenschen im Westen, Werwölfe in der Mitte, und jedem stehen drei deiner Männer in Lederrüstung gegenüber, in jeder Arena mit einer anderen Waffe. Im Osten steht ein Drache. Einen Kampf beginnst du mit einem Befehl an Blau. Lade die Seite neu, um von vorn zu beginnen.',
     },
     'bow-trials': {
       title: 'Bogenprobe',
       summary:
-        '34 Arenen mit kleinen Gefechten, vier pro Reihe. Jeden Kampf beginnst du selbst mit einem Befehl an Blau; Rot hält seine Grundhaltung. In den Reihen 1-6 gibt es jedes Bogenduell zweimal: zuerst deine Kurzbögen gegen Langbögen, dann deine Langbögen gegen Kurzbögen. Reihe 1: ohne Rüstung, Waffenrock. Reihe 2: Lederrüstung, Kettenhemd. Reihe 3: Plattenrüstung, gemischte Rüstung. Reihe 4: Veteranen mit 50 Punkten im Waffenrock und in Lederrüstung. Reihe 5: Veteranen im Kettenhemd, eine Reihe aus 5 Schwertern vor 10 Bögen im Waffenrock. Reihe 6: diese Reihe in Lederrüstung und im Kettenhemd. Reihe 7: Kurz- und Langbögen in Lederrüstung gegen Schwerter im Kettenhemd, dann Schwerter in Lederrüstung gegen Waffenrock und gegen keine Rüstung. Reihe 8: Kurz- und Langbögen gegen einen besetzten kleinen Turm, dann gegen einen großen. Reihe 9: Kurz- und Langbögen gegen ein Katapult. Lade die Seite neu, um von vorn zu beginnen.',
+        '34 kleine Arenen mit Bogenschützenkämpfen: in verschiedenen Rüstungen, mit und ohne Erfahrung, mit Schwertern, Türmen und einem Katapult. Jedes Bogenduell gibt es zweimal: einmal hast du die Kurzbögen, einmal die Langbögen. Einen Kampf beginnst du mit einem Befehl an Blau. Lade die Seite neu, um von vorn zu beginnen.',
     },
     'overhead-icons': {
       title: 'Symbole über dem Kopf',
@@ -643,12 +643,12 @@ export const deContent = {
     'trade-sea-agreement': {
       title: 'Handelsabkommen über das Meer',
       summary:
-        'Das Lagerhaus eines befreundeten Stammes auf der Ostinsel bietet Eisen und Holz für Münzen. Ein Händler mit dem großen Schiff auf seiner Route bringt Münzen hinüber und holt Eisen zurück, vier für eine Münze. Sein Handkarren pendelt an beiden Ufern zwischen Schiff und Lagerhaus. Wähle den Händler, um im Handelsbereich das Schiff und das gewählte Handelsangebot zu sehen. Öffne das Diplomatiefenster für die Handelsangebote: Ist das Verhältnis nicht freundlich, sind sie ausgegraut.',
+        'Ein befreundetes Volk auf der Ostinsel verkauft Eisen und Holz für Münzen. Dein Händler bringt mit dem großen Schiff Münzen hin und kommt mit Eisen zurück. Wähle ihn aus, um die Route im Bereich „Handel“ zu sehen. Alle Angebote stehen im Diplomatiefenster.',
     },
     'trade-sea-carriers': {
       title: 'Träger helfen dem Händler',
       summary:
-        'Drei dem Schiff zugewiesene Träger helfen einem Händler, Holz zwischen Lagerhäusern auf zwei Inseln zu bringen: An jedem Ufer tragen sie neben seinem Handkarren je eine Einheit zwischen Lagerhaus und Schiffstür und fahren dazwischen mit. Sie helfen nur zwischen deinen eigenen Lagerhäusern. Wähle das Schiff, um sie auf ihren Plätzen zu sehen, der Kapitänsplatz bleibt der des Händlers. Strg und Klick auf den Platz eines Trägers lässt ihn aussteigen.',
+        'Drei dem Schiff zugewiesene Träger helfen einem Händler, Holz zwischen deinen Lagerhäusern auf zwei Inseln zu bringen. Wähle das Schiff, um ihre Plätze zu sehen. Strg und Klick auf einen Platz setzt den Träger ab.',
     },
     'trade-sea-settlements': {
       title: 'Vorräte zwischen Inseln ausgleichen',
@@ -678,7 +678,7 @@ export const deContent = {
     buttons: {
       title: 'Kartenschaltflächen',
       summary:
-        'Die Regeln der Karte zeigen 21 Schaltflächen hinter dem Reiter Aktionen neben den Zielen: einen Ruf nach Verstärkung, der zwischen zwei Betätigungen zehn Sekunden wartet, ein Geschenk, das nach der Annahme verschwindet und fragt, womit der Krieger der Ältesten bewaffnet wird, einen Rat, der gesperrt bleibt, bis das Geschenk angenommen ist, und weitere Befehle, darunter einen Händler, der mangels Holz ausgegraut ist. Acht davon stehen auch in der Schnellzugriffsreihe, mit eigenen Tasten. Jede Betätigung wirkt sofort; die Frage des Geschenks öffnet sich in einem Fenster, und eine aufgeschobene wartet hinter der Tafel Entscheidung.',
+        'Das Kartenskript fügt 21 Schaltflächen auf dem Reiter Aktionen hinzu. Manche warten zwischen zwei Klicks, andere verschwinden nach der Benutzung oder sind gesperrt, und das Geschenk fragt, womit der Krieger bewaffnet wird. Acht haben auch eigene Tasten in der Schnellzugriffsreihe.',
       strings: {
         '1': 'Verstärkung rufen',
         '2': 'Ein Schwertkämpfer stößt beim Lagerhaus zu dir.',
@@ -730,7 +730,7 @@ export const deContent = {
     'vehicle-damage': {
       title: 'Beschädigte und zerstörte Fahrzeuge',
       summary:
-        'Katapulte und Schiffe stehen mit sinkender Gesundheit da: die Rümpfe sind zerschlagen und rauchen, die Schiffe fangen gegen Ende Feuer und brennen in etwa zweieinhalb Minuten von selbst nieder, die Katapulte rauchen nur leicht. Jenseits der Meerenge erledigen feindliche Bogenschützen ein Schiff und ein Katapult: das Schiff brennt und geht unter, das Katapult zerfällt in etwas Staub. Südlich der Meerenge fahren zwei beschädigte Katapulte im Kreis, und ihre Schäden bleiben an derselben Stelle.',
+        'Katapulte und Schiffe stehen in Reihen mit immer weniger Gesundheit. Schwer beschädigte Schiffe brennen und sinken von selbst, Katapulte rauchen nur. Jenseits der Meerenge erledigen feindliche Bogenschützen ein Schiff und ein Katapult.',
     },
     'vehicle-ship-archers': {
       title: 'Bogenschützen an Deck',
@@ -765,7 +765,7 @@ export const deContent = {
     'vehicle-dock-fleet': {
       title: 'Eine Flotte vor zerklüfteter Küste',
       summary:
-        'Fünf bemannte Schiffe liegen vor einer Küste mit Bucht und Kap. Wähle eines oder mehrere und klicke rechts am Ufer, drücke Z oder nutze den Anlegeknopf im Schiffs- oder Gruppenfenster: ein abgerundeter Schein zeigt das Ufer, an dem sie anlegen können, Poller mit ihren Leinen unter dem Zeiger zeigen, wo jedes Schiff anlegt, und die Flotte verteilt sich mit freiem Wasser zwischen den Rümpfen am Ufer. Mit Strg/Cmd (Klick nach Z oder Rechtsklick am Ufer) gehen nach dem Anlegen alle außer den Kommandanten an Land, sodass die Schiffe sofort ablegen können, mit Alt alle; eine Gruppe nur aus Schiffen hat dafür den Knopf „Passagiere absetzen“ neben „Alle aussteigen lassen“, der auch die Kommandanten an Land setzt.',
+        'Fünf bemannte Schiffe liegen vor einer Küste mit Bucht und Kap. Wähle mehrere und klicke rechts am Ufer oder drücke Z: Ein Schein zeigt, wo sie anlegen können, und Poller zeigen, wo jedes Schiff anlegt. Mit Strg gehen nach dem Anlegen alle außer den Kommandanten an Land, mit Alt alle.',
     },
     'ship-wakes': {
       title: 'Kielwasser',
@@ -845,12 +845,12 @@ export const deContent = {
     'vehicle-attack-move-fight': {
       title: 'Angriffsbewegung mitten im Beschuss',
       summary:
-        'Ein Katapult in Haltestellung beschießt eine feindliche Hütte in seiner Reichweite, knapp dahinter steht ein feindlicher Turm. Erhält es während des Beschusses eine Angriffsbewegung nach Osten an beiden vorbei, schießt es von seinem Platz weiter, bis die Hütte fällt; erst dann rückt es vor, fährt an den Turm heran, zerstört ihn und fährt weiter zu seinem Ziel. Wähle das Katapult aus, drücke die Taste für die Angriffsbewegung und klicke hinter den Turm, während es schießt, um den Befehl selbst zu geben.',
+        'Ein Katapult beschießt eine feindliche Hütte und erhält dabei den Befehl zur Angriffsbewegung nach Osten. Es zerstört zuerst die Hütte, fährt erst dann los, zerstört den Turm und fährt weiter zum Ziel.',
     },
     'vehicle-tight-gap': {
       title: 'Fahrzeuge in engen Durchgängen',
       summary:
-        'Eine Palisade zieht sich quer über die Karte, unterbrochen von Durchgängen, die von Westen nach Osten angeordnet sind: je zwei Häuser im Abstand von 1, 2, 3 und 4 Knoten, Baumreihen mit Lücken von 1, 2 und 3 Knoten, ein lichter Wald und freie Palisadenöffnungen von 2 und 3 Knoten. Vier Katapulte, zwei Ochsenkarren und ein Handkarren fahren hindurch, teils von Norden nach Süden, teils zurück. Ein Katapult passt zwischen Häuser mit zwei Knoten Abstand und durch jede einzelne Baumlücke, aber nicht zwischen Häuser mit nur einem Knoten Abstand. Dort weicht es auf den nächsten Durchgang aus. Auch Palisadenöffnungen mit weniger als drei Knoten sind zu eng. Karren passen durch jede Lücke. Wähle ein Fahrzeug aus und schicke es selbst durch einen Durchgang.',
+        'Eine Palisade quer über die Karte hat Durchgänge verschiedener Breite: zwischen Häusern, zwischen Bäumen und in der Palisade selbst. Katapulte umfahren die zu engen, Karren passen durch alle. Wähle ein Fahrzeug und schicke es durch einen Durchgang.',
     },
     'vehicle-catapult-spread': {
       title: 'Katapulte verteilen sich vor dem Schuss',
@@ -875,7 +875,7 @@ export const deContent = {
     'vehicle-catapult-wall': {
       title: 'Ein Katapult beschießt einen Ort hinter dem Wall',
       summary:
-        'Zwei bemannte Katapulte stehen hinter der eigenen Palisade in der voreingestellten Haltung Ignorant. Das erste erhält den Befehl, eine Stelle jenseits des Walls und außerhalb seiner Reichweite zu beschießen: Es fährt auf seiner Seite an den Wall heran und schießt darüber. Das zweite wartet: Wähle es aus und befiehl Position beschießen auf die feindliche Hütte jenseits des Walls, dann rückt es näher, oder auf eine Stelle direkt vor dem Katapult selbst, dann weicht es zurück, bevor es feuert.',
+        'Das erste Katapult fährt an die eigene Palisade heran und schießt darüber. Gib dem zweiten selbst den Befehl Position beschießen: Es rückt näher, wenn das Ziel zu weit ist, und weicht zurück, wenn es zu nah ist.',
     },
     school: {
       title: 'Einen Beruf erlernen',
@@ -916,7 +916,7 @@ export const deContent = {
     'school-graduates': {
       title: 'Absolventen gehen an die Arbeit',
       summary:
-        'Zwei Abbauer lernen den Beruf des Schreiners, während der Assistent Absolventen zur Arbeit schickt. Der erste besetzt die einzige Schreinerstelle der Schreinerei. Der zweite findet keine freie Stelle, bleibt im Schulhof und kehrt immer dorthin zurück, wenn er nichts zu tun hat. Ein Schmied lernt, Plattenrüstungen herzustellen, lässt die nähere Schmiede aus, die dazu nicht geeignet ist, und schmiedet sie in der ausgebauten Schmiede. Ein Bäcker lernt Kuchen und backt sie. Ein Näher lernt Lederrüstungen und fertigt sie in der Näherei.',
+        'Abbauer, ein Schmied, ein Bäcker und ein Näher lernen in der Schule, danach schickt der Assistent sie zur Arbeit. Der Schmied geht an der Schmiede vorbei, die keine Plattenrüstung fertigt, und weiter zur ausgebauten. Der zweite Schreiner findet keine freie Stelle und bleibt bei der Schule.',
     },
     'porter-flag': {
       title: 'Trägerfahne am Steinbruch',
@@ -926,7 +926,7 @@ export const deContent = {
     'field-post-flags': {
       title: 'Fahnen für Abbauer, Jäger und Fischer mit Arbeitsplatz',
       summary:
-        'Ein Abbauer, ein Jäger und ein Fischer arbeiten für das Hauptquartier, neben dem ein einzelner Baum steht und in dessen Nähe es weder Wild noch Wasser gibt. Der Abbauer hat eine Fahne in einem Wäldchen im Südosten, der Jäger eine an einer Hasenwiese weit im Osten, der Fischer eine am Ufer eines Teichs. Alle drei arbeiten an ihrer Fahne und bringen den Ertrag zum Hauptquartier, wo Fleisch und Fisch als Nahrung lagern, und der Baum am Hauptquartier bleibt stehen. Wähle einen von ihnen, um die Fahne in der Zeile „Arbeitsbereich“ im Siedlerfenster zu versetzen oder zu entfernen; ohne sie fällt der Abbauer den nahen Baum und die anderen stehen untätig am Hauptquartier.',
+        'Ein Abbauer, ein Jäger und ein Fischer haben Fahnen weit weg vom Hauptquartier. Jeder arbeitet an seiner und bringt den Ertrag zum Hauptquartier. Wähle einen aus, um seine Fahne in der Zeile „Arbeitsbereich“ zu versetzen oder zu entfernen.',
     },
     'assistant-reminder': {
       title: 'Assistent startet abgeschaltet',
@@ -1016,7 +1016,7 @@ export const deContent = {
     presentation: {
       title: 'Darstellung per Skript',
       summary:
-        'Was ein Kartenskript anzeigt, statt Spielzustände zu ändern: Es öffnet eine Auftragsseite, zeigt oben rechts zwei Infozeilen an, eine davon mit aktueller Personenzahl, benennt einen Helden, bewegt die Kamera und lässt sie dann dem Helden folgen, setzt eine Markierung, lässt Regen einsetzen und den Boden beben. Einige Sekunden später kommt eine zweite Seite hinzu; mit den Schaltflächen für die vorherige und nächste Seite lässt sich im Fenster blättern. Ein magischer Ring und um ihn ein Feuerring umgeben die Furt, und die erste Infozeile wird gelöscht.',
+        'Das Kartenskript zeigt, was es anzeigen kann: eine Auftragsseite, Infozeilen in der Ecke, den Namen eines Helden, eine Kamerafahrt, eine Markierung, Regen und ein Erdbeben. Nach einigen Sekunden kommt eine zweite Auftragsseite hinzu, und ein magischer Ring und ein Feuerring umgeben die Furt.',
       strings: {
         '1': 'Lies die Nachricht der Ältesten.',
         '2': 'Halte die Furt bis zum Tauwetter.',
@@ -1035,7 +1035,7 @@ export const deContent = {
     highlights: {
       title: 'Tutorial mit Hervorhebungen',
       summary:
-        'Ein Tutorial, das nacheinander jede Art von Hervorhebung in der Oberfläche zeigt. Die Infozeile oben sagt, was in jedem Schritt zu tun ist. Zuerst stehen Pfeile mit einer Sprechblase über dem Mann und folgen ihm, wenn er geht. Wähle ihn: Das Befehlsmedaillon und im Ring der Befehl zum Berufswechsel pulsieren mit Sprechblasen, bis du ihn zum Bauarbeiter machst. Dann die Bau-Schaltfläche in der Leiste und die Karte des Wohnhauses im Baufenster, dann das Straßenwerkzeug ohne Sprechblase, hervorgehoben für jeden Spieler, und zuletzt drei Schaltflächen der Leiste nacheinander. Jeder Schritt löscht die Hervorhebungen des vorigen. Ab dem zweiten Schritt geht das Tutorial nach einer Weile von selbst weiter.',
+        'Ein Tutorial, das nacheinander jede Art von Hervorhebung in der Oberfläche zeigt. Die Zeile oben sagt, was zu tun ist. Wähle zuerst den Mann aus und mache ihn zum Bauarbeiter. Danach läuft das Tutorial von selbst weiter.',
       strings: {
         '1': 'Wähle den Mann und klicke hier.',
         '2': 'Beruf wechseln: wähle den Bauarbeiter.',
@@ -1286,7 +1286,7 @@ export const deContent = {
     'piles-under-towers': {
       title: 'Ausrüstung unter feindlichen Türmen',
       summary:
-        'Dein Hauptquartier mit zwei Trägern, im Norden ein leerer feindlicher Turm und weiter östlich einer mit einem Bogenschützen darauf neben dem feindlichen Hauptquartier. Schwerter und Kettenhemden der Gefallenen liegen in zwei Streifen: der nahe unter dem leeren Turm, der ferne in Reichweite des Bogenschützen. Die Träger holen den nahen Streifen ein und lassen den fernen liegen, obwohl er in ihrem Sammelbereich liegt. Setze einem Träger eine Arbeitsfahne am fernen Streifen, dann geht er trotz Beschuss hin.',
+        'Schwerter und Kettenhemden der Gefallenen liegen an zwei Stellen: unter einem leeren feindlichen Turm und in Reichweite eines Turms mit Bogenschützen. Die Träger holen nur die beim leeren Turm. Den Rest holen sie, wenn du ihnen dort eine Arbeitsfahne setzt.',
     },
     signposts: {
       title: 'Wegweiser',
@@ -1450,7 +1450,7 @@ export const deContent = {
     'net-panel': {
       title: 'Netzwerkübersicht',
       summary:
-        'Eine Vorschau auf die Gestaltung der Mehrspieler-Netzwerkübersicht über einem kleinen lokalen Lager: das Fenster (N oder über das Spielmenü), das sich bei angehaltenem Spiel selbst öffnet, die Statuszeile und die Geschwindigkeitssegmente. Ein Skript wechselt alle sechs Sekunden zwischen einem störungsfreien Raum, einem aufholenden Spieler, einem Spieler, der den Raum bremst, einem angehaltenen Spiel mit einer Ausschlussabstimmung sowie dem eigenen Aufholen oder Bremsen des Raums. ?netstate=held (oder ok, catchingUp, slowing, selfCatchingUp, selfSlowing) legt einen Zustand fest.',
+        'Eine Vorschau der Netzwerkübersicht im Mehrspielermodus. Das Fenster öffnet sich bei angehaltenem Spiel von selbst oder mit N. Ein Skript zeigt alle sechs Sekunden einen anderen Zustand. ?netstate=held (oder ok, catchingUp, slowing, selfCatchingUp, selfSlowing) hält einen davon fest.',
     },
     'equipment-effects': {
       title: 'Auswirkung der Ausrüstung',
@@ -1507,7 +1507,7 @@ export const deContent = {
     'barracks-mixed-orders': {
       title: 'Gemischte Kasernenaufträge',
       summary:
-        'Der Assistent hat Aufträge für zwei Schwertkämpfer und zwei Bogenschützen, doch die Waffenkammer am Hauptquartier hält ein Langschwert und zwei Bögen. Drei von vier Siedlern üben und kommen als Langschwertkämpfer und zwei Bogenschützen heraus. Für das fehlende zweite Schwert wird niemand eingezogen: Der vierte Siedler bleibt daheim, und kein Soldat steht ohne Waffe da. Zurück aus der Waffenkammer verteilen sich die Bewaffneten um die Kasernentür, statt sich auf einem Feld zu drängen.',
+        'Der Assistent soll zwei Schwertkämpfer und zwei Bogenschützen ausbilden, aber in der Waffenkammer liegen nur ein Schwert und zwei Bögen. Er bildet also drei aus, und der vierte Siedler bleibt daheim, weil es keine Waffe für ihn gibt.',
     },
     'barracks-exit': {
       title: 'Auszug aus der Kaserne',
@@ -1532,12 +1532,12 @@ export const deContent = {
     'ai-defence': {
       title: 'KI-Verteidigung',
       summary:
-        'Der rote Spielerplatz wird von der strategischen KI gesteuert, wobei nur ihre Militärplanung aktiv ist. Als sich der blaue Kampftrupp nähert, versetzt sie ihr Hauptquartier in den Verteidigungsmodus, schickt zwei ihrer vier Bogenschützen in den Wachturm, einen für je zwei Angreifer, und lässt die anderen bei der Feldarmee. Alle noch verfügbaren Einheiten wirft sie den Angreifern entgegen. Beide Kampftrupps sind übermäßig widerstandsfähig, sodass sich ein anhaltender Kampf statt vieler Verluste ergibt.',
+        'Der Computer verteidigt die rote Siedlung gegen einen blauen Trupp: Er schlägt Alarm, besetzt den Turm mit zwei Bogenschützen und wirft alle freien Soldaten gegen die Angreifer. Beide Seiten halten sehr viel aus, darum dauert der Kampf lange.',
     },
     'ai-siege-march': {
       title: 'KI-Belagerungsmarsch',
       summary:
-        'Die rote KI setzt ihre vier unbewaffneten Männer als Katapultführer ein und schickt ihre erste Angriffswelle quer über die Karte. Die Welle zieht zu einem Sammelpunkt vor der blauen Siedlung und greift das Hauptquartier an, sobald die meisten Männer dort sind, ohne auf die langsameren Katapulte zu warten. Die Katapulte rücken nach, zerstören den Wachturm neben der Siedlung und fahren danach ebenfalls zum Hauptquartier. Das Hauptquartier ist besonders widerstandsfähig, damit die Männer noch daran arbeiten, wenn die Katapulte eintreffen.',
+        'Die rote KI schickt ihre erste Welle mit vier Katapulten über die Karte. Die Soldaten sammeln sich vor der blauen Siedlung und greifen das Hauptquartier an, ohne auf die langsameren Katapulte zu warten. Diese kommen später, zerstören den Turm und fahren ebenfalls zum Hauptquartier.',
     },
     'ai-siege-band': {
       title: 'KI-Belagerungsmarsch trifft auf einen Trupp',
