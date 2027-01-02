@@ -33,23 +33,18 @@ import type { BuildOrder, HousingEntry, PlaceEntry } from '../order/entries.js';
 import { billSourced, sourcedTiers } from '../supply/bill-sources.js';
 import { suppliedUpgrade } from '../supply/upgrade-supply.js';
 
-/**
- * How far the housing lane runs ahead, by the seat's food (owner ruling: homes come slowly at the very
- * start while no workshop makes food and no fisher fishes; the animal farm's meat feeds the homes only
- * somewhat; once bread or fish is made the lane stokes the furnace, and once the brewery and an
- * upper-tier bakery stand the seat is safe and raises many children): `opening` before any food is made,
- * `herding` once a workshop making food stands but no {@link HOUSING_STAPLE_BUILDING} and no fisher,
- * `feeding` once the bakery stands or the seat fishes, `thriving` once every
- * {@link HOUSING_THRIVING_BUILDINGS} building stands too.
- */
+/** How far the housing lane runs ahead, by the seat's food (our rule: homes come slowly until the seat makes
+ *  bread or fish, and fast once it is safe): `opening` before any food is made, `herding` once a workshop
+ *  making food stands but no {@link HOUSING_STAPLE_BUILDING} and no fisher, `feeding` once the bakery stands
+ *  or the seat fishes, `thriving` once every {@link HOUSING_THRIVING_BUILDINGS} building stands too. */
 export type HousingStage = 'opening' | 'herding' | 'feeding' | 'thriving';
 
-/** The building, by stable content id (or a tier above), whose standing ends the `herding` stage (owner
- *  ruling): the first bakery, from which food grows to meet the population. */
+/** The building, by stable content id (or a tier above), whose standing ends the `herding` stage (our
+ *  rule): the first bakery, from which food grows to meet the population. */
 export const HOUSING_STAPLE_BUILDING = 'work_bakery_00';
 
-/** The buildings, by stable content id (or a tier above), whose standing makes the seat `thriving` (owner
- *  ruling): a house of the adults' drink, the brewery or the drying house of a nation without mead, and the
+/** The buildings, by stable content id (or a tier above), whose standing makes the seat `thriving` (our
+ *  rule): a house of the adults' drink, the brewery or the drying house of a nation without mead, and the
  *  upper-tier bakery for the children's bread. Any one building of an entry meets it. */
 export const HOUSING_THRIVING_BUILDINGS: readonly (readonly string[])[] = [DRINK_HOUSES, ['work_bakery_01']];
 
@@ -65,10 +60,9 @@ export interface HousingPace {
  *  while the next home rises, on one site. */
 const OPENING_PACE: HousingPace = { freeSlots: 2, sites: 1 };
 
-/** Authored, owner ruling on the order. `opening` keeps {@link OPENING_PACE} and `herding` keeps it too
- *  (owner ruling: the animal farm alone does not speed the homes). `feeding` doubles the lead on a second
- *  site, `thriving` doubles it again on a third: on magiczny_las two free slots held six to eight women for
- *  the first forty game minutes while the bread and the meat already ran. */
+/** Authored; our rule: the animal farm alone does not speed the homes, so `herding` keeps
+ *  {@link OPENING_PACE}. `feeding` doubles the lead on a second site, `thriving` doubles it again on a
+ *  third. */
 export const HOUSING_PACE: Readonly<Record<HousingStage, HousingPace>> = {
   opening: OPENING_PACE,
   herding: OPENING_PACE,
@@ -101,11 +95,11 @@ export function housingStage(
 }
 
 /** The home tier, by stable content id, the `herding` stage raises at most {@link HERDING_TOP_HOMES} homes
- *  to and none beyond (owner ruling: the animal farm satisfies the homes only somewhat, the third tier). */
+ *  to and none beyond (our rule: the animal farm satisfies the homes only somewhat, the third tier). */
 export const HERDING_HOME_TIER_CAP = 'home_level_02';
 
 /** The homes the `herding` stage keeps at {@link HERDING_HOME_TIER_CAP}, `wellFed` on a seat with extra
- *  food: {@link FOOD_RICH_UNITS_PER_SETTLER} in store, or game on its hunting ground (owner ruling). */
+ *  food: {@link FOOD_RICH_UNITS_PER_SETTLER} in store, or game on its hunting ground (our rule). */
 export const HERDING_TOP_HOMES = { lean: 1, wellFed: 2 } as const;
 
 /** The `herding` stage's limit on home upgrades: `capped` the chain's tiers from the cap up, of which only
@@ -238,8 +232,8 @@ function homesLag(world: World, ctx: SystemContext, owned: readonly Entity[], en
   return lowest < highest;
 }
 
-/** The homes of the seat's first wave: the most a home `place` step of its `opening` line raises (owner
- *  ruling: three on a cramped seat, four with room, five on a rich one), 0 when the line raises none. */
+/** The homes of the seat's first wave: the most a home `place` step of its `opening` line raises (our
+ *  rule: three on a cramped seat, four with room, five on a rich one), 0 when the line raises none. */
 function openingHomeCount(ctx: SystemContext, order: BuildOrder): number {
   let count = 0;
   for (const line of order.lines) {
@@ -275,7 +269,7 @@ export function openingHomesStand(
 
 /** Whether the lane wants a site: the family slots fall short ({@link slotsShort}); in the `herding`
  *  stage, a home may still rise to its ceiling ({@link herdingUpgradeLeft}); from the `feeding` stage, a
- *  home lags below the highest tier (owner ruling: the opening's lower-tier homes are upgraded rather
+ *  home lags below the highest tier (our rule: the opening's lower-tier homes are upgraded rather
  *  than left standing). */
 export function housingShort(
   world: World,
@@ -306,16 +300,14 @@ export function daughtersBlocked(
   return demand > 0 && familySlots(world, ctx, owned, entry) <= demand;
 }
 
-/** Stored edible units a settler from which a seat counts as food-rich (authored): above every focus
- *  map's start stock (75 for 18-19 settlers on magiczny_las and diamentowa_dolina, 25-35 for 17-40 on
- *  mroczny_las, krwawa_rzeka and specjalna_forteca), so a seat starts rich by fishing or grows rich. */
+/** Stored edible units a settler from which a seat counts as food-rich (authored): above what a seat starts
+ *  with, so it starts rich by fishing or grows rich. */
 export const FOOD_RICH_UNITS_PER_SETTLER = 5;
 
-/** The women and daughters one food source at work carries past a short store (owner ruling: more homes,
- *  more women, more people, held back only at the very start with no fisher and no bakery). Authored: the
- *  four women every start brings; on battle_for_the_four_hills_multiplayer a seat with its bakery and
- *  animal farm staffed made three to five food a minute from minute 40 and fed 30 to 37 settlers with an
- *  empty store, its homes' larders taking the bread as it was baked. */
+/** The women and daughters one food source at work carries past a short store (our rule: more homes, more
+ *  women, more people, held back only at the very start with no fisher and no bakery). Authored: the four
+ *  women every start brings. A seat with its bakery and farm staffed feeds its people from an empty store,
+ *  its homes' larders taking the bread as it is baked (observed). */
 export const HOUSING_WOMEN_PER_FOOD_SOURCE = 4;
 
 /** Whether the seat feeds its women steadily whatever its store holds: a staple source works (a staffed
@@ -334,14 +326,11 @@ function foodMadeCarriesWomen(
   );
 }
 
-/**
- * When the housing lane may open a home site (owner ruling: an upgraded home bears no children while
- * food is short): `closed` while the store's food runs short and
- * the food made does not carry the women ({@link foodMadeCarriesWomen}), or on a seat that is not
- * food-rich until a workshop making food beyond the grain farm stands; `early` on
- * a food-rich seat (one that fishes, or holds {@link FOOD_RICH_UNITS_PER_SETTLER} in store), which may run
- * the lane from the start of the opening; `inLine` otherwise, from the lane's place in its line.
- */
+/** When the housing lane may open a home site (our rule: an upgraded home bears no children while food is
+ *  short): `closed` while the store runs short and the food made does not carry the women
+ *  ({@link foodMadeCarriesWomen}), or on a seat not food-rich until a workshop making food beyond the grain
+ *  farm stands; `early` on a food-rich seat ({@link FOOD_RICH_UNITS_PER_SETTLER}, or one that fishes), from
+ *  the start of the opening; `inLine` otherwise, from the lane's place in its line. */
 export type HousingGate = 'closed' | 'inLine' | 'early';
 
 export function housingGate(
@@ -352,8 +341,8 @@ export function housingGate(
 ): HousingGate {
   const food = storedFoodUnits(ctx.content, homeStockOf(world, ctx, player));
   // Short while the store holds less than each woman's next child costs, since then its families cannot all
-  // stock a larder for it, what crockery saves some of them left out. Authored; a line a settler sat under
-  // it on magiczny_las from minute 20 to 50 while children were born.
+  // stock a larder for it, what crockery saves some of them left out (authored). A line a settler would hold
+  // seats back that still bear children.
   if (food < nextChildrenCost(world, ctx, player) && !foodMadeCarriesWomen(world, ctx, player, owned))
     return 'closed';
   const settlers = homeSettlers(world, ctx, player);
@@ -392,8 +381,8 @@ export function billUnits(bill: readonly GoodsLine[]): number {
   return units;
 }
 
-/** Whether the stage puts any upgrade before a new home and lifts the lowest-tier homes first (owner
- *  ruling: from the `feeding` stage the opening's homes are upgraded rather than left). */
+/** Whether the stage puts any upgrade before a new home and lifts the lowest-tier homes first (our
+ *  rule: from the `feeding` stage the opening's homes are upgraded rather than left). */
 function upgradesLead(stage: HousingStage): boolean {
   return stage === 'feeding' || stage === 'thriving';
 }
@@ -406,13 +395,10 @@ function upgradeFirst(a: UpgradeOption, b: UpgradeOption | null, stage: HousingS
   return cheaper(a, b);
 }
 
-/**
- * Whether the seat may start upgrading a standing home of `size` slots: while no home of the lane is
- * upgrading, or while the standing homes without it still keep a slot free beyond the seat's female
- * demand ({@link femaleDemand}). An upgrading home holds no slot the population module books a daughter
- * into, so several at once leave the seat no room to grow while they rise (authored: on krwawa_rzeka a
- * seat upgraded all four of its base homes at once and stayed at 4-5 women from game minute 40 to 80).
- */
+/** Whether the seat may start upgrading a standing home of `size` slots: while no home of the lane is
+ *  upgrading, or while the standing homes without it still keep a slot free beyond the seat's female demand
+ *  ({@link femaleDemand}). An upgrading home holds no slot for a daughter, so several at once leave the seat
+ *  no room to grow (authored). */
 function upgradeLeavesRoom(
   world: World,
   ctx: SystemContext,
@@ -432,20 +418,12 @@ function upgradeLeavesRoom(
 }
 
 /**
- * The family slot the seat builds next, priced in bill units per slot gained (authored approximation:
- * every good weighs one unit): an upgrade of a built home, while it leaves room ({@link upgradeLeavesRoom}),
- * to any enabled tier above it, every tier on the way with a source for its own bill ({@link sourcedTiers}),
- * whose bill the store backs ({@link suppliedUpgrade}), or, while the slots fall short and below
- * `entry.count` homes, a new home of any enabled tier whose merged bill has a source ({@link billSourced}),
- * placed by the home rule of {@link placementSpot}. In the `opening` stage the cheapest slot wins, a tie
- * going to the upgrade, which needs no room, then to the higher tier. The `herding` stage picks as the
- * opening does, but raises no home, new or upgraded, above its ceiling ({@link HerdingCeiling}) and, with
- * the slots not short, only a home to the cap while the ceiling has room. From the `feeding` stage any
- * upgrade wins over a new home and the lowest-tier home goes first, so no home is left at the base tier;
- * with the slots not short only a home below the highest tier is upgraded. A new home with no spot yields
- * to the best upgrade, so a cramped seat grows its homes upward. A seat's ground plan cuts `entry.count`
- * further ({@link seatHomesCap}); once its homes reach that, the room its land still holds lifts it
- * ({@link roomHomesCap}), but never past the most its difficulty raises. Null when nothing can be raised.
+ * The family slot the seat builds next, or null: an upgrade of a built home ({@link upgradeLeavesRoom}) or,
+ * while the slots fall short, a new one. In the `opening` and `herding` stages the one cheapest per slot
+ * wins, in bill units (authored approximation: every good weighs one), a tie going to the upgrade; from
+ * `feeding` on any upgrade wins over a new home, the lowest tier first. A new home with no spot yields to
+ * the best upgrade. The homes are capped by `entry.count`, the ground plan ({@link seatHomesCap}) and the
+ * room left ({@link roomHomesCap}).
  */
 export function housingPick(decision: BuildDecision, entry: HousingEntry): HousingPick | null {
   const { world, ctx, player, owned } = decision;

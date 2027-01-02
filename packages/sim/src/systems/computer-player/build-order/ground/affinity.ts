@@ -80,14 +80,10 @@ const SHORE_SEARCH_RADIUS_NODES = 2 * BUILD_SEARCH_MAX_RADIUS_NODES;
  *  hex step moves two nodes across or one across and one row: 14 for 10 rings, found by enumeration. */
 const SHORE_SPOT_SPAN_NODES = hexManhattanSpan(SHORE_SPOT_RINGS);
 
-/**
- * The `shore` target: the water node nearest `anchor` on the lattice's rings where a yard of the content's
- * smallest ship fits with its work point on the seat's home continent ({@link shipYardProbe}), in a body
- * bordering that continent, with a spot `accept` takes inside the seat's reach within
- * {@link SHORE_SPOT_RINGS}. A body that also borders the continent of the rival headquarters over the
- * sea is taken first. The home continent is the sea route's while one exists, else the base's, read the
- * same way. Null when no such water lies within {@link SHORE_SEARCH_RADIUS_NODES}.
- */
+/** The `shore` target: the water node nearest `anchor` where a yard of the content's smallest ship fits with
+ *  its work point on the seat's home continent ({@link shipYardProbe}), with a spot `accept` takes in the
+ *  seat's reach within {@link SHORE_SPOT_RINGS}. A body that also borders the rival headquarters' continent
+ *  is taken first. Null when none lies within {@link SHORE_SEARCH_RADIUS_NODES}. */
 function shoreTarget(
   { world, ctx, terrain, player, owned, anchor, tribe }: SeatGround,
   accept: (x: number, y: number) => boolean,
@@ -207,14 +203,10 @@ export interface SearchCentre {
   readonly pulls: readonly HalfCellNode[];
 }
 
-/** The centre the ring search grows from: the integer mean of the entry's resolved affinity nodes,
- *  clamped back into the seat's {@link BuildReach}, or the anchor itself when nothing resolves. The first
- *  `resource` is the yard or deposit nearest the anchor, every later one the one nearest it
- *  (authored): a smithy wants its iron and wood side by side, and the wood nearest the base often lies on
- *  the far side of it from the iron, which drew the mean to the base and the smithy away from both. `within`
- *  keeps the spot in reach of what it serves: the building an `unlessWithin` entry's affinity picked, or
- *  the ship water a `shore` affinity found, on the seat's continent. Null when a `shore` affinity finds
- *  no water, since a spot anywhere else would serve no ship. */
+/** The centre the ring search grows from: the integer mean of the entry's resolved affinity nodes, clamped
+ *  into the seat's {@link BuildReach}, or the anchor when nothing resolves. The first `resource` is the one
+ *  nearest the anchor, every later one the one nearest it (authored), so a smithy's iron and wood lie side by
+ *  side. `within` keeps the spot in reach of what it serves. Null when a `shore` affinity finds no water. */
 export function searchCentre(
   ground: SeatGround,
   type: BuildingType,

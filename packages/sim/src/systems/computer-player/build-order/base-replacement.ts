@@ -51,7 +51,7 @@ function startHeadquartersNode(world: World, ctx: SystemContext, player: number)
 }
 
 /** A seat that holds buildings but no base rebuilds one where its start headquarters stood, else at the
- *  centroid of what stands (owner ruling: one warehouse in the headquarters' place). Every other step and
+ *  centroid of what stands (our rule: one warehouse in the headquarters' place). Every other step and
  *  lane waits meanwhile; the sites already open go on rising, and the warehouse is placed once, at most
  *  {@link BASELESS_CONSTRUCTION_SITES} store sites among `sites` open at a time. */
 export function replaceMissingBase(

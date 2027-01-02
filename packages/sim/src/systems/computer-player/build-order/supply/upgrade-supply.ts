@@ -13,17 +13,12 @@ import { constructionBillOf, upgradeBillOf } from '../../../stores/index.js';
 import { homeStockOf } from '../../home-stock.js';
 
 /**
- * The highest of `tiers` the seat can start upgrading `candidate` to without starving the site or the
- * seat, judged against the merged bill of every tier the jump raises; undefined when none can. An
- * upgrade sends the crew out, so a bill good that only the candidate or another site could make (the
- * pottery's own bricks, or the bricks a mason hut needs while the pottery is upgrading) must already be
- * in stock, beyond what the seat's sites hold or still lack of it. A good no owned building makes is
- * gathered, and never holds an upgrade back. Nor does an upgrade idle the seat's last working maker of a
- * good while another maker of it is still a site: the second bakery waits for the first to come back.
- * The upgrade seeds its site from the candidate's own pile and keeps the rest of that pile aside until it
- * finishes, so a pile beyond the bill is no stock the seat's other sites can spend meanwhile. With
- * `aheadOfSites` the stock only has to hold the bill beyond what the sites hold, whatever they still lack
- * of it: the same free stock {@link starvedUpgrade} reads, so the upgrade is not called off once begun.
+ * The highest of `tiers` the seat can start upgrading `candidate` to, judged against the merged bill of the
+ * jump; undefined when none can. An upgrade sends the crew out, so a bill good only the candidate or another
+ * site could make must lie in stock, beyond what the seat's sites hold or still lack of it, and the last
+ * working maker of a good stays while another is still a site. A gathered good never holds it back. With
+ * `aheadOfSites` what the sites still lack is not set aside, the free stock {@link starvedUpgrade} reads, so
+ * the upgrade is not called off once begun.
  */
 export function suppliedUpgrade(
   world: World,
@@ -187,13 +182,10 @@ export function makes(type: BuildingType | undefined, goodType: number): boolean
   );
 }
 
-/**
- * An upgrade of the seat's that can never finish, null when there is none: its site still lacks a good it
- * would make itself ({@link ownProductsLacking}), no other building of the seat is a source of that good
- * (a standing maker, or a site that does not itself lack it), and the seat's free stock of it, what no
- * site holds and no upgrade keeps aside, falls short of what the site lacks. Cancelling it gives the
- * workshop back to make the good.
- */
+/** An upgrade of the seat's that can never finish, or null: its site still lacks a good it would make itself
+ *  ({@link ownProductsLacking}), no other building of the seat is a source of that good (a standing maker, or
+ *  a site that does not itself lack it), and the free stock falls short of what the site lacks. Cancelling it
+ *  gives the workshop back to make the good. */
 export function starvedUpgrade(
   world: World,
   ctx: SystemContext,

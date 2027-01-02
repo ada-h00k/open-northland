@@ -46,7 +46,7 @@ export interface RaidCadence {
 
 const CERTAIN_PCT = 100;
 
-/** The raids of a seat that sends them `rarely` (`../difficulty.ts`; owner ruling): a distraction, one or two a
+/** The raids of a seat that sends them `rarely` (`../difficulty.ts`; our rule): a distraction, one or two a
  *  game, and some seats never raid, a harasser excepted. The even chance is authored. */
 const RARE_RAIDS: RaidCadence = {
   seatChancePct: 50,
@@ -54,7 +54,7 @@ const RARE_RAIDS: RaidCadence = {
   delayMaxTicks: minutesToTicks(60),
 };
 
-/** What a plan changes about the army, owner ruling for the direction, authored for the figures. */
+/** What a plan changes about the army, our rule for the direction, authored for the figures. */
 export interface PlanTuning {
   /** The seat turns to the attack once own points reach this share of the target owner's believed points. */
   readonly launchRatio: Share;
@@ -63,8 +63,7 @@ export interface PlanTuning {
   /** The fewest men its wave sets out with. */
   readonly waveMen: number;
   /** The soldiers a seat keeps per hundred of its civilians as its peace ends, while it has arms for them
-   *  (`workforce/garrison.ts`). Authored on what was measured: at the end of an hour's peace a seat of 75 grown men
-   *  had 13 under arms. */
+   *  (`workforce/garrison.ts`). Authored. */
   readonly callUpPct: number;
   /** Of the difficulty's army cap, the part the seat drafts to. */
   readonly draftCapShare: Share;
@@ -77,11 +76,10 @@ export interface PlanTuning {
 
 const WHOLE: Share = { num: 1, den: 1 };
 
-/** Owner ruling: an aggressive seat attacks more often, from a smaller edge, with more army and fewer
+/** Our rule: an aggressive seat attacks more often, from a smaller edge, with more army and fewer
  *  towers; a defensive one attacks only from a clear edge, late and heavy with no early drips, and rings more
- *  towers. Balanced keeps the
- *  parity launch the computer player had before plans. More army means the whole draft cap: a floor half as
- *  high again drafted men who stood idle and unarmoured, and lost against the same plan without it. */
+ *  towers; a balanced one launches at parity. More army means the whole draft cap: a higher floor drafts men
+ *  who stand idle and unarmoured (measured). */
 const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
   aggressive: {
     launchRatio: { num: 4, den: 5 },
@@ -141,7 +139,7 @@ export interface HoldTuning {
   readonly spareShare: Share;
 }
 
-/** Owner ruling: the hold is a seat's main offensive use of its army when the map rewards one; an
+/** Our rule: the hold is a seat's main offensive use of its army when the map rewards one; an
  *  aggressive seat sets out with more of its spare men, a defensive one with fewer. The shares are
  *  authored. */
 const HOLD_TUNING: Readonly<Record<MilitaryPlan, HoldTuning>> = {
@@ -157,8 +155,8 @@ export const POSTURE_REVIEW_EVERY_DECISIONS = 3;
 /** How many reviews in a row a calm change of posture must win (authored); a forecast attack or a raid on
  *  the settlement switches at once. */
 const POSTURE_SWITCH_REVIEWS = 2;
-/** How long before a forecast scripted attack the seat prepares (authored): two wave gather windows,
- *  enough to call a marching wave home and draft. Mroczny_las' first wave lands at minute 25. */
+/** How long before a forecast scripted attack the seat prepares (authored): two wave gather windows, enough
+ *  to call a marching wave home and draft. */
 export const PREPARE_LEAD_TICKS = 2 * WAVE_GATHER_TICKS;
 /** How long past an exact forecast tick the seat still prepares (authored): the attackers walk in. */
 const THREAT_ARRIVAL_GRACE_TICKS = minutesToTicks(2);
@@ -168,12 +166,9 @@ const DEFEND_RATIO: Share = { num: 3, den: 2 };
 const DEFEND_HOLD_RATIO: Share = { num: 6, den: 5 };
 /** An attacking seat keeps attacking down to this share of its plan's launch edge (authored). */
 const ATTACK_HOLD_SHARE: Share = { num: 9, den: 10 };
-/** Owner ruling: a defensive seat whose target lies over the sea cannot scout him from home, so it must not
- *  wait forever for an edge it cannot measure: from this many fit soldiers its army is too big to keep at
- *  home, and it attacks by landing from parity with what it believes defends him. Authored figure: a big
- *  landing of four small ships loaded to nine tenths carries 72 men; on arabskie_wyspy with every seat at
- *  war the defensive seats held 64 and 68 soldiers at minute 90 and 112 and 80 at minute 100, one stopping
- *  there, the other going on to 210 by minute 120. */
+/** Our rule: a defensive seat whose target lies over the sea cannot scout him from home, so it must not wait
+ *  forever for an edge it cannot measure: from this many fit soldiers it attacks by landing from parity with
+ *  what it believes defends him. Authored: about what a big landing of four small ships carries. */
 const DEFENSIVE_SEA_ARMY_MEN = 80;
 /** A seat that prepares or defends keeps this much more of its floor (authored). */
 const HOLD_FLOOR_SHARE: Share = { num: 5, den: 4 };
@@ -212,14 +207,12 @@ export interface PostureInputs {
 }
 
 /**
- * The posture the inputs argue for: defend under a raid, else prepare inside a forecast attack's lead time, else with
- * an area to hold prepare (owner ruling: such a map is about taking the middle): the army builds up for the hold and
- * goes nowhere else, whoever is the stronger, since what the hold meets is weighed at the area. Else defend against a
- * clearly stronger enemy, else prepare while a nation of the late game bides its time. Else attack once own points
- * reach the plan's edge over the target's owner, or parity with an army of `fullArmy` men
- * ({@link DEFENSIVE_SEA_ARMY_MEN} for a defensive seat whose target lies over the sea) (harass for the harasser),
- * else harass a known raid target, else prepare while building up. `held` is the current posture, which widens its
- * own thresholds. Pure; `evidence` lists every rule that fired.
+ * The posture the inputs argue for, the first that fires: defend under a raid; prepare inside a forecast
+ * attack's lead time, or with an area to hold (our rule: such a map is about taking the middle); defend
+ * against a clearly stronger enemy; prepare while a nation of the late game bides its time; attack (the
+ * harasser harasses) at the plan's edge over the target's owner, or at parity with a full army; harass a
+ * known raid target; prepare. `held` is the current posture, which widens its own thresholds. Pure;
+ * `evidence` lists every rule that fired.
  */
 export function selectPosture(
   plan: MilitaryPlan,
@@ -289,7 +282,8 @@ export function selectPosture(
   };
 }
 
-/** Whether the seat's nation still builds its army up at home past the peace ({@link NationLean.bidesTicks}). */
+/** Whether the seat's nation still builds its army up at home past the peace
+ *  ({@link NationLean.bidesTicks}). */
 export function seatBides(world: World, ctx: SystemContext, seat: number): boolean {
   return ctx.tick < seatPeaceEndTick(world, seat) + seatNationLean(world, ctx, seat).bidesTicks;
 }
@@ -365,13 +359,10 @@ function seaTargetOwner(world: World, ctx: SystemContext, seat: number): number 
   return owner !== undefined && diplomacyStance(world, seat, owner) === 'enemy' ? owner : null;
 }
 
-/**
- * The seat's posture inputs: own points, the believed points of its campaign target's owner (the one over
- * the sea when the land holds none) and of its
- * strongest enemy (a guardian that never leaves the area the seat holds for is no threat to its home),
- * the nearest forecast scripted attack on it, a raid on its settlement now, and whether it has seen an
- * enemy building. Costs the campaign target pick and the enemies' fighters.
- */
+/** The seat's posture inputs: own points, the believed points of its campaign target's owner and of its
+ *  strongest enemy (a guardian that never leaves the area the seat holds for is none), the nearest forecast
+ *  scripted attack on it, a raid on its settlement now, and whether it has seen an enemy building. Costs the
+ *  campaign target pick and the enemies' fighters. */
 export function postureInputsOf(world: World, ctx: SystemContext, seat: number): PostureInputs {
   const army = ownArmyPoints(world, ctx, seat);
   const own = army.points;
@@ -523,13 +514,13 @@ export function militaryOrdersOf(world: World, seat: number): MilitaryOrders {
   };
 }
 
-/** Whether a seat of `difficulty` playing `archetype` may send flank raids (owner ruling: never from an island
+/** Whether a seat of `difficulty` playing `archetype` may send flank raids (our rule: never from an island
  *  start). */
 export function sendsFlankRaids(difficulty: ComputerDifficulty, archetype: EconomicArchetype): boolean {
   return AI_PROFILES[difficulty].army.raids === 'freely' && archetype !== 'islands';
 }
 
-/** Whether a seat that flank-raids may send one in `posture` (owner ruling): not while it defends (under
+/** Whether a seat that flank-raids may send one in `posture` (our rule): not while it defends (under
  *  attack or outmatched) nor while it prepares against a forecast attack. */
 function flankRaidsIn(posture: MilitaryPosture, evidence: readonly MilitaryRule[]): boolean {
   if (posture === 'defend') return false;

@@ -57,7 +57,8 @@ export interface ArchetypeTuning {
   readonly extraSites: number;
   /** How far from the nearest of the seat's buildings a placement may land, in half-cell Manhattan nodes. */
   readonly reachNodes: number;
-  /** Rows of ground between the base and a spot that cost a spot one ring from its search centre: lower packs tighter. */
+  /** Rows of ground between the base and a spot that cost a spot one ring from its search centre: lower packs
+   *  tighter. */
   readonly hqPullDivisorNodes: number;
   /** How far the farthest home stands before collect-anything gatherers clear room, in percent of the
    *  standard spread (`workforce/collectors/wanted-goods.ts`). */
@@ -77,12 +78,10 @@ const STANDARD_PRIORITY = DEFAULT_BUILD_ORDER.priority;
 
 const SHIP_JOINERY_FIRST_MINUTES = 50;
 
-/** Owner ruling: a cramped seat (mroczny_las) has little room and digs the forest out. Authored figures:
- *  three quarters of the standard reach, twice the pull toward the base, clearing from two thirds of the
- *  standard spread, one bakery and the three first homes (owner ruling: two bakeries and more homes only
- *  where there is room), the late copies of the bigger workshops capped and
- *  eight homes, and the lines in the standard order but the warehouse lane ahead of the army, mint and druid
- *  lines, which add the most buildings. */
+/** Our rule: a cramped seat has little room and digs the forest out, so it keeps one bakery and the three
+ *  first homes and caps the late copies of the bigger workshops. Authored figures: three quarters of the
+ *  standard reach, twice the pull toward the base, clearing from two thirds of the standard spread, eight
+ *  homes, and the warehouse lane ahead of the army, mint and druid lines, which add the most buildings. */
 const CRAMPED: ArchetypeTuning = {
   priority: [
     'opening',
@@ -118,7 +117,7 @@ const CRAMPED: ArchetypeTuning = {
   drops: [ROOMY_OPENING_HOMES, SECOND_TOP_POTTERY, ...RICH_STEPS],
 };
 
-/** Owner ruling: a seat with medium room (krwawa_rzeka) keeps to ten homes. */
+/** Our rule: a seat with medium room keeps to ten homes. */
 const STANDARD_HOMES = 10;
 
 const STANDARD: ArchetypeTuning = {
@@ -133,11 +132,10 @@ const STANDARD: ArchetypeTuning = {
   drops: RICH_STEPS,
 };
 
-/** Authored from the owner's ruling that the island plan's carpenter reaches ships sooner: the ship joinery
- *  goes ahead of the upper workshops, which otherwise spread the few builders of its opening over many sites
- *  at once (observed on arabskie_wyspy_wolna_gra_mieszana). The wait ends with the top tier or at game minute
- *  50, so a seat stuck on it still arms, and at once for a seat whose defence comes first or that has no ship
- *  to build. */
+/** Our rule: the island plan's carpenter reaches ships sooner, so the ship joinery goes ahead of the upper
+ *  workshops, which would spread the opening's few builders. The wait ends with the top tier or at
+ *  {@link SHIP_JOINERY_FIRST_MINUTES} (authored), and at once for a seat whose defence comes first or that
+ *  has no ship to build. */
 const SHIP_JOINERY_FIRST: StepHold = {
   kind: 'any',
   holds: [
@@ -156,7 +154,7 @@ export const ARCHETYPE_TUNING: Readonly<Record<EconomicArchetype, ArchetypeTunin
   rich: { ...STANDARD, copyCaps: {}, extraSites: 1, drops: [] },
   islands: {
     ...STANDARD,
-    // Owner ruling: on the island plan the carpenter gets much higher priority, to reach ships sooner. He
+    // Our rule: on the island plan the carpenter gets much higher priority, to reach ships sooner. He
     // opens the whole sea path, so his line runs right behind the ship joinery's.
     priority: [
       'opening',
@@ -197,7 +195,7 @@ function matches(match: StepMatch, entry: BuildOrderEntry): boolean {
   }
 }
 
-/** Owner ruling: a seat arming without iron drops the iron gatherer and the smithies, and arms from the
+/** Our rule: a seat arming without iron drops the iron gatherer and the smithies, and arms from the
  *  armory's wood and the tailors' tunics. */
 const IRON_ARMS: StepMatch = {
   buildings: ['work_smithy_00', 'work_smithy_01', 'work_smithy_02'],
@@ -224,7 +222,7 @@ const HEALING_LINE: StepMatch = {
   steps: [SECOND_TOP_POTTERY],
 };
 
-/** Owner ruling: a seat dressing its army in tunics raises its second animal farm right after the first
+/** Our rule: a seat dressing its army in tunics raises its second animal farm right after the first
  *  and both tailors at once, then upgrades both, its clothing line ahead of the tools
  *  ({@link TUNIC_SIDES}). The clothing line already runs ahead of the weapons. */
 const TUNIC_ARMS: StepMatch = {
@@ -233,9 +231,8 @@ const TUNIC_ARMS: StepMatch = {
   steps: [EARLY_SECOND_TAILOR, SECOND_UPPER_TAILOR, SECOND_ANIMAL_FARM, SECOND_ANIMAL_FARM_WELL],
 };
 
-/** Owner ruling: a seat with almost no room to grow (arabskie_wyspy_wolna_gra_mieszana's islands) limits
- *  its expansion hard: one smithy, bakery, animal farm, tailor, brewery or drying house, armory and tools joinery, fewer homes, no
- *  catapults. Its gold line already goes where no gold lies on its land. */
+/** Our rule: a seat with almost no room to grow limits its expansion hard: one each of the workshops, fewer
+ *  homes, no catapults. Its gold line already goes where no gold lies on its land. */
 const NO_ROOM_COPY_CAPS: Readonly<Record<string, number>> = {
   work_farm_00: 1,
   work_smithy_00: 1,
@@ -258,7 +255,7 @@ const NO_ROOM_COPY_CAPS: Readonly<Record<string, number>> = {
 
 /** What each side changes (authored): the steps it drops, the steps only the sides keeping them play, and
  *  copy caps under the archetype's. `fishing` changes the workforce (`workforce/fisher.ts`); `herbs` keeps
- *  the grass reserve rules as they are (`../ground/grass-reserve.ts`). Owner ruling: a seat with little iron
+ *  the grass reserve rules as they are (`../ground/grass-reserve.ts`). Our rule: a seat with little iron
  *  forges weapons in two upper smithies and a seat with little gold strikes coins in one mint. `tightGround`
  *  lifts every step's `belowTier`, so a top-tier joinery meets the tools line, and lets a copy with no room
  *  pass ({@link BuildOrderEntry} `yieldsRoom`). */
@@ -285,14 +282,14 @@ const SIDE_RULES: Readonly<Record<EconomicSide, SideRule>> = {
       steps: [ROOMY_OPENING_HOMES, CATAPULT_JOINERY, BYZANTINE_CATAPULT_JOINERY, SECOND_TOP_POTTERY],
     },
     copyCaps: NO_ROOM_COPY_CAPS,
-    // Owner ruling: no second carpenter beside the one the seat has. Without catapults every top-tier
+    // Our rule: no second carpenter beside the one the seat has. Without catapults every top-tier
     // joinery of this side works tools (`workforce/craft-plans.ts`), the ship joinery once its fleet stands.
     tightGround: true,
   },
 };
 
 /** The sides dressing the army in tunics, whose seat moves its clothing line up right behind the brewery
- *  (owner ruling: many tunics fast, the shoes along). */
+ *  (our rule: many tunics fast, the shoes along). */
 export const TUNIC_SIDES: readonly EconomicSide[] = (Object.keys(SIDE_RULES) as EconomicSide[]).filter(
   (side) => SIDE_RULES[side].keeps === TUNIC_ARMS,
 );
@@ -313,13 +310,11 @@ const PHASE_RAISES: Readonly<Record<GamePhase, readonly BuildLineId[]>> = {
 /** The army, tower and weapon lines a seat raises right behind the opening while its defence comes first. */
 export const DEFENCE_LINES: readonly BuildLineId[] = ['military', 'weapons', 'armory'];
 
-/** Whether the seat's defence lines go ahead of its economy's later steps and its military steps stop
- *  waiting on the deadline: while it fights off a raid, prepares against a forecast attack, knows one
- *  within the barracks' lead ({@link BARRACKS_LEAD_TICKS}), the one clock its military buildings keep, or
- *  defends against a stronger enemy once `deadlineNear` (the clock within that lead of its military
- *  deadline). Owner ruling, food before arms: a stronger enemy the peace still holds off leaves the economy
- *  first. A seat that prepares only because it is still building up keeps its economy first, but on a map
- *  won by holding an area: there its army must stand ready when the deadline passes. */
+/** Whether the seat's defence lines go ahead of its economy's later steps and its military steps stop waiting
+ *  on the deadline: while it fights off a raid, prepares against a forecast attack, knows one within
+ *  {@link BARRACKS_LEAD_TICKS}, or defends against a stronger enemy once `deadlineNear`. Our rule, food
+ *  before arms: a seat that only builds up, or whose stronger enemy the peace still holds off, keeps its
+ *  economy first, but not near the deadline of a map won by holding an area. */
 export function defenceFirst(military: DeepReadonly<MilitaryStrategyState>, deadlineNear: boolean): boolean {
   if (deadlineNear && military.evidence.includes('holdAimed')) return true;
   if (military.posture === 'defend' && (deadlineNear || military.evidence.includes('underAttack')))
@@ -365,13 +360,10 @@ function shapeKey(shape: OrderShape): string {
 
 const shapedOrders = new WeakMap<BuildOrder, Map<string, BuildOrder>>();
 
-/**
- * `order` as `shape` plays it: the nation's steps, the archetype's priority, copies and leading steps, each
- * side's dropped and kept steps, then the tunic sides', the nation's, the phase's and the defence's raised
- * lines. Memoized per order and shape, so the caches keyed on an order stay shared; the steps depend only on
- * the nation, archetype and sides, which a seat keeps steady, so a line's step keys stay put while the phase
- * and posture move priorities.
- */
+/** `order` as `shape` plays it: the nation's steps, the archetype's priority, copies and leading steps, each
+ *  side's dropped and kept steps, then the raised lines. Memoized per order and shape, so the caches keyed on
+ *  an order stay shared. The steps depend only on the nation, archetype, sides and storm house, never on the
+ *  phase or posture, so a line's step keys stay put. */
 export function shapeBuildOrder(order: BuildOrder, shape: OrderShape): BuildOrder {
   let byShape = shapedOrders.get(order);
   if (byShape === undefined) {
@@ -481,8 +473,8 @@ function copiesOf(entry: BuildOrderEntry, caps: CopyCaps): BuildOrderEntry[] {
   return entry.kind === 'place' && count === 1 ? [] : [{ ...entry, count }];
 }
 
-/** A line's `steps`, those placing one of `buildings` waiting on {@link SHIP_JOINERY_FIRST} too. The wells beside
- *  buildings already raised come ahead of the first of them, which holds every step behind it. */
+/** A line's `steps`, those placing one of `buildings` waiting on {@link SHIP_JOINERY_FIRST} too. The wells
+ *  beside buildings already raised come ahead of the first of them, which holds every step behind it. */
 function afterShipJoinery(
   steps: readonly BuildOrderEntry[],
   buildings: readonly string[],
@@ -612,7 +604,7 @@ export function seatBuildOrder(
 /** The line a seat of a nation without mead plays its spice steps in. */
 const DRINK_LINE: BuildLineId = 'brewery';
 
-/** Whether `player`'s seat may raise a drying house and no brewery, by its nation (owner ruling: such a
+/** Whether `player`'s seat may raise a drying house and no brewery, by its nation (our rule: such a
  *  seat dries spices in the brewery's place). */
 export function driesSpices(world: World, ctx: SystemContext, player: number): boolean {
   const nation = seatNation(world, player);

@@ -42,15 +42,15 @@ export function coverageOf(world: World, ctx: SystemContext, player: number, ent
   return { by: 'tower', wants, building: entry.building };
 }
 
-/** How many tower sites a ring lane keeps open at once (owner ruling: the ring stands by the military
+/** How many tower sites a ring lane keeps open at once (our rule: the ring stands by the military
  *  deadline, so it never waits on one far site), and how many while the seat's defence comes first, when
  *  the ring is the defence against a forecast attack (authored). A store lane keeps one. */
 const TOWER_RING_SITES = 2;
 const DEFENCE_TOWER_RING_SITES = 3;
 
-/** How many tower sites a ring lane of `player`'s keeps open at once: one at a time until its peace ends (owner
- *  ruling: the economy first under peace, and not every tower at once), but while its ring goes by the schedule of
- *  scripted attacks. */
+/** How many tower sites a ring lane of `player`'s keeps open at once: one at a time until its peace ends (our
+ *  rule: the economy first under peace, and not every tower at once), but while its ring goes by the schedule
+ *  of scripted attacks. */
 export function towerRingSites(world: World, ctx: SystemContext, player: number): number {
   if (scheduledTowers(world, ctx, player) === null)
     return ctx.tick < peaceDeadlineTick(world, player) ? 1 : TOWER_RING_SITES;
@@ -87,13 +87,10 @@ function storeCentres(
   return centres;
 }
 
-/**
- * The first node a store ring must reach that is not yet covered and that `found` takes, or null: each
- * target is offered in turn, so a status read stops at the first. A store covers what fills it: the
- * seat's workplaces, so a far production cluster has somewhere to unload, and then its gatherers' work
- * flags (canonical settler order), where the mined and quarried goods pile up; homes and towers pass,
- * since a tower rings the settlement's edge and would pull warehouses out to it.
- */
+/** The first node a store ring must reach that is not yet covered and that `found` takes, or null. A store
+ *  covers what fills it: the seat's workplaces first, then its gatherers' work flags (canonical settler
+ *  order), where goods pile up. Homes and towers pass, since a tower at the settlement's edge would pull
+ *  warehouses out to it. */
 export function firstUncovered<T>(
   world: World,
   ctx: SystemContext,
@@ -142,16 +139,10 @@ export function seatCovered(
 
 const uncovered = (): true => true;
 
-/**
- * The search for the next warehouse, built once a store ring: a spot near the target that covers it,
- * outside every standing store's own circle, since two stores side by side serve the same ground. The
- * accept combines two metrics: world-metric coverage of the target and the seat's Manhattan build reach.
- * It needs the full ring budget because the world metric is anisotropic (34 px E/W against 19 px N/S), so
- * a covering node can sit almost twice the coverage radius in rows from the target. A target no
- * building's reach comes near enough to cover, a flag far out on the map, is turned down before the walk.
- * With `reserveGrass` it looks off the grass first, and it takes only a spot a fair walk from the base
- * door, as `placementSpot` does.
- */
+/** The search for the next warehouse, built once a store ring: a spot near the target that covers it, outside
+ *  every standing store's own circle and in the seat's Manhattan build reach. It needs the full ring budget,
+ *  since the world metric lets a covering node sit almost twice the radius in rows from the target. With
+ *  `reserveGrass` it looks off the grass first, and it takes only a spot a fair walk from the base door. */
 export function coverageSpotSearch(
   search: SiteSearch,
   type: BuildingType,

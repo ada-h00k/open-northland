@@ -11,13 +11,9 @@ import type { SystemContext } from '../../../context.js';
 
 /** What the enemy's fighters mean for the seat's building this decision. */
 export interface Siege {
-  /**
-   * Whether the seat is under attack: the defence's raid test ({@link answerableRaid}) finds an enemy
-   * fighter inside some building's watch band, on ground its door reaches, with the alarm's stand-down
-   * margin as hysteresis. One definition serves both, so the build order holds exactly while the seat has
-   * a raid to go out at. A parked band inside a band draws the sortie, so the hold ends when that fight
-   * does; a man the seat cannot walk to never holds it.
-   */
+  /** Whether the seat is under attack: the defence's raid test ({@link answerableRaid}) finds an enemy
+   *  fighter inside some building's watch band, on ground its door reaches, with the alarm's stand-down
+   *  margin as hysteresis. So the build order holds exactly while the seat has a raid to go out at. */
   readonly attacked: boolean;
   /** Whether a site on a node would rise inside an enemy fighter's reach, a tower garrison's included:
    *  the garrison never raids, but it shoots down whatever is raised under its post. */

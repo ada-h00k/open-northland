@@ -27,8 +27,8 @@ export interface NationPlay {
   readonly swaps?: ReadonlyMap<BuildOrderEntry, readonly BuildOrderEntry[]>;
   /** Lines only this nation plays, behind the order's own in the priority. */
   readonly lines?: readonly BuildLine[];
-  /** What a seat that may raise its storm house (`../../storm-house.ts`) plays on top: the house's line, behind
-   *  every other in the priority, and further swaps of default steps. */
+  /** What a seat that may raise its storm house (`../../storm-house.ts`) plays on top: the house's line,
+   *  behind every other in the priority, and further swaps of default steps. */
   readonly storm?: {
     readonly line: BuildLine;
     readonly swaps: ReadonlyMap<BuildOrderEntry, readonly BuildOrderEntry[]>;
@@ -52,9 +52,8 @@ export interface NationPlay {
   readonly keepsBakeryGround?: true;
 }
 
-/** The settlers from which a Byzantine seat raises its catapult joinery (authored, owner ruling that its late
- *  game leans on its own catapults): Byzantine seats count 45-104 settlers at game minute 75 on
- *  magiczny_las and krwawa_rzeka, so even the smallest reaches it by then. */
+/** The settlers from which a Byzantine seat raises its catapult joinery (authored; our rule: its late game
+ *  leans on its own catapults): even a small seat counts them by the mid game. */
 const BYZANTINE_CATAPULTS_FROM_SETTLERS = 45;
 
 /** The Byzantine catapult joinery, a step of the tools line right behind the handcarts' joinery: the joiner
@@ -73,8 +72,8 @@ export const BYZANTINE_CATAPULT_JOINERY: BuildOrderEntry = {
 };
 
 /** A second grain farm, for the herd: each animal bred eats two wheat, more than one farm grows beside the
- *  mill's share for two animal farms (observed: 3-12 wheat left in store on krwawa_rzeka). It does not wait
- *  for the first farm's crew, whose second man leaves while the grain keeps up. */
+ *  mill's share for two animal farms (observed). It does not wait for the first farm's crew, whose second man
+ *  leaves while the grain keeps up. */
 const HERD_GRAIN_FARM: BuildOrderEntry = {
   kind: 'place',
   building: 'work_farm_00',
@@ -98,7 +97,7 @@ const EGYPTIAN_FOURTH_DRUID_HUTS: BuildOrderEntry = {
 /** The gold the pyramid's bill takes. */
 const PYRAMID_GOLD = 4;
 
-/** Owner ruling: the pyramid is Egypt's strong late game, so its bill, five times the next dearest, waits for
+/** Our rule: the pyramid is Egypt's strong late game, so its bill, five times the next dearest, waits for
  *  the mid game and for the upper food and arms. */
 const PYRAMID_FROM: StepHold = {
   kind: 'all',
@@ -106,8 +105,7 @@ const PYRAMID_FROM: StepHold = {
 };
 
 /** A second upper mason hut for the pyramid's stone blocks, in the materials line, so the pyramid never waits
- *  behind it: observed on multiplayer_008_militar, one hut's two masons took half an hour over the blocks
- *  with a hundred stone in store. */
+ *  behind it: one hut's two masons take too long over the blocks (observed). */
 const PYRAMID_MASON_HUT: BuildOrderEntry = {
   kind: 'place',
   building: 'work_mason_hut_01',
@@ -139,16 +137,15 @@ const PYRAMID_LINE: BuildLine = {
   ],
 };
 
-/** The settlers from which a Saracen seat raises its bazaar once it has roof tiles to spare, and those from which
- *  it raises it in any case (authored). Its homes want the same tiles: observed on bogata_kotlina, a bazaar begun
- *  among them stood half built for twenty minutes, and the town had half the homes and a tenth fewer people. */
+/** The settlers from which a Saracen seat raises its bazaar once it has roof tiles to spare, and those from
+ *  which it raises it in any case (authored). Its homes want the same tiles and come first. */
 const BAZAAR_FROM_SETTLERS = 45;
 const BAZAAR_SPARE_TILES = 6;
 const BAZAAR_AFTER_HOMES_SETTLERS = 350;
 
-/** The Saracens' market. Owner ruling: the computer builds it, crews it and sells what it has too much of there,
- *  its herds' leather and wool above all. It stands by the base, where its goods lie and people pass, and a seat
- *  with no room for it clears none. */
+/** The Saracens' market. Our rule: the computer builds it, crews it and sells what it has too much of there,
+ *  its herds' leather and wool above all. It stands by the base, where its goods lie and people pass, and a
+ *  seat with no room for it clears none. */
 export const BAZAAR: BuildOrderEntry = {
   kind: 'place',
   building: 'work_bazaar',
@@ -172,8 +169,8 @@ export const BAZAAR: BuildOrderEntry = {
 };
 
 /** The hunters' hut: game, and so meat and leather, without a herd or its wheat. It stands on the outskirts,
- *  where its hunters find the wild ground they need, and goes up the moment it unlocks, its bill no more than a
- *  home's. With no ground for it the seat goes on to its animal farm and its tailors. */
+ *  where its hunters find the wild ground they need, and goes up the moment it unlocks, its bill no more than
+ *  a home's. With no ground for it the seat goes on to its animal farm and its tailors. */
 const HUNTERS_ON_THE_OUTSKIRTS: PlaceEntry = {
   kind: 'place',
   building: HUNTER_HUT,
@@ -186,8 +183,7 @@ const HUNTERS_ON_THE_OUTSKIRTS: PlaceEntry = {
 };
 
 /** The settlers from which a Frankish seat raises its second and its third hut (authored): all huts share the
- *  game, so the second pair of hunters adds two thirds of the first and the third pair two fifths. Measured on
- *  two maps, a second hut from 30 settlers cost a twentieth of the births by game minute 60. */
+ *  game, so each further pair of hunters adds less, and an early second hut costs births (measured). */
 const SECOND_HUT_FROM_SETTLERS = 60;
 const THIRD_HUT_FROM_SETTLERS = 110;
 
@@ -202,11 +198,12 @@ const HUNTING_LINE: BuildLine = {
   steps: [laterHut(2, SECOND_HUT_FROM_SETTLERS), laterHut(3, THIRD_HUT_FROM_SETTLERS)],
 };
 
-/** The most houses of a kind an {@link ownHouse} step lifts (authored): every copy the richest seat raises. */
+/** The most houses of a kind an {@link ownHouse} step lifts (authored): every copy the richest seat
+ *  raises. */
 const EVERY_COPY = 6;
 
-/** The top houses one nation alone raises, each an upgrade of the common one, in the order a seat's builders go
- *  to them (`../steps/food-first.ts`). */
+/** The top houses one nation alone raises, each an upgrade of the common one, in the order a seat's builders
+ *  go to them (`../steps/food-first.ts`). */
 export const OWN_TOP_HOUSES = [
   'work_druid_02',
   'work_coin_mint_01',
@@ -215,9 +212,9 @@ export const OWN_TOP_HOUSES = [
   'work_brewery_01',
 ] as const;
 
-/** The steps to one of {@link OWN_TOP_HOUSES}, whose third post serves its own goods: the first copy the moment
- *  one man has done the works that open it, the others once that one stands, so the trade is never out of work
- *  whole. A line of its own, since the trade's line waits on far more. */
+/** The steps to one of {@link OWN_TOP_HOUSES}, whose third post serves its own goods: the first copy the
+ *  moment one man has done the works that open it, the others once that one stands, so the trade is never out
+ *  of work whole. A line of its own, since the trade's line waits on far more. */
 function ownHouse(building: (typeof OWN_TOP_HOUSES)[number]): readonly BuildOrderEntry[] {
   return [
     { kind: 'upgrade', building, count: 1, lockPasses: true },
@@ -231,8 +228,8 @@ function ownHouse(building: (typeof OWN_TOP_HOUSES)[number]): readonly BuildOrde
   ];
 }
 
-/** The Franks' upper armoury, the one house that makes crossbows, ahead of their own smithies: behind a site
- *  still rising in the armoury line it was seen to go up 3 to 17 game minutes after it opened. */
+/** The Franks' upper armoury, the one house that makes crossbows, ahead of their own smithies, so that it
+ *  does not wait behind a site still rising in the armoury line. */
 const FRANKISH_LINES: readonly BuildLine[] = [
   {
     id: 'ownHouse',
@@ -247,13 +244,13 @@ const FRANKISH_LINES: readonly BuildLine[] = [
 const HEALING_AHEAD_OF_COINS = { line: 'healing', aheadOf: 'coins' } as const;
 
 /**
- * The build order's changes per nation, by the tribe's stable content id (authored). Owner ruling: every
+ * The build order's changes per nation, by the tribe's stable content id (authored). Our rule: every
  * nation makes and uses its own goods and leans on them, and Saracens live and dress off their herds.
  */
 export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
   // The berserker's brew arms its many men in close combat.
   viking: { raises: [HEALING_AHEAD_OF_COINS] },
-  // The smiths' nation, brewing mead and beer. Owner ruling: it lives off its hunters' hut, with one animal
+  // The smiths' nation, brewing mead and beer. Our rule: it lives off its hunters' hut, with one animal
   // farm, for sheep, where it lacks the iron to dress its army in (`../../herd.ts`).
   frank: {
     lines: [HUNTING_LINE, ...FRANKISH_LINES],
@@ -268,9 +265,9 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
       [NEEDED_ANIMAL_FARMS, []],
     ]),
   },
-  // Its catapults and the Greek fire its druids brew; its coins drill its soldiers furthest. Its bakery
-  // takes 249 nodes of ground against 54-93 of the other nations': placed wherever it still fitted, it stood
-  // 17 cells from the mill on krwawa_rzeka and baked under half of a Viking one.
+  // Its catapults and the Greek fire its druids brew; its coins drill its soldiers furthest. Its bakery takes
+  // several times the ground of the other nations': placed wherever it still fits, it stands far from the
+  // mill and bakes little.
   byzantine: {
     ownCatapults: true,
     foodHandsFirst: true,

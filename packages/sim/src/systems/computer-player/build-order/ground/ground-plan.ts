@@ -34,29 +34,26 @@ import { buildReach } from './reach.js';
 import { freeHomeZones, ROOM_HOME_BUILDING } from './room.js';
 import { baseWalkTest } from './spot-walk.js';
 
-/** Owner ruling: on very little room a seat's homes go as low as this, and the more room the more homes. */
+/** Our rule: on very little room a seat's homes go as low as this, and the more room the more homes. */
 export const PLANNED_HOMES_FLOOR = 2;
 
 /** How far a fit is counted: past what {@link NO_ROOM_HOMES} homes ask, more room changes nothing. */
 const FIT_COUNTED = FIT_PER_HOME * NO_ROOM_HOMES;
 
 /** The homes a seat keeps on `fit` home zones of room, {@link FIT_PER_HOME} each, from
- *  {@link PLANNED_HOMES_FLOOR} to {@link NO_ROOM_HOMES}: at the start of arabskie_wyspy_wolna_gra_mieszana
- *  the five seats fit 13, 2, 2, 13 and 6, which gives them 6, 2, 2, 6 and 3 homes. */
+ *  {@link PLANNED_HOMES_FLOOR} to {@link NO_ROOM_HOMES}. */
 function plannedHomes(fit: number): number {
   return Math.min(NO_ROOM_HOMES, Math.max(PLANNED_HOMES_FLOOR, Math.floor(fit / FIT_PER_HOME)));
 }
 
-/** When a seat draws its plan (authored): past the opening's first homes and school, which keep the ground
- *  by the base. Observed on arabskie_wyspy_wolna_gra_mieszana: drawn at the start, the plots sent the school
- *  twice as far out, it finished much later and the housing lane behind it held back the homes, while the
- *  big patches lasted well into the game unplotted. */
+/** When a seat draws its plan (authored): past the opening's first homes and school, which keep the ground by
+ *  the base. Drawn at the start, the plots send the school far out and hold the homes back (observed). */
 export const GROUND_PLAN_FROM_TICKS = minutesToTicks(10);
 
 /** How often a plan looks for ground again for what it lacks, a stalled search's own pace. */
 const PLAN_REVIEW_TICKS = STALLED_PLACEMENT_RETRY_DECISIONS * COMPUTER_DECISION_INTERVAL_TICKS;
 
-/** Owner ruling: what a plan never cuts, plotted ahead of every bigger building: on one island seat a
+/** Our rule: what a plan never cuts, plotted ahead of every bigger building: on one island seat a
  *  bakery's plot took the last patch the barracks could be cleared on. */
 const NEVER_CUT: readonly string[] = ['barracks', 'work_armory_00'];
 
@@ -71,16 +68,11 @@ const RIM_STEPS: readonly (readonly [number, number])[] = [
 /** A row's weight in a cell's key, wider than any footprint. */
 const RIM_KEY_ROW = 1024;
 
-/**
- * Owner ruling: a seat that scans very little room keeps ground for what it cannot do without, so homes
- * and copies never block its expansion. From {@link GROUND_PLAN_FROM_TICKS} a seat with the `noRoom` side
- * plots the zone of each step that would hold its line and that no gap of a home's size takes, biggest
- * first, packed by {@link packedSpot}, and cuts its homes by the room left ({@link plannedHomes}). Plotting
- * every line-holding step left two homes on three of five arabskie_wyspy seats and halved their people. A
- * plotted building may stand anywhere off the others' plots, its plot being the room it can always fall
- * back on. Each placement decision after that drops a plot once its step stands met and moves one something
- * else came to block; a plot with no ground left goes, and its step stalls as any other.
- */
+/** Our rule: a seat with the `noRoom` side keeps ground for what it cannot do without. From
+ *  {@link GROUND_PLAN_FROM_TICKS} it plots the zone of each step that would hold its line and that no gap of
+ *  a home's size takes, biggest first ({@link packedSpot}), and cuts its homes by the room left
+ *  ({@link plannedHomes}). A plotted building may stand anywhere off the others' plots. Each placement
+ *  decision after that drops the plot of a step met and moves one something else came to block. */
 export function keepGroundPlan(seat: SiteSearch, order: BuildOrder, statuses: LineStatuses): void {
   const { world, ctx, player } = seat;
   const carrier = aiControlEntity(world, player);

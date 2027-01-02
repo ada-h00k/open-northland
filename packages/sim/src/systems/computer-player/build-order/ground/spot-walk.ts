@@ -8,9 +8,8 @@ import { seatBaseOf } from '../../base.js';
 import { WalkFlood, walkLowerBound, walkSeedNear } from '../../walk-distance.js';
 
 /** How many times its straight-line walk a building spot's walk from the base door may cost, beyond
- *  {@link SPOT_WALK_SLACK_TILES} (authored). Observed on ciezka_wspolpraca: every building on the base's
- *  side of the river walked within twice its line and a tile from the base door, and those raised across
- *  it far more: close as the crow flies, half the map round the river on foot. */
+ *  {@link SPOT_WALK_SLACK_TILES} (authored): a spot on the base's side of a river stays within it, one across
+ *  the water does not. */
 const SPOT_WALK_LINE_RATIO = 2;
 
 /** The detour a spot near the base may take on top of {@link SPOT_WALK_LINE_RATIO}, in tiles (authored):

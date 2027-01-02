@@ -30,8 +30,8 @@ export function believedTowerPosts(world: World, seat: number): readonly IntelBu
 }
 
 /** The most fighters of `owner` that `seat` saw at once, aged to `tick` and less those it killed since
- *  ({@link standingForces}); null when it has seen none recently enough to remember, so the caller decides what
- *  an unknown army counts as. */
+ *  ({@link standingForces}); null when it has seen none recently enough to remember, so the caller decides
+ *  what an unknown army counts as. */
 export function believedFighterStrength(
   world: World,
   seat: number,
@@ -54,8 +54,8 @@ export function believedFighterPoints(
   return forces === undefined ? null : knownOnly(standingForces(world, seat, forces, tick).points);
 }
 
-/** The living fighters of all its enemies `seat` remembers ({@link believedFighterStrength}), and how many of them
- *  fight at range by the share it saw in each army; of the enemies `counts` accepts alone when given. */
+/** The living fighters of all its enemies `seat` remembers ({@link believedFighterStrength}), and how many of
+ *  them fight at range by the share it saw in each army; of the enemies `counts` accepts alone when given. */
 export function believedEnemyArmy(
   world: World,
   seat: number,
@@ -86,26 +86,23 @@ export function lastFighterSighting(
   return forces === undefined ? null : { seenAt: forces.lastSeenAt, zone: forces.lastZone };
 }
 
-/** The sighting {@link believedFighterPoints} ages, less the men killed since; null when none is remembered. */
+/** The sighting {@link believedFighterPoints} ages, less the men killed since; null when none is
+ *  remembered. */
 export function rememberedFighterPeak(world: World, seat: number, owner: number): number | null {
   const forces = intelOf(world, seat)?.forces.find((f) => f.player === owner);
   if (forces === undefined) return null;
   return lessFelled(world, seat, owner, forces.peakPoints, forces.peak, forces.peakPointsAt);
 }
 
-/** The most times over {@link peakFighterPoints} lets a remembered army grow out of sight. Authored: on
- *  arabskie_wyspy_wolna_gra_mieszana armies first seen around minute 90 grew about tenfold by minute 150;
- *  the limit keeps a sighting made while the seat's own army was a handful from reading a hundredfold. */
+/** The most times over {@link peakFighterPoints} lets a remembered army grow out of sight (authored): it
+ *  keeps a sighting made while the seat's own army was a handful from reading a hundredfold. */
 const UNSEEN_ARMY_GROWTH_LIMIT = 8;
 
-/**
- * The most fighter points of `owner` that `seat` ever saw at once, never aged, grown in proportion as the
- * seat's own fighter points ({@link everyFighterPoints}) grew since that sighting, at most
- * {@link UNSEEN_ARMY_GROWTH_LIMIT} times and never shrunk; null when none is remembered. For a decision that
- * cannot be taken back, where a faded memory would undercount an army out of sight. Approximation: seats
- * of one map arm at about one pace, so an army unseen since grows like the seat's own. Costs the seat's
- * fighters unless the caller passes their points as `own`.
- */
+/** The most fighter points of `owner` that `seat` ever saw at once, never aged, grown as the seat's own
+ *  ({@link everyFighterPoints}) grew since, at most {@link UNSEEN_ARMY_GROWTH_LIMIT} times; null when none is
+ *  remembered. For a decision that cannot be taken back, where a faded memory would undercount an army out of
+ *  sight. Approximation: the seats of one map arm at about one pace. Costs the seat's fighters unless the
+ *  caller passes their points as `own`. */
 export function peakFighterPoints(
   world: World,
   ctx: SystemContext,

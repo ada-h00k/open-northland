@@ -9,49 +9,40 @@ import {
 import { NO_COMPONENT } from '../../../nav/terrain/index.js';
 import { type AccessClass, FISH_ACCESS_KEY, type SeatBrief } from '../knowledge/seat-brief.js';
 
-// Thresholds below are authored. Their figures come from the seat briefs of diamentowa_dolina,
-// magiczny_las, mroczny_las, krwawa_rzeka and specjalna_forteca (home band 7-10 zones, near band 21-36).
+// Thresholds below are authored, set in the gaps between the measured seat briefs of several maps.
 
-/** Cramped below this share of the home band's land free to build on. Mroczny_las 0 and 3 sit at 48% and
- *  43%, magiczny_las 6 at 24%; every diamentowa_dolina and krwawa_rzeka seat at 57-85%. */
+/** Cramped below this share of the home band's land free to build on: cramped seats hold at most 48%, the
+ *  others 57% or more. */
 const CRAMPED_HOME_FREE_PERCENT = 50;
-/** Cramped when the home band's clearable ground reaches this share of its free ground. Mroczny_las 0
- *  and 3 sit at 63% and 71%, magiczny_las 6 at 270%; the next is krwawa_rzeka 3 at 50%. */
+/** Cramped when the home band's clearable ground reaches this share of its free ground: cramped seats hold
+ *  63% or more, the others at most 50%. */
 const CRAMPED_HOME_CLEARABLE_PERCENT = 60;
-/** Cramped below this many free nodes in the home band, however much land a map edge cut off. Mroczny_las
- *  0, 2 and 3 hold 2900-3500, magiczny_las 6 1900; the roomiest seats under it hold 4300-4500. */
+/** Cramped below this many free nodes in the home band, however much land a map edge cut off: cramped seats
+ *  hold at most 3500, roomier ones 4300 or more. */
 const CRAMPED_HOME_FREE_NODES = 4000;
 
-/** No room below this many free nodes on the seat's whole land: an island start, whose home band is about
- *  as cramped as mroczny_las's but which can never grow past it. Arabskie_wyspy_wolna_gra_mieszana's
- *  islands hold 3.8-4.5k; the smallest shared lands, smocza_kraina's and ciezka_wspolpraca's, 30k and 37k,
- *  every other map 69k or more. */
+/** No room below this many free nodes on the seat's whole land: an island start, whose home band is about as
+ *  cramped as others but which can never grow past it. Such islands hold at most 4.5k, the smallest shared
+ *  lands 30k. */
 const NO_ROOM_LAND_FREE_NODES = 10_000;
 
 /** Rich from this many free nodes in the near band, beside both metals in plenty
- *  ({@link RICH_METAL_UNITS}). Every diamentowa_dolina and magiczny_las seat holds 13-20k, specjalna_forteca
- *  1 10k. */
+ *  ({@link RICH_METAL_UNITS}). */
 const RICH_NEAR_FREE_NODES = 12_000;
-/** And at least this much iron and this much gold in {@link reachableDeposit}: owner ruling, diamentowa_dolina
- *  and magiczny_las unleash their expansion. Their seats reach 2.7-4.3k iron and 2.6-3.9k gold;
- *  specjalna_forteca's, the next, at most 1.7k iron and 1.4k gold. */
+/** And at least this much iron and this much gold in {@link reachableDeposit}: rich seats reach 2.6k or more
+ *  of each, the next at most 1.7k iron and 1.4k gold. */
 const RICH_METAL_UNITS = 2_200;
 /** Iron in {@link reachableDeposit} under which a seat forges weapons only and dresses its army in tunics
- *  (owner ruling: krwawa_rzeka and specjalna_forteca hold too little iron for plate; the forteca's Ragnarok
- *  variant, its deposits tripled, dresses in chain and plate). Krwawa_rzeka's seats reach 0.57-1.0k,
- *  mroczny_las's 0.39-0.6k, specjalna_forteca's 1.33-1.73k; magiczny_las and diamentowa_dolina's
- *  2.7-4.3k, the Ragnarok forteca's 4.0-5.2k. */
+ *  (our rule: too little iron for plate): iron-poor seats reach at most 1.73k, the others 2.7k or more. */
 const IRON_PLENTY_UNITS = 2_200;
-/** Gold in {@link reachableDeposit} under which a seat keeps to one mint (owner ruling on krwawa_rzeka:
- *  less gold, fewer mints). Krwawa_rzeka's seats reach 350-530, mroczny_las's 430-600;
- *  specjalna_forteca's, the next, 890-1420. */
+/** Gold in {@link reachableDeposit} under which a seat keeps to one mint (our rule: less gold, fewer mints):
+ *  gold-poor seats reach at most 600, the next 890. */
 const GOLD_PLENTY_UNITS = 750;
 
-/** Iron further on the seat's own land still arms it with iron within this many zones. Diamentowa_dolina
- *  8's nearest iron lies 4 zones out, mroczny_las 3's 8. */
+/** Iron further on the seat's own land still arms it with iron within this many zones. */
 const IRON_CONTINENT_REACH_ZONES = 5;
-/** Herbs need at least this much free grass in the home band. Specjalna_forteca 5 and 6, mroczny_las 3 and
- *  magiczny_las 6 hold 140-1500; every other seat 2300 or more. */
+/** Herbs need at least this much free grass in the home band: seats short of it hold at most 1500, every
+ *  other 2300 or more. */
 const HERBS_HOME_GRASS_NODES = 2_000;
 
 const NEARBY: readonly AccessClass[] = ['home', 'near'];

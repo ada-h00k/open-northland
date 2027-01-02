@@ -43,23 +43,20 @@ import { minutesToTicks } from '../../game-phase.js';
  *  build order phases, one phase before its military decision reads it. */
 const INTEL_DECISION_PHASE = 4;
 
-/** Every how many of a seat's decisions its intel is refreshed (authored, a performance trade): 15 s at
- *  the 5 s beat. The refresh costs every fighter in the seat's sight, and what it keeps ages over minutes:
- *  a peak of fighters halves in two, a zone is looked at again after several. The settlement defence and
- *  the scout's danger read the seat's sight directly. */
+/** Every how many of a seat's decisions its intel is refreshed (authored, a performance trade): it costs
+ *  every fighter in the seat's sight, and what it keeps ages over minutes. The settlement defence and the
+ *  scout's danger read the seat's sight directly. */
 const INTEL_EVERY_DECISIONS = 3;
 
 /** The intel's beat (authored): the decision before the posture review's, the reader that weighs the
  *  believed armies on the same {@link INTEL_EVERY_DECISIONS}-decision round. */
 const INTEL_BEAT = INTEL_EVERY_DECISIONS - 1;
 
-/**
- * Update each running computer seat's memory of the others from its own sight: create it, seeded with the map brief's
- * start buildings, on the seat's first pass, then refresh it on the seat's intel beat
- * ({@link INTEL_EVERY_DECISIONS}). On its first decisions a seat also surveys its enemies' roads
- * ({@link surveyRoads}). The cost is the other seats' buildings and fighters, the memory, and a few cell samples per
- * zone.
- */
+/** Update each running computer seat's memory of the others from its own sight: create it, seeded with the
+ *  map brief's start buildings, on the seat's first pass, then refresh it every
+ *  {@link INTEL_EVERY_DECISIONS}. On its first decisions a seat also surveys its enemies' roads
+ *  ({@link surveyRoads}). Costs the other seats' buildings and fighters, the memory, and a few cell samples
+ *  per zone. */
 export function updateComputerIntel(world: World, ctx: SystemContext, seats: readonly number[]): void {
   const brief = mapBriefOf(world);
   if (brief === null) return;
@@ -82,7 +79,8 @@ export function intelDue(tick: number, seat: number): boolean {
   return moduleBeatDue(decision - INTEL_BEAT * COMPUTER_DECISION_INTERVAL_TICKS, seat, INTEL_EVERY_DECISIONS);
 }
 
-/** Record that `seat`'s scout turned back at `tick` from a goal in `zone`; nothing before its intel exists. */
+/** Record that `seat`'s scout turned back at `tick` from a goal in `zone`; nothing before its intel
+ *  exists. */
 export function recordScoutTurnBack(world: World, seat: number, zone: number, tick: number): void {
   const carrier = aiControlEntity(world, seat);
   if (carrier === null || !world.has(carrier, ComputerIntel)) return;
@@ -136,9 +134,9 @@ function observe(
   trackScouts(world, ctx, brief, seat, intel);
 }
 
-/** Record the zone each of the seat's scouts of the last observation stood in as a loss when he is gone now, then
- *  remember the scouts of this one; one out of sight inside a building or ship keeps his last zone. A scout
- *  who changed trade is alive and lost nowhere, and a zone holding one of the seat's buildings is its
+/** Record the zone each of the seat's scouts of the last observation stood in as a loss when he is gone now,
+ *  then remember the scouts of this one; one out of sight inside a building or ship keeps his last zone. A
+ *  scout who changed trade is alive and lost nowhere, and a zone holding one of the seat's buildings is its
  *  settlement, never avoided. */
 function trackScouts(
   world: World,
@@ -268,11 +266,10 @@ export function standingForces(
   };
 }
 
-/**
- * `figure` of an army of `men` that `seat` saw at tick `seenAt`, without the share of the men it has killed since:
- * a wave cutting the enemy down would else weigh his dead until the memory aged, and turn home from a battle it
- * was winning. At least 1 of any figure, since an army wiped out is none the seat knows nothing of.
- */
+/** `figure` of an army of `men` that `seat` saw at tick `seenAt`, without the share of the men it has killed
+ *  since: a wave cutting the enemy down would else weigh his dead until the memory aged, and turn home from a
+ *  battle it was winning. At least 1 of any figure, since an army wiped out is none the seat knows nothing
+ *  of. */
 export function lessFelled(
   world: World,
   seat: number,

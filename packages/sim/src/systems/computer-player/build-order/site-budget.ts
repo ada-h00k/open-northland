@@ -26,10 +26,9 @@ export function constructionSites(world: World, ctx: SystemContext, owned: reado
   return owned.filter((e) => isServedConstructionSite(world, ctx.content, e));
 }
 
-/** The adult men the seat keeps per open construction site before it opens a tower site (authored): the
- *  open sites' builder pair (`workforce/staffing.ts`) and a gatherer feeding them. Basis: observed on
- *  magiczny_las, seats with more men a site grew; on specjalna_forteca a seat of few men opened several
- *  tower sites beside its homes and mill and finished none. */
+/** The adult men the seat keeps per open construction site before it opens a tower site (authored): the open
+ *  sites' builder pair (`workforce/staffing.ts`) and a gatherer feeding them. A seat of few men that opens
+ *  more finishes none (observed). */
 export const MEN_PER_OPEN_SITE = 3;
 
 /** The open sites `player`'s men can staff ({@link MEN_PER_OPEN_SITE}), at least one: no tower site
@@ -73,10 +72,9 @@ export function homeSiteBudget(
   };
 }
 
-/** Whether a tower ring's sites stand beyond the clock's sites (owner ruling: towers are always good, and
- *  the ring stands by the military deadline): on a profile that never pauses, so the slower profiles' pace
- *  stays their throttle. On krwawa_rzeka, with the ring inside the clock's sites, the first tower went up
- *  only as the clock grew at minute 45 and one or two stood by minute 70. */
+/** Whether a tower ring's sites stand beyond the clock's sites (our rule: towers are always good, and the
+ *  ring stands by the military deadline): on a profile that never pauses, so the slower profiles' pace stays
+ *  their throttle. */
 export function ringApart(profile: ComputerProfile): boolean {
   return profile.freeSitePauseTicks === 0;
 }
@@ -87,24 +85,21 @@ export function ringTowerSite(world: World, ctx: SystemContext, e: Entity): bool
 }
 
 /** Whether the housing lane's home sites all stand beyond the clock's sites (authored): on a slower profile
- *  ({@link homesAheadOfLine}), and on hard once the clock has grown ({@link SITES_GROW_FROM_TICKS}). On
- *  magiczny_las, with the first home counted, two home sites and two tower sites held every site of the third
- *  quarter hour past the peace and the second smithy, mint and brewery waited with a spot found. */
+ *  ({@link homesAheadOfLine}), and on hard once the clock has grown ({@link SITES_GROW_FROM_TICKS}), when
+ *  homes and towers would otherwise hold every site. */
 export function homesApart(profile: ComputerProfile, tick: number): boolean {
   return homesAheadOfLine(profile) || tick >= SITES_GROW_FROM_TICKS;
 }
 
-/** Whether the few sites of a profile that pauses between them are its workshops' alone, so that its homes stand
- *  beside them and wait for no place in their line. With the homes among them, every third such seat had no smithy
- *  at minute 100; behind every new kind of workshop, eight seats of piramida_skarbow had three women each at
- *  minute 60. */
+/** Whether the few sites of a profile that pauses between them are its workshops' alone, so that its homes
+ *  stand beside them and wait for no place in their line. In one line, either the homes keep the smithy from
+ *  rising or the workshops keep the women few (measured). */
 export function homesAheadOfLine(profile: ComputerProfile): boolean {
   return profile.freeSitePauseTicks > 0;
 }
 
-/** Construction sites over the pace kept for a workshop whose discovery the seat earned (authored): owner
- *  ruling, once a trade is discovered its building goes up promptly; on magiczny_las the bakery waited up to
- *  six game minutes after its discovery while the pace's sites were taken. */
+/** Construction sites over the pace kept for a workshop whose discovery the seat earned (our rule: once a
+ *  trade is discovered its building goes up promptly). */
 export const EARNED_WORKSHOP_EXTRA_SITES = 1;
 
 /** Whether a seat at `sites` open sites of its pace's `siteCap` may still open one for an earned workshop:
@@ -129,13 +124,10 @@ export function waitsOnFreeSite(
   return true;
 }
 
-/**
- * Whether acting on `step` of a line's `steps` would take the line more than the clock's lookahead
- * ({@link sitePace}) past its oldest step met only by a fresh site still going up. That step is found by
- * re-reading the line over the buildings that stand, a building mid-upgrade counted at the tier it has.
- * A step unmet over the sites too was passed over, not met by one, so it never holds the line; skipped
- * steps and lanes do not count toward the lookahead.
- */
+/** Whether acting on `step` of a line's `steps` would take the line more than the clock's lookahead
+ *  ({@link sitePace}) past its oldest step met only by a fresh site still going up. That step is found by
+ *  re-reading the line over the buildings that stand, one mid-upgrade at the tier it has. Skipped and
+ *  passed-over steps and lanes do not count. */
 export function outrunsSites(
   world: World,
   ctx: SystemContext,

@@ -9,15 +9,14 @@ import { peaceDeadlineTick } from '../../military/deadline.js';
 import { setAside, sitesShortfalls } from '../supply/upgrade-supply.js';
 import { towersWanted } from './tower-defence.js';
 
-/** How many towers have every builder on them under peace (owner ruling: the economy first, the first tower about
- *  the end of the peace); after it, as many as the seat wants. Left to compete with a dozen sites, a lower tower
- *  that ten loads finish in five minutes stood unbuilt for half an hour with its stone in store (measured). */
+/** How many towers have every builder on them under peace (our rule: the economy first, the first tower about
+ *  the end of the peace); after it, as many as the seat wants. Left to compete with the other sites a tower
+ *  stands unbuilt for long with its stone in store (measured). */
 const FOCUS_TOWERS_UNDER_PEACE = 1;
 
-/** The tower site among a seat's `owned` buildings that all its builders go to, or null: a tower shut while it rises
- *  to its next tier, else the first open site while fewer stand than the seat needs soon and all it still lacks lies
- *  ready. The builders of a seat with bare stores waited by the tower for its stone, and its smithies waited for
- *  them (seen on wyspa_lupiezcow). */
+/** The tower site among a seat's `owned` buildings that all its builders go to, or null: a tower shut while
+ *  it rises to its next tier, else the first open site while fewer stand than the seat needs soon and all it
+ *  still lacks lies ready. Builders waiting by a tower for its stone would hold up the rest of the town. */
 export function towerFocusSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
   let site: Entity | null = null;
   let shut: Entity | null = null;

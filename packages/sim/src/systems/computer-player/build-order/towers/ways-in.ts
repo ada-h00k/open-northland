@@ -49,7 +49,7 @@ export const TOWN_EDGE_SHARE_PCT = 80;
 /** The least a step adds to a march: the box a flood's near nodes lie in is this many units a node. */
 const SHORTEST_STEP = 3;
 
-/** A ring lies no farther than this share of the road to the enemy's start, in percent (owner ruling: towers
+/** A ring lies no farther than this share of the road to the enemy's start, in percent (our rule: towers
  *  stand forward but never in the rival's reach), as the straight front line's own cap. */
 const RING_MAX_SHARE_PCT = 50;
 
@@ -237,8 +237,8 @@ function onWay(road: EnemyRoad, node: NodeId): boolean {
   return detour !== null && detour <= DETOUR;
 }
 
-/** How long the march from the base to the edge of the town is on `road`: `sharePct` percent of the `houses` on the
- *  way lie nearer. 0 with none on it. */
+/** How long the march from the base to the edge of the town is on `road`: `sharePct` percent of the `houses`
+ *  on the way lie nearer. 0 with none on it. */
 export function townEdgeOn(
   terrain: TerrainGraph,
   road: EnemyRoad,
@@ -283,13 +283,11 @@ function ringOf(
   return best ?? rings.filter((ring) => ring.spots.length > 0).at(-1) ?? null;
 }
 
-/**
- * The ways `player`'s enemies come in on its town by land, or null when none does: for each living enemy the
- * road from its start to `base` over the ground as the map was laid, and on that road the ring the fewest
- * towers of `cover` nodes close. Entries of several enemies within one tower's cover are one, so a neck
- * they share comes first. The seat knows every start and the static map, so nothing here reads the fog.
- * The roads are kept for the match; a call costs the seat's houses and its enemies' rings.
- */
+/** The ways `player`'s enemies come in on its town by land, or null when none does: for each living enemy the
+ *  road from its start to `base`, and on it the ring the fewest towers of `cover` nodes close. Entries of
+ *  several enemies within one tower's cover are one. The seat knows every start and the static map, so
+ *  nothing here reads the fog. The roads are kept for the match; a call costs the seat's houses and its
+ *  enemies' rings. */
 export function waysIn(
   world: World,
   ctx: SystemContext,

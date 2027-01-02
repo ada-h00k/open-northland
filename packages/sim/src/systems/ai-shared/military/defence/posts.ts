@@ -51,15 +51,11 @@ export interface PostOrders {
   readonly claimed: ReadonlySet<Entity>;
 }
 
-/**
- * Man the seat's towers by `rule` from its free archers of a class the tower has a slot for, nearest the
- * door first, one man per tower and round so a few archers spread over every wall. A `planned` crew stands
- * in for the peace garrison of either rule: the towers keep it once calm.
- *
- * Approximation for the scripted rule: the original holds a tower's defence mode for 360 ticks after the
- * last blow nearby and visits one tower a turn; here a raider in the watch band fills every tower at once,
- * and only the extra posts keep the original's reach ({@link MAP_AI_DEFENCE_REACH_POINTS}).
- */
+/** Man the seat's towers by `rule` from its free archers of a class the tower has a slot for, nearest the
+ *  door first, one man per tower and round. A `planned` crew stands in for the peace garrison of either rule.
+ *  Approximation for the scripted rule: the original holds a tower's defence mode for 360 ticks after the
+ *  last blow nearby and visits one tower a turn; here a raider in the watch band fills every tower at once,
+ *  and only the extra posts keep the original's reach ({@link MAP_AI_DEFENCE_REACH_POINTS}). */
 export function towerPostOrders(
   world: World,
   ctx: SystemContext,

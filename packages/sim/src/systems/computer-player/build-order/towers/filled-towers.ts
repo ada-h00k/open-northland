@@ -13,12 +13,11 @@ import { FILLED_TOWER_BUILDING } from '../order/military-line.js';
 import { sitesClaims } from '../supply/upgrade-supply.js';
 import { raisedTower } from './nation-towers.js';
 
-/** The goods a filled-ring tower may only take from the home's spare (owner ruling: the stone and wood the
+/** The goods a filled-ring tower may only take from the home's spare (our rule: the stone and wood the
  *  ship yard and the sites wait on go to them first). */
 const SPARE_ONLY_GOOD_IDS: readonly string[] = ['stone', 'wood'];
 
-/** The most towers a seat's settlement holds before the filled ring stops (authored): about two over the
- *  four to eight its rings raised on arabskie_wyspy_wolna_gra_mieszana by game minute 150. */
+/** The most towers a seat's settlement holds before the filled ring stops (authored). */
 const FILLED_TOWERS_CAP = 8;
 
 /**

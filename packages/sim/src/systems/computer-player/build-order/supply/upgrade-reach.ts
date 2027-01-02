@@ -9,14 +9,10 @@ import { houseNationOf } from '../../../readviews/index.js';
 import type { EntryStatus } from '../order/entries.js';
 import { type BuildOrderEntry, isLaneEntry } from '../order/entries.js';
 
-/**
- * The tiers the upgrade step at `entryIndex` of its line's `steps` may raise `candidate` to, ascending
- * from its next tier, empty while that tier is not enabled for the seat. The step's tier is extended by
- * the unmet upgrade steps right after it in the line whose tier stands at or above it on the same chain
- * and still counts for every step before it, so one site jumps the building as far as that run wants
- * instead of one tier per site. The list stops below the first tier the seat has not enabled or its
- * ground has no room for, the checks `upgradeBuilding` itself makes. Lanes and skipped steps do not break a run.
- */
+/** The tiers the upgrade step at `entryIndex` of its line's `steps` may raise `candidate` to, ascending from
+ *  its next tier, as far as the unmet upgrade steps right after it on the same chain want, so one site jumps
+ *  the whole run. The list stops below the first tier the seat has not enabled or its ground has no room for,
+ *  the checks `upgradeBuilding` itself makes. Lanes and skipped steps do not break a run. */
 export function upgradeReach(
   world: World,
   ctx: SystemContext,

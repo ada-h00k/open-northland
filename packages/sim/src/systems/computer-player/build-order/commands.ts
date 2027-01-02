@@ -23,14 +23,11 @@ import {
 } from './towers/tower-coverage.js';
 import { towerPlan, towerSpot, towerToUpgrade } from './towers/tower-defence.js';
 
-/**
- * What a line makes of an unmet step this decision. A serving placement with no room beside what it
- * serves, a grass building with no grass left for it, or a coverage step with no target it can cover, is
- * passed over: the workshop still runs, slower, and the goods still travel, only farther, while a stalled
- * line would not, and gatherers felling trees free no grass where the map has none. A passed-over step holds
- * neither its line nor the lanes and moves neither the frontier nor the stall record. Every other unmet step
- * acts, carrying the placement its search found when it is one of those kinds.
- */
+/** What a line makes of an unmet step this decision. Passed over are a serving placement with no room beside
+ *  what it serves, a grass building with no grass left and a coverage step with no target it can cover: the
+ *  seat does without, where a stalled line would hold all behind it. Such a step holds neither its line nor
+ *  the lanes and moves neither the frontier nor the stall record. Every other unmet step acts, with the
+ *  placement its search found. */
 export type Verdict =
   { readonly kind: 'pass' } | { readonly kind: 'act'; readonly placement: PlayerCommand | null };
 

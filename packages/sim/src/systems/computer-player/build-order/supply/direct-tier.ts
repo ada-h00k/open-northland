@@ -20,20 +20,16 @@ import { upperTowerPays } from './upper-tower.js';
 /** A step that raises a new building of its chain. */
 export type PlacingEntry = Extract<BuildOrderEntry, { kind: 'place' | 'towerCoverage' | 'storeCoverage' }>;
 
-/** Owner ruling: where attacks come early a ring rises as the cheap lower tower, which stands in a
+/** Our rule: where attacks come early a ring rises as the cheap lower tower, which stands in a
  *  fraction of the upper one's time and bill; from the mid game on, and on every seat whose attacks come
  *  later, a tower goes up at the upper tier at once. */
 const EARLY_ATTACKS_BEFORE_TICKS = MID_GAME_FROM_TICKS;
 
-/**
- * The tier a placing `entry` raises (owner ruling: once a higher tier is unlocked, build it outright, not
- * the lower one to upgrade later): the highest tier of the step's chain, below its `belowTier` cap, that
- * the seat has enabled up the chain without a gap, whose own bill has a source ({@link sourcedTiers}), and
- * whose merged bill the store backs as an upgrade's ({@link stockBacks}); else the step's own tier. A tower
- * ring keeps the lower tier while the seat's attacks come early ({@link attacksComeEarly}) or an upper
- * one does not pay yet ({@link upperTowerPays}), and a home its step's: the housing lane paces the home
- * tiers by the seat's food (`../steps/housing.ts`).
- */
+/** The tier a placing `entry` raises (our rule: once a higher tier is unlocked, build it outright): the
+ *  highest of the step's chain, below its `belowTier` cap, that the seat has enabled without a gap, whose
+ *  bill has a source ({@link sourcedTiers}) and is backed by the store ({@link stockBacks}); else the step's
+ *  own. A tower ring keeps the lower tier while attacks come early ({@link attacksComeEarly}) or an upper one
+ *  does not pay ({@link upperTowerPays}), a home its step's. */
 export function directTier(decision: BuildDecision, entry: PlacingEntry): BuildingType | undefined {
   const { world, ctx, player, owned, tribe, made } = decision;
   const base = buildingTypeByContentId(ctx.content, entry.building);

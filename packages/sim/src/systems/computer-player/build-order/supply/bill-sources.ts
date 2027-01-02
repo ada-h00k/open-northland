@@ -15,13 +15,10 @@ import { seatBillsOf } from '../../seat-bills.js';
 import type { BuildOrderEntry } from '../order/entries.js';
 import { ownProductsLacking } from './upgrade-supply.js';
 
-/**
- * Whether the seat has a source for every good of the step's merged tier-chain bill: a good with a
- * harvest atomic is gathered, any other is made by a building the seat owns, a site included, or
- * already in store to the bill's amount. A step without one waits in its line, so no line raises a site
- * whose bill nothing can fill while the workshop that would make the good belongs to another line.
- * `made` is the decision's {@link goodsMadeBy} answer, asked only when a bill needs it.
- */
+/** Whether the seat has a source for every good of the step's merged tier-chain bill: it is gathered, made by
+ *  a building the seat owns, a site included, or in store to the bill's amount. So no line raises a site
+ *  nothing can fill while the workshop that would make the good belongs to another line. `made` is the
+ *  decision's {@link goodsMadeBy} answer, asked only when a bill needs it. */
 export function billSourced(
   world: World,
   ctx: SystemContext,

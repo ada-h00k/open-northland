@@ -9,14 +9,10 @@ import { liveWorkFlag } from '../../../economy/work-flag.js';
  *  about one gatherer's trip. */
 export const DEPOSIT_SCRAP_UNITS = 2;
 
-/**
- * Which live deposits keep a computer seat's buildings off them. Our own AI policy, not a game rule: a
- * deposit holds its ground only while the seat still works its good, a gatherer of its home posted on that
- * good, and only while more than a last scrap ({@link DEPOSIT_SCRAP_UNITS}) is left. The workforce posts
- * gatherers while the good is short and releases them at its glut line (`../workforce/collectors/`), so a
- * deposit they stopped working at the stock target, or a scrap, frees its ground for building (owner
- * ruling: room that opens as resources are mined out is built on).
- */
+/** Which live deposits keep a computer seat's buildings off them. Our own AI policy, not a game rule: a
+ *  deposit holds its ground only while a gatherer of the seat's home is posted on its good and more than a
+ *  last scrap ({@link DEPOSIT_SCRAP_UNITS}) is left (our rule: room that opens as resources are mined out is
+ *  built on). */
 export function seatDepositKept(world: World, ctx: SystemContext, player: number): DepositKept {
   let worked: Set<number> | undefined;
   return (goodType, remaining) => {

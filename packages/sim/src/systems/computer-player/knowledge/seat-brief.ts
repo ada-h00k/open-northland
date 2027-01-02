@@ -4,11 +4,10 @@ import type { HalfCellNode } from '../../../nav/halfcell.js';
 import { NO_COMPONENT } from '../../../nav/terrain/index.js';
 import { latticeOffsetDistance } from '../../../nav/terrain/lattice-distance.js';
 
-/** The home band: zones whose centre lies within this many half-cell nodes (Manhattan) of the seat's
- *  anchor. Authored: about the build order's placement reach. On five decoded maps (diamentowa_dolina,
- *  magiczny_las, mroczny_las, krwawa_rzeka, specjalna_forteca) it holds 8 zones, 7-8k land nodes. */
+/** The home band: zones whose centre lies within this many half-cell nodes (Manhattan) of the seat's anchor.
+ *  Authored: about the build order's placement reach. */
 const HOME_BAND_NODES = 64;
-/** The near band, holding the home band: a few minutes' walk. Authored; 29-33 zones on the same maps. */
+/** The near band, holding the home band: a few minutes' walk. Authored. */
 export const NEAR_BAND_NODES = 128;
 
 /** The goods a seat may hold or lack outright, whose distance shapes its strategy, plus fish. */

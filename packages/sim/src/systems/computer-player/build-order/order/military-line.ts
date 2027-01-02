@@ -7,12 +7,12 @@ import type { BuildLine, BuildOrderEntry, DefenceWants, StepHold } from './entri
  *  in its place wants that one's share of them (`../towers/tower-defence.ts`). */
 export const WANTS_TOWER_BUILDING = 'tower_01';
 
-/** The settled ring's wants once the seat's economy is safe (owner ruling: later in the game towers cover
+/** The settled ring's wants once the seat's economy is safe (our rule: later in the game towers cover
  *  the whole settlement): every building under an upper tower's garrison (15 in content), the front under
  *  two upper towers or the headquarters (`../towers/tower-defence.ts`). */
 const SETTLED_DEFENCE: DefenceWants = { village: 15, front: 30 };
 
-/** When the seat's economy is safe for the denser ring (owner ruling: towers over the whole settlement
+/** When the seat's economy is safe for the denser ring (our rule: towers over the whole settlement
  *  come later in the game): the brewery (the drying house of a nation without mead, the brewery's hold
  *  dropping out) and the upper bakery stand, the food stage the housing lane calls thriving
  *  (`HOUSING_THRIVING_BUILDINGS`), and the mid game has begun. */
@@ -31,17 +31,16 @@ export const RING_TOWER_BUILDING = 'tower_00';
 /** The tower the filled ring raises: the lower tier, whose bill is mostly stone and wood. */
 export const FILLED_TOWER_BUILDING = 'tower_00';
 
-/** The filled ring's wants (owner ruling: a built-up settlement puts defence towers into the free spots
- *  inside it, since a tower needs little room and is often the only building that still fits): every
- *  building under an upper and a lower tower. Authored, kept small: a denser ring cost the island seats
- *  births and fighters on arabskie_wyspy_wolna_gra_mieszana. */
+/** The filled ring's wants (our rule: a built-up settlement puts defence towers into the free spots inside
+ *  it, since a tower needs little room): every building under an upper and a lower tower. Authored, kept
+ *  small: a denser ring costs births and fighters (measured). */
 const FILLED_DEFENCE: DefenceWants = { village: 24, front: 30 };
 
 /** When the filled ring runs: the economy is safe, the homes lift has nothing left to raise, and the store
  *  spares a lower tower's stone and wood (`../towers/filled-towers.ts`). */
 const GROUND_FILLED: StepHold = { kind: 'all', holds: [ECONOMY_SAFE, { kind: 'filledGround' }] };
 
-/** How many of the seat's towers stand at the upper tier (authored): owner ruling, every tower goes up to
+/** How many of the seat's towers stand at the upper tier (authored): our rule, every tower goes up to
  *  the upper tier over time, the cheap lower ones the filled ring puts into the gaps too. A tower raised
  *  straight at the upper tier counts, and a step with no lower tower left is passed over (`../commands.ts`).
  *  How many towers the seat raises is decided by `../towers/tower-wish.ts`. */
@@ -54,8 +53,8 @@ const TOWER_UPGRADES: readonly BuildOrderEntry[] = Array.from({ length: UPGRADED
   count: i + 1,
 }));
 
-/** Owner ruling: the catapult joinery belongs to the late late game, so it waits for its settlement and
- *  for the late game's clock, since the largest magiczny_las seats reach that settlement well before it. */
+/** Our rule: the catapult joinery belongs to the late late game, so it waits for its settlement and for the
+ *  late game's clock, since a large seat reaches that settlement well before it. */
 const CATAPULT_JOINERY_FROM_SETTLERS = LATE_LATE_GAME_SETTLERS;
 
 /** The catapult joinery stands by the barracks, where the army musters. A land map gets one top-tier
@@ -75,11 +74,10 @@ export const CATAPULT_JOINERY: Extract<BuildOrderEntry, { kind: 'place' }> = {
   },
 };
 
-/** The ship joinery's steps where only a ship reaches the nearest rival: a joinery by the water, the
- *  upper pottery whose tiles the top tier's bill takes, that joinery lifted to the top tier, and a fresh
- *  top-tier joinery by the water where none could claim the shore. While a tier is locked each lets the
- *  barracks and the rest of the line pass rather than hold them. The upgrades rank with an earned workshop:
- *  among other copies they were seen waiting long behind new kinds on arabskie_wyspy_wolna_gra_mieszana. */
+/** The ship joinery's steps where only a ship reaches the nearest rival: a joinery by the water, the upper
+ *  pottery whose tiles the top tier's bill takes, that joinery lifted to the top tier, and a fresh top-tier
+ *  joinery by the water where none could claim the shore. While a tier is locked each lets the rest of the
+ *  line pass. The upgrades rank with an earned workshop, or they would wait long behind new kinds. */
 const SHIP_JOINERY_STEPS: readonly BuildOrderEntry[] = [
   {
     kind: 'place',
@@ -123,18 +121,17 @@ const SHIP_JOINERY_STEPS: readonly BuildOrderEntry[] = [
  *  (`./default-order.ts`). */
 export const MILITARY_LINE: BuildLine = {
   id: 'military',
-  // Owner ruling: the economy first, the army shortly before the military deadline. The tower ring and
+  // Our rule: the economy first, the army shortly before the military deadline. The tower ring and
   // the barracks wait for their leads before it; the seat's defence coming first lifts the waits at once.
   steps: [
     // Where only a ship reaches the nearest rival, the joinery that builds it is the economy's way across,
-    // not a wait for the deadline. The top tier waits on the tile and ship discoveries, which arabskie_wyspy
-    // seats were seen to make in the middle game, by when the settlement had taken every shore spot it fits,
-    // so a joinery claims the shore at once, at the tier the seat may raise, or
-    // the seat's own joinery serves where it already stands by the water (`../../joinery-role.ts`).
+    // not a wait for the deadline. It claims the shore at once, at the tier the seat may raise, since the
+    // settlement takes every shore spot before the top tier opens; the seat's own joinery serves where it
+    // already stands by the water (`../../joinery-role.ts`).
     ...SHIP_JOINERY_STEPS,
-    // The ring runs as a lane, so no later step of the line ever waits on it. Owner ruling: a tower rises at
+    // The ring runs as a lane, so no later step of the line ever waits on it. Our rule: a tower rises at
     // the upper tier once the seat may raise it, the cheap lower one only while that tier is locked or
-    // unsourced, or where the attacks come early (`../supply/direct-tier.ts`). Owner ruling: the barracks
+    // unsourced, or where the attacks come early (`../supply/direct-tier.ts`). Our rule: the barracks
     // goes up before the ring, since it shoots like a tower and trains the army, so the ring waits for its
     // site past its own lead; a seat whose defence comes first raises its towers at once, the barracks beside
     // them.
@@ -150,10 +147,9 @@ export const MILITARY_LINE: BuildLine = {
         ],
       },
     },
-    // By the base, behind the town, while its rally flag gathers the army on the side the attacks come
-    // from (`../../military/rally-stand.ts`). Owner ruling: it opens at its own lead, the economy growing
-    // until then. A razed one goes up again at once, since no weapon in store arms a man without its drill:
-    // wyspa_egejska seats were seen without one for 15 game minutes and more, over 250 weapons in store.
+    // By the base, behind the town, while its rally flag gathers the army on the side the attacks come from
+    // (`../../military/rally-stand.ts`). Our rule: it opens at its own lead, the economy growing until then.
+    // A razed one goes up again at once, since no weapon in store arms a man without its drill.
     {
       kind: 'place',
       building: 'barracks',
@@ -161,7 +157,7 @@ export const MILITARY_LINE: BuildLine = {
       neverWithout: true,
       holdUntil: { kind: 'deadline', leadTicks: BARRACKS_LEAD_TICKS },
     },
-    // Once the seat's economy is safe the settled ring runs as a second lane (owner ruling: later in the
+    // Once the seat's economy is safe the settled ring runs as a second lane (our rule: later in the
     // game towers cover the whole settlement, so no flank is left open): a tower wherever the defence
     // stays short of its higher wants. Both rings count the same tower sites, so together they keep the
     // first ring's pace. A filled settlement with no room for a tower holds the lane, not the line.
@@ -181,7 +177,7 @@ export const MILITARY_LINE: BuildLine = {
       holdUntil: GROUND_FILLED,
       lowerTier: true,
     },
-    // Owner ruling: the standing towers go up to the upper tier slowly, once the seat makes the bricks and
+    // Our rule: the standing towers go up to the upper tier slowly, once the seat makes the bricks and
     // pillars its bill asks for; an upgrade step holds its line until its bill has a source.
     ...TOWER_UPGRADES,
     // Last in the line, so its hold keeps no tower waiting.

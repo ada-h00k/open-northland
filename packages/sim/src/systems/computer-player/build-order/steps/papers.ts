@@ -67,16 +67,11 @@ function dearestPlacedBill(
   return dearest;
 }
 
-/**
- * `command` spending one of the seat's placing papers, the building then standing finished at once, or
- * `command` itself when no paper fits. A paper naming a tier of the step's chain at or above the chosen one
- * wins, the highest first; else an any-building paper goes on a tier whose merged bill is the dearest any
- * placing step of the seat's order raises (owner ruling: a free plan goes on the most expensive building),
- * past the ones kept for towers on ground the map is won by holding ({@link papersKeptForHold}).
- * A paper naming a tower of the original pair stands it in the chosen tower's place where the nation raises
- * another ({@link givenTowers}). A tier other than the chosen one is used only where its footprint fits the
- * spot found for the chosen one.
- */
+/** `command` spending one of the seat's placing papers, the building then standing finished at once, or
+ *  `command` itself when no paper fits. The highest paper naming a tier of the step's chain at or above the
+ *  chosen one wins; else an any-building paper goes on the dearest tier the order places (our rule), past
+ *  those kept for a hold ({@link papersKeptForHold}). A tower of the original pair stands as the nation's own
+ *  ({@link givenTowers}). */
 export function paperedPlacement(
   world: World,
   ctx: SystemContext,
@@ -176,13 +171,10 @@ interface PaperedStep {
   readonly paper: Paper;
 }
 
-/**
- * The unmet `place` steps a named paper covers, in line priority, each line walked from its start up to its
- * first unmet step no paper covers (a collector or a lane never stops the walk): a papered building stands
- * finished at once, so it waits on no turn, site, hold, bill or discovery, and the steps behind it, placed
- * near it, find it standing. Owner ruling: a map that hands the seat papers for its production line means it
- * to stand at the start, its given craftsmen at work. The highest tier a paper names wins.
- */
+/** The unmet `place` steps a named paper covers, in line priority, each line walked up to its first unmet
+ *  step no paper covers. A papered building stands finished at once, so it waits on no turn, site, hold, bill
+ *  or discovery. Our rule: a map that hands the seat papers for its production line means it to stand at the
+ *  start. The highest tier a paper names wins. */
 function* paperedSteps(
   world: World,
   ctx: SystemContext,
@@ -226,12 +218,9 @@ interface PaperedStore {
   readonly paper: Paper;
 }
 
-/**
- * The first unmet `storeCoverage` step with the first warehouse paper the seat holds, or null. A warehouse
- * has no `place` step and a coverage step comes late at its own tier, so such a paper would lie unspent
- * while the seat pays for the sites: observed on arabskie_wyspy_wolna_gra_mieszana, a seat's papers lay
- * unused into the late game. A paper is free and stands finished, so it goes down at once, on any tier.
- */
+/** The first unmet `storeCoverage` step with the first warehouse paper the seat holds, or null. A warehouse
+ *  has no `place` step and a coverage step comes late at its own tier, so the paper would lie unspent. It is
+ *  free and stands finished, so it goes down at once, on any tier. */
 function paperedStore(
   world: World,
   ctx: SystemContext,

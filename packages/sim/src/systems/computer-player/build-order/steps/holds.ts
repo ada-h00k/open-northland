@@ -38,16 +38,10 @@ import { filledTowersWait } from '../towers/filled-towers.js';
 import { type DecisionMemo, memoNeedsShips } from './memo.js';
 
 /** Whether an unmet step still holds its line: a placement of one more workshop while the ones standing
- *  lack crews ({@link copyAwaitsCrews}), or a placement, upgrade, collector or tower ring on its
- *  `holdUntil` ({@link StepHold}) while the seat has no standing building of the id at that tier or above
- *  (no site either for a placed hold, while its defence does not come first), or has
- *  not discovered the good, while it still could and `order` may still raise that building or one making
- *  the good ({@link orderMayRaise}), while no other line's step wants the good ({@link goodWanted}), while
- *  another line's step is ready to place one of the named buildings ({@link placementDue}), while it
- *  counts fewer settlers than the hold names, while its military deadline lies further off than the
- *  lead and its defence does not come first, while any of an `all` hold's parts holds, or while every one
- *  of an `any` hold's parts holds. `owned` is the seat's {@link homeBuildings} list and `statuses` this
- *  decision's `lineStatuses` of `order`. */
+ *  lack crews ({@link copyAwaitsCrews}), or any step while its `holdUntil` is open, by the cases
+ *  {@link StepHold} names. A hold on a building or good `order` can no longer bring
+ *  ({@link orderMayRaise}) lets the step act. `owned` is the seat's {@link homeBuildings} list and
+ *  `statuses` this decision's `lineStatuses` of `order`. */
 export function stepHeld(
   world: World,
   ctx: SystemContext,
@@ -95,14 +89,10 @@ function holdScope(
   };
 }
 
-/**
- * Whether a placement step of `order` other than `held` is ready to place one of `buildings` (at that
- * tier or above) now: the first unmet step of its line, its tier open to the seat, no wait for the crews
- * of its copies, no spot search waiting out a failed try (a well with no room) and no hold of its own
- * still open. Lanes never count: the housing lane stays unmet through every home upgrade and while its
- * gate is shut, so the opening's home placement stands for the homes. A step's own hold never asks this
- * again, so the check goes one step deep.
- */
+/** Whether a placement step of `order` other than `held` is ready to place one of `buildings` (at that tier
+ *  or above) now: the first unmet step of its line, its tier open, no wait for crews, no failed spot search
+ *  and no hold of its own. Lanes never count, since the housing lane stays unmet through every home upgrade.
+ *  A step's own hold never asks this again, so the check goes one step deep. */
 function placementDue(
   world: World,
   ctx: SystemContext,
@@ -186,13 +176,10 @@ function goodWanted(
   return false;
 }
 
-/**
- * Whether a placement of one more workshop employing craftsmen waits for those of its chain the seat has
- * (owner ruling: upgrades and full crews come before copies, so no third bakery while two stand half
- * staffed): one still rises, or stands short of its {@link fullCrew}. A joinery placed for a role is
- * counted apart (`../../joinery-role.ts`) and never waits, nor does a step placed `aheadOfCrews`, nor one
- * `asNeeded`, which has asked for the crews itself.
- */
+/** Whether a placement of one more workshop employing craftsmen waits for those of its chain the seat has
+ *  (our rule: upgrades and full crews come before copies): one still rises, or stands short of its
+ *  {@link fullCrew}. A joinery placed for a role is counted apart (`../../joinery-role.ts`) and never waits,
+ *  nor does a step placed `aheadOfCrews` or one `asNeeded`, which has asked for the crews itself. */
 function copyAwaitsCrews(
   world: World,
   ctx: SystemContext,
@@ -290,12 +277,10 @@ function holdOpen(
   }
 }
 
-/**
- * Whether the seat may yet have a building of `typeId`'s tier: it owns one at or below that tier on its
- * chain, one its map or its ground holds to its tier only at it, or a step of `order` other than `held` that places such
- * a tier is not skipped. A hold on a building only a skipped step would raise, like a druid behind a dry
- * mushroom map, then lets its step act.
- */
+/** Whether the seat may yet have a building of `typeId`'s tier: it owns one at or below that tier on its
+ *  chain, one its map or its ground holds to its tier only at it, or a step of `order` other than `held` that
+ *  places such a tier is not skipped. A hold on a building only a skipped step would raise, like a druid
+ *  behind a dry mushroom map, then lets its step act. */
 function orderMayRaise(
   world: World,
   ctx: SystemContext,

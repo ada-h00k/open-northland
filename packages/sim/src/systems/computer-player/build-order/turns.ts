@@ -26,33 +26,29 @@ import { entryStatus, upgradeCandidate, upgradeFilter } from './steps/status.js'
 import { upgradeReach } from './supply/upgrade-reach.js';
 
 /** A line's turn at a free site, the lower first. A `firstRank` step keeps the turn of a first new kind, the
- *  earned one once discovered, beside a rising site of its line and as another of a kind the seat owns (owner
- *  ruling: the first brewery, its herb hut, hive and well rank with the bakery; on magiczny_las the hive,
- *  unlocked with the brewery, waited out the brewery's eight to ten minute site in the rising turn, and the
- *  brewery brews nothing without honey). */
+ *  earned one once discovered, beside a rising site of its line and as another of a kind the seat owns (our
+ *  rule: the first brewery, its herb hut, hive and well rank with the bakery). */
 export const TURN = {
   /** A defence line ({@link DEFENCE_LINES}) with no rising site of its own while the seat's defence comes
-   *  first: on mroczny_las a seat defending from the first minute otherwise gave every freed site to its
-   *  earned workshops and raised no barracks before the scripted wave. */
+   *  first, so the earned workshops do not take every freed site from the barracks. */
   defence: 0,
   /** A next placement waiting on the military deadline ({@link deadlineStep}), even beside a rising site of
-   *  its own; it takes the earned workshops' extra site too (owner ruling: the barracks stands a bit before
-   *  the deadline; on krwawa_rzeka and magiczny_las under a 60-minute peace, with every site of the pace
-   *  taken, it waited behind the economy until minute 60-90). */
+   *  its own; it takes the earned workshops' extra site too (our rule: the barracks stands a bit before the
+   *  deadline). */
   due: 1,
   /** On a seat whose food production is missing ({@link seatFoodFailing}), a step ready to raise the first of
-   *  a food chain kind, a rising site of its line or not. It comes ahead of the lanes too, and takes the extra
-   *  site only as an earned workshop (owner ruling: food before the population, weapons and joiner). So does a
-   *  step of the line that raises more food houses ({@link MORE_FOOD_LINE}), which takes the extra site as well:
-   *  it waited ten to twenty minutes behind half-built homes, a temple and a mint while the town went hungry. */
+   *  a food chain kind, a rising site of its line or not. It comes ahead of the lanes too, and takes the
+   *  extra site only as an earned workshop (our rule: food before the population, weapons and joiner). So
+   *  does a step of the line that raises more food houses ({@link MORE_FOOD_LINE}), which always takes the
+   *  extra site. */
   food: 2,
   /** No rising site and a next step raising a workshop the seat lacks whose discovery it earned
-   *  ({@link earnedWorkshop}), or a `core` step while no food turn waits: as a new kind the school never won a
-   *  freed site from the earned workshops, and ahead of the food it beat the mill and bakery. */
+   *  ({@link earnedWorkshop}), or a `core` step while no food turn waits: as a new kind the school would
+   *  never win a site from the earned workshops, and ahead of the food it would beat the mill and the
+   *  bakery. */
   earned: 3,
-  /** No rising site and a next step raising a kind the seat lacks, or a copy placed ahead of the crews (owner
-   *  ruling: a tunic seat's second tailor shop lost every freed site to new kinds until game minute 37-83 on
-   *  krwawa_rzeka). */
+  /** No rising site and a next step raising a kind the seat lacks, or a copy placed ahead of the crews, which
+   *  would otherwise lose every freed site to new kinds. */
   newKind: 4,
   /** No rising site. */
   more: 5,
@@ -243,13 +239,9 @@ export function turnOrder(read: TurnRead): LineTurn[] {
   return heads.map((head) => ({ line: head.line, ...rank(head) })).sort((a, b) => a.turn - b.turn);
 }
 
-/**
- * Whether `type` is a workshop a discovery opens for the seat (its `gated` technology row asks for a job
- * or a good). Owner ruling: once a trade is discovered its building goes up promptly, the apprentice who
- * earned it waiting to move in; on magiczny_las and diamentowa_dolina the opening's home upgrades and the
- * tower ring took the two opening sites for five to twenty game minutes after the mill, animal farm and
- * smithy were discovered. A locked step still holds its line, so the turn only matters once it opens.
- */
+/** Whether `type` is a workshop a discovery opens for the seat (its `gated` technology row asks for a job or
+ *  a good). Our rule: once a trade is discovered its building goes up promptly, the apprentice who earned it
+ *  waiting to move in. A locked step still holds its line. */
 function earnedWorkshop(gated: TechnologyTable | null, type: BuildingType): boolean {
   if (gated === null || type.kind !== BUILDING_KIND.workplace) return false;
   const row = gated.houses.get(type.typeId);

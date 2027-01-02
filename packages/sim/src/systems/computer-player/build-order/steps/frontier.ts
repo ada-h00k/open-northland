@@ -3,14 +3,11 @@ import type { World } from '../../../../ecs/world.js';
 import type { BuildLineId, BuildOrderEntry } from '../order/entries.js';
 import { REBUILD_DELAY_TICKS } from '../order/limits.js';
 
-/**
- * Whether the acting step is a razed building's, fallen back below its line's frontier, still inside
- * {@link REBUILD_DELAY_TICKS} of the decision that first saw it or, later, of the last one that saw the
- * seat `attacked`. Only a counted building step regresses this way; a coverage step and one raised as needed
- * re-arm by design and a collector is hired, not built, so none of them waits. A passed-over placement that
- * finds room again falls below the frontier the same way and waits the delay once. A seat with no AI
- * carrier (a module run directly) keeps no frontier and never waits.
- */
+/** Whether the acting step is a razed building's, fallen back below its line's frontier, still inside
+ *  {@link REBUILD_DELAY_TICKS} of the decision that first saw it or, later, of the last one that saw the seat
+ *  `attacked`. Only a counted building step waits: coverage steps and ones raised as needed re-arm by design,
+ *  and a collector is hired. A seat with no AI carrier (a module run directly) keeps no frontier and never
+ *  waits. */
 export function awaitingRebuild(
   world: World,
   player: number,

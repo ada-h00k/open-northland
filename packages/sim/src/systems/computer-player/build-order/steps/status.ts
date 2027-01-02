@@ -306,8 +306,8 @@ export function lineStatuses(
 }
 
 /** Whether the seat owns no building `accept` takes, built or a site, below `target` on its chain that its
- *  map and its ground let rise: an upgrade step asking for more of the tier than the seat has buildings of the chain has
- *  nothing left to lift. */
+ *  map and its ground let rise: an upgrade step asking for more of the tier than the seat has buildings of
+ *  the chain has nothing left to lift. */
 export function nothingToUpgrade(
   world: World,
   ctx: SystemContext,
@@ -352,7 +352,8 @@ function collectorCount(entry: Extract<BuildOrderEntry, { kind: 'collector' }>):
 }
 
 /** Whether the seat stores the collector entry's `stockedAt` units of its good, or, with fewer than the
- *  entry's gatherers on it, still half of them, so a released post is not hired back at the next unit drawn. */
+ *  entry's gatherers on it, still half of them, so a released post is not hired back at the next unit
+ *  drawn. */
 function collectorStocked(
   world: World,
   ctx: SystemContext,
@@ -386,15 +387,11 @@ export function collectorGoodStocked(
   return named;
 }
 
-/**
- * The collector goods the lines have reached by `tick`, in line priority order, each with the most
- * gatherers a reached step asks for: a step is reached while every step before it in its line is
- * satisfied or skipped, a lane running beside the lines never holding it, as the executor holds a line on
- * its first unmet step, a locked one included. An unmet collector step whose `fromTick` lies ahead, or
- * whose hold holds it (`heldCollectors`), holds its line unreached. Reached state is re-derived each
- * decision, so a regressing earlier step drops a later collector and returns its holder to the pool until its
- * line re-reaches the step.
- */
+/** The collector goods the lines have reached by `tick`, in line priority order, each with the most gatherers
+ *  a reached step asks for. A step is reached while every step before it in its line is satisfied or skipped,
+ *  lanes aside; an unmet collector step whose `fromTick` lies ahead or whose hold holds it (`heldCollectors`)
+ *  holds its line unreached. Re-derived each decision, so an earlier step that falls back sends a later
+ *  collector to the pool. */
 export function collectorGoodsWanted(
   order: BuildOrder,
   statuses: LineStatuses,

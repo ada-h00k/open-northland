@@ -69,25 +69,11 @@ export interface WalkedOrder {
   readonly decision: BuildDecision | null;
 }
 
-/**
- * One decision's walk over the order's lines: which step each line stands at, whether it may act, and with
- * what command.
- *
- * An unmet step with no legal action stalls its line rather than being skipped, so no later site of the
- * line draws off the goods it waits for: a step whose bill has no source yet ({@link billSourced}), a
- * placement that found no spot ({@link StalledSearches}), and an upgrade while a bill good only it or
- * another site could make is not yet in store, or while it would idle a good's last working maker
- * ({@link suppliedUpgrade}). An upgrade raises its building straight to the highest tier that step and the
- * unmet upgrade steps right after it in its line want, as far as the seat has the tiers enabled
- * ({@link upgradeReach}) and the store backs the merged bill. A placement or a ring raises the highest tier
- * the same tests allow straight away ({@link directTier}). A step whose building the seat has not discovered
- * yet holds its line too, while the technology module earns it, so a later step never runs ahead of the
- * workshop it feeds on; one whose discovery can never come is skipped (`entryStatus`), and a seat with no
- * technology table, whose lock can only be a ban, passes it. A step's `holdUntil` holds its line the same
- * way, on the cases `StepHold` names. The exceptions are passed over instead ({@link Verdict}): a serving
- * placement with no room beside what it serves, a grass building other than an `essential` one with no grass
- * left in reach, and a coverage step with no target it can cover.
- */
+/** One decision's walk over the order's lines: which step each line stands at, whether it may act, and with
+ *  what command. An unmet step with no legal action stalls its line, so no later site of the line draws off
+ *  the goods it waits for; only the cases of {@link Verdict} are passed over. An upgrade goes straight to the
+ *  highest tier its line's next upgrade steps want ({@link upgradeReach}), a placement to the highest the
+ *  seat can pay for ({@link directTier}). */
 export class LineWalk {
   readonly lines: readonly BuildLine[];
   /** Whether a locked step holds its line while the technology module earns its discovery. With nothing gated

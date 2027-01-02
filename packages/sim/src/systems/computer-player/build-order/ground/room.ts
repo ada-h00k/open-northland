@@ -46,13 +46,9 @@ function zonesCounted(homes: number, cap: number): number {
  *  review of a built-up seat walks its whole placement area. */
 export const ROOM_REVIEW_EVERY_DECISIONS = 2 * STALLED_PLACEMENT_RETRY_DECISIONS;
 
-/**
- * The seat's first decision after `tick` on its room beat ({@link moduleBeatDue}). A review costs a few
- * milliseconds, so it never shares a tick with another seat's: every seat decides on a tick of its own in
- * the decision interval ({@link computerDecisionSlot}), and the beat, offset by the seat, gives each seat a
- * different interval of the {@link ROOM_REVIEW_EVERY_DECISIONS}, so the seats' reviews spread over the
- * two minutes rather than bunching in one interval.
- */
+/** The seat's first decision after `tick` on its room beat ({@link moduleBeatDue}). A review costs a few
+ *  milliseconds, so it never shares a tick with another seat's: each seat decides on a tick of its own
+ *  ({@link computerDecisionSlot}), and the beat is offset by the seat. */
 export function nextRoomReviewTick(tick: number, player: number): number {
   let start = (decisionIndex(tick) + 1) * COMPUTER_DECISION_INTERVAL_TICKS;
   while (!moduleBeatDue(start, player, ROOM_REVIEW_EVERY_DECISIONS))
@@ -120,14 +116,10 @@ export function roomReviewDue(world: World, ctx: SystemContext, player: number):
   return held === undefined || ctx.tick >= held.reviewTick;
 }
 
-/**
- * Measures the seat's room ({@link freeHomeZones}), as far as its readers need with its housing lane's
- * `homesCap`, and counts its homes of `owned`, sites included, once its review is due
- * ({@link nextRoomReviewTick}). A seat with the `noRoom` side is measured only once its plots are drawn, so
- * the opening's ground counts as room only where no plot keeps it. Observed on
- * arabskie_wyspy_wolna_gra_mieszana: measured from the start, a seat cut to two homes raised four on the
- * ground its brewery and barracks were later plotted on.
- */
+/** Measures the seat's room ({@link freeHomeZones}), as far as its readers need with its housing lane's
+ *  `homesCap`, and counts its homes of `owned`, sites included, once its review is due
+ *  ({@link nextRoomReviewTick}). A seat with the `noRoom` side is measured only once its plots are drawn, so
+ *  ground a plot will keep never counts as room. */
 export function keepSeatRoom(ground: SeatGround, homesCap: number): void {
   const { world, ctx, player, owned } = ground;
   const carrier = aiControlEntity(world, player);

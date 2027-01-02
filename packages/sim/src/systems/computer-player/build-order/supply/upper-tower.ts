@@ -11,16 +11,15 @@ import { homeStockOf } from '../../home-stock.js';
 import { seatBillsOf } from '../../seat-bills.js';
 import { sitesClaims } from './upgrade-supply.js';
 
-// When a seat raises its towers at the upper tier (owner ruling: the lower tower goes up where the upper
-// one is out of reach, and is raised later when that pays). An upper tower takes twice the loads of a lower one
-// for three archers more, and both are carried by the same few builders: opened at minute 40 with every brick
-// and pillar in store, upper towers stood at minutes 57 to 82 (measured).
+// When a seat raises its towers at the upper tier (our rule: the lower tower goes up where the upper one is
+// out of reach, and is raised later when that pays). An upper tower takes twice the loads of a lower one for
+// three archers more, and the same few builders carry both.
 
 /** How many towers a seat has standing before a new one goes up at the upper tier at once (authored). */
 const LOWER_TOWERS_FIRST = 2;
 
-/** Whether a new tower of `player`'s goes up at the higher tier `upper` at once: once {@link LOWER_TOWERS_FIRST} of
- *  its towers stand and its store holds the whole bill. */
+/** Whether a new tower of `player`'s goes up at the higher tier `upper` at once: once
+ *  {@link LOWER_TOWERS_FIRST} of its towers stand and its store holds the whole bill. */
 export function upperTowerPays(
   world: World,
   ctx: SystemContext,
@@ -32,11 +31,9 @@ export function upperTowerPays(
   return storeHolds(world, ctx, player, owned, seatBillsOf(world, ctx, player).get(upper.typeId) ?? []);
 }
 
-/**
- * Whether a standing tower of `player`'s may rise from `lower` to the tier above it. A rising tower shoots no one, so
- * it does once as many towers stand as it wants (`wish`), its archers are more than their posts, and its store holds
- * what the upper tier adds to the bill.
- */
+/** Whether a standing tower of `player`'s may rise from `lower` to the tier above it. A rising tower shoots
+ *  no one, so it does once as many towers stand as it wants (`wish`), its archers are more than their posts,
+ *  and its store holds what the upper tier adds to the bill. */
 export function towerUpgradePays(
   world: World,
   ctx: SystemContext,

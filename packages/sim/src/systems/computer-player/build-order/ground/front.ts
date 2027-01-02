@@ -19,43 +19,33 @@ import {
 import { nearestEnemyBuilding } from '../../sea-route.js';
 
 /** How far ahead of the seat's base its tower line stands toward the attacks, in world-metric nodes
- *  (owner ruling: the line stands well forward, so the seat claims room toward the rival and its town
- *  grows behind the towers; authored figure: half again the depth that left the town of a specjalna_forteca
- *  or mroczny_las seat cramped behind its towers). Buildings already reaching past it move the line out
- *  by whole steps of this depth, so one stray building does not shift every slot: on a scripted front only
- *  the seat's start buildings, since a building the economy places beyond the line when nothing fits
- *  behind it would otherwise walk the line out step by step (on mroczny_las 75 rows north of the base by
- *  minute 60). */
+ *  (authored; our rule: the line stands well forward, so the town grows behind the towers). Buildings already
+ *  reaching past it move the line out by whole steps of this depth; on a scripted front only the start
+ *  buildings do, or the line would walk out with every building placed beyond it. */
 export const FRONT_LINE_DEPTH_NODES = 24;
 
 /** How far ahead of the seat's farthest building toward its nearest rival that rival's line stands at
- *  least, and the steps it moves out by, in world-metric nodes (authored, owner ruling: the line stands
+ *  least, and the steps it moves out by, in world-metric nodes (authored, our rule: the line stands
  *  well forward so the town grows behind it). The farthest building then stands 16 to 23 nodes behind the
  *  line, inside a tower's defence circle (the house bow's 29 map points) across the heading. */
 const RIVAL_LINE_ADVANCE_NODES = 16;
 const RIVAL_LINE_STEP_NODES = 8;
 
-/** The farthest share of the way from the base to where the line faces, in percent (owner ruling: towers
+/** The farthest share of the way from the base to where the line faces, in percent (our rule: towers
  *  stand forward but never in the rival's reach): half, so two rivals' lines never cross, and toward a
  *  rival the way ends at the building the line faces, one the seat knows of, never one hidden in the fog. */
 const LINE_MAX_SHARE_PCT = 50;
 
-/** Towers the seat wants standing, sites included, from {@link TOWER_LEAD_TICKS} before its first
- *  deadline, and how many more from that lead before each later one (owner ruling: the towers finish a
- *  bit before each attack, added wave by wave rather than all at the start). Authored counts: on
- *  mroczny_las a seat wants three towers from minute 5, five from the minute-25 raid and seven from minute
- *  40, ahead of the minute-50 wave. */
+/** Towers the seat wants standing, sites included, from {@link TOWER_LEAD_TICKS} before its first deadline,
+ *  and how many more from that lead before each later one (authored counts; our rule: the towers finish a bit
+ *  before each attack, added wave by wave). */
 const FIRST_DEADLINE_TOWERS = 3;
 const LATER_DEADLINE_TOWERS = 2;
 
-/**
- * How many towers `player`'s seat wants by now ({@link FIRST_DEADLINE_TOWERS},
- * {@link LATER_DEADLINE_TOWERS}): its deadlines are the distinct ticks of its forecast scripted attacks
- * and its peace end, each counted from {@link TOWER_LEAD_TICKS} before it, or from the deadline before it
- * when that comes sooner: on mroczny_las towers opened 20 minutes ahead of the minute-50 wave stood only
- * half finished when it came. Null for no cap: a seat with no forecast attack (its ring waits on the
- * deadline lead instead), or once every deadline is counted.
- */
+/** How many towers `player`'s seat wants by now ({@link FIRST_DEADLINE_TOWERS},
+ *  {@link LATER_DEADLINE_TOWERS}): its deadlines are the distinct ticks of its forecast scripted attacks and
+ *  its peace end, each counted from {@link TOWER_LEAD_TICKS} before it, or from the deadline before it when
+ *  that comes sooner. Null for no cap: a seat with no forecast attack, or once every deadline is counted. */
 export function scheduledTowers(world: World, ctx: SystemContext, player: number): number | null {
   const attacks = forecastAttackTicks(world, ctx, player);
   if (attacks.length === 0) return null;
@@ -70,14 +60,12 @@ export function scheduledTowers(world: World, ctx: SystemContext, player: number
   return counted === 0 ? 0 : FIRST_DEADLINE_TOWERS + (counted - 1) * LATER_DEADLINE_TOWERS;
 }
 
-/** How long before a forecast scripted attack no tower upgrade opens (authored): an upgrading tower
- *  stands as a site and shoots no one, and on mroczny_las a lower tower's upgrade stood 9 to over 12 game
- *  minutes after it opened; upgrades opened from minute 40 left every seat a tower or two short in the
- *  minute-50 wave. */
+/** How long before a forecast scripted attack no tower upgrade opens (authored): an upgrading tower stands as
+ *  a site and shoots no one for about ten game minutes (observed). */
 const TOWER_UPGRADE_QUIET_TICKS = minutesToTicks(15);
 
 /** Whether `player`'s seat holds its upgrade to the tower tier `target` (content id): a forecast scripted
- *  attack lands within {@link TOWER_UPGRADE_QUIET_TICKS} (owner ruling: towers first, upgraded later). */
+ *  attack lands within {@link TOWER_UPGRADE_QUIET_TICKS} (our rule: towers first, upgraded later). */
 export function towerUpgradeWaits(world: World, ctx: SystemContext, player: number, target: string): boolean {
   const type = buildingTypeByContentId(ctx.content, target);
   if (type === undefined || !isTowerType(type)) return false;
@@ -114,23 +102,18 @@ export function seatFrontLine(
   return rival === null ? null : frontLine(world, ctx, owned, base, rival.node);
 }
 
-/** How far apart, as the cosine in percent, the bearings of two enemy groups from a seat's base lie for it
- *  to hold no single front (authored): 71, about 45 degrees. bogata_kotlina's 1v1v1v1 seats see their two
- *  neighbours 59 to 120 degrees apart; magiczny_las's seats see the map's own guardians in the middle at
- *  most 26 degrees off the enemy team's bearing. */
+/** How far apart, as the cosine in percent, the bearings of two enemy groups from a seat's base lie for it to
+ *  hold no single front (authored): 71, about 45 degrees. */
 const SPLIT_FRONT_MAX_COSINE_PCT = 71;
 
 /** Fixed-point scale of a unit bearing in {@link enemiesSurround}. */
 const BEARING_UNIT = 1024;
 
-/**
- * Whether `player`'s enemies come at its `base` from several sides rather than one (owner ruling: with
- * enemies on every side, a front toward one of them leaves the others' side open). The enemy seat starts
- * of the map brief fall into groups, a seat joining the first group whose first member does not hold it as
- * enemy, so a team marches as one; the seat holds no single front while two groups' summed unit bearings
- * lie more than {@link SPLIT_FRONT_MAX_COSINE_PCT} apart. Integer px arithmetic, byte-identical across
- * engines.
- */
+/** Whether `player`'s enemies come at its `base` from several sides (our rule: with enemies on every side, a
+ *  front toward one leaves the others' side open). The enemy starts of the map brief fall into groups, a seat
+ *  joining the first whose first member does not hold it as enemy; the front splits while two groups' summed
+ *  unit bearings lie more than {@link SPLIT_FRONT_MAX_COSINE_PCT} apart. Integer px arithmetic,
+ *  byte-identical across engines. */
 export function enemiesSurround(world: World, player: number, base: HalfCellNode): boolean {
   const groups: { readonly lead: number; x: number; y: number }[] = [];
   for (const seat of mapBriefOf(world)?.seats ?? []) {
@@ -172,9 +155,9 @@ export function scriptedFrontLine(
   return base === null ? null : scriptedLineFrom(world, ctx, player, owned, base);
 }
 
-/** The line toward `player`'s {@link forecastAttackOrigin}, or null when none is forecast or it lies
- *  within {@link FRONT_LINE_DEPTH_NODES} of `base`: a line ahead of the base would then stand beyond the
- *  attacks it faces (krwawa_rzeka's forecast attacks all aim at the seat's own base). */
+/** The line toward `player`'s {@link forecastAttackOrigin}, or null when none is forecast or it lies within
+ *  {@link FRONT_LINE_DEPTH_NODES} of `base`: a line ahead of the base would then stand beyond the attacks it
+ *  faces. */
 function scriptedLineFrom(
   world: World,
   ctx: SystemContext,
@@ -208,15 +191,11 @@ function baseNode(world: World, ctx: SystemContext, player: number): HalfCellNod
   return base === null ? null : anchorNodeOf(world, base);
 }
 
-/**
- * The line across the heading from `base` to `origin`, {@link FRONT_LINE_DEPTH_NODES} ahead of the base,
- * or as many whole depths further as the farthest of `depthFrom` stands; null when the two coincide.
- * Without `depthFrom`, toward a rival, it stands {@link RIVAL_LINE_ADVANCE_NODES} past the farthest of
- * `owned` other than its towers, rounded out to whole steps. Either way it stands no farther than
- * {@link LINE_MAX_SHARE_PCT} of the way to `origin`. The slots span the width of `owned`.
- * Integer px arithmetic, byte-identical across engines: divisions truncate, and a slot rounds half up to
- * its node.
- */
+/** The line across the heading from `base` to `origin`, {@link FRONT_LINE_DEPTH_NODES} ahead of the base or
+ *  as many whole depths further as the farthest of `depthFrom` stands; without `depthFrom`, toward a rival,
+ *  {@link RIVAL_LINE_ADVANCE_NODES} past the farthest of `owned` but its towers. Never farther than
+ *  {@link LINE_MAX_SHARE_PCT} of the way; null when the two nodes coincide. Integer px arithmetic,
+ *  byte-identical across engines: divisions truncate, and a slot rounds half up to its node. */
 function frontLine(
   world: World,
   ctx: SystemContext,

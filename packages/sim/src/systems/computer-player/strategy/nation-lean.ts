@@ -9,7 +9,7 @@ import { minutesToTicks } from '../game-phase.js';
 export type FieldClass = 'trainSword' | 'trainBow' | 'trainSpear';
 
 /**
- * What a nation makes its computer seat lean on in war (owner ruling: clear differences between the
+ * What a nation makes its computer seat lean on in war (our rule: clear differences between the
  * nations). Targets, not promises: a class the seat cannot arm gives its part to the others, so the map's
  * resources and the workshops standing bend the mix. What a nation makes and nobody else does (its battle
  * draughts, thrown weapons and the like) is read off the content where it is made, never listed here.
@@ -32,7 +32,7 @@ export interface NationLean {
   readonly bidesTicks: number;
 }
 
-/** The tempo a nation keeps on a map won by standing in an area (owner ruling: Byzantines and Franks take it
+/** The tempo a nation keeps on a map won by standing in an area (our rule: Byzantines and Franks take it
  *  when they are strong and sit in it, Saracens press whoever holds it early and often, Vikings rest on
  *  fighting, Egypt plays the common game). The figures are authored. */
 export interface HoldLean {
@@ -47,7 +47,7 @@ export interface HoldLean {
 
 const WHOLE: Share = { num: 1, den: 1 };
 
-/** How long a nation of the late game bides its time. Owner ruling: it would rather wait than attack early.
+/** How long a nation of the late game bides its time. Our rule: it would rather wait than attack early.
  *  Authored: in this while its army about doubles, so its first attack comes heavy. */
 const LATE_GAME_BIDES_TICKS = minutesToTicks(25);
 
@@ -63,15 +63,10 @@ const COMMON: NationLean = {
   bidesTicks: 0,
 };
 
-/**
- * The lean per nation, by the tribe's stable content id. Owner ruling: the short bow serves as well as the
- * long one, half and half, the Saracens' stronger one more often; the shielded short sword is worth making
- * for the army, the Vikings' most. Owner ruling for the plans: Vikings and Saracens play the
- * more aggressive game and harass, Byzantines and Franks the more defensive one, about four matches in five;
- * no nation is barred from any plan, so a match still surprises. Owner ruling for the raids: the Saracens,
- * whom a long walk costs little, raid most, even while raided themselves, the Vikings at their plan's own
- * pace, the Egyptians less, the Franks and Byzantines seldom. The figures are authored.
- */
+/** The lean per nation, by the tribe's stable content id (authored figures). Our rules: the Saracens favour
+ *  the short bow and the Vikings the shielded short sword; Vikings and Saracens play the more aggressive
+ *  plans, Byzantines and Franks the more defensive ones, and no nation is barred from any; the Saracens raid
+ *  most, the Franks and Byzantines seldom. */
 const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
   // The default nation, resting on its fighters: the berserker's brew and the throwing axe both serve men in
   // close combat.

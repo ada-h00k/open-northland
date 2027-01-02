@@ -51,19 +51,18 @@ export interface DefenceCircle {
   readonly value: number;
 }
 
-/** The opening ring's wants (owner ruling: the whole village under a minimum defence, the front under a
+/** The opening ring's wants (our rule: the whole village under a minimum defence, the front under a
  *  stronger one). Garrisons in content: headquarters 30, upper tower 15, lower tower and barracks 10. So
  *  every building stands in some defence circle, and a front slot under an upper and a lower tower's, two
  *  upper towers' or the headquarters' own, also at a defensive plan's quarter more. */
 export const OPENING_DEFENCE: DefenceWants = { village: 10, front: 24 };
 
-/** How much more defence a ring wants while the seat's defence comes first, in percent (authored): on
- *  mroczny_las a cramped seat's whole settlement sits inside its headquarters' circle, so at the opening
- *  wants it raised no tower before the first scripted wave. The most by which one upper tower still covers
- *  a building of the opening ring. */
+/** How much more defence a ring wants while the seat's defence comes first, in percent (authored): the most
+ *  by which one upper tower still covers a building of the opening ring. A settlement inside its
+ *  headquarters' circle would otherwise raise no tower before the first attack. */
 export const DEFENCE_FIRST_WANT_PCT = 150;
 
-/** From when a lower tower under its wants is upgraded ahead of a new tower (owner ruling: later in the
+/** From when a lower tower under its wants is upgraded ahead of a new tower (our rule: later in the
  *  game the upgrade goes first): the mid game, when a new tower already rises at the upper tier
  *  (`../supply/direct-tier.ts`). */
 export const TOWER_UPGRADE_FIRST_FROM_TICKS = MID_GAME_FROM_TICKS;
@@ -161,24 +160,16 @@ export interface TowerPlan {
 }
 
 /** An entry of at least this share of the likeliest one's danger is a front of its own, in percent
- *  (authored): the enemy may choose either of two about equal roads, on wyspa_egejska round the lake. */
+ *  (authored): the enemy may choose either of two about equal roads. */
 const FRONT_ENTRY_PCT = 50;
 
 /**
- * The seat's defence against `wants` ({@link seatDefenceWants}): the front's band wants `front`, every other building
- * `village`. The band holds the places the enemies' roads come in by ({@link waysIn}) within the seat's build reach
- * and the buildings beyond them. While enemies come from several sides only the likeliest place is a target, at
- * `village`; the others draw the village's towers to their side. Against scripted attacks, or with no road by land,
- * the band holds the slots of the seat's straight front line ({@link seatFrontLine}) spaced one tower circle apart
- * and the buildings beyond it, and while the seat's defence comes first every building facing its forecast attacks
- * ({@link facingBuildings}). A spot the seat's people keep falling on ({@link attackedSpots}) wants a tower more than
- * its ground would. A building with a defence circle of its own is no target. A target at its want gets no tower, so
- * towers never clump. The short targets come the attacked spots first, then the front (owner ruling: the towers where
- * an attack is most obvious matter most), then lowest covered share first, then the nearest to where the enemies come
- * in, then in offer order: the likeliest entry or the slot straight ahead first, the buildings by ascending id or,
- * facing an attack, nearest the base. A seat with forecast attacks raises no more towers, sites included, than
- * {@link scheduledTowers} wants by now (owner ruling: the towers finish a bit before each wave), and any other no
- * more than its plan and the attack it has to expect ask for ({@link towerWish}): it is then short of nothing.
+ * The seat's defence against `wants` ({@link seatDefenceWants}): the front's band wants `front`, every other
+ * building without a circle of its own `village`, and a spot its people keep falling on
+ * ({@link attackedSpots}) a tower more. The band is where the enemies' roads come in ({@link waysIn}), else
+ * the seat's straight front line ({@link seatFrontLine}), and the buildings beyond it. `short` lists the
+ * attacked spots first, then the front (our rule), then the lowest covered share. A seat with as many towers
+ * as it wants now ({@link scheduledTowers}, else {@link towerWish}) is short of nothing.
  */
 export function towerPlan(
   world: World,
@@ -259,8 +250,8 @@ function towerScan(
 }
 
 /** One seat's defence circles, build reach, ways in and attacked spots, kept while the world, the tick and
- *  the list they were read from stand: a decision asks once per tower entry of its order. Derived read-state, never
- *  hashed. */
+ *  the list they were read from stand: a decision asks once per tower entry of its order. Derived read-state,
+ *  never hashed. */
 interface ScanGround {
   readonly version: number;
   /** The wish and the attacked spots age with the clock. */
@@ -398,7 +389,7 @@ function* defenceTargets(
 
 /**
  * While the seat's defence comes first, the buildings facing where its forecast scripted attacks set out
- * ({@link forecastAttackOrigin}, owner ruling: on a map whose waves come from one side, the towers stand
+ * ({@link forecastAttackOrigin}, our rule: on a map whose waves come from one side, the towers stand
  * on that side): those no farther from it than the base, nearest the base first (ascending id on a tie),
  * so the towers stand between the attack and the heart of the settlement. None for an even ring.
  */
@@ -438,24 +429,18 @@ export function defenceGain(plan: TowerPlan, hx: number, hy: number, radius: num
 const CANDIDATE_OFFSET_PCT = 50;
 
 /** How near another defence building a new tower may stand at least, in percent of its radius (authored):
- *  half, so two towers holding a front overlap over most of it without standing side by side. On
- *  krwawa_rzeka a front slot wanting a second tower got it 6 map points from the first. */
+ *  half, so two towers holding a front overlap over most of it without standing side by side. */
 export const TOWER_APART_PCT = 50;
 
 /** How far around a candidate centre a tower spot is looked for, in percent of the tower's radius
  *  (authored): a quarter, so neighbouring centres' searches barely overlap. */
 const CANDIDATE_SPREAD_PCT = 25;
 
-/**
- * The spot of the next tower of `type`, or null when no short target has one: for each short target in
- * plan order, the candidate centres around it (the target and six points halfway to its circle's edge)
- * by the defence they add ({@link defenceGain}), on a tie the nearest to where the enemies come in first, or
- * with no road known the farthest from the base, so the ring stands at the settlement's edge. The first
- * legal node near a centre wins that still covers the target and stands {@link TOWER_APART_PCT} of a radius
- * from every defence building.
- * With `reserveGrass` it looks off the grass around every centre of a target first, and it takes only a
- * spot a fair walk from the base door, as `placementSpot` does.
- */
+/** The spot of the next tower of `type`, or null when no short target has one: for each short target in plan
+ *  order, the centres around it by the defence they add ({@link defenceGain}), on a tie the nearest to where
+ *  the enemies come in, or with no road known the farthest from the base. The first legal node near a centre
+ *  wins that covers the target, stands {@link TOWER_APART_PCT} of a radius from every defence building and is
+ *  a fair walk from the base door, off the grass first with `reserveGrass`. */
 export function towerSpot(search: SiteSearch, plan: TowerPlan, type: BuildingType): HalfCellNode | null {
   const { world, ctx, terrain, player, tribe } = search;
   const base = seatBaseOf(world, ctx, player);
@@ -514,7 +499,7 @@ export function towerSpot(search: SiteSearch, plan: TowerPlan, type: BuildingTyp
 }
 
 /**
- * The standing lower tower a short ring upgrades ahead of a new tower (owner ruling: later in the game the
+ * The standing lower tower a short ring upgrades ahead of a new tower (our rule: later in the game the
  * upgrade goes first), or null: from {@link TOWER_UPGRADE_FIRST_FROM_TICKS}, a finished tower whose
  * upgrade lifts a short target, the one adding most first, else one whose circle reaches the front's band;
  * ascending id on a tie. `upper` is the tier it rises to.

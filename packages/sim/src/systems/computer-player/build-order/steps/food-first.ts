@@ -25,13 +25,11 @@ import { unitsMissing } from '../supply/upgrade-supply.js';
 import { towerFocusSite } from '../towers/tower-focus.js';
 import { HOUSING_WOMEN_PER_FOOD_SOURCE, housingStage } from './housing.js';
 
-/**
- * Whether the seat's food production is missing (owner ruling: food production comes before the population,
- * the weapons and the joiner): no bakery stands and no fisher fishes, the housing lane's `opening` and
- * `herding` stages. Such a seat gives the first building of each food chain kind it lacks the free site
- * ahead of the towers, a barracks not yet due and the other crafts (`../turns.ts`). Stored food is no
- * signal here: a growing seat eats its store empty while its bakeries run.
- */
+/** Whether the seat's food production is missing (our rule: food production comes before the population, the
+ *  weapons and the joiner): no bakery stands and no fisher fishes, the housing lane's `opening` and `herding`
+ *  stages. Such a seat gives the first building of each food chain kind it lacks the free site ahead of most
+ *  others (`../turns.ts`). Stored food is no signal: a growing seat eats its store empty while its bakeries
+ *  run. */
 export function seatFoodFailing(
   world: World,
   ctx: SystemContext,
@@ -49,8 +47,7 @@ const FLOUR = 'flour';
 const UNBAKED_FLOUR_UNITS = 15;
 
 /** Whether the seat goes hungry over flour nobody bakes: less than a meal a mouth in store beside
- *  {@link UNBAKED_FLOUR_UNITS}. Observed on wyspa_lupiezcow: 35 flour and 42 wheat lay beside 7 meals at game
- *  minute 60, one baker with one porter behind them. */
+ *  {@link UNBAKED_FLOUR_UNITS}. */
 export function flourLiesUnbaked(world: World, ctx: SystemContext, player: number): boolean {
   const flour = goodTypeByContentId(ctx.content, FLOUR);
   if (flour === undefined) return false;
@@ -69,7 +66,7 @@ export function foodChainStep(ctx: SystemContext, entry: BuildOrderEntry): boole
 }
 
 /** The core workshops and the bread chain's first buildings by stable content id, in the order the
- *  seat's builders raise them (owner ruling: farm, then potter and mason, then mill, then bakery, then the
+ *  seat's builders raise them (our rule: farm, then potter and mason, then mill, then bakery, then the
  *  rest). The pottery comes first because the school's bill takes its bricks and every later bill waits
  *  on them; the mason hut next because the school's and the bakery's bills take its pillar. The well goes
  *  before the bakery because the bakery bakes nothing without water. The mill opens the bread chain
@@ -86,9 +83,9 @@ const FOCUS_CHAIN: readonly string[] = [
  *  one, site or standing, since a well rises for many lines; the ones before it count on their own. */
 const BREAD_CHAIN_OPENER = 'work_mill_00';
 
-/** Whether `type` is a workshop whose first post goes to a man who earned its trade while the school takes nobody,
- *  and with the food chain's first hands (owner ruling): the pottery, whose bricks the school
- *  waits on, the mason hut, the mill and the bakery, at any tier. */
+/** Whether `type` is a workshop whose first post goes to a man who earned its trade while the school takes
+ *  nobody, and with the food chain's first hands (our rule): the pottery, whose bricks the school waits on,
+ *  the mason hut, the mill and the bakery, at any tier. */
 export function earnedTradeWorkshop(ctx: SystemContext, type: BuildingType): boolean {
   return EARNED_TRADE_WORKSHOPS.some((id) => ofKind(ctx, id, type));
 }
@@ -100,27 +97,28 @@ const EARNED_TRADE_WORKSHOPS: readonly string[] = [
   'work_bakery_00',
 ];
 
-/** What a seat hurries a focus row for: always, where its soldiers drill further on coins, or where it may make
- *  crossbows. */
+/** What a seat hurries a focus row for: always, where its soldiers drill further on coins, or where it may
+ *  make crossbows. */
 type HurryCause = 'always' | 'coinDrill' | 'crossbow';
 
-/** One kind of house every builder goes to past {@link FOCUS_CHAIN}, until one of its tier or above stands. */
+/** One kind of house every builder goes to past {@link FOCUS_CHAIN}, until one of its tier or above
+ *  stands. */
 interface FocusRow {
   readonly id: string;
   /** The site it rises on: a new house's, or an upgrade to it. */
   readonly by: 'site' | 'upgrade';
   /** Skipped on a seat that does not hurry it ({@link hurriedKinds}), unless it is `lastGoodsOnly`. */
   readonly hurried?: HurryCause;
-  /** While the seat does not hurry it, ahead of the other sites only for the last {@link LAST_GOODS_UNITS} of its
-   *  bill. Coming first from the first unit on it holds the builders off the home upgrades (measured). */
+  /** While the seat does not hurry it, ahead of the other sites only for the last {@link LAST_GOODS_UNITS} of
+   *  its bill. Coming first from the first unit on it holds the builders off the home upgrades (measured). */
   readonly lastGoodsOnly?: true;
   /** The towers a seat needs soon ({@link towerFocusSite}) and a hungry seat's food houses
    *  ({@link foodHouseSite}) take their turn behind it. */
   readonly thenTowers?: true;
 }
 
-/** The houses past the chain, in the order the builders go to them (authored; our rule: a seat's own brews and its
- *  temple come ahead of its other sites). The lastGoodsOnly rows make the seat's first drinks. */
+/** The houses past the chain, in the order the builders go to them (authored; our rule: a seat's own brews
+ *  and its temple come ahead of its other sites). The lastGoodsOnly rows make the seat's first drinks. */
 const FOCUS_AFTER_CHAIN: readonly FocusRow[] = [
   { id: 'barracks', by: 'site', thenTowers: true },
   { id: 'work_herb_hut', by: 'site', lastGoodsOnly: true },
@@ -142,8 +140,8 @@ const FIRST_DRINK_KINDS: ReadonlySet<string> = new Set(
 
 const NOTHING_HURRIED: ReadonlySet<string> = new Set();
 
-/** The {@link FOCUS_AFTER_CHAIN} kinds the seat hurries for its nation's special goods (our rule: every seat is
- *  fond of its own). Nobody works in a house while it goes up a tier. */
+/** The {@link FOCUS_AFTER_CHAIN} kinds the seat hurries for its nation's special goods (our rule: every seat
+ *  is fond of its own). Nobody works in a house while it goes up a tier. */
 export function hurriedKinds(world: World, ctx: SystemContext, player: number): ReadonlySet<string> {
   const nation = seatNation(world, player);
   if (nation === undefined) return NOTHING_HURRIED;
@@ -189,28 +187,19 @@ export function breadChainUnfinished(world: World, ctx: SystemContext, owned: re
   return opened;
 }
 
-/**
- * Whether the seat's flag fishers feed its women and the daughters booked for them, each carrying
- * {@link HOUSING_WOMEN_PER_FOOD_SOURCE}: then the catch already is the steady food bread would bring, and a
- * workshop's focus site pins only its floor of builders (`../../workforce/index.ts`). Authored: on
- * arabskie_wyspy_wolna_gra_mieszana and ciezka_wspolpraca, where seats fish from the start, pinning every
- * builder to the focus site held the pottery and the home upgrades back about ten minutes.
- */
+/** Whether the seat's flag fishers feed its women and the daughters booked for them, each carrying
+ *  {@link HOUSING_WOMEN_PER_FOOD_SOURCE}: then the catch already is the steady food bread would bring, and a
+ *  workshop's focus site pins only its floor of builders (`../../workforce/index.ts`), so the pottery and the
+ *  home upgrades are not held back (authored). */
 export function fishFeedsWomen(world: World, ctx: SystemContext, player: number): boolean {
   return femaleDemand(world, ctx, player) < flagFishers(world, ctx, player) * HOUSING_WOMEN_PER_FOOD_SOURCE;
 }
 
-/**
- * The construction site every builder of the seat works ahead of its other sites (owner ruling: when the
- * pottery, the mason hut, the mill and then the bakery is earned, all builders go to it): the open site of
- * the first {@link FOCUS_CHAIN} kind the seat has none standing of at that tier or above, the lowest
- * entity id among several of one kind. The kinds past the mill count only once the seat owns a mill, site
- * or standing. Null once each counted kind stands or while none has a site open; an upgrade site counts for
- * none of these. Past the chain the {@link FOCUS_AFTER_CHAIN} kinds take their turn, the towers a hard
- * seat needs soon ({@link towerFocusSite}) behind the barracks. While no home of the seat stands, its
- * first home site comes ahead of them all ({@link firstHomeSite}). `hurried` are its {@link hurriedKinds}. While
- * the seat is `hungry` its food houses take their turn right behind the barracks ({@link foodHouseSite}).
- */
+/** The construction site every builder of the seat works ahead of its other sites, or null. Our rule: the
+ *  first home comes first ({@link firstHomeSite}), then the open site of the first {@link FOCUS_CHAIN} kind
+ *  none stands of, the kinds past the mill only once the seat owns a mill, then the {@link FOCUS_AFTER_CHAIN}
+ *  rows. The lowest entity id wins among several of one kind. `hurried` are the seat's {@link hurriedKinds};
+ *  a `hungry` one raises its food houses right behind the barracks ({@link foodHouseSite}). */
 export function focusChainSite(
   world: World,
   ctx: SystemContext,
@@ -249,9 +238,8 @@ export function focusChainSite(
   return null;
 }
 
-/** The open site of a food or drink house, new or rising a tier, with the fewest units of its bill to come: a town of
- *  diamentowa_dolina starved from game minute 80 with its brewery, wells and hive open for ten minutes, each a
- *  stone or two short while the stone went to smithies and towers. */
+/** The open site of a food or drink house, new or rising a tier, with the fewest units of its bill to come,
+ *  so that one a stone or two short does not lose them to smithies and towers. */
 function foodHouseSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
   const { buildings } = contentIndex(ctx.content);
   let site: Entity | null = null;
@@ -268,9 +256,8 @@ function foodHouseSite(world: World, ctx: SystemContext, owned: readonly Entity[
   return site;
 }
 
-/** The seat's first open home site while none of its homes stands. Authored: observed on
- *  battle_for_the_four_hills_multiplayer, a seat of one builder left its home short of one wood for half an
- *  hour as each workshop of the chain went ahead of it, so its four women bore nobody. */
+/** The seat's first open home site while none of its homes stands (authored): with every workshop of the
+ *  chain ahead of it, a seat of few builders would leave its women homeless and childless. */
 function firstHomeSite(world: World, ctx: SystemContext, owned: readonly Entity[]): Entity | null {
   let site: Entity | null = null;
   for (const e of owned) {

@@ -4,8 +4,8 @@ import { LATE_GAME_FROM_TICKS, SITES_GROW_FROM_TICKS } from '../../game-phase.js
 import type { PlaceEntry } from './entries.js';
 
 /** The warehouse tiers a seat with no base puts up, best first: the headquarters declares an empty
- *  construction bill and would raise for free, so a warehouse takes the goods hub over instead. Owner
- *  ruling: the top tier, a lower one only while the seat cannot raise it (`../base-replacement.ts`). */
+ *  construction bill and would raise for free, so a warehouse takes the goods hub over instead. Our
+ *  rule: the top tier, a lower one only while the seat cannot raise it (`../base-replacement.ts`). */
 export const BASE_REPLACEMENT_IDS: readonly string[] = ['stock_02', 'stock_01', 'stock_00'];
 
 /** The replacement's placement modifiers; `building` names the top tier and `count` is structural. */

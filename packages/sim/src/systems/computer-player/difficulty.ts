@@ -26,11 +26,9 @@ export function shareTimes(a: Share, b: Share): Share {
  *  harass, one or two a match; `never`. */
 export type RaidHabit = 'freely' | 'rarely' | 'never';
 
-/**
- * Everything a difficulty changes about one computer seat (authored). Every level plays by the same rules and
- * differs only by these figures: a lower one builds and breeds slower, keeps a smaller army and brings less of it
- * later, and sees and answers less (our rule: weaker, slower and more careless, never stupid).
- */
+/** Everything a difficulty changes about one computer seat (authored). Every level plays by the same rules
+ *  and differs only by these figures: a lower one builds and breeds slower, keeps a smaller army and brings
+ *  less of it later, and sees and answers less (our rule: weaker, slower and more careless, never stupid). */
 export interface ComputerProfile {
   readonly difficulty: ComputerDifficulty;
   /** Open construction sites and build-order lookahead by game clock (`build-order/order/limits.ts`). */
@@ -52,9 +50,9 @@ export interface ComputerProfile {
   readonly birthShare: Share | null;
   /** The most fishers the seat keeps, as far as its water carries them (`workforce/fisher.ts`). */
   readonly fisherCap: number;
-  /** The most of a building, by stable content id, that a `place`, `upgrade` or `housing` entry asks for
-   *  (the housing lane's homes under the home chain's base tier): a higher count is cut to it, and an entry
-   *  capped at zero is dropped. No house of the food chains is capped: more of them go up only as the town runs
+  /** The most of a building, by stable content id, that a `place`, `upgrade` or `housing` entry asks for (the
+   *  housing lane's homes under the home chain's base tier): a higher count is cut to it, and an entry capped
+   *  at zero is dropped. No house of the food chains is capped: more of them go up only as the town runs
    *  short, so a cap would starve it, and a lower level is smaller by its homes and births. */
   readonly buildingCaps: Readonly<Record<string, number>>;
   readonly catapults: {
@@ -70,8 +68,8 @@ export interface ComputerProfile {
     /** Of the soldiers its people and its strongest enemy ask for, the part the seat keeps
      *  (`workforce/garrison.ts`). */
     readonly keptShare: Share;
-    /** No wave, raid or landing sets out before this tick, nor before the seat's peace ends, and the wave band
-     *  grows from the later of the two (`military/plan.ts`). */
+    /** No wave, raid or landing sets out before this tick, nor before the seat's peace ends, and the wave
+     *  band grows from the later of the two (`military/plan.ts`). */
     readonly firstWaveFromTick: number;
     /** How long past its peace the seat first goes for an area the map is won by holding
      *  (`military/operations/hold.ts`). */
@@ -81,8 +79,8 @@ export interface ComputerProfile {
     readonly strikeShare: Share;
     /** Our rule: only the hard computer raids on its own account (`strategy/military.ts`). */
     readonly raids: RaidHabit;
-    /** Every how many of the seat's decisions its army gets new orders (`military/index.ts`); its towers, its alarm
-     *  and the men who go out at a raid answer on every one. */
+    /** Every how many of the seat's decisions its army gets new orders (`military/index.ts`); its towers, its
+     *  alarm and the men who go out at a raid answer on every one. */
     readonly ordersEveryDecisions: number;
   };
   readonly watch: {
@@ -167,8 +165,8 @@ const EXTREME: ComputerProfile = { ...HARD, difficulty: 'extreme' };
 /** The one construction site of the easy seat in every phase, and of the medium one in its opening, its homes
  *  beside it (`build-order/site-budget.ts`). */
 const ONE_SITE = 1;
-/** The medium seat's construction sites once its opening is over, and when that is (authored): with one site for
- *  the whole hour of peace its first smithy stood a quarter of an hour after the peace. */
+/** The medium seat's construction sites once its opening is over, and when that is (authored): with one site
+ *  for the whole peace its first smithy comes too late. */
 const MEDIUM_GROWN_SITES = 2;
 const MEDIUM_GROWS_FROM_TICKS = minutesToTicks(25);
 
@@ -272,8 +270,8 @@ export function computerProfileOf(world: World, player: number): ComputerProfile
 const trimmedOrders = new WeakMap<BuildOrder, Map<ComputerDifficulty, BuildOrder>>();
 
 /** `order` as `profile` plays it: counts cut to its {@link ComputerProfile.buildingCaps}, and the catapult
- *  joinery dropped where it goes without; the priority stays. A profile that cuts nothing gets `order` itself, so
- *  the caches keyed on the order stay shared. */
+ *  joinery dropped where it goes without; the priority stays. A profile that cuts nothing gets `order`
+ *  itself, so the caches keyed on the order stay shared. */
 export function profileBuildOrder(order: BuildOrder, profile: ComputerProfile): BuildOrder {
   if (Object.keys(profile.buildingCaps).length === 0 && profile.catapults.cap > 0) return order;
   let byDifficulty = trimmedOrders.get(order);

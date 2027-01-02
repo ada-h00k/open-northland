@@ -29,27 +29,11 @@ import { starvedUpgrade } from './supply/upgrade-supply.js';
 import { type Siege, seatSiege } from './towers/siege.js';
 import { atUnlockPending, neverWithoutMissing, TURN } from './turns.js';
 
-/**
- * Runs the order's lines side by side. Each line acts on its first unmet step ({@link LineWalk}), so a razed
- * building is re-placed, after `REBUILD_DELAY_TICKS`, before any step of its line the seat has not reached
- * yet; a line never waits for another. A free construction site goes to the first line with a ready step in
- * its turn ({@link LineWalk.turns}), the order's priority within each turn, one command a decision. A placed
- * site meets its step at once, so up to the clock's `sitePace` sites go up side by side, each line within its
- * lookahead of its own oldest unfinished step, and one more for an earned workshop.
- *
- * A lane step a line has reached runs beside the lines ({@link openLanes}) while unmet and not held: it takes
- * one of those sites for itself, a tower ring more while the lines keep one, and leaves the lines the rest
- * ({@link lineSites}), so a tower ring with no room left stalls nothing. The sites that stand beyond the
- * clock's are counted by {@link countOpenSites}. Builders are never pinned to a site; the builder drive picks
- * its own.
- *
- * Three rules keep a site from rising under the enemy's bows only to be knocked down again, and a razed building from
- * being re-placed into the same fire ({@link seatSiege}): nothing is placed or upgraded while the seat is under
- * attack; no spot inside an enemy fighter's reach is ever picked, a tower garrison's included, since a garrison never
- * raids; and a razed building's step waits `REBUILD_DELAY_TICKS` from the last decision that saw the attack. Only a
- * lost barracks is re-placed at once, still outside the enemy's reach. The engine's own contested-ground rule, which
- * every seat shares, is narrower than the second and adds nothing here.
- */
+/** Runs the order's lines side by side, one command a decision. Each line acts on its first unmet step
+ *  ({@link LineWalk}), and a free construction site goes to the first line with a ready step in its turn
+ *  ({@link LineWalk.turns}), the order's priority within each turn; lanes have sites of their own
+ *  ({@link openLanes}). Nothing is placed or upgraded while the seat is under attack ({@link seatSiege}), and
+ *  a razed building's step waits `REBUILD_DELAY_TICKS`, a lost barracks excepted. */
 export function runBuildOrder(
   world: World,
   ctx: SystemContext,

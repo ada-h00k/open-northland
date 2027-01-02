@@ -120,8 +120,8 @@ export type BuildOrderEntry =
       /** Passes over the entry when its search finds no spot, for a copy on a seat short of ground or a
        *  building the seat can do without. */
       readonly yieldsRoom?: true;
-      /** A lone building whose bill takes far more of a good than every other's: it sizes none of the seat's supply lines
-       *  (`../../workforce/supply.ts`), so only its rising site draws gatherers and makers. */
+      /** A lone building whose bill takes far more of a good than every other's: it sizes none of the seat's
+       *  supply lines (`../../workforce/supply.ts`), so only its rising site draws gatherers and makers. */
       readonly oneOff?: true;
     }
   /** Upgrade owned buildings up their `upgradeTarget` chain until `count` stand at or above the
@@ -163,8 +163,8 @@ export type BuildOrderEntry =
       /** By default `OPENING_DEFENCE` (`../towers/tower-defence.ts`). */
       readonly defence?: DefenceWants;
       /** Runs beside the lines once every counted step before it in its line stands met and the game clock
-       *  reaches `fromTick`: it holds one site of its building at a time, taken out of the clock's site count,
-       *  never stalls the steps behind it, and they never wait on it. */
+       *  reaches `fromTick`: it holds one site of its building at a time, taken out of the clock's site
+       *  count, never stalls the steps behind it, and they never wait on it. */
       readonly lane?: true;
       readonly fromTick?: number;
       /** Holds a line's ring as a placement's. */

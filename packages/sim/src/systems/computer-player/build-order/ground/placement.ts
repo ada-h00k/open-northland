@@ -52,12 +52,12 @@ export function placementPassesOver(
 }
 
 /** How far past a field farm's field radius a home keeps off the farm's anchor, in Manhattan nodes
- *  (authored, owner ruling: room beside the grain farm stays for the mill and the animal farm that use its
+ *  (authored, our rule: room beside the grain farm stays for the mill and the animal farm that use its
  *  grain, and beside the mill for the bakery): about one workshop's footprint beyond the fields. */
 export const HOME_FARM_MARGIN_NODES = 6;
 
 /** How far a home's search centre moves off the base anchor, away from the seat's field farms, in
- *  Manhattan nodes (authored, owner ruling: the homes go up on the other side of the base from the farm
+ *  Manhattan nodes (authored, our rule: the homes go up on the other side of the base from the farm
  *  and need to stand beside nothing): a little over a third of the build reach, so the homes stay close. */
 export const HOME_FAR_SIDE_PUSH_NODES = 12;
 
@@ -99,7 +99,7 @@ function fieldFarms(
   return farms;
 }
 
-/** Where a home without affinities, or an `amongHomes` entry, looks (owner ruling): its search centre
+/** Where a home without affinities, or an `amongHomes` entry, looks (our rule): its search centre
  *  pushed {@link HOME_FAR_SIDE_PUSH_NODES} from `anchor` away from the centroid of the seat's field farms,
  *  and `nearFarm`, which says whether a node lies within a farm's field radius plus
  *  {@link HOME_FARM_MARGIN_NODES}. Null while the seat has no field farm. */
@@ -142,7 +142,7 @@ export const ROOM_SHORTFALL_NODES_PER_RING = 16;
 export const ROOM_SHORTFALL_MAX_RINGS = 12;
 
 /** How many rings a spot pulled toward a deposit pays for standing within {@link CHAIN_ROOM_RADIUS_NODES}
- *  of a field farm (authored, owner ruling: a mason or potter beside the farm leaves no room for its
+ *  of a field farm (authored, our rule: a mason or potter beside the farm leaves no room for its
  *  chain): a deposit spot a few rings off still beats taking that ground. */
 export const FARM_ROOM_RESOURCE_PENALTY_RINGS = 6;
 
@@ -157,14 +157,10 @@ function reservedNodes(ctx: SystemContext, typeId: number, tribe: number): numbe
   );
 }
 
-/**
- * The cost in rings of a `room` entry's spot: the free ground within {@link CHAIN_ROOM_RADIUS_NODES}
- * (buildable, no obstacle or building zone on it) short of the reserved zones of the building and every
- * one its `room` names, per {@link ROOM_SHORTFALL_NODES_PER_RING}, at most
- * {@link ROOM_SHORTFALL_MAX_RINGS}. Null for an entry with no `room`. Free nodes are summed by row
- * prefixes built on first use, so a spot costs one span per row of the diamond. Read only on accepted
- * spots and within one search, since the placement grid is live.
- */
+/** The cost in rings of a `room` entry's spot: the free ground within {@link CHAIN_ROOM_RADIUS_NODES} short
+ *  of the reserved zones of the building and every one its `room` names, per
+ *  {@link ROOM_SHORTFALL_NODES_PER_RING}, at most {@link ROOM_SHORTFALL_MAX_RINGS}. Null for an entry with no
+ *  `room`. Read only on accepted spots and within one search, since the placement grid is live. */
 function roomPenalty(
   { world, ctx, terrain, tribe }: SiteSearch,
   type: BuildingType,
@@ -219,11 +215,11 @@ function roomPenalty(
 export const OUTSKIRTS_GAP_NODES = 24;
 /** How far the seat's later buildings keep from its hunters' houses (authored). */
 export const HUNTERS_GROUND_NODES = 20;
-/** The rings an `outskirts` spot pays for each map point it lacks of that gap (authored): several times the way
- *  that one point farther out costs it. */
+/** The rings an `outskirts` spot pays for each map point it lacks of that gap (authored): several times the
+ *  way that one point farther out costs it. */
 const OUTSKIRTS_SHORTFALL_RINGS = 8;
-/** The rings any other building's spot pays inside {@link HUNTERS_GROUND_NODES} of one of the seat's hunters' houses (authored): the
- *  town grows to its other sides first, and round the house when they are full. */
+/** The rings any other building's spot pays inside {@link HUNTERS_GROUND_NODES} of one of the seat's hunters'
+ *  houses (authored): the town grows to its other sides first, and round the house when they are full. */
 const HUNTERS_GROUND_PENALTY_RINGS = 16;
 /** The share of the ground round an `outskirts` spot, in percent, that is wild where its hunters have all the
  *  room they need, and the rings a spot with none of it pays (authored). */
@@ -241,9 +237,10 @@ function knownBuildings({ world, terrain, player }: SiteSearch): SectorGrid {
   return known;
 }
 
-/** The cost in rings of an `outskirts` entry's spot in the `known` town: what it lacks of {@link OUTSKIRTS_GAP_NODES}, and
- *  {@link TOWN_ROUND_MAX_RINGS} by what it lacks of {@link ENOUGH_WILD_PCT}. More wild ground than that earns
- *  nothing, or a small town's middle, wild all round, would beat its edge. */
+/** The cost in rings of an `outskirts` entry's spot in the `known` town: what it lacks of
+ *  {@link OUTSKIRTS_GAP_NODES}, and {@link TOWN_ROUND_MAX_RINGS} by what it lacks of
+ *  {@link ENOUGH_WILD_PCT}. More wild ground than that earns nothing, or a small town's middle, wild all
+ *  round, would beat its edge. */
 function townPenalty(terrain: TerrainGraph, known: SectorGrid): SpotCost {
   const wildPct = wildGround(terrain, known);
   return (x, y) => {
@@ -300,38 +297,12 @@ export function footprintOnGrass(
 }
 
 /**
- * The legal node inside the seat's {@link BuildReach} nearest over the ground to {@link searchCentre} (of least
- * mean distance to its affinities where it has several, {@link pullDistance}) plus the pull toward `anchor`, or
- * null to stall the entry. The reach radius and the pull are the seat's
- * archetype's ({@link seatTuning}), `BUILD_SEARCH_MAX_RADIUS_NODES` and `HQ_PULL_DIVISOR_NODES` on the
- * standard one, and an archetype keeping to its own land bounds every search to the base's land
- * component. The ring budget is twice the reach radius, so a centre inside one building's disc reaches every
- * node of that disc. An `unlessWithin` entry's spot must lie within that radius of the building it serves, or
- * a well would go up that serves nothing, and a `shore` entry's close enough to its ship water for the ship
- * yard. A home with no affinity, and an `amongHomes` entry, searches from the far side of the base from the
- * seat's field farms and takes a spot near one only when nothing else is left ({@link homeFarSide}); a
- * deposit-pulled spot pays {@link FARM_ROOM_RESOURCE_PENALTY_RINGS} beside a farm. A `room` entry's spot
- * pays for the free ground it lacks around it ({@link roomPenalty}), an `outskirts` entry's for the buildings
- * near it and on the ground around it ({@link townPenalty}), any other's for the ground beside a hunters' house
- * ({@link huntersGroundPenalty}).
- *
- * An affinity pull that finds nothing yields to the same search from `anchor` (authored): a
- * settlement wider than the fan keeps room on its far side that the pulled centre never reaches, and a
- * barracks or a mint anywhere in it beats a list stalled for half an hour. While `reserveGrass`
- * (`grassReserved`) both searches run off the grass first for a building that does not need it, so
- * the grass stays for the list's grass buildings, and take grass only when no other ground is left in
- * reach. When nothing in reach takes an entry with no spot bound, the pulled search runs once more
- * over the wider {@link overflowBuildReachNodes}, on the base's own
- * land component only, since the wider reach can
- * span a strait the builders cannot walk. Every search takes only a spot a fair walk from the base door
- * ({@link baseWalkTest}), never one across a river that is near only as the crow flies.
- *
- * On a seat with forecast scripted attacks every search first keeps behind its tower line
- * ({@link scriptedFrontLine}, owner ruling: the town's buildings go behind the towers, never in front of
- * them toward the attacks), and only a seat with no room left behind it places beyond.
- *
- * A nation keeping its first bakery's ground ({@link keptBakeryGround}) spares it in each of those searches
- * and takes it only when they find no other.
+ * The legal node inside the seat's {@link BuildReach} nearest over the ground to {@link searchCentre} plus
+ * the pull toward `anchor`, a fair walk from the base door ({@link baseWalkTest}), or null to stall the
+ * entry. The searches widen in turn: from the pulled centre, from `anchor`, then over
+ * {@link overflowBuildReachNodes} on the base's own land. Each first keeps off reserved grass and a kept
+ * bakery ground ({@link keptBakeryGround}), and behind the tower line of a seat with forecast attacks
+ * ({@link scriptedFrontLine}, our rule).
  */
 export function placementSpot(
   search: SiteSearch,
@@ -569,9 +540,9 @@ function anchorPull(
   };
 }
 
-/** The rings a spot costs on top of the walk's own, so that the walk ranks spots by the ground between them and
- *  `centre`, and between several `pulls`, whose mean node it is, by their mean distance: a spot out to the side
- *  of two goods is as near to their middle as one between them, but a longer walk from both. */
+/** The rings a spot costs on top of the walk's own, so that the walk ranks spots by the ground between them
+ *  and `centre`, and between several `pulls`, whose mean node it is, by their mean distance: a spot out to
+ *  the side of two goods is as near to their middle as one between them, but a longer walk from both. */
 function pullDistance(centre: HalfCellNode, pulls: readonly HalfCellNode[]): SpotCost {
   return (x, y) => {
     let sum = 0;

@@ -30,15 +30,11 @@ export interface WeaponMix {
   readonly melee: number;
 }
 
-/**
- * Sort the seat's fighters. A man trading blows ({@link Engagement}) or chasing a focus he was given
- * ({@link AttackOrder}) lands in neither list, so no order pulls him out of a fight; one merely walking an
- * order out is still counted. Left out too: a man entitled to a tower post ({@link towerPostFor}), even on
- * his way there, one attached to a vehicle, and a colony's garrison ({@link homeSettlers}).
- *
- * A man the map put beyond control (behaviour bit 5) is no soldier of the seat's, as in the original's
- * scripted handler. Approximation: the strategic modules pass him over by the same rule.
- */
+/** Sort the seat's fighters. A man trading blows ({@link Engagement}) or chasing a focus he was given
+ *  ({@link AttackOrder}) lands in neither list, so no order pulls him out of a fight. Left out too: a man
+ *  entitled to a tower post ({@link towerPostFor}), even on his way there, one attached to a vehicle, a
+ *  colony's garrison ({@link homeSettlers}) and, as in the original's scripted handler, one the map put
+ *  beyond control (behaviour bit 5). */
 export function takeCensus(world: World, ctx: SystemContext, player: number): ArmyCensus {
   const ready: Entity[] = [];
   const awaitingWeapon: Entity[] = [];
