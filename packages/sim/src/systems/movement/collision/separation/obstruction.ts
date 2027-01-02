@@ -19,7 +19,7 @@ import { buildingDoorwayNodes, dynamicBlockOverlay } from '../../../footprint/in
 import { clearNavState, dropPath, isTravelling, onNodeCentre, restartLeg } from '../../nav-state.js';
 import { grindStartCell } from '../../route-start.js';
 import { SLOWEST_PACE_PER_TICK } from '../../system.js';
-import { ColliderWalkBlocks, unitWalkBlocks } from '../standing-posts.js';
+import { ColliderWalkBlocks, standingPostGrid, unitWalkBlocks } from '../standing-posts.js';
 
 /** Consecutive low-progress ticks before a walker asks for a route around the blockers. */
 export const OBSTRUCTED_REROUTE_TICKS = 4;
@@ -148,8 +148,9 @@ function isTurning(world: World, entity: Entity): boolean {
   return facing !== undefined && facing.direction !== facing.target;
 }
 
-/** Send a walker that gave its walk up to the free node nearest it, so it rests neither between two nodes nor
- *  on another body's. One that gave up on that very node, `given`, stays where it is. */
+/** Let a walker that gave its walk up rest on the centre of the node it stands on when that is free, else on
+ *  the free node nearest it, so it rests neither between two nodes nor on another body's. It is not sent
+ *  again to `given`, the node it gave up on. */
 function restNearby(
   world: World,
   ctx: SystemContext,
@@ -158,16 +159,41 @@ function restNearby(
   position: { x: Fixed; y: Fixed },
   given?: NodeId,
 ): void {
-  const here = nodeOfPosition(position.x, position.y);
-  if (!terrain.inBounds(here.hx, here.hy)) return;
+  const { hx, hy } = nodeOfPosition(position.x, position.y);
+  if (!terrain.inBounds(hx, hy)) return;
+  const here = terrain.nodeAt(hx, hy);
   const walls = dynamicBlockOverlay(world, ctx, terrain);
+  const doorways = buildingDoorwayNodes(world, ctx, terrain);
+  const free =
+    terrain.isWalkable(here) &&
+    !walls.has(here) &&
+    !doorways.has(here) &&
+    !standsAnother(world, ctx, terrain, entity, hx, hy);
+  if (free && here !== given) {
+    if (!onNodeCentre(world, entity)) world.add(entity, MoveGoal, { cell: here });
+    return;
+  }
   const occupied = new ColliderWalkBlocks(walls, unitWalkBlocks(world, ctx.content, terrain), EVERY_PLAYER);
-  const rest = nearestUnblockedNode(terrain, terrain.nodeAt(here.hx, here.hy), occupied, {
+  const rest = nearestUnblockedNode(terrain, here, occupied, {
     walls,
-    avoid: buildingDoorwayNodes(world, ctx, terrain),
+    avoid: doorways,
     sealedFallback: true,
   });
   if (rest !== null && rest !== given) world.add(entity, MoveGoal, { cell: rest });
+}
+
+/** Whether a body other than `entity`, which may already count as a post itself, stands on node `(hx, hy)`. */
+function standsAnother(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  entity: Entity,
+  hx: number,
+  hy: number,
+): boolean {
+  const bodies: Entity[] = [];
+  standingPostGrid(world, ctx.content, terrain).collect(hx, hy, bodies, 0);
+  return bodies.some((body) => body !== entity);
 }
 
 /**

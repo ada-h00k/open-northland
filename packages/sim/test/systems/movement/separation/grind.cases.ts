@@ -22,10 +22,13 @@ import {
   updateObstruction,
 } from '../../../../src/systems/movement/collision/separation/obstruction.js';
 import { separationSystem } from '../../../../src/systems/movement/collision/separation.js';
+import { placing } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
+import { HUT, HUT_FOOTPRINT, placementContent } from '../../footprint/building-placement/support.js';
 import {
   GRASS,
+  grassMap,
   nodeOf,
   orderTo,
   P0,
@@ -33,6 +36,7 @@ import {
   SOLDIER,
   settlerAt,
   sim,
+  VIKING,
   WATER,
   walkStraightTo,
   wallAt,
@@ -40,6 +44,10 @@ import {
 
 const NOT_GHOST = false;
 const FIRM_NEAR = true;
+/** Past the tick a walker held where it stands gives its walk up. */
+const GIVE_UP_TICKS = OBSTRUCTED_REROUTE_TICKS * (OBSTRUCTED_MAX_REROUTES + 2);
+/** Time enough to walk a node. */
+const SETTLE_TICKS = 20;
 
 /** One grind-window update for a firm `runner` held among firm bodies, as the separation pass runs it. */
 function grindPass(s: Simulation, terrain: TerrainGraph, runner: Entity): void {
@@ -89,7 +97,7 @@ describe('unit body collision - grind reroutes', () => {
     orderTo(s, runner, 16, 6);
     s.step();
 
-    const { asks, stoodDown } = wedge(s, runner, OBSTRUCTED_REROUTE_TICKS * (OBSTRUCTED_MAX_REROUTES + 2));
+    const { asks, stoodDown } = wedge(s, runner, GIVE_UP_TICKS);
 
     // Four windows, the first two answered alike: the second ask waits one window, the third would wait
     // three and the stand-down comes first, on the tick it always did.
@@ -97,6 +105,53 @@ describe('unit body collision - grind reroutes', () => {
     expect(stoodDown).toBe(OBSTRUCTED_REROUTE_TICKS * (OBSTRUCTED_MAX_REROUTES + 1));
     expect(s.world.has(runner, PathFollow)).toBe(false);
     expect(s.world.has(runner, Obstructed)).toBe(false);
+  });
+
+  it('a walker that gives its walk up on a free node stays there', () => {
+    const s = sim();
+    const runner = settlerAt(s, 4, 6, SOLDIER, P0);
+    orderTo(s, runner, 16, 6);
+    s.step();
+    const held = { ...s.world.get(runner, Position) };
+    expect(held).toEqual(positionOfNode(4, 6));
+
+    wedge(s, runner, GIVE_UP_TICKS);
+
+    expect(s.world.has(runner, MoveGoal)).toBe(false);
+    s.run(SETTLE_TICKS);
+    expect(s.world.get(runner, Position)).toEqual(held);
+  });
+
+  it('a walker that gives its walk up between two nodes settles on the centre of the nearer, if free', () => {
+    const s = sim();
+    const runner = settlerAt(s, 4, 6, SOLDIER, P0);
+    orderTo(s, runner, 16, 6);
+    while (s.world.get(runner, Position).x === positionOfNode(4, 6).x) s.step();
+    expect(nodeOf(s, runner)).toEqual({ x: 4, y: 6 });
+
+    wedge(s, runner, GIVE_UP_TICKS);
+
+    expect(s.world.get(runner, MoveGoal).cell).toBe(s.terrain?.nodeAt(4, 6));
+    s.run(SETTLE_TICKS);
+    expect(s.world.get(runner, Position)).toEqual(positionOfNode(4, 6));
+    expect(s.world.has(runner, MoveGoal)).toBe(false);
+  });
+
+  it('a walker that gives its walk up in a doorway rests beside it', () => {
+    const s = new Simulation({ seed: 1, content: placementContent(), map: grassMap(12, 6) });
+    const house = { x: 5, y: 6 };
+    s.enqueueSetup({ kind: 'placeBuilding', ...placing(s.content, HUT, VIKING), ...house });
+    s.step();
+    const door = { x: house.x + HUT_FOOTPRINT.door.dx, y: house.y + HUT_FOOTPRINT.door.dy };
+    const runner = settlerAt(s, door.x, door.y, SOLDIER, P0);
+    orderTo(s, runner, 16, 6);
+    s.step();
+    expect(nodeOf(s, runner)).toEqual(door);
+
+    wedge(s, runner, GIVE_UP_TICKS);
+
+    const rest = s.terrain?.coordsOf(s.world.get(runner, MoveGoal).cell);
+    expect(hexDistanceBetween(door.x, door.y, rest?.x ?? 0, rest?.y ?? 0)).toBe(1);
   });
 
   it('a walker that gives its walk up rests on the free node nearest it, not beside a body', () => {
@@ -110,7 +165,7 @@ describe('unit body collision - grind reroutes', () => {
     const here = nodeOfPosition(at.x, at.y);
     const other = settlerAt(s, 4, 6, SOLDIER, P0);
 
-    wedge(s, runner, OBSTRUCTED_REROUTE_TICKS * (OBSTRUCTED_MAX_REROUTES + 2));
+    wedge(s, runner, GIVE_UP_TICKS);
 
     const rest = terrain.coordsOf(s.world.get(runner, MoveGoal).cell);
     expect(hexDistanceBetween(here.hx, here.hy, rest.x, rest.y)).toBe(1);
