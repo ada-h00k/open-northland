@@ -197,8 +197,8 @@ export function cutRoute(world: World, vehicle: Entity): boolean {
  * {@link cutRoute} for a fight, keeping a march's route to rejoin: the drive ends after the leg under way,
  * or, where that leg ends on a node the vehicle may only pass or in another vehicle's cells, after the
  * first node ahead it may stand on. Cut in such a gap, the drive's end would start a drive out of it
- * (`settleOutOfGap` in `movement.ts`) that the next pass's cut ends again, and the vehicle would stand there for
- * good. False when no drive stands.
+ * (`settleOutOfGap` in `movement.ts`) that the next pass's cut ends again, and the vehicle would stand
+ * there for good. False when no drive stands.
  */
 export function cutRouteAtRest(
   world: World,

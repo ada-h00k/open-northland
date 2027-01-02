@@ -65,15 +65,9 @@ function standsOnGround(terrain: TerrainGraph, point: HalfCellNode): boolean {
   return terrain.inBounds(point.hx, point.hy) && terrain.isWalkable(terrain.nodeAt(point.hx, point.hy));
 }
 
-/**
- * One pass of the crew's boarding: every rider still outside is asked in when it stands on the door's
- * continent, and detached where it stands when on another continent. Returns whether the whole crew is
- * inside; a carried vehicle counts once it rides inside too, and a ship's pinned trader still on its way
- * keeps the crew outside. A man out for a meal is not called back from it: he boards by himself, and only a
- * vehicle nobody else is aboard of, or one loading into a ship, waits for him. Deviation (owner's choice):
- * the original skips a rider with a pending need; here the vehicle's order is a forced boarding, and the
- * rider rung answers it over the need, which waits aboard.
- */
+/** One pass of the crew's boarding: ask in every rider still outside, and detach one on another continent
+ *  than the door. Returns whether the whole crew is inside, carried vehicles and a ship's pinned trader
+ *  included. */
 export function boardCrew(world: World, ctx: SystemContext, vehicle: Entity): boolean {
   const terrain = ctx.terrain;
   const state = world.get(vehicle, Vehicle);
@@ -94,10 +88,12 @@ export function boardCrew(world: World, ctx: SystemContext, vehicle: Entity): bo
       continue;
     }
     if (seat.away === true) {
+      // A man out for a meal boards by himself. Only an empty vehicle, or one loading into a ship, waits.
       if (state.task === 'boardsShip' || !anyoneInside(state)) allInside = false;
       continue;
     }
     allInside = false;
+    // Deviation: the original skips a rider with a pending need. Here he boards first and the need waits.
     if (world.tryGet(rider, Rider)?.boarding === false) {
       world.mut(rider, Rider).boarding = true;
       wakeIdle(world, rider); // a rider waiting by the door answers the ask on this tick's pass
@@ -378,16 +374,8 @@ const boardingTask: VehicleWorkFilter = (_content, state) =>
   state.task === 'boardsShip' ||
   (state.task === 'docks' && state.heldGoal !== null);
 
-/**
- * Drive the vehicles that wait on their crew or board a ship. `waitsForHuman` ends, and any held goto
- * starts, once every rider is inside, or a land vehicle's commander alone ({@link leavesWithCommander}); a dock point
- * held under `docks` starts its sail once every rider is.
- * `boardsShip` boards the vehicle's own crew first, then drives to the carrier's door node and rides
- * inside on arrival; a carrier that cannot take it any more, or a door it cannot reach, drops the load
- * with the player's note. A vehicle whose disc does not fit on the door, such as a catapult on a ship's
- * waterline mooring, drives to the nearest node near it that it may stand on and rides inside from there
- * (approximation: the original's entry point is the door itself).
- */
+/** Start the goto or dock held for a crew once it is aboard, and bring a vehicle loading into a ship to
+ *  the carrier's door and inside. */
 export const vehicleBoardingSystem: System = (world, ctx) => {
   const terrain = ctx.terrain;
   if (terrain === undefined) return;
@@ -411,7 +399,7 @@ export const vehicleBoardingSystem: System = (world, ctx) => {
     }
     const verdict = canRideInside(world, ctx, carrier, e);
     if (verdict !== 'ok') {
-      refuseCrew(world, ctx, e, verdict);
+      refuseCrew(world, ctx, e, verdict); // the carrier cannot take it any more
       releaseCarried(world, carrier, e);
       continue;
     }
@@ -424,6 +412,8 @@ export const vehicleBoardingSystem: System = (world, ctx) => {
       continue;
     }
     if (world.has(e, VehicleDrive)) continue; // still on its way to the door
+    // A disc that does not fit on the door, such as a catapult's on a ship's waterline mooring, enters from
+    // the nearest node it may stand on (approximation: the original's entry point is the door itself).
     const stand = snapVehicleTarget(world, ctx, terrain, e, door);
     if (stand === terrain.nodeAt(anchor.hx, anchor.hy)) {
       rideInside(world, carrier, e);

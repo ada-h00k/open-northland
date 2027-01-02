@@ -30,16 +30,9 @@ import type { VehicleOrderRoutes } from './order-routes.js';
 import { anchorageBy, snapVehicleTarget, vehicleRouteTo } from './route.js';
 
 /**
- * The goto order (`e`): refused with `vehicleNoAnimal` for a cart still waiting on its draught animal,
- * with `vehicleNoCommander` while nobody commands the vehicle and with `vehicleNoPath` when the target
- * snaps to nothing on the vehicle's continent or has no route. A pinned trader who can reach its ship
- * commands it from ashore. A crew still outside is boarded first ({@link readyToGo}): the goal is held under
- * the `waitsForHuman` task and the drive starts once everyone is inside (the original boards its crew ahead
- * of any target). A siege vehicle's attack-move ordered while it shoots at a unit, house or vehicle
- * waits behind that fight (`VehicleMarch.behindFight`). Approximation: the original ignores an
- * off-continent target silently and raises `vehicleNoPath` only from its pathfinder. Returns whether a
- * drive, a held goal or a waiting march now stands. A `silent` order is refused without its note, and a ship
- * only `passing` its goal sails for the very node, whoever lies there.
+ * The goto order (`e`). Returns whether a drive, a goal held for the crew or a waiting march now stands. A
+ * `silent` order is refused without its note, and a ship only `passing` its goal sails for the very node,
+ * whoever lies there.
  */
 export function moveVehicle(
   world: World,
@@ -67,6 +60,7 @@ export function moveVehicle(
     refuse('noAnimal'); // before the commander gate: nobody can attach to such a cart
     return false;
   }
+  // A pinned trader who can reach its ship commands it from ashore.
   if (vehicleCommander(state) === null && pinnedTraderAshore(world, ctx, e) === null) {
     refuse('noCommander');
     return false;
@@ -76,12 +70,14 @@ export function moveVehicle(
   const behindFight = marches && shootsAtUnitOrHouse(world, e);
   if (behindFight) endMarch(world, e);
   else dropAttack(world, e);
+  // Deviation: a goto reaches as far as the continent or sea does, the original's only a walk range.
   const snapped = snapVehicleTarget(world, ctx, terrain, e, { hx: command.x, hy: command.y });
   const goal =
     snapped !== null && !passing && type !== undefined && isShipVehicle(type)
       ? anchorageBy(world, ctx, terrain, e, type, snapped, orders)
       : snapped;
   if (goal === null) {
+    // Approximation: the original ignores a target off the vehicle's continent without a note.
     refuse('noPath');
     return false;
   }
@@ -103,13 +99,8 @@ function shootsAtUnitOrHouse(world: World, e: Entity): boolean {
   return attack !== null && attackClipStart !== null && !neverFalls(world, attack.target);
 }
 
-/**
- * Drive `vehicle` to `goal`, a snapped node, or hold the goal under `waitsForHuman` while the crew or
- * the pinned trader is outside, the trader turning to its ship at once. The route is judged now in either
- * case, so an order nobody could drive is refused with `vehicleNoPath` at once instead of after the
- * boarding (approximation: the original's pathfinder runs after the boarding). Returns whether a drive or
- * a held goal now stands.
- */
+/** Drive `vehicle` to `goal`, a snapped node, or hold the goal under `waitsForHuman` while it still waits for
+ *  its crew ({@link readyToGo}) or pinned trader. Returns whether a drive or a held goal now stands. */
 function sendVehicleTo(
   world: World,
   ctx: SystemContext,
@@ -121,6 +112,8 @@ function sendVehicleTo(
 ): boolean {
   const trader = pinnedTraderAshore(world, ctx, vehicle);
   if (trader !== null || !readyToGo(ctx, world.get(vehicle, Vehicle))) {
+    // Approximation: the original looks for the route only after the boarding. Judged now, an order nobody
+    // could drive is refused at once.
     const route = vehicleRouteTo(world, ctx, terrain, vehicle, goal, orders);
     if (route === null) {
       if (!silent) refuseMove(world, ctx, vehicle, 'noPath');

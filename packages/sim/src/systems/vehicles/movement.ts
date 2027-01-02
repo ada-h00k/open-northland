@@ -45,15 +45,9 @@ import { abandonDock, moorByShore, moorVehicle } from './mooring.js';
 import { drivenNodes, freeGoal, snapVehicleTarget } from './route.js';
 import { shoveSettlers } from './shove.js';
 
-// The mover of docs/formats/VEHICLES.md "Movement": a goto is refused without a commander or for a
-// target off the vehicle's continent, reaches as far as the continent or sea does (deviation: the
-// original holds a goto to a walk range), the route runs over the shared graph, on land or on water by
-// the vehicle's traversal class, through nodes the vehicle passes (`vehicleWalkBlocks`: a
-// land vehicle squeezes through narrow gaps) to a goal it may stand on (`vehicleRestBlocks`: the plain
-// free-size class). Each leg takes the ground's move period, a column step's too, plus its turn (a
-// ship turns under way, `helm.ts`), the footprint travels with the anchor and shoves the settlers it
-// lands on. A ship that starts a drive leaves its mooring; one on a dock drive moors again where it
-// arrives (`dock.ts`).
+// The mover of docs/formats/VEHICLES.md "Movement". Each leg takes the ground's move period, a column
+// step's too, plus its turn (a ship turns under way, `helm.ts`). The footprint travels with the anchor and
+// shoves the settlers it lands on, and a ship on a dock drive moors where it arrives.
 
 /** The move period terms: a map point takes `max(MIN_PERIOD, (g * PERIOD_PER_CLASS + PERIOD_BASE) << siege)`
  *  ticks, `g` the roughness of the node it leaves (original behavior), plus a laden cart's drag on top of
