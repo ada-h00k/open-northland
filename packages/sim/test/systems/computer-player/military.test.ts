@@ -23,6 +23,7 @@ import {
   Position,
   Settler,
   Stance,
+  Stockpile,
   setDiplomacyStance,
   setHouseBehaviour,
   setMatchParticipants,
@@ -749,6 +750,65 @@ describe('military module - the campaign', () => {
     run(sim, EAGER_SEED, WAVE_GATHER_TICKS);
     const wave = sim.world.get(buildingOfType(sim, BARRACKS_TYPE, SEAT), WaveMarch);
     expect(wave.men).toHaveLength(2 * WAVE_MIN_SOLDIERS);
+  });
+
+  it('sends no man of a wave to the coin drill as it leaves', () => {
+    const base = aiContent();
+    const COIN = 60;
+    const COIN_DRILL_ATOMIC = 90;
+    const SEATS = 3;
+    const content = parseContentSet({
+      ...base,
+      goods: [...base.goods, { typeId: COIN, id: 'coin', weight: 1 }],
+      buildings: base.buildings.map((b) =>
+        b.typeId === BARRACKS_TYPE
+          ? { ...b, schoolSize: SEATS, stock: [{ goodType: COIN, capacity: 100, input: false }] }
+          : b,
+      ),
+      atomicAnimations: [
+        ...base.atomicAnimations,
+        {
+          id: 'viking_soldier_train',
+          name: 'viking_soldier_train',
+          length: 4,
+          events: [
+            { at: 1, type: 30, value: -1 },
+            { at: 2, type: 29, value: 25 },
+          ],
+        },
+      ],
+      tribes: base.tribes.map((tribe) =>
+        tribe.typeId === VIKING
+          ? {
+              ...tribe,
+              atomicBindings: [
+                ...tribe.atomicBindings,
+                { jobType: FIST, atomicId: COIN_DRILL_ATOMIC, animation: 'viking_soldier_train' },
+              ],
+            }
+          : tribe,
+      ),
+    });
+    const drilled = (commands: readonly Command[]): Entity[] =>
+      commands.flatMap((c) => (c.kind === 'orderCoinDrill' ? [c.entity] : []));
+    // Against a town near its own a wave goes straight in, its archers ordered after the rest.
+    for (const nearTown of [undefined, { x: 66, y: 50 }]) {
+      const sim = bandSim(WAVE_MIN_SOLDIERS, SPEARMAN, content);
+      const archers = spawn(sim, SEATS, rallyOf(sim), BOWMAN);
+      if (nearTown !== undefined) place(sim, HQ_TYPE, nearTown, FOE);
+      const barracks = buildingOfType(sim, BARRACKS_TYPE, SEAT);
+      sim.world.mut(barracks, Stockpile).amounts.set(COIN, SEATS);
+      // The same men at the door of a seat that builds up go to drill.
+      holdPosture(sim, 'balanced', 'prepare');
+      expect(drilled(run(sim))).toHaveLength(SEATS);
+
+      holdPosture(sim, 'balanced', 'attack');
+      const launch = run(sim);
+      const { men, gatherAt } = sim.world.get(barracks, WaveMarch);
+      expect(men).toHaveLength(WAVE_MIN_SOLDIERS + archers.length);
+      expect(gatherAt === null).toBe(nearTown !== undefined);
+      expect(drilled(launch)).toEqual([]);
+    }
   });
 
   it('leaves a man to his walk across open land from one of its houses to another', () => {

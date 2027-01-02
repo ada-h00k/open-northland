@@ -144,9 +144,11 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
     ground,
   );
   const assault = env === null ? null : runOperations(env, 'afterCampaign', []);
-  // The men the campaign leaves standing at home this decision may go for armour, the rest to drill.
+  // The men the campaign leaves standing at home this decision may go for armour, the rest to drill: none of a wave
+  // that leaves now, its archers waiting for their order included.
   const sent = orderedMen([...campaign.commands, ...(assault?.commands ?? [])]);
-  const idle = [...unfit, ...field].filter((e) => !sent.has(e));
+  const wavemen = marchingWave(world, ctx, player)?.men ?? NONE_MARCHING;
+  const idle = [...unfit, ...field].filter((e) => !sent.has(e) && !wavemen.has(e));
   // The men waiting for armour first, so the pieces go to the men held back for them.
   const armour = armourFetchOrders(world, ctx, player, idle);
   const dressing = orderedMen(armour);
