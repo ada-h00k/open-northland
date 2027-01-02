@@ -1311,7 +1311,6 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
     const ownSeat = (): number | null => (viewer.wholeMap() ? null : viewer.seat());
     const stormButton = sandstormButton({
       content: host.content,
-      goods: host.content,
       snapshot: () => host.snapshot(),
       seat: ownSeat,
       controls: () => unitSelection,

@@ -1,7 +1,6 @@
 import type { ContentSet } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { WorldSnapshot } from '@open-northland/sim';
-import type { UnitPanelModelContext } from '../../hud/details-panel/model/index.js';
 import { OWN_BUTTONS } from '../../hud/dom/map-buttons/rows.js';
 import { stormWords } from '../../hud/storm-words.js';
 import { memoBySnapshot, seatStormOf } from '../projections/index.js';
@@ -10,8 +9,6 @@ import type { OwnButton } from './buttons.js';
 
 export interface SandstormButtonDeps {
   readonly content: ContentSet;
-  /** The goods as the panels name them, in the player's language. */
-  readonly goods: Pick<UnitPanelModelContext, 'goods'>;
   readonly snapshot: () => WorldSnapshot;
   /** The seat whose house it is; null for a viewer who plays none. */
   readonly seat: () => number | null;
@@ -29,7 +26,7 @@ export function sandstormButton(deps: SandstormButtonDeps): () => readonly OwnBu
   let seat: number | null = null;
   let seatVersion = 0;
   const stormOf = memoBySnapshot(
-    (snapshot) => (seat === null ? null : seatStormOf(deps.goods, types, snapshot, seat)),
+    (snapshot) => (seat === null ? null : seatStormOf(deps.content, types, snapshot, seat)),
     () => seatVersion,
   );
   return () => {

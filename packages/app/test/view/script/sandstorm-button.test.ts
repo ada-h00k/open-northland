@@ -10,6 +10,7 @@ const PRAYER = 5;
 const CHARGE_FULL = 200;
 
 const content = {
+  goods: [],
   buildings: [
     {
       typeId: BUILDING_TEMPLE,
@@ -39,7 +40,6 @@ function buttonAt(charge: number) {
   ]);
   const [button] = sandstormButton({
     content,
-    goods: { goods: [] },
     snapshot: () => snapshot,
     seat: () => SEAT,
     controls: () => ({
