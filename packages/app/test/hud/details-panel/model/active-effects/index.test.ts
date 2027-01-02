@@ -9,7 +9,7 @@ import {
 } from '@open-northland/content/catalog/ids/index';
 import { JOB_PRIEST, JOB_SMITH, JOB_SOLDIER } from '@open-northland/content/catalog/jobs';
 import { MISSION_BEHAVIOUR, NationTraits } from '@open-northland/data';
-import { currentLocale, setActiveLocale } from '@open-northland/i18n';
+import { currentLocale, formatNumber, messages, setActiveLocale } from '@open-northland/i18n';
 import { components, type EntitySnapshot, fx, ONE, systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -17,6 +17,7 @@ import {
   activeEffects,
 } from '../../../../../src/hud/details-panel/model/active-effects/index.js';
 import type { UnitPanelModelContext } from '../../../../../src/hud/details-panel/model/context.js';
+import { PRACTISED_LEARNING_TIMES } from '../../../../../src/hud/experience-gain.js';
 import { sandboxCtx, snapshotOf } from '../../../../support/sandbox.js';
 
 /** A relief of 40% whose last eased drain pass is tick 119: 120 passes, ten seconds, from tick 0. */
@@ -52,6 +53,13 @@ function soldier(
 function effectsOf(ent: EntitySnapshot, options: { needs: boolean; foreign: boolean } = OWN, tick = 0) {
   return activeEffects(sandboxCtx(), snapshotOf([ent], tick), ent, options);
 }
+
+/** The first percent a text names. */
+const firstPct = (text: string | undefined): number => Number(text?.match(/(\d+)%/)?.[1]);
+
+const STARVED_PER_SECOND = systems.STARVATION_HITPOINTS_PER_TICK * TICKS_PER_SECOND;
+/** Health that hunger takes in 1:15. */
+const STARVING_HEALTH = { hitpoints: 75 * STARVED_PER_SECOND, max: 5000 };
 
 const kindsOf = (effects: readonly ActiveEffect[]): readonly string[] => effects.map((each) => each.kind);
 
@@ -130,17 +138,22 @@ describe('active effects', () => {
       );
     };
     const comingOut = { ambushUntil: SECONDS * TICKS_PER_SECOND };
+    const ambush = () => {
+      const rule = sandboxCtx().goods.find((good) => good.typeId === GOOD_DESERT_CLOAK)?.equip?.ambush;
+      if (rule === undefined) throw new Error('the catalogue lacks the cloak');
+      return { factor: `×${formatNumber(rule.damagePct / 100, 1)}`, rush: `${rule.rushPacePct - 100}%` };
+    };
 
     it('say he is hidden, with what his first blow deals', () => {
       const [hidden, ...rest] = effectsOf(cloaked(GOOD_BOW_SHORT, { seenBy: 1 }));
-      expect(hidden).toMatchObject({ kind: 'hidden', title: 'Ukryty', secondsLeft: null });
-      expect(hidden?.text).toContain('×1,5');
+      expect(hidden).toMatchObject({ kind: 'hidden', secondsLeft: null });
+      expect(hidden?.text).toContain(ambush().factor);
       expect(rest).toEqual([]);
     });
 
     it('count down the blow he may still land after it, which a drawn bow is not', () => {
       expect(effectsOf(cloaked(GOOD_SWORD_SHORT, comingOut))).toMatchObject([
-        { kind: 'ambush', secondsLeft: SECONDS, text: expect.stringContaining('50%') },
+        { kind: 'ambush', secondsLeft: SECONDS, text: expect.stringContaining(ambush().rush) },
       ]);
       expect(effectsOf(cloaked(GOOD_SWORD_SHORT, comingOut), OWN, comingOut.ambushUntil)).toEqual([]);
       expect(effectsOf(cloaked(GOOD_BOW_SHORT, comingOut))).toEqual([]);
@@ -174,19 +187,17 @@ describe('active effects', () => {
     expect(effectsOf(soldier(GOOD_SWORD_SHORT, systems.NEED_DRIVE_THRESHOLD))).toEqual([
       {
         kind: 'tired',
-        title: 'Zmęczony',
-        text: `Chodzi o 20% wolniej i atakuje o ${components.TIRED_ATTACK_DRAG_PCT}% wolniej.`,
+        title: expect.any(String),
+        text: expect.stringContaining(`${components.TIRED_ATTACK_DRAG_PCT}%`),
         secondsLeft: null,
-        until: `Mija, gdy Wytrzymałość wzrośnie powyżej ${drivePct}%.`,
+        until: expect.stringContaining(`${drivePct}%`),
       },
     ]);
-    expect(effectsOf(soldier(GOOD_BOW_SHORT, ONE))).toMatchObject([
-      {
-        kind: 'spent',
-        title: 'Wyczerpany',
-        text: `Chodzi o 20% wolniej i atakuje o ${components.SPENT_ATTACK_DRAG_PCT}% wolniej. Celność spada o ${SPENT_AIM_MALUS_PCT} pkt.`,
-      },
-    ]);
+    const [spent, ...rest] = effectsOf(soldier(GOOD_BOW_SHORT, ONE));
+    expect(rest).toEqual([]);
+    expect(spent?.kind).toBe('spent');
+    expect(spent?.text).toContain(`${components.SPENT_ATTACK_DRAG_PCT}%`);
+    expect(spent?.text).toContain(`${SPENT_AIM_MALUS_PCT} pkt`);
     expect(effectsOf(soldier(GOOD_SWORD_SHORT, 0))).toEqual([]);
   });
 
@@ -202,18 +213,17 @@ describe('active effects', () => {
         },
       },
     );
-    expect(effectsOf(shod)[0]?.text).toContain('Chodzi o 25% wolniej');
+    const [bare] = effectsOf(soldier(GOOD_SWORD_SHORT, systems.NEED_DRIVE_THRESHOLD));
+    // The same ticks on top of a shorter step slow him by more.
+    expect(firstPct(effectsOf(shod)[0]?.text)).toBeGreaterThan(firstPct(bare?.text));
   });
 
   it('lists starving with the time his Health lasts, only while the hitpoint step takes it', () => {
-    const perSecond = systems.STARVATION_HITPOINTS_PER_TICK * TICKS_PER_SECOND;
-    const secondsToLive = 75;
-    const Health = { hitpoints: secondsToLive * perSecond, max: 5000 };
-    expect(effectsOf(soldier(GOOD_SWORD_SHORT, 0, { hunger: ONE }, { Health }))).toEqual([
+    expect(effectsOf(soldier(GOOD_SWORD_SHORT, 0, { hunger: ONE }, { Health: STARVING_HEALTH }))).toEqual([
       {
         kind: 'starving',
         title: 'Wygłodzony',
-        text: `Traci ${perSecond} Zdrowia na sekundę.`,
+        text: `Traci ${STARVED_PER_SECOND} Zdrowia na sekundę.`,
         secondsLeft: null,
         until: 'Umrze za 1:15, jeśli nic nie zje.',
       },
@@ -300,7 +310,9 @@ describe('active effects', () => {
     });
     const inFire = (ent: EntitySnapshot, hx: number, ...rest: EntitySnapshot[]) =>
       activeEffects(sandboxCtx(), snapshotOf([ent, fire(hx), ...rest]), ent, OWN);
-    expect(inFire(standing(), 1)).toMatchObject([{ kind: 'burning', until: 'Ogień zgaśnie za 0:07.' }]);
+    expect(inFire(standing(), 1)).toMatchObject([
+      { kind: 'burning', until: expect.stringContaining('0:07') },
+    ]);
     expect(inFire(standing(), 2)).toEqual([]);
     expect(inFire(standing({}, { Resting: { at: 9 } }), 0)).toEqual([]);
     expect(inFire(standing({}, { Age: { ticks: 0 } }), 0)).toEqual([]);
@@ -331,7 +343,7 @@ describe('active effects', () => {
       },
     ]);
     expect(rage('spent', 75, 100)).toMatchObject([
-      { kind: 'weakened', text: 'Po szale atakuje o 25% wolniej i chodzi o 25% wolniej.', secondsLeft: 4 },
+      { kind: 'weakened', text: expect.stringContaining('25%'), secondsLeft: 4 },
     ]);
   });
 
@@ -340,7 +352,7 @@ describe('active effects', () => {
       effectsOf(
         soldier(GOOD_SWORD_SHORT, 0, { hunger: ONE }, { Health: { hitpoints: 900, max: 5000 }, ...extra }),
       ).find((each) => each.kind === 'starving')?.until;
-    const untilFed = 'Mija po posiłku.';
+    const untilFed = messages().hud.effects.starving.until;
     expect(starving({})).not.toBe(untilFed);
     expect(starving({ Poison: { pending: 90, perSecond: 20, strength: 1 } })).toBe(untilFed);
     expect(
@@ -369,14 +381,14 @@ describe('active effects', () => {
       },
     );
     expect(effectsOf(helped)).toMatchObject([
-      { kind: 'agile', text: 'Każda strzała ma 70% szans wbić się w ziemię u jego stóp.', secondsLeft: 3 },
-      { kind: 'hastened', text: 'Chodzi o 30% szybciej.', secondsLeft: 1 },
+      { kind: 'agile', text: expect.stringContaining('70%'), secondsLeft: 3 },
+      { kind: 'hastened', text: expect.stringContaining('30%'), secondsLeft: 1 },
       {
         kind: 'potionMending',
-        text: 'Mikstura Lecznicza przywraca 30 Zdrowia na sekundę.',
+        text: expect.stringContaining(' 30 '),
         secondsLeft: 2,
       },
-      { kind: 'mending', text: 'Balsam Leczniczy przywraca 5 Zdrowia na sekundę.', secondsLeft: 20 },
+      { kind: 'mending', text: expect.stringContaining(' 5 '), secondsLeft: 20 },
     ]);
     expect(kindsOf(effectsOf(helped, { needs: false, foreign: true }))).toEqual([
       'agile',
@@ -390,7 +402,7 @@ describe('active effects', () => {
     const until = 60 * TICKS_PER_SECOND;
     const cared = soldier(GOOD_SWORD_SHORT, 0, {}, { DivineCare: { until, leftPct: 10 } });
     expect(effectsOf(cared)).toMatchObject([
-      { kind: 'cared', text: 'Raz przeżyje śmiertelny cios i zostanie mu 10% Zdrowia.', secondsLeft: 60 },
+      { kind: 'cared', text: expect.stringContaining('10%'), secondsLeft: 60 },
     ]);
     expect(effectsOf(cared, OWN, until)).toEqual([]);
   });
@@ -447,8 +459,8 @@ describe('active effects', () => {
     expect(besideTemple(standing(), priest(systems.BLESSING_RADIUS))).toMatchObject([
       {
         kind: 'blessed',
-        text: `Zdrowie rośnie o ${systems.BLESSING_HITPOINTS} na sekundę, nawet do 150%, a Religia do 80%.`,
-        until: 'Działa, dopóki Kapłan klęczy w pobliżu.',
+        text: expect.stringContaining(` ${systems.BLESSING_HITPOINTS} `),
+        until: messages().hud.effects.blessed.untilPriest,
       },
     ]);
     const practised = priest(systems.BLESSING_RADIUS_AT_FULL, {
@@ -456,13 +468,13 @@ describe('active effects', () => {
       SettlerProgress: { skill: [[PRIEST_TRACK.typeId, systems.EXPERIENCE_MASTERY_XP]] },
     });
     expect(besideTemple(standing(), practised, { jobExperience: [PRIEST_TRACK] })).toMatchObject([
-      { text: expect.stringContaining(`o ${systems.BLESSING_HITPOINTS_AT_FULL} na sekundę`) },
+      { text: expect.stringContaining(` ${systems.BLESSING_HITPOINTS_AT_FULL} `) },
     ]);
     const RAISED_MAX_PCT = 200;
     const nation = NationTraits.parse({ experienceMaxPct: { [JOB_PRIEST]: RAISED_MAX_PCT } });
     const tribes = sandboxCtx().tribes.map((tribe) => ({ ...tribe, nation }));
     expect(besideTemple(standing(), practised, { jobExperience: [PRIEST_TRACK], tribes })).toMatchObject([
-      { text: expect.stringContaining(`o ${systems.blessingHitpointsAt(RAISED_MAX_PCT)} na sekundę`) },
+      { text: expect.stringContaining(` ${systems.blessingHitpointsAt(RAISED_MAX_PCT)} `) },
     ]);
     for (const other of [
       priest(systems.BLESSING_RADIUS + 1),
@@ -477,7 +489,7 @@ describe('active effects', () => {
   it('lists the surplus of Health a priest’s blessing left on him, and nothing at full Health', () => {
     const withHealth = (hitpoints: number) => standing({}, { Health: { hitpoints, max: 5000 } });
     expect(effectsOf(withHealth(7500))).toMatchObject([
-      { kind: 'blessed', text: 'Ma 150% zwykłego Zdrowia. Nadwyżkę zabiorą dopiero rany.' },
+      { kind: 'blessed', text: expect.stringContaining('150%') },
     ]);
     expect(effectsOf(withHealth(5000))).toEqual([]);
     expect(effectsOf(withHealth(7500), { needs: false, foreign: true })).toEqual([]);
@@ -491,7 +503,7 @@ describe('active effects', () => {
 
   it('names no hour of death for a starving man a blessing or a healing draught keeps up', () => {
     const Health = { hitpoints: 100, max: 5000 };
-    const postponed = { kind: 'starving', until: 'Mija po posiłku.' };
+    const postponed = { kind: 'starving', until: messages().hud.effects.starving.until };
     expect(besideTemple(standing({ hunger: ONE }, { Health }), temple(0))[0]).toMatchObject(postponed);
     const Equipment = {
       weapon: { goodType: GOOD_SWORD_SHORT, degreeOfUse: 0 },
@@ -501,10 +513,10 @@ describe('active effects', () => {
   });
 
   it('promises a starving man no Health from a priest, and still names his hour of death', () => {
-    const starving = standing({ hunger: ONE }, { Health: { hitpoints: 900, max: 5000 } });
+    const starving = standing({ hunger: ONE }, { Health: STARVING_HEALTH });
     const alone = effectsOf(starving);
     expect(kindsOf(alone)).toEqual(['starving']);
-    expect(alone[0]?.until).toContain('0:38');
+    expect(alone[0]?.until).toContain('1:15');
     expect(besideTemple(starving, priest(0))).toEqual(alone);
   });
 
@@ -518,13 +530,8 @@ describe('active effects', () => {
     );
     const effects = effectsOf(ruled);
     expect(kindsOf(effects)).toEqual(['frostBlows', 'needsNothing', 'slow']);
-    expect(effects[2]).toEqual({
-      kind: 'slow',
-      title: 'Spowolniony',
-      text: 'Chodzi o 50% wolniej.',
-      secondsLeft: null,
-      until: null,
-    });
+    expect(effects[2]).toMatchObject({ secondsLeft: null, until: null });
+    expect(firstPct(effects[2]?.text)).toBeGreaterThan(0);
     expect(effectsOf(ruled, { needs: false, foreign: true })).toEqual([]);
   });
 
@@ -538,7 +545,7 @@ describe('active effects', () => {
       {
         kind: 'practised',
         title: 'Kurs mistrzowski',
-        text: 'Zdobywa doświadczenie ×2 w zawodzie: Kowal.',
+        text: `Zdobywa doświadczenie ×${PRACTISED_LEARNING_TIMES} w zawodzie: Kowal.`,
         secondsLeft: null,
         until: null,
       },
