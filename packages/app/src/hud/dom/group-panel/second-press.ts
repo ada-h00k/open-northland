@@ -4,10 +4,9 @@ import { LEFT_BUTTON } from '../../mouse-press.js';
 const SECOND_PRESS = 2;
 
 /**
- * Wait for the press that makes the one being handled a double one: the browser counts it by time and
- * place, whatever the first press put under the cursor since. It runs `onSecond` and reaches nothing
- * else, as the player never aimed at the control now lying there. Any other press ends the wait, and so
- * does the returned stop.
+ * Run `onSecond` on the press that makes the one being handled a double one; any other press, or the returned
+ * stop, ends the wait. The second press reaches nothing else: the player never aimed at the control the first
+ * one put under the cursor.
  */
 export function awaitSecondPress(onSecond: () => void): () => void {
   const wait = new AbortController();

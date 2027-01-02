@@ -12,10 +12,9 @@ export interface SettlerHeadKeys {
 }
 
 /**
- * The settler's head: the trade as the kicker with its browse over the seat's people of that trade
- * (only for the seat's own, and only when there is someone else of it), the name with the rename pen (not a hero's, not another seat's person),
- * the owner line, and the orders medallion with the ring's hotkey in its tooltip (another seat's person
- * takes no orders). `retrade` shows the change-profession medallion beside it, with the picker's hotkey.
+ * The settler's head: the trade with its browse over the seat's people of that trade, the name with the
+ * rename pen, the owner line, and the orders medallion. What the viewer may not do with the person is left out.
+ * `retrade` shows the change-profession medallion beside it.
  */
 export function settlerHead(
   model: SettlerPanelModel,

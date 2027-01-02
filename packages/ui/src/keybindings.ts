@@ -441,12 +441,9 @@ export function changedKeyBindings(bindings: KeyBindings, slot: KeybindingSlot):
   );
 }
 
-/**
- * Parse the stored bindings of each slot, filling missing or malformed actions from the current defaults.
- * A stored chord claims its key before any default does, so a new default never takes a key the player
- * picked; within each pass the main slot and then the earlier action wins a chord two conflicting actions
- * claim and the later one is left unbound.
- */
+/** The stored bindings of each slot, missing or malformed actions filled from the defaults. A stored chord
+ *  claims its key before any default does, so a new default never takes a key the player picked. Of two conflicting
+ *  actions the main slot's and then the earlier one keeps the chord. */
 export function parseKeyBindings(stored: Readonly<Record<KeybindingSlot, unknown>>): KeyBindings {
   const holders = new Map<string, KeybindingAction[]>();
   const claim = (action: KeybindingAction, binding: string | null): string | null => {

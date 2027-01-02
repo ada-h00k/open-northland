@@ -48,11 +48,9 @@ export function recalledLine(line: RememberedLine, memory: RememberedLine | unde
   return { order, off };
 }
 
-/**
- * The line to remember once the player sees `shown` of one that started as `standard`, `previous` being the
- * one remembered so far. A good off the strip keeps its place and state there, and a line that says no more
- * than the game's own start is not remembered.
- */
+/** The line to remember once the player sees `shown` of one that started as `standard`. A good off the strip
+ *  keeps its place and state in `previous`, and a line that says no more than the game's own start is not
+ *  remembered. */
 export function rememberedLine(
   previous: RememberedLine | undefined,
   shown: RememberedLine,
@@ -118,7 +116,7 @@ export function rememberSettings(
 }
 
 /** Set a game that has just started to `memory`, rows the window does not show included: one that appears
- *  later, as loot comes in, appears as it was remembered. Only what differs is written. */
+ *  later, as loot comes in, appears as it was remembered. */
 export function recallSettings(memory: AssistantMemory, settings: AssistantSettings, names: GoodNames): void {
   for (const id of GIVE_SWITCH_IDS) {
     const give = memory.gives[id];

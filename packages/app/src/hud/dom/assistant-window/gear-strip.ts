@@ -35,12 +35,8 @@ interface Chip {
   readonly count: HTMLElement;
 }
 
-/**
- * A weapon class's weapon or armor line: the goods left to right in the order its recruits shop them,
- * each with its stock, over an arrow that runs from first choice to last. A chip held down lifts and follows the pointer while the others stand
- * still and a mark shows where it will land; the line is reordered when it is let go. Arrow keys move it
- * too. A click switches the good off for the class, crossed out in place, and back on.
- */
+/** A weapon class's weapon or armor line: the goods in the order its recruits shop them, each with its stock.
+ *  Dragging a chip or the arrow keys reorder it; a click switches the good off for the class, or back on. */
 export function createGearStrip(deps: GearStripDeps): GearStrip {
   const copy = deps.chips;
   const line = element('div', 'on-asst-sub on-asst-gear');

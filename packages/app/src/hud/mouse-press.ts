@@ -19,8 +19,8 @@ export function isRightPress(
   return e.button === RIGHT_BUTTON && !(e.ctrlKey && ctrlClickIsRightButton);
 }
 
-/** Whether a mouseup ends the press of `button`: its own, or one that leaves no button down, since a Ctrl let go
- *  on the way may rename the button where Ctrl+left-click is the right one. */
+/** Whether a mouseup ends the press of `button`: its own, or one that leaves no button down, since a Ctrl let
+ *  go on the way may rename the button where Ctrl+left-click is the right one. */
 export function endsPress(e: Pick<MouseEvent, 'button' | 'buttons'>, button: number): boolean {
   return e.button === button || e.buttons === 0;
 }

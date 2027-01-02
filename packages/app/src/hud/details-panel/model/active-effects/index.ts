@@ -33,9 +33,8 @@ const HEALTH_MOVERS: readonly ActiveEffectKind[] = [
   'mending',
 ];
 
-/** The effects acting on a person at the snapshot's tick: what is at work in his body, his needs' effects
- *  when `needs` (the panel shows its need bars), and, unless he is another seat's, his hiding, a blessing and what the
- *  map set on him. */
+/** The effects acting on a person at the snapshot's tick. `needs` adds those of his needs, `foreign` leaves
+ *  out what another seat's person does not show: his hiding, a blessing and what the map set on him. */
 export function activeEffects(
   ctx: UnitPanelModelContext,
   snapshot: WorldSnapshot,

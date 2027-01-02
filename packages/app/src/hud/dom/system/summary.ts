@@ -354,7 +354,8 @@ export function createHudSummary(deps: HudSummaryDeps): HudSummary {
     }
   };
 
-  /** Picture the counter's goods, the short ones ringed; the answer names those for the button's spoken name. */
+  /** Picture the counter's goods, the short ones ringed; the answer names those for the button's spoken
+   *  name. */
   const showPicture = (
     view: StockCounterView,
     tally: StockTally,

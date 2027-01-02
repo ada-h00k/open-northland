@@ -18,12 +18,8 @@ export interface BundleCardModel {
   readonly cells: readonly BundleCell[];
 }
 
-/**
- * The tooltip of a socket with a bundle: what the bundle holds, a socket to each of its places. It opens
- * after the delay of a tooltip and follows the cursor as one does, or opens at the socket on keyboard focus.
- * While Alt is down it stays where it is, with its bar lit, and the cursor can go to its places and read their
- * tips. One card serves a panel's every socket.
- */
+/** The tooltip of a socket with a bundle, a socket to each of its places; one card serves a panel's every
+ *  socket. While Alt is down it stays where it is, so the cursor can go to its places and read their tips. */
 export interface BundleCard {
   /** The bundle in `socket` as it is now, null for none. Runs each paint, and writes only to an open card. */
   update(socket: HTMLElement, model: BundleCardModel | null): void;

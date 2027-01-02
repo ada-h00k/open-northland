@@ -12,7 +12,8 @@ export interface ButtonStore {
   readonly hint: string;
 }
 
-/** One button of the panel as it shows to the viewer's seat: a map's, or what a house of the seat's own does. */
+/** One button of the panel as it shows to the viewer's seat: a map's, or what a house of the seat's own
+ *  does. */
 export interface MapButtonRow {
   /** The button's index in the script, which the press command names, or one of {@link OWN_BUTTONS}. */
   readonly button: number;

@@ -116,8 +116,8 @@ export interface HomeQualityModel {
   readonly control: SeatControl;
 }
 
-/** The owner's storage minimums, set from a storehouse or a market for any good it lists or from a self-filling house
- *  for its own good: the units every storehouse of the owner keeps between them. */
+/** The owner's storage minimums, the units every storehouse of the owner keeps between them. Set from a
+ *  storehouse or a market for any good it lists, from a self-filling house for its own. */
 export interface StorageMinimumModel {
   readonly player: number;
   /** Good type -> units; a good without one keeps none. A plain record, so the panel's JSON rebuild key

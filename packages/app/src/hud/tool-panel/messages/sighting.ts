@@ -19,11 +19,9 @@ import { nodeOf } from './raise.js';
 export type SightingOf = (player: number) => HalfCellNode | null;
 
 /**
- * Where the viewer sees `player`: one of its settlers or buildings, then vehicles, on a cell in sight,
- * lowest id first, nobody who hides; failing those, one of `departed`, the bodies this frame removed, so a seat whose last
- * man fell this frame still has a place. Explored ground does not count: a RECON map reads its unexplored
- * cells as explored, and the fog-of-war modes hide what stands there now. A null `fog` (fog off, a
- * whole-map view) takes any. One walk over the actors, made once per such note.
+ * Where the viewer sees `player`: a settler or building, then a vehicle, on a cell in sight, lowest id
+ * first; failing those one of `departed`, the bodies this frame removed. A null `fog` takes any cell.
+ * Explored ground does not count, as a RECON map reads its unexplored cells as explored.
  */
 export function sightingOf(
   snapshot: WorldSnapshot,

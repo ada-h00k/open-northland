@@ -41,8 +41,8 @@ function unfinishedSitesOf(snapshot: WorldSnapshot, owner: number): readonly Sna
   return entitiesUnder(snapshot, UNFINISHED_SITES, owner);
 }
 
-/** One site's watch: since when it lacks a good nobody holds or brings, null while it lacks none, every
- *  such good, the verdict, and whether this site's note is the one raised for it (a wall or road run shares one). */
+/** One site's watch: since when it lacks a good nobody holds or brings (null for none), every such good, the
+ *  verdict, and whether the note raised for it is this site's. */
 interface Watch {
   unheldSince: number | null;
   unheld: readonly number[];

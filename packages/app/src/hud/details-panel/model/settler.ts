@@ -78,8 +78,8 @@ export function satisfactionBars(
   return bars;
 }
 
-/** One Experience row: a specialization's label and one reading of it, the others null. A trade's track reads
- *  its skill, the fight and defence counters their share, and any other bucket, a catapult's hits, its count in `repeats`. `own` marks what trains the settler's current trade. */
+/** One Experience row: a specialization's label and one reading of it, the others null. `own` marks what
+ *  trains the settler's current trade. */
 export interface ExperienceRowModel {
   readonly label: string;
   readonly repeats: number;
@@ -190,11 +190,8 @@ function defenceRow(experience: ReadonlyMap<number, number>): DefenceRowModel {
   };
 }
 
-/**
- * The Experience rows: the current trade's first, each group most-trained first, off the settler's
- * `SettlerProgress` (`humanjobexperiencetypes` id → raw points). A track-less bucket shows its points, the fight
- * and defence counters' whole, and a fight one belongs to the fighter trades.
- */
+/** The Experience rows off the settler's `SettlerProgress` (`humanjobexperiencetypes` id to raw points): the
+ *  current trade's first, each group most-trained first. */
 function experienceRows(
   ctx: UnitPanelModelContext,
   snapshot: WorldSnapshot,

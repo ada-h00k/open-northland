@@ -23,7 +23,8 @@ export interface HeldMode {
   /** The right button, for a brush that erases with it; true when this mode took the press, which then calls
    *  nothing off. */
   handleRightClick?(clientX: number, clientY: number): boolean;
-  /** The pointer moved with the button of a taken press down; a brush paints along it from the press it took. */
+  /** The pointer moved with the button of a taken press down; a brush paints along it from the press it
+   *  took. */
   handleDrag?(clientX: number, clientY: number): void;
   /** The button of a taken press went up, wherever the pointer is. */
   handleRelease?(): void;
@@ -273,7 +274,8 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
         return;
       }
     }
-    // A held see-through or next-alike key stays the game's: its repeats must not walk the browser's focus away.
+    // A held see-through or next-alike key stays the game's: its repeats must not walk the browser's focus
+    // away.
     const onTab = [...chordsOf(deps.bindings, 'revealToggle'), ...chordsOf(deps.bindings, 'nextAlike')];
     if (e.repeat && matchesKeyboardBinding(e, onTab) && !keyboardOwned(e)) {
       consume(e);

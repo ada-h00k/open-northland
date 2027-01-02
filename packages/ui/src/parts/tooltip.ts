@@ -13,8 +13,8 @@ const HEADING_CSS = 'font-weight:700;color:#efd28f';
 /** A chip's default stacking order, above the HUD. */
 export const TOOLTIP_Z_INDEX = 2000;
 
-/** Where a chip or a card of `width` × `height` goes for a cursor at (`clientX`, `clientY`): below-right of it,
- *  pulled in from the right edge, and above the cursor when the bottom edge is too near. */
+/** Where a chip or a card of `width` × `height` goes for a cursor at (`clientX`, `clientY`): below-right of
+ *  it, pulled in from the right edge, and above the cursor when the bottom edge is too near. */
 export function chipPlacement(
   clientX: number,
   clientY: number,

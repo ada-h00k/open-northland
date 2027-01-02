@@ -1,13 +1,9 @@
 import type { SettlerPanelModel } from '../../details-panel/model/index.js';
 
 /**
- * A made-up person that lights every part of the panel at once: sockets worn and empty, a bag, a
- * status with a carried good and the lost goal's jump, bars at every tone and past full, effects of every
- * tone, seat rows with a link, a missing seat and a refused button, craft rows with a live, a stopped and a
- * locked product, the military choices, a trade route with transfers and a running agreement, and
- * experience with an unlock. The panel paints it once at map start (`SettlerPanel.warm`), so the browser's first raster
- * of these styles (each a pipeline it compiles on first use) happens behind the loading screen, not on
- * the first click. Only the shapes matter; the words are never read.
+ * A made-up person that lights every part of the panel at once. The panel paints it behind the loading screen
+ * (`SettlerPanel.warm`), so the first raster of these styles, each a pipeline the browser compiles, does not
+ * wait for the first click. Only the shapes matter; the words are never read.
  */
 export function warmModel(goodIds: readonly string[]): SettlerPanelModel {
   const good = (index: number): { goodId: string } | Record<string, never> => {

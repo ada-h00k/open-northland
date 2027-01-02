@@ -28,9 +28,8 @@ interface EffectLines {
 /** Content goods are stable for a session, so a line is built once per good and locale. */
 const shown = new WeakMap<EquipClass, EffectLines>();
 
-/** What a carried draught, ration or amulet does, in one short line ("Heals 50% health over 4 s · 3 sips"); empty
- *  for any other good. `counted` false leaves out the rated sips or portions, for a line that says the
- *  uses left. The full numbers belong to a knowledge page, not a tooltip. */
+/** What a carried draught, ration or amulet does, in one short line ("Heals 50% health over 4 s · 3 sips");
+ *  empty for any other good. `counted` false leaves out the uses, for a line that says what is left. */
 export function goodEffectText(equip: EquipClass | undefined, counted = true): string {
   if (equip?.category !== 'misc') return '';
   const locale = currentLocale();

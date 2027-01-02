@@ -120,7 +120,8 @@ export function itemMayLack(id: ResidentItemId): boolean {
   return ITEM_GROUP_OF[id] !== 'work' && !isUngivenItem(id);
 }
 
-/** A person's best training for the trade held: a soldier's in the fight, a worker's on a track of the trade. */
+/** A person's best training for the trade held: a soldier's in the fight, a worker's on a track of the
+ *  trade. */
 export interface ResidentExperience {
   readonly percent: number;
   /** What it was gained in, as the settler panel names it. */
@@ -266,10 +267,9 @@ function itemsAsked(row: ResidentRow, filters: ResidentFilters): readonly Reside
 }
 
 /**
- * `canBecome` answers the trade filter for a row: the sim's own rule, asked only while that filter is
- * set and only of a grown man, since the sim's trade orders refuse a child and a woman before that
- * rule is read. A pick held to a good asks even of a man already in the trade. Approximation: a script's trade lock on a unit is not mirrored, so a locked man may
- * still be listed.
+ * `canBecome` is the sim's own trade rule, asked only of a grown man: its trade orders refuse a child and a
+ * woman before that rule is read. Approximation: a script's trade lock on a unit is not mirrored, so a locked
+ * man may still be listed.
  */
 function verdictOf(
   row: ResidentRow,
