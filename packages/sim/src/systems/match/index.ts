@@ -21,6 +21,7 @@ import {
 import type { World } from '../../ecs/world.js';
 import type { System, SystemContext } from '../context.js';
 import { isAdultSettler } from '../family/eligibility.js';
+import { retireComputerCampaign } from '../orders/ai-lifecycle.js';
 import { removeVehiclesOf } from '../vehicles/remove.js';
 import { checkMatchGoals } from './goals.js';
 import { allMutualFriends, hasTwoSeats } from './standing.js';
@@ -97,6 +98,8 @@ export function surrenderSeat(world: World, ctx: SystemContext, player: number):
 function defeatSeat(world: World, ctx: SystemContext, player: number, announce: boolean): void {
   markPlayerDead(world, player);
   if (announce) ctx.events.emit({ kind: 'playerDefeated', player });
+  // A dead seat decides no more, so nothing else would close what its computer player has open.
+  retireComputerCampaign(world, player);
   // A dead seat's vehicles are destroyed, never transferred (reading of the original's teardown).
   removeVehiclesOf(world, ctx, player, 'defeated');
 }

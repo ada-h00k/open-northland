@@ -68,7 +68,8 @@ export function rousePassiveMen(world: World, ctx: SystemContext, player: number
   }
 }
 
-/** A future re-enable starts a fresh decision rather than resuming a stale invasion. */
+/** Closes the waves and operations `player` has open: a seat enabled again starts with a fresh decision rather than
+ *  resuming a stale invasion. */
 export function retireComputerCampaign(world: World, player: number): void {
   const carrier = aiControlEntity(world, player);
   if (carrier !== null) world.remove(carrier, ComputerOperations);

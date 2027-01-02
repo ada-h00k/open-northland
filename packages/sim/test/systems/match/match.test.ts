@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   Age,
+  AiControl,
+  ComputerOperations,
+  computerModuleEnables,
   Female,
   Health,
   isContinuingMatch,
   MatchRules,
   matchParticipantBits,
   Owner,
+  operationMembersOf,
   Position,
   playersOfBits,
   Stance,
@@ -287,6 +291,42 @@ describe('matchSystem - death and victory over the declared participants', () =>
       'undecided',
       'undecided',
     ]);
+  });
+
+  it('closes the operations a beaten computer seat had open, and no other seat loses its own', () => {
+    const sim = fresh();
+    declare(sim, [P0, P1, P2]);
+    const openOf = (player: number): number => operationMembersOf(sim.world, player).size;
+    for (const player of [P0, P1, P2]) {
+      const man = personOf(sim, player);
+      const carrier = sim.world.create();
+      sim.world.add(carrier, AiControl, {
+        player,
+        computerEnabled: true,
+        modules: computerModuleEnables(),
+        mapAiEnabled: true,
+        difficulty: 'hard',
+      });
+      sim.world.add(carrier, ComputerOperations, {
+        nextId: 2,
+        readyAt: { assault: 0, hold: 0, raid: 0, rescue: 0, landing: 0, seaScout: 0 },
+        operations: [
+          {
+            id: 1,
+            kind: 'assault',
+            state: 'acting',
+            since: 0,
+            members: [man],
+            target: { hx: 0, hy: 0, entity: null, owner: P0 },
+            reason: null,
+          },
+        ],
+      });
+    }
+    sim.enqueue(playerCommand(P1, { kind: 'surrender', player: P1 }));
+    sim.step();
+    expect(sim.matchOutcome(P1)).toBe('defeat');
+    expect([P0, P1, P2].map(openOf)).toEqual([1, 0, 1]);
   });
 
   it('waits for a third seat that still holds a man, then defeats it and lets the friends win', () => {
