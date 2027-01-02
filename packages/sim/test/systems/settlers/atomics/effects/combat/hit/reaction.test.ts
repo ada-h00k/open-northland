@@ -6,6 +6,7 @@ import {
   FROST_FULL,
   Health,
   isFrozen,
+  isHeldFast,
   MISC_EQUIP_SLOTS,
   MoveGoal,
   Owner,
@@ -23,6 +24,7 @@ import { MILITARY_MODE } from '../../../../../../../src/systems/readviews/index.
 import {
   ATTACKED_ATOMIC_ID,
   applyPendingHitReactions,
+  CRITICAL_STUN_TICKS,
   type PendingHitReaction,
 } from '../../../../../../../src/systems/settlers/atomics/effects/combat/hit/reaction.js';
 import { resolveCombatHit } from '../../../../../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
@@ -41,6 +43,11 @@ const HUMAN_PLAYER = 0;
 const ENEMY_PLAYER = 1;
 const HANDCART = 1;
 const STUN_TICKS = 24;
+const SHORT_STUN_TICKS = STUN_TICKS / 2;
+/** Ticks into a hold at which more than {@link SHORT_STUN_TICKS} of it are left. */
+const EARLY_TICKS = STUN_TICKS / 4;
+/** Stands in for the victim until the stage is set. */
+const NOBODY = 0 as Entity;
 const HITPOINTS = 100;
 const BLOW = 5;
 /** Ticks a walker is let go before the blow, so it is mid-route. */
@@ -87,6 +94,17 @@ function landStun(sim: Simulation, thrower: Entity, target: Entity, damage = BLO
   const ctx = ctxOf(sim);
   resolveCombatHit(sim.world, ctx, thrower, target, { damage, stunTicks: STUN_TICKS }, pending, 'projectile');
   applyPendingHitReactions(sim.world, ctx, pending);
+}
+
+/** The ticks a body goes on being held from `gap` ticks into `first`, where `second` may strike it. */
+function ticksHeldAfter(first: PendingHitReaction, gap: number, second?: PendingHitReaction): number {
+  const { sim, target } = stage();
+  applyPendingHitReactions(sim.world, ctxOf(sim), [{ ...first, victim: target }]);
+  for (let i = 0; i < gap; i++) sim.step();
+  if (second !== undefined) applyPendingHitReactions(sim.world, ctxOf(sim), [{ ...second, victim: target }]);
+  let ticks = 0;
+  for (; isHeldFast(sim.world, target); ticks++) sim.step();
+  return ticks;
 }
 
 const stunned = (sim: Simulation, e: Entity): boolean =>
@@ -178,6 +196,32 @@ describe("a thrown good's stun", () => {
     expect(stunned(sim, target)).toBe(true);
     for (let i = 0; i < 2; i++) sim.step();
     expect(stunned(sim, target)).toBe(false);
+  });
+
+  it.each([
+    ['stun', 'stun'],
+    ['stun', 'shock'],
+    ['shock', 'stun'],
+    ['shock', 'shock'],
+  ] as const)(
+    'a %s with longer to run outlasts a fresh %s, and one with less gives way',
+    (running, fresh) => {
+      const long = { kind: running, victim: NOBODY, ticks: STUN_TICKS };
+      const short = { kind: fresh, victim: NOBODY, ticks: SHORT_STUN_TICKS };
+      expect(ticksHeldAfter(long, EARLY_TICKS, short)).toBe(ticksHeldAfter(long, EARLY_TICKS));
+      expect(ticksHeldAfter(long, STUN_TICKS - EARLY_TICKS, short)).toBe(ticksHeldAfter(short, 0));
+    },
+  );
+
+  it('never shortens ice and is never cut short by it', () => {
+    const ice = { kind: 'chill', victim: NOBODY, points: FROST_FULL } as const;
+    const frozenFor = ticksHeldAfter(ice, 0);
+    for (const kind of ['stun', 'shock'] as const) {
+      const hold = { kind, victim: NOBODY, ticks: CRITICAL_STUN_TICKS };
+      expect(ticksHeldAfter(ice, EARLY_TICKS, hold)).toBe(frozenFor - EARLY_TICKS);
+      expect(ticksHeldAfter(hold, EARLY_TICKS, ice)).toBe(frozenFor);
+      expect(frozenFor).toBeGreaterThan(ticksHeldAfter(hold, 0));
+    }
   });
 
   it('never holds a vehicle', () => {

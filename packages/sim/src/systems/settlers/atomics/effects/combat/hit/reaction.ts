@@ -12,7 +12,7 @@ import {
 import { TICKS_PER_SECOND } from '../../../../../../core/loop.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
 import { chill } from '../../../../../conflict/frost.js';
-import { shock } from '../../../../../conflict/shock.js';
+import { holdTicksLeft, shock } from '../../../../../conflict/shock.js';
 import type { SystemContext } from '../../../../../context.js';
 import { clearNavState, isTravelling } from '../../../../../movement/nav-state.js';
 import { atomicDuration, boundAtomicAnimation } from '../../../../../readviews/animations.js';
@@ -59,8 +59,8 @@ function isHold(reaction: PendingHitReaction): reaction is Hold {
  * that pass iterates would let a victim visited later advance its own fresh clip the same tick, coupling
  * the result to iteration order; deferring makes the flinch begin advancing the next tick. Chill runs
  * first so a freezing blow captures the victim's pre-hit pose and takes precedence over flinch or stun. A
- * stun or a shock takes precedence over a flinch, the longest of a victim's stands, and a stun on a stunned
- * body starts its full time again.
+ * stun or a shock takes precedence over a flinch, and the longest of a victim's stands, one that already
+ * runs included.
  */
 export function applyPendingHitReactions(
   world: World,
@@ -84,7 +84,7 @@ export function applyPendingHitReactions(
       // The victim's one hold stands in for every other reaction to this tick's blows, except that a halt
       // still ends his errand, so he stands to fight once the hold is over.
       if (reaction.kind === 'halt') clearNavState(world, reaction.victim);
-      if (reaction !== hold) continue;
+      if (reaction !== hold || holdTicksLeft(world, ctx, hold.victim) > hold.ticks) continue;
       if (hold.kind === 'shock') {
         shock(world, ctx, hold.victim, hold.ticks);
         continue;

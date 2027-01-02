@@ -5,6 +5,7 @@ import {
   CurrentAtomic,
   Health,
   isFrozen,
+  isHeldFast,
   Position,
   Settler,
 } from '../../components/index.js';
@@ -23,14 +24,14 @@ export function announceLightning(world: World, ctx: SystemContext, target: Enti
 
 /**
  * Hold `e`, a living body with a place on the map, for `ticks` in the pose the lightning caught it in: the
- * clip it ran is lost, no order ends the hold, and the movement system keeps its route, as in a stun. A
- * second bolt starts the hold again. Ice and a stun with longer to run keep the body they hold.
+ * clip it ran is lost, no order ends the hold, and the movement system keeps its route, as in a stun. Ice,
+ * and a stun or a bolt with longer to run, keep the body they hold.
  */
 export function shock(world: World, ctx: SystemContext, e: Entity, ticks: number): void {
   if (ticks <= 0 || !world.has(e, Settler) || !world.has(e, Position)) return;
   const health = world.tryGet(e, Health);
   if (health !== undefined && health.hitpoints <= 0) return;
-  if (isFrozen(world, e) || stunTicksLeft(world, ctx, e) > ticks) return;
+  if (isFrozen(world, e) || holdTicksLeft(world, ctx, e) > ticks) return;
   addCurrentAtomic(world, e, {
     atomicId: ATTACKED_ATOMIC_ID,
     duration: ticks,
@@ -48,9 +49,10 @@ export function debugShock(world: World, ctx: SystemContext, target: Entity, tic
   shock(world, ctx, target, ticks);
 }
 
-function stunTicksLeft(world: World, ctx: SystemContext, e: Entity): number {
+/** The ticks a stun, a shock or ice still holds `e`, 0 for a body none holds. */
+export function holdTicksLeft(world: World, ctx: SystemContext, e: Entity): number {
   const running = world.tryGet(e, CurrentAtomic);
   const clock = world.tryGet(e, AtomicClock);
-  if (running?.effect.kind !== 'stunned' || clock === undefined) return 0;
+  if (running === undefined || clock === undefined || !isHeldFast(world, e)) return 0;
   return running.duration - atomicElapsed(clock, ctx.tick);
 }
