@@ -163,6 +163,7 @@ Other files:
 | `LogicWorker <level> <job> <count>` in `[GfxHouse]` | see [Building sets](#building-sets) |
 | `GfxChimneyPoint <bob> <x> <y> <smoke>` in `[GfxChimneys]`, whose `GfxBobLib` names the body | a chimney opening: 0 a hearth's smoke, 1 a workshop fire's |
 | `fullspeedlosspct <percent>` in `[vehicletype]` | the share of its speed a full cart loses, in place of its kind's |
+| `fullcrewspeedpct <percent>` in `[vehicletype]` | its speed in percent of its own while every seat is taken; absent, a full crew drives no faster |
 | `tribespeedpct`, `tribehitpointspct`, `tribepassengerslots`, `tribedeckarchers`, each `<tribe> <n>`, in `[vehicletype]` | how the type departs for a nation's vehicles: speed and hit points in percent of the type's, passenger slots, and the bowmen who shoot from its deck |
 | `gfxplayerrange <n>` in a vehicle's `[jobgraphics]` | the 16 colours of the body's palette, `16n` to `16n + 15`, that take the owner's colour |
 

@@ -78,8 +78,8 @@ export const VehicleType = z.strictObject({
   burningShots: z.literal(true).optional(),
   /** Its drive pace in percent of the original's; absent drives at full. Not an `.ini` key. */
   drivePct: z.number().int().positive().optional(),
-  /** Its speed in percent of its own while every seat is taken by someone aboard; absent, a full crew
-   *  drives no faster. Not an `.ini` key: the pipeline stamps the catapult's. */
+  /** `fullcrewspeedpct`: its speed in percent of its own while every seat is taken by someone aboard. The
+   *  pack's key; absent, a full crew drives no faster. */
   fullCrewSpeedPct: z.number().int().positive().optional(),
   /** Its shot's damage in percent of its weapon's; absent strikes at full. Not an `.ini` key. */
   shotDamagePct: z.number().int().positive().optional(),

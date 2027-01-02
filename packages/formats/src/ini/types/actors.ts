@@ -10,7 +10,6 @@ import type { RuleSection } from '../grammar.js';
 import { makeSource, requireIntLines, requireTypeId, type SourceRef, slug } from '../ir-fields.js';
 import { findProps, getInt, getIntList, getIntTuple, getStr } from '../props.js';
 import {
-  VEHICLE_FULL_CREW_SPEED_PCT_BY_TYPE,
   VEHICLE_HITPOINTS_BY_TYPE,
   VEHICLE_HITPOINTS_DEFAULT,
   VEHICLE_JOB_ID_OFFSET,
@@ -180,7 +179,7 @@ export function extractVehicles(sections: readonly RuleSection[], src: SourceRef
     const transformVehicleType = getInt(sec, 'logictransformvehicleType');
     const commanderJob = getInt(sec, 'logiccommander');
     const fullSpeedLossPct = getInt(sec, 'fullspeedlosspct');
-    const fullCrewSpeedPct = VEHICLE_FULL_CREW_SPEED_PCT_BY_TYPE.get(typeId);
+    const [fullCrew] = requireIntLines(sec, 'fullcrewspeedpct', src, ['percent']);
     vehicles.push(
       VehicleType.parse({
         typeId,
@@ -200,7 +199,7 @@ export function extractVehicles(sections: readonly RuleSection[], src: SourceRef
         ...(draggingAnimalTribe !== undefined ? { draggingAnimalTribe } : {}),
         ...(transformVehicleType !== undefined ? { transformVehicleType } : {}),
         ...(fullSpeedLossPct !== undefined ? { fullSpeedLossPct } : {}),
-        ...(fullCrewSpeedPct !== undefined ? { fullCrewSpeedPct } : {}),
+        ...(fullCrew !== undefined ? { fullCrewSpeedPct: fullCrew.percent } : {}),
         hitpoints: VEHICLE_HITPOINTS_BY_TYPE.get(typeId) ?? VEHICLE_HITPOINTS_DEFAULT,
         tribes: vehicleTribeTraits(sec, src),
         source: makeSource(src, 'vehicletype'),

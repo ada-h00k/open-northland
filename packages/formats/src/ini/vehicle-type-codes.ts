@@ -27,14 +27,6 @@ export const VEHICLE_HITPOINTS_BY_TYPE: ReadonlyMap<number, number> = new Map([
   [VEHICLE_TYPE_CODES.VEHICLE_TYPE_CATAPULT, CATAPULT_HITPOINTS],
 ]);
 
-/** Our balance: a catapult with both its men aboard drives at this percent of its speed. */
-const CATAPULT_FULL_CREW_SPEED_PCT = 115;
-
-/** `VehicleType.fullCrewSpeedPct` by vehicle type; a type not named drives no faster with a full crew. */
-export const VEHICLE_FULL_CREW_SPEED_PCT_BY_TYPE: ReadonlyMap<number, number> = new Map([
-  [VEHICLE_TYPE_CODES.VEHICLE_TYPE_CATAPULT, CATAPULT_FULL_CREW_SPEED_PCT],
-]);
-
 /** `logicdefines.inc` places every `JOB_TYPE_VEHICLE_*` at its `VEHICLE_TYPE_*` plus this offset
  *  (`JOB_TYPE_VEHICLE_CART_HAND 50` .. `JOB_TYPE_VEHICLE_CART_NO_OX 55`). */
 export const VEHICLE_JOB_ID_OFFSET = 49;

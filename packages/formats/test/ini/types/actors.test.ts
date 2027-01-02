@@ -234,6 +234,16 @@ describe('extractVehicles', () => {
     });
   });
 
+  it('reads the speed of a full crew, and refuses a line without its number', () => {
+    const catapult = (line: string) =>
+      extractVehicles(parseIniSections(`[vehicletype]\ntype 5\nname "catapult"\n${line}`), {
+        file: 'vehicletypes.ini',
+      })[0];
+    expect(catapult('fullcrewspeedpct 115\n')?.fullCrewSpeedPct).toBe(115);
+    expect(catapult('')).not.toHaveProperty('fullCrewSpeedPct');
+    expect(() => catapult('fullcrewspeedpct fast\n')).toThrow(/fullcrewspeedpct <percent>/);
+  });
+
   it("reads a tribe's departures from the type, keyed by tribe", () => {
     const ini = [
       '[vehicletype]',
