@@ -113,17 +113,14 @@ const TOOL_USES = 100;
  *  times". */
 const SMALL_BOTTLE_USES = 2;
 const BIG_BOTTLE_USES = 5;
-/** The healing potion, the one potion still brewed: three sips. Our balance. */
+/** Sips in a healing potion. Our balance. */
 const HEALING_POTION_USES = 3;
 /** The sim's tick rate, in ticks per minute of game time. */
 const TICKS_PER_MINUTE = 60 * 12;
-/** Mead's sips. Our balance, departing from the original's two of a small bottle. */
+/** Sips in a bottle of mead. Our balance; the original has two. */
 const MEAD_SIPS = 4;
-/** What a sip of mead starts: hunger and fatigue falling this many percent slower
- *  for this many minutes. Our balance, departing from the original's half of each bar restored. Measured
- *  headless on farmers never short of it, 4 seeds of 4 game hours: a bottle lasts 32 to 35 minutes and
- *  spares about 12500 Energy and 9200 Stamina of a bar's 10000, and they eat and sleep 35% to 40% less
- *  often than without. */
+/** What a sip of mead starts: hunger and fatigue falling this many percent slower for this many minutes. Our
+ *  balance; the original restores half of each bar. */
 const MEAD_RELIEF_PCT = 40;
 const MEAD_RELIEF_MINUTES = 8;
 const MEAD_DRAIN_RELIEF = { pct: MEAD_RELIEF_PCT, ticks: MEAD_RELIEF_MINUTES * TICKS_PER_MINUTE } as const;
@@ -133,52 +130,41 @@ const CARRIED_FOOD_RESTORE_PCT = 40;
 const CARRIED_FOOD_USES = 1;
 /** Meals of food one bundle of provisions packs beside its spices and its mead. Our balance. */
 const PROVISIONS_MEALS = 2;
-/** Pinches of a unit of spices, and the percent of each bar one adds to the meal it seasons on top of the
- *  meal's own. Our balance: a unit gives about a fifth less than a bottle of mead, and a drying house,
- *  needing no water, makes about a quarter more units than a brewery. */
+/** Pinches in a unit of spices, and the percent of each bar one adds to the meal it seasons on top of the
+ *  meal's own. Our balance. */
 const SPICE_PINCHES = 5;
 const SPICE_MEAL_BONUS_PCT = { hunger: 20, fatigue: 15 } as const;
 /** One sip's restore in percent of a need bar. The original's value for a food or
  *  stamina potion: a whole bar. */
 const NEED_POTION_RESTORE_PCT = 100;
-/** What a sip of a healing potion starts. Our balance, departing from the original's 40 percent at once, which
- *  kept a man alive under any blow. Over seconds it is worth most in armor that answers the enemy's weapon and
- *  little under heavy blows or several enemies, and a man killed in the middle of it leaves the rest of his
- *  bottle. The pace decides a battle: measured in even fights of 30 with 20 carriers, a potion stands in for
- *  0.42 of a man, under the defense amulet's 0.52, and a fighter drinks 1.8 sips. */
+/** What a sip of a healing potion starts. Our balance; the original gives 40 percent at once, which keeps a
+ *  man alive under any blow. */
 const HEALING_POTION_MEND = { kind: 'potion', healthMaxPct: 50, seconds: 4, belowPct: 50 } as const;
-/** Percent of the recipe outputs a worn tool adds per cycle, summed with the experience bonus rather
- *  than multiplied with it. Our balance, departing from the original's 20 and 70 so the wooden tool
- *  stays worth making beside iron. */
+/** Percent of the recipe outputs a worn tool adds per cycle, summed with the experience bonus. Our balance;
+ *  the original's 20 and 70 leave the wooden tool not worth making beside iron. */
 const WOODEN_TOOL_BONUS_PCT = 30;
 const IRON_TOOL_BONUS_PCT = 60;
-/** A tool's work factor for strokes and build swings, percent of bare hands. The wooden one is the original's.
- *  The iron one is the original's 175 as its truncated strokes played it: twice bare hands on a ten-stroke
- *  unit and on a building. */
+/** A tool's work factor for strokes and build swings, percent of bare hands. The wooden one is the
+ *  original's. The iron one is the original's 175 as its truncated strokes played it: twice bare hands on a
+ *  ten-stroke unit and on a building. */
 const WOODEN_TOOL_WORK_FACTOR_PCT = 125;
 const IRON_TOOL_WORK_FACTOR_PCT = 200;
 
 /** The amulets' magnitudes, the original's values except where marked. The food and stamina amulets top
  *  up their need by 4000 of its 10000 units whenever it falls to the drive level, and never wear. */
 const AMULET_RESTORE_PCT = 40;
-/** Our balance, departing from the original's 150. */
+/** Our balance; the original has 150. */
 const AMULET_STRENGTH_DAMAGE_PCT = 140;
 /** Percent of full frost applied per 100% of target max hit points dealt (frost amulet, approximation). */
 const AMULET_FROST_ON_HIT_PCT = 150;
-/** The thunder amulet, our item and our balance: the amulet against metal. In even fights of five in chain or
- *  plate it wins 47 to 60 of 100 against the strength amulet, by the weapon, in any other armor 18 to 34. */
+/** The thunder amulet, our item and our balance: the amulet against metal. */
 const AMULET_SHOCK_ON_HIT = {
   damagePct: 19,
   metalFactor: 2,
   bolt: { chancePctPerTenth: 4, damagePct: 30, holdSeconds: 1 },
 } as const;
-/**
- * The fire amulet, our item and our balance. Its set amounts tell most with the many light hits of a bow, and
- * its big fire with a heavy blow; it ignites from the same base chance as a critical hit stuns. Measured in
- * fights of eight a side with five weapons against the strength amulet: in no armor, a tunic and leather it
- * wins about 65% with bows and 20% with hand weapons, in chain and plate about 40% and nearly none. The frost amulet stands the other way round: strong with hand weapons, nearly
- * nothing with bows.
- */
+/** The fire amulet, our item and our balance. Its set amounts tell most with the many light hits of a bow,
+ *  its big fire with a heavy blow. */
 const AMULET_FIRE_ON_HIT = {
   damage: 15,
   ignitePct: 30,
@@ -186,47 +172,36 @@ const AMULET_FIRE_ON_HIT = {
   big: { burn: 1500, seconds: 4 },
   unmailedPct: 200,
 } as const;
-/**
- * The poison vial, our item and our balance: a blow's poison adds a little damage late, and halves what the
- * victim's potions and balms give while it works. A survivor of an even field battle strikes 2 to 7 blows with
- * a long sword or a spear, up to 19 with a short sword, and looses 20 to 40 arrows from a long bow and
- * 35 to 105 from a short one, so a vial outlasts many melees but only a few battles of a bowman.
- */
+/** The poison vial, our item and our balance: a blow's poison adds a little damage late, and halves what the
+ *  victim's potions and balms give while it works. */
 const POISON_VIAL_USES = 100;
 const POISON_ON_HIT = { damagePct: 35, seconds: 4, healingPct: 50 } as const;
 
-/**
- * The healing balm, our item and our balance: cheap to make and steady, so it heals most between fights that
- * follow each other. Measured as the potion: 0.07 of a man in one battle, three times that in Egypt's
- * sandstorm, which slows the blows, and thirty men with it beat 6 waves of fifteen a minute apart instead of 4.
- * Started early, as one blow is usually followed by more.
- */
+/** The healing balm, our item and our balance: slow and steady, so it heals most between fights that follow
+ *  each other. It starts early, as one blow is usually followed by more. */
 const HEALING_BALM_USES = 2;
 const HEALING_BALM_MEND = { kind: 'balm', hitpointsPerSecond: 100, seconds: 60, belowPct: 80 } as const;
 
-/** The parchment, our item and our balance: it doubles job and fight experience until it has added 5000 raw XP,
- *  half the work to full experience in a trade, or some 17 fight points, for one leather, so one teaches a
- *  whole trade. In matches between computer seats one lasted 49 minutes on average and 30 to 80 in most trades, less
- *  than a pair of shoes. At full experience it is a tool weaker than the wooden one: a tenth of a piece to each
- *  a workshop makes, and a tenth of the bare-handed pace to strokes. */
+/** The parchment, our item and our balance: it doubles job and fight experience, one use for each raw XP it
+ *  adds. At full experience it is a tool weaker than the wooden one. */
 const PARCHMENT_EXPERIENCE_GAIN_PCT = 200;
 const PARCHMENT_EXPERIENCE_USES = 5000;
 const PARCHMENT_FULL_EXPERIENCE_BONUS_PCT = 10;
-/** Our balance, departing from the original's 20% for 200%. */
+/** Our balance; the original has 20% for 200%. */
 const AMULET_CRITICAL_HIT = { chancePct: 35, damagePct: 150 } as const;
-/** Our balance, departing from the original's 50. */
+/** Our balance; the original has 50. */
 const AMULET_DEFENSE_DAMAGE_TAKEN_PCT = 60;
 const AMULET_SPEED_STEP_TICKS_SAVED = 2;
 /** Our balance: the original's speed amulet only saves its ticks. */
 const AMULET_SPEED_STEP_PENALTY_PCT = 50;
-/** The desert cloak, our item and our balance: long enough that no fighter slips out of a running fight, short
- *  enough to lay an ambush with. */
+/** The desert cloak, our item and our balance: long enough that no fighter slips out of a running fight,
+ *  short enough to lay an ambush with. */
 const DESERT_CLOAK_HIDES_AFTER_SECONDS = 15;
-/** The cloak's first blow, our balance: as strong as the precision amulet's critical hit, which stuns besides. */
+/** The cloak's first blow, our balance: as strong as the precision amulet's critical hit, which stuns
+ *  besides. */
 const DESERT_CLOAK_AMBUSH = { damagePct: 150, meleeSeconds: 3, rushPacePct: 150, springsWithin: 6 } as const;
-/** The berserker's brew, our balance. Measured at half this length, at 130 percent paces and 75 percent damage,
- *  in even and outnumbered fights of chain-clad long swords, a rage is worth about one strength or defence
- *  amulet while it lasts, and the spent spell after it leaves the drinker weaker than an undrugged one. */
+/** The berserker's brew, our balance: the spent spell after the rage leaves the drinker weaker than an
+ *  undrugged man. */
 const BERSERKER_RAGE = {
   seconds: 60,
   attackPacePct: 125,
@@ -236,29 +211,22 @@ const BERSERKER_RAGE = {
   spentAttackPacePct: 75,
   spentWalkPacePct: 75,
 } as const;
-/** The blur potion's sips. Our balance. */
+/** Sips in a blur potion. Our balance. */
 const AGILITY_SIPS = 4;
-/** Our balance. The dodge chance was measured at 60 and 75 percent with unarmoured long swords charging long
- *  bows, when the arrow that starts the draught still landed: twenty swords under it lose to forty bowmen at
- *  60 and beat them at 75. A step takes whole ticks, rounded up, so 130 percent would leave the four-tick
- *  step of a shod soldier as it is. */
+/** Our balance. A step takes whole ticks, rounded up, so a pace of 130 percent would change nothing for a
+ *  shod soldier. */
 const AGILITY_EFFECT = { seconds: 30, dodgeChancePct: 70, hasteSeconds: 10, walkPacePct: 135 } as const;
-/** Beer, our balance: sips to a mug and the seconds one sip keeps the company bar from falling. A mug lasts an
- *  hour, about as long as a working man's shoes. Measured headless, 6 pairs of 3 game hours: it takes some 1.5
- *  minutes of work to make and one to fetch, so one of half an hour gave back no more than it cost. */
+/** Beer, our balance: sips to a mug and the seconds one sip keeps the company bar from falling. */
 const BEER_SIPS = 5;
 const BEER_COMPANY_HOLD_SECONDS = 720;
 
-/** The shots a jar of Greek fire lights, one use each; our balance. A long bowman looses
- *  20 to 40 in an even battle, so a jar lasts him about two. */
+/** The shots a jar of Greek fire lights, one use each. Our balance. */
 const GREEK_FIRE_SHOTS = 60;
 
 /**
- * The throwing javelin, our item and our balance. A soldier who carries it throws at an enemy 3 to 9 map
- * points off, outside his own weapon's reach, then waits before the next throw. One javelin in a slot is
- * three throws. Its blow sits between the wooden and the iron spear on cloth, leather and plate and above
- * both on chain, though one javelin does not kill a man in metal alone; the sounds are the spear's on a body
- * and an arrow's on the ground.
+ * The throwing javelin, our item and our balance. A soldier throws it outside his own weapon's reach, then
+ * waits before the next throw; one in a slot is this many throws. The sounds are the spear's on a body and an
+ * arrow's on the ground.
  */
 const JAVELIN_THROWS = 3;
 const JAVELIN_THROWN = {
@@ -274,15 +242,9 @@ const JAVELIN_THROWN = {
 } as const;
 
 /**
- * The throwing axe, our item and our balance: a lighter throw than the javelin, meant to open a fight and
- * to catch whoever flees. A soldier who carries it throws at an enemy 2 to 6 map points off, outside his own
- * weapon's reach, and one axe in a slot is six throws. Its blow is about a third of the javelin's, a little less
- * on metal; its sounds are the javelin's.
- *
- * Every hit on a survivor stuns him for {@link THROWING_AXE_STUN_SECONDS}, while the thrower closes in. Measured
- * headless on real content from 4 map points behind a bowman walking away: the first blow of a short sword or
- * a spear lands within a second after the stun ends, a long sword's only after a second throw. The wait
- * between two throws is longer than the stun, so one man never holds another without end.
+ * The throwing axe, our item and our balance: a lighter throw than the javelin, to open a fight and to catch
+ * whoever flees. Every hit on a survivor stuns him while the thrower closes in; the wait between two throws
+ * is longer than the stun, so one man never holds another without end.
  */
 const THROWING_AXE_THROWS = 6;
 const THROWING_AXE_STUN_SECONDS = 4;
