@@ -1,5 +1,5 @@
 import type { BuildingType } from '@open-northland/data';
-import { Building, mapBriefOf, playerPlacementTribes } from '../../../components/index.js';
+import { Building, mapBriefOf, seatNation } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
@@ -67,7 +67,7 @@ export function replaceMissingBase(
     (e) => buildings.get(world.get(e, Building).buildingType)?.kind === 'storage',
   );
   if (storeSites.length >= BASELESS_CONSTRUCTION_SITES) return [];
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   if (tribe === undefined) return [];
   const siege = seatSiege(world, ctx, terrain, player, owned);
   if (siege.attacked) return [];

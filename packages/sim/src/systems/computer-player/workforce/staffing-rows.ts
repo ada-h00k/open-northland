@@ -1,10 +1,5 @@
 import type { BuildingType } from '@open-northland/data';
-import {
-  Building,
-  playerPlacementTribes,
-  professionProgressionEnabled,
-  Settler,
-} from '../../../components/index.js';
+import { Building, professionProgressionEnabled, Settler, seatNation } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { tierRow } from '../../ai-shared/content-lookup.js';
@@ -431,7 +426,7 @@ export function discoveryPending(
   if (target === undefined || !professionProgressionEnabled(world)) return false;
   const index = contentIndex(ctx.content);
   const typeId = (target.kind === 'job' ? index.jobTypeBySlug : index.goodTypeBySlug).get(target.id);
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   if (
     typeId === undefined ||
     tribe === undefined ||

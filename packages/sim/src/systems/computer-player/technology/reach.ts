@@ -1,5 +1,5 @@
 import type { JobRequirementTarget } from '@open-northland/data';
-import { playerPlacementTribes, professionProgressionEnabled } from '../../../components/index.js';
+import { professionProgressionEnabled, seatNation } from '../../../components/index.js';
 import type { World } from '../../../ecs/world.js';
 import { buildingTypeByContentId } from '../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../context.js';
@@ -163,7 +163,7 @@ export function technologyReach(
     reaches.set(decision, bySeat);
   }
   if (bySeat.has(player)) return bySeat.get(player) ?? null;
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   const table =
     tribe === undefined || !professionProgressionEnabled(world) ? null : technologyTable(ctx.content, tribe);
   const reach =

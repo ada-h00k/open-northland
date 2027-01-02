@@ -1,5 +1,5 @@
 import { footprintCellDx } from '@open-northland/data';
-import { Building } from '../../../../components/index.js';
+import { Building, seatNation } from '../../../../components/index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { TerrainGraph } from '../../../../nav/terrain/index.js';
@@ -16,7 +16,6 @@ import {
   placingHouse,
   shelterCapacityOf,
 } from '../../../readviews/index.js';
-import { seatNation } from '../../herd.js';
 import { believedBuildings } from '../../knowledge/intel/index.js';
 
 // The houses of an enemy town that shoot at a raid and take its people in on alarm: the ground a raid keeps

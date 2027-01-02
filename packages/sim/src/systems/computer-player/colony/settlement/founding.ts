@@ -1,4 +1,4 @@
-import { Building, playerPlacementTribes } from '../../../../components/index.js';
+import { Building, seatNation } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import { nodeManhattan } from '../../../../nav/halfcell.js';
@@ -58,7 +58,7 @@ function queueLostStore(env: ColonyEnv, colony: ColonyView): void {
  *  ({@link towerAnchor}). */
 function nextBuild(env: ColonyEnv, colony: ColonyView, read: FoundingRead): PlayerCommand[] {
   const { world, ctx, seat } = env;
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   const index = contentIndex(ctx.content);
   if (tribe === undefined) return [];
   const open = openSites(env, read.buildings);

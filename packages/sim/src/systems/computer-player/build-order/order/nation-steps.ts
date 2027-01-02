@@ -1,9 +1,10 @@
 import type { EconomicSide } from '../../../../components/index.js';
+import { seatNation } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
 import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
-import { HUNTER_HUT, seatNation } from '../../herd.js';
+import { HUNTER_HUT } from '../../herd.js';
 import {
   AFTER_FIRST_FOOD_AND_ARMS,
   AFTER_FOOD_AND_ARMS,

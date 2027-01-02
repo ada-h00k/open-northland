@@ -1,5 +1,5 @@
 import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
-import { Building, Stockpile, Upgrading } from '../../../../components/index.js';
+import { Building, Stockpile, seatNation, Upgrading } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import {
@@ -16,7 +16,6 @@ import { soldierDrillLimitOf } from '../../../readviews/index.js';
 import { isServedConstructionSite } from '../../../settlers/targets/index.js';
 import { constructionBillOf } from '../../../stores/index.js';
 import { femaleDemand } from '../../female-stock.js';
-import { seatNation } from '../../herd.js';
 import { homeStockOf } from '../../home-stock.js';
 import { flagFishers } from '../../workforce/fisher.js';
 import { FOOD_SHORT_UNITS_PER_SETTLER, inFoodChain, storedFoodUnits } from '../../workforce/food.js';

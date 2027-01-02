@@ -2,8 +2,8 @@ import type { BuildingType } from '@open-northland/data';
 import {
   aiControlEntity,
   Building,
-  playerPlacementTribes,
   StalledPlacements,
+  seatNation,
   UnderConstruction,
   Upgrading,
 } from '../../../../components/index.js';
@@ -114,7 +114,7 @@ function placementDue(
   buildings: readonly string[],
   memo: DecisionMemo,
 ): boolean {
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   if (tribe === undefined) return false;
   const index = contentIndex(ctx.content);
   const families = new Set<number>();
@@ -169,7 +169,7 @@ function goodWanted(
   held: BuildOrderEntry,
   goodType: number,
 ): boolean {
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   if (tribe === undefined) return false;
   const bills = nationBillsOf(world, ctx.content, tribe);
   for (const line of order.lines) {
@@ -249,7 +249,7 @@ function holdOpen(
     }
     case 'good': {
       const good = goodTypeByContentId(ctx.content, hold.good);
-      const tribe = playerPlacementTribes(world, player)?.[0];
+      const tribe = seatNation(world, player);
       if (good === undefined || tribe === undefined) return false;
       if (goodEnabled(world, ctx, player, tribe, good.typeId)) return false;
       if (reach?.target('good', good.typeId) === false) return false;

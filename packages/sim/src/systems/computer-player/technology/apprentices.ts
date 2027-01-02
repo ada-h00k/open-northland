@@ -2,10 +2,10 @@ import {
   Building,
   JobAssignment,
   learningSlowdownFactor,
-  playerPlacementTribes,
   professionProgressionEnabled,
   Settler,
   SettlerProgress,
+  seatNation,
 } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { buildingTypeByContentId, goodTypeByContentId } from '../../ai-shared/content-lookup.js';
@@ -80,7 +80,7 @@ function missingDiscoveries(
   statuses: LineStatuses,
 ): readonly MissingDiscovery[] {
   if (!professionProgressionEnabled(world)) return [];
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   const table = tribe === undefined ? null : technologyTable(ctx.content, tribe);
   const reach = technologyReach(world, ctx, player, statuses);
   if (tribe === undefined || table === null || reach === null) return [];

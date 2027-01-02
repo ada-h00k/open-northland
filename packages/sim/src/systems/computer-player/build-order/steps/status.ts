@@ -1,10 +1,5 @@
 import type { BuildingType } from '@open-northland/data';
-import {
-  Building,
-  playerPlacementTribes,
-  UnderConstruction,
-  Upgrading,
-} from '../../../../components/index.js';
+import { Building, seatNation, UnderConstruction, Upgrading } from '../../../../components/index.js';
 import { type ContentIndex, contentIndex } from '../../../../core/content-index.js';
 import { ONE } from '../../../../core/fixed.js';
 import type { Entity, World } from '../../../../ecs/world.js';
@@ -239,7 +234,7 @@ function placesWanted(
 ): number {
   if (
     entry.count > 1 &&
-    grassBound(ctx.content, type, playerPlacementTribes(world, player)?.[0], entry) &&
+    grassBound(ctx.content, type, seatNation(world, player), entry) &&
     memoGrassScarce(world, ctx, player, memo)
   )
     return 1;

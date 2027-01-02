@@ -1,4 +1,4 @@
-import { playerPlacementTribes } from '../../../components/index.js';
+import { seatNation } from '../../../components/index.js';
 import type { World } from '../../../ecs/world.js';
 import { BUILD_ORDER_BEAT, BUILD_ORDER_EVERY_DECISIONS, ROOM_REVIEW_PHASE } from '../../ai-shared/cadence.js';
 import { homeBuildings } from '../../ai-shared/home-roster.js';
@@ -63,7 +63,7 @@ function reviewSeatRoom(world: World, ctx: SystemContext, player: number, fullOr
   if (terrain === undefined || !roomReviewDue(world, ctx, player)) return;
   const base = seatBaseOf(world, ctx, player);
   const anchor = base === null ? null : anchorNodeOf(world, base);
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   if (anchor === null || tribe === undefined) return;
   const order = seatBuildOrder(world, ctx, player, fullOrder, computerProfileOf(world, player));
   const owned = homeBuildings(world, ctx, player);

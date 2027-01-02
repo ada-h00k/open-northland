@@ -7,6 +7,7 @@ import {
   marketDealsOf,
   marketGlutOf,
   Settler,
+  seatNation,
   TradeRoute,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
@@ -21,7 +22,6 @@ import { jobEnabled, typeAllowed } from '../../progression/index.js';
 import { isEdibleFoodIn, isTraderJob } from '../../readviews/index.js';
 import { dealtGoods, marketOf } from '../../stores/index.js';
 import type { ComputerProfile } from '../difficulty.js';
-import { seatNation } from '../herd.js';
 import { COLLECTED_GOOD_IDS } from './collectors/index.js';
 import { seatFleetReserve } from './craft.js';
 import { SHOES_STOCK_UNITS } from './craft-plans.js';

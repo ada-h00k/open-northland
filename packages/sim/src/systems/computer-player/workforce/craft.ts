@@ -7,9 +7,9 @@ import {
   CompletedCycles,
   JobAssignment,
   ProductionCounters,
-  playerPlacementTribes,
   productionCountOf,
   Settler,
+  seatNation,
   UnderConstruction,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
@@ -27,7 +27,7 @@ import { houseBillOf } from '../../stores/index.js';
 import { militaryWaits, seatArchetype } from '../build-order/order/seat-order.js';
 import type { ComputerProfile } from '../difficulty.js';
 import { type GamePhase, gamePhase } from '../game-phase.js';
-import { seatClothSource, seatLivesOffHuts, seatNation } from '../herd.js';
+import { seatClothSource, seatLivesOffHuts } from '../herd.js';
 import { type JoineryRole, joineryRoles } from '../joinery-role.js';
 import { believedEnemyArmy } from '../knowledge/intel/index.js';
 import { BARRACKS_LEAD_TICKS } from '../military/deadline.js';
@@ -209,7 +209,7 @@ export function tuneCraftCounters(
     world,
     ctx,
     player,
-    tribe: playerPlacementTribes(world, player)?.[0],
+    tribe: seatNation(world, player),
     supply,
     reserve: fleetReserve(world, ctx, player, roleOf, ships),
     apprentices,

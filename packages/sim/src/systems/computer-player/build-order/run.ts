@@ -1,9 +1,4 @@
-import {
-  aiControlEntity,
-  type BuildLineId,
-  BuildOrderPause,
-  playerPlacementTribes,
-} from '../../../components/index.js';
+import { aiControlEntity, type BuildLineId, BuildOrderPause, seatNation } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { World } from '../../../ecs/world.js';
 import { everyBuildingOf, homeBuildings } from '../../ai-shared/home-roster.js';
@@ -112,7 +107,7 @@ export function runBuildOrder(
   const made = (): ReadonlySet<number> =>
     (madeGoods ??= goodsMadeBy(world, ctx, everyBuildingOf(world, player)));
   const underFire = () => siegeOf().underFire;
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   let decision: BuildDecision | null = null;
   if (tribe !== undefined) {
     const reserveGrass = grassReserved(ctx, terrain, anchor, tribe, order, statuses);

@@ -1,10 +1,5 @@
 import { type BuildingType, type ContentSet, hexDistanceBetween } from '@open-northland/data';
-import {
-  Building,
-  playerPlacementTribes,
-  UnderConstruction,
-  Upgrading,
-} from '../../../../components/index.js';
+import { Building, seatNation, UnderConstruction, Upgrading } from '../../../../components/index.js';
 import { upgradedLook } from '../../../../core/content-index/looks.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import { ONE } from '../../../../core/fixed.js';
@@ -27,7 +22,6 @@ import {
 } from '../../../readviews/index.js';
 import { seatBaseOf } from '../../base.js';
 import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
-import { seatNation } from '../../herd.js';
 import { forecastAttackOrigin } from '../../military/deadline.js';
 import { militaryOrdersOf } from '../../strategy/military.js';
 import type { SiteSearch } from '../decision.js';
@@ -314,7 +308,7 @@ function scanGround(
   )
     return held;
   const tower = buildingTypeByContentId(ctx.content, building);
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   const circle =
     tower === undefined || tribe === undefined
       ? null

@@ -1,5 +1,5 @@
 import { BUILDING_KIND, hexDistanceBetween } from '@open-northland/data';
-import { Building, Position, playerPlacementTribes } from '../../components/index.js';
+import { Building, Position, seatNation } from '../../components/index.js';
 import type { PlayerCommand } from '../../core/commands/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -162,7 +162,7 @@ export function roadBuildPlan(world: World, ctx: SystemContext, player: number):
   const terrain = ctx.terrain;
   if (terrain === undefined || !roadsDue(world, ctx, player)) return none;
   // A seat lays roads of its own nation, whatever nation its base house is: the map may hand it another's.
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   if (tribe === undefined) return none;
   const base = seatBaseOf(world, ctx, player);
   if (base === null) return none;

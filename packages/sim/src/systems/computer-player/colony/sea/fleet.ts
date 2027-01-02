@@ -1,9 +1,4 @@
-import {
-  type ColonyState,
-  colonyRuns,
-  playerPlacementTribes,
-  Vehicle,
-} from '../../../../components/index.js';
+import { type ColonyState, colonyRuns, seatNation, Vehicle } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { DeepReadonly, Entity, World } from '../../../../ecs/world.js';
 import { goodTypeByContentId } from '../../../ai-shared/content-lookup.js';
@@ -16,7 +11,7 @@ import { TRADE_SHIP_ID } from './trade-ship.js';
 
 /** Whether `seat`'s tribe may build the trade ship, which a map can forbid. */
 export function mayBuildTradeShip(world: World, ctx: SystemContext, seat: number): boolean {
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   const good = goodTypeByContentId(ctx.content, TRADE_SHIP_ID);
   return tribe !== undefined && good !== undefined && goodEnabled(world, ctx, seat, tribe, good.typeId);
 }

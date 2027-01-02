@@ -1,5 +1,5 @@
 import { footprintCellDx } from '@open-northland/data';
-import { aiControlEntity, GroundPlan, playerPlacementTribes } from '../../../../components/index.js';
+import { aiControlEntity, GroundPlan, seatNation } from '../../../../components/index.js';
 import type { World } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
@@ -70,7 +70,7 @@ export function plottedNodes(
 ): ReadonlySet<NodeId> | null {
   const carrier = aiControlEntity(world, player);
   const plots = carrier === null ? undefined : world.tryGet(carrier, GroundPlan)?.plots;
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   if (plots === undefined || plots.length === 0 || tribe === undefined) return null;
   const nodes = new Set<NodeId>();
   for (const { building, hx, hy } of plots) {

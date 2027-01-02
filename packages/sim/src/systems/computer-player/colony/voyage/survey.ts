@@ -3,7 +3,7 @@ import {
   MAX_PLAYERS,
   type MapBriefView,
   mapBriefOf,
-  playerPlacementTribes,
+  seatNation,
   zoneOfNode,
 } from '../../../../components/index.js';
 import type { World } from '../../../../ecs/world.js';
@@ -403,7 +403,7 @@ export function surveyColonySite(
 ): ColonySite | null {
   const terrain = ctx.terrain;
   const brief = mapBriefOf(world);
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   const store = colonyStoreType(world, ctx, seat);
   if (terrain === undefined || brief === null || tribe === undefined || store === undefined) return null;
   const sites = colonySiteCandidates(brief, seat)

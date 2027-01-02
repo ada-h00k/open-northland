@@ -1,4 +1,4 @@
-import { playerPlacementTribes } from '../../../../components/index.js';
+import { seatNation } from '../../../../components/index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { buildingEnabled } from '../../../progression/index.js';
@@ -22,7 +22,7 @@ function colonyTowerCount(garrisoned: boolean, raiders: number): number {
 /** The lowest tower the seat's tribe raises and has unlocked, by id, or null. */
 function towerId(env: ColonyEnv): string | null {
   const { world, ctx, seat } = env;
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   if (tribe === undefined) return null;
   const tower = nationTowers(ctx.content, tribe).find((type) =>
     buildingEnabled(world, ctx, seat, tribe, type.typeId),

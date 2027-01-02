@@ -5,6 +5,7 @@ import {
   type EconomicArchetype,
   type EconomicSide,
   type MilitaryStrategyState,
+  seatNation,
 } from '../../../../components/index.js';
 import type { DeepReadonly, World } from '../../../../ecs/world.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
@@ -13,7 +14,6 @@ import { typeAllowed } from '../../../progression/availability.js';
 import { nationTowers } from '../../../readviews/index.js';
 import { type ComputerProfile, profileBuildOrder } from '../../difficulty.js';
 import { type GamePhase, gamePhase, minutesToTicks } from '../../game-phase.js';
-import { seatNation } from '../../herd.js';
 import { BARRACKS_LEAD_TICKS, beforeDeadlineLead } from '../../military/deadline.js';
 import { seatHasSide } from '../../seat-side.js';
 import { seatRaisesStormHouse } from '../../storm-house.js';

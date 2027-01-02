@@ -20,6 +20,12 @@ export function playerPlacementTribes(world: World, player: number): readonly nu
   return placementRules.read(world).tribes.get(player) ?? null;
 }
 
+/** The nation a computer seat's people come from: the first it places, or undefined for a seat with none
+ *  declared. */
+export function seatNation(world: World, player: number): number | undefined {
+  return playerPlacementTribes(world, player)?.[0];
+}
+
 export function validPlacementTribes(content: ContentSet, tribes: unknown): tribes is readonly number[] {
   if (!Array.isArray(tribes)) return false;
   const known = contentIndex(content).tribes;

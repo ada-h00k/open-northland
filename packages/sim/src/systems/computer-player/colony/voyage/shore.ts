@@ -1,4 +1,4 @@
-import { playerPlacementTribes } from '../../../../components/index.js';
+import { seatNation } from '../../../../components/index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { goodTypeByContentId } from '../../../ai-shared/content-lookup.js';
@@ -118,7 +118,7 @@ export function shoreWithStore(
   shores: readonly HalfCellNode[],
 ): HalfCellNode | null {
   const { world, ctx, seat } = env;
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   const type = colonyStoreType(world, ctx, seat);
   if (tribe === undefined || type === undefined) return null;
   let best: HalfCellNode | null = null;

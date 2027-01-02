@@ -1,4 +1,4 @@
-import { ownerOf, playerPlacementTribes, Settler } from '../../components/index.js';
+import { ownerOf, Settler, seatNation } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { buildingTypeByContentId, goodTypeByContentId } from '../ai-shared/content-lookup.js';
 import type { SystemContext } from '../context.js';
@@ -91,12 +91,6 @@ export function seatClothSource(world: World, ctx: SystemContext, player: number
   const herd = seatHerdKept(world, ctx, player);
   if (!seatLivesOffHuts(world, ctx, player)) return herd;
   return herd === 'sheep' ? 'both' : 'cattle';
-}
-
-/** The nation a computer seat's people come from: the first it places, or undefined for a seat with none
- *  declared, which keeps every species. */
-export function seatNation(world: World, player: number): number | undefined {
-  return playerPlacementTribes(world, player)?.[0];
 }
 
 /** Whether `player`'s seat may claim and breed livestock creature `animal`'s species, by its nation. */

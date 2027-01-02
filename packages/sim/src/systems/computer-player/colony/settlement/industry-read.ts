@@ -1,5 +1,5 @@
 import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
-import { Building, mapBriefOf, playerPlacementTribes, Settler } from '../../../../components/index.js';
+import { Building, mapBriefOf, Settler, seatNation } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { DeepReadonly, Entity, World } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
@@ -64,7 +64,7 @@ function operatorJobs(env: ColonyEnv, type: BuildingType): number[] {
 /** Whether a school standing at home teaches `job`: its pupil sails on the ferry. */
 function homeTeaches(env: ColonyEnv, job: number): boolean {
   const { world, ctx, seat } = env;
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   const school =
     tribe === undefined ? null : (technologyTable(ctx.content, tribe)?.jobs.get(job)?.school ?? null);
   if (tribe === undefined || school === null || !jobEnabled(world, ctx, seat, tribe, job)) return false;
@@ -89,7 +89,7 @@ function crewInReach(env: ColonyEnv, men: readonly Entity[], type: BuildingType)
 
 /** Whether the colony's tribe has unlocked `type`. */
 function unlocked(env: ColonyEnv, type: BuildingType): boolean {
-  const tribe = playerPlacementTribes(env.world, env.seat)?.[0];
+  const tribe = seatNation(env.world, env.seat);
   return tribe !== undefined && buildingEnabled(env.world, env.ctx, env.seat, tribe, type.typeId);
 }
 
@@ -99,7 +99,7 @@ function unlocked(env: ColonyEnv, type: BuildingType): boolean {
 export function stepType(env: ColonyEnv, step: ChainStep): BuildingType | undefined {
   const { world, ctx, seat } = env;
   const base = buildingTypeByContentId(ctx.content, step.building);
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   if (base === undefined || step.tier === undefined) return base;
   if (tribe === undefined) return undefined;
   const top = topEnabledTier(world, ctx, seat, tribe, base);
@@ -111,7 +111,7 @@ export function stepType(env: ColonyEnv, step: ChainStep): BuildingType | undefi
 export function stepTop(env: ColonyEnv, step: ChainStep): BuildingType | undefined {
   const { world, ctx, seat } = env;
   const base = buildingTypeByContentId(ctx.content, step.building);
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   if (base === undefined || step.top === undefined || tribe === undefined) return base;
   const tiers = enabledTiersAbove(world, ctx, seat, tribe, base);
   const upTo = tiers.findIndex((tier) => tier.id === step.top);
@@ -120,7 +120,7 @@ export function stepTop(env: ColonyEnv, step: ChainStep): BuildingType | undefin
 
 /** The nodes of the colony's block `type` takes as the look its tribe builds ({@link ROOM_PER_FOOTPRINT_NODE}). */
 function roomOfType(env: ColonyEnv, type: BuildingType | undefined): number {
-  const tribe = playerPlacementTribes(env.world, env.seat)?.[0];
+  const tribe = seatNation(env.world, env.seat);
   if (type === undefined || tribe === undefined) return 0;
   const footprint = houseFootprintOf(env.ctx.content, placingHouse(env.ctx.content, type.typeId, tribe));
   return ROOM_PER_FOOTPRINT_NODE * (footprint?.blocked.length ?? 0);
@@ -196,7 +196,7 @@ function plantableNear(
 function homesRoom(env: ColonyEnv): number {
   const { world, ctx, seat } = env;
   const base = buildingTypeByContentId(ctx.content, ROOM_HOME_BUILDING);
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   if (base === undefined || tribe === undefined) return 0;
   return HOMES_KEPT * roomOfType(env, topEnabledTier(world, ctx, seat, tribe, base));
 }

@@ -1,5 +1,5 @@
 import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
-import { type Paper, playerPaperSlots, playerPlacementTribes } from '../../../../components/index.js';
+import { type Paper, playerPaperSlots, seatNation } from '../../../../components/index.js';
 import { buildLook, type LookEntry, lookById, upgradedLook } from '../../../../core/content-index/looks.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
@@ -266,7 +266,7 @@ export function paperedOpening(
   order: BuildOrder,
   statuses: LineStatuses,
 ): PlaceCommand | null {
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   const anchor = anchorNodeOf(world, base);
   if (tribe === undefined || anchor === null) return null;
   const searches = new StalledSearches(world, player, keyedStatuses(order, statuses));

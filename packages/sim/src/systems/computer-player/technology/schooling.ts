@@ -5,11 +5,11 @@ import {
   JobAssignment,
   learningSlowdownFactor,
   ProductionCounters,
-  playerPlacementTribes,
   productionCountOf,
   professionProgressionEnabled,
   Settler,
   SettlerProgress,
+  seatNation,
   TrainingOrder,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
@@ -80,7 +80,7 @@ export class Schooling {
   enrol(job: number, building: Entity, force: SpareForce): Enrolment {
     const { world, ctx, player } = this;
     if (!professionProgressionEnabled(world)) return NONE;
-    const tribe = playerPlacementTribes(world, player)?.[0];
+    const tribe = seatNation(world, player);
     const gate = tribe === undefined ? undefined : technologyTable(ctx.content, tribe)?.jobs.get(job);
     if (tribe === undefined || gate === undefined || gate.needs.length === 0 || gate.school === null)
       return NONE;
@@ -123,7 +123,7 @@ export class Schooling {
   teachMethods(): PlayerCommand[] {
     const { world, ctx, player } = this;
     if (!professionProgressionEnabled(world)) return [];
-    const tribe = playerPlacementTribes(world, player)?.[0];
+    const tribe = seatNation(world, player);
     const table = tribe === undefined ? null : technologyTable(ctx.content, tribe);
     if (tribe === undefined || table === null) return [];
     const commands: PlayerCommand[] = [];

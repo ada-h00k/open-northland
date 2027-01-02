@@ -1,10 +1,5 @@
 import type { BuildingType } from '@open-northland/data';
-import {
-  Building,
-  type ColonyStall,
-  playerPlacementTribes,
-  StalledPlacements,
-} from '../../../../components/index.js';
+import { Building, type ColonyStall, StalledPlacements, seatNation } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { DeepReadonly } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
@@ -84,7 +79,7 @@ function handedType(
   const typeId = index.buildingTypeBySlug.get(entry.building);
   const type = typeId === undefined ? undefined : index.buildings.get(typeId);
   const origin = colonyOrigin(env, colony, colonyBuildings(env));
-  const tribe = playerPlacementTribes(env.world, env.seat)?.[0];
+  const tribe = seatNation(env.world, env.seat);
   if (type === undefined || origin === null || tribe === undefined) return undefined;
   if (!inputsSourced(env, origin, type, homeSpareNow)) return undefined;
   return workshopSpot(env, colony.land, type, tribe, origin) === null ? undefined : type;

@@ -1,5 +1,5 @@
 import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
-import { Building, playerPlacementTribes, UnderConstruction, Upgrading } from '../../../components/index.js';
+import { Building, seatNation, UnderConstruction, Upgrading } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { buildingTypeByContentId, countedTiers } from '../../ai-shared/content-lookup.js';
@@ -74,7 +74,7 @@ export function atUnlockPending(
   order: BuildOrder,
   owned: readonly Entity[],
 ): boolean {
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   if (tribe === undefined) return false;
   let ownedTypes: Set<number> | undefined;
   for (let i = 0; i < order.lines.length; i++) {

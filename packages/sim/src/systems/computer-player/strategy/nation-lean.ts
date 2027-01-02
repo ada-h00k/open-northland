@@ -1,10 +1,10 @@
 import type { MilitaryPlan } from '../../../components/index.js';
+import { seatNation } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import type { Share } from '../difficulty.js';
 import { minutesToTicks } from '../game-phase.js';
-import { seatNation } from '../herd.js';
 
 /** The armed classes of a field army, named as the recruit intents that fill them. */
 export type FieldClass = 'trainSword' | 'trainBow' | 'trainSpear';

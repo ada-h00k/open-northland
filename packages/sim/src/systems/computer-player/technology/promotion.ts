@@ -1,9 +1,9 @@
 import {
   BuildMode,
   Carrying,
-  playerPlacementTribes,
   professionProgressionEnabled,
   Settler,
+  seatNation,
 } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
@@ -44,7 +44,7 @@ export class Promotions {
   take(job: number): Entity | null {
     const { world, ctx, player } = this;
     if (!professionProgressionEnabled(world)) return null;
-    const tribe = playerPlacementTribes(world, player)?.[0];
+    const tribe = seatNation(world, player);
     const gate = tribe === undefined ? undefined : technologyTable(ctx.content, tribe)?.jobs.get(job);
     if (tribe === undefined || gate === undefined || gate.needs.length === 0) return null;
     // A man may have learned a trade the seat has yet to discover, as one a map gave: no post takes him in it.

@@ -1,10 +1,5 @@
 import { type FootprintCell, footprintCellDx } from '@open-northland/data';
-import {
-  aiControlEntity,
-  playerPlacementTribes,
-  Resource,
-  StalledPlacements,
-} from '../../../../components/index.js';
+import { aiControlEntity, Resource, StalledPlacements, seatNation } from '../../../../components/index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
@@ -63,7 +58,7 @@ export function clearingAim(
   const terrain = ctx.terrain;
   const carrier = aiControlEntity(world, player);
   const holding = carrier === null ? undefined : world.tryGet(carrier, StalledPlacements)?.holding;
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   if (terrain === undefined || holding === undefined || holding.size === 0 || tribe === undefined)
     return NO_AIM;
   const building = stalledBuilding(order, holding);

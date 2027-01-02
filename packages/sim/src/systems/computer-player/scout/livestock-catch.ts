@@ -1,5 +1,13 @@
 import { hexDistanceBetween } from '@open-northland/data';
-import { Building, Livestock, mapBriefOf, Owner, ownerOf, Position } from '../../../components/index.js';
+import {
+  Building,
+  Livestock,
+  mapBriefOf,
+  Owner,
+  ownerOf,
+  Position,
+  seatNation,
+} from '../../../components/index.js';
 import { ONE } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { HalfCellNode } from '../../../nav/halfcell.js';
@@ -13,7 +21,7 @@ import { livestockGoodOfTribe } from '../../readviews/index.js';
 import { forEachBuildingNear } from '../../spatial/buildings.js';
 import { playerSawNode, playerSeesNode } from '../../vision/gates.js';
 import { seatBaseOf } from '../base.js';
-import { HERD_PAIR, seatKeepsAnimal, seatKeepsSpeciesTribe, seatNation } from '../herd.js';
+import { HERD_PAIR, seatKeepsAnimal, seatKeepsSpeciesTribe } from '../herd.js';
 import { type ScoutDanger, scoutDanger } from './danger.js';
 import { scoutLostZones } from './lost-zones.js';
 

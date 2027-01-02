@@ -1,5 +1,5 @@
 import { type BuildingFootprint, footprintCellMaxAbsDx, type MapAiTask } from '@open-northland/data';
-import { Building, type MapAiTaskRecord, playerPlacementTribes } from '../../components/index.js';
+import { Building, type MapAiTaskRecord, seatNation } from '../../components/index.js';
 import type { PlayerCommand } from '../../core/commands/index.js';
 import { contentIndex } from '../../core/content-index.js';
 import type { World } from '../../ecs/world.js';
@@ -61,7 +61,7 @@ function orderedSites(
 ): PlayerCommand[] {
   const index = contentIndex(ctx.content);
   // The computer player's own nation for its builds: the first it declares.
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   if (tribe === undefined) return [];
   const house = placingHouse(ctx.content, def.houseType, tribe);
   const look = houseLookOf(ctx.content, house);

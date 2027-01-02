@@ -1,5 +1,5 @@
 import { BUILDING_KIND, type GoodType, type Recipe } from '@open-northland/data';
-import { Building, playerPlacementTribes } from '../../../components/index.js';
+import { Building, seatNation } from '../../../components/index.js';
 import type { BillsByType } from '../../../core/content-index/construction.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { World } from '../../../ecs/world.js';
@@ -72,7 +72,7 @@ export function seatReads(
   ships: ShipsWanted,
   brews: (good: number) => boolean,
 ): SeatReads {
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   const goodOf = (id: string): number | undefined => goodTypeByContentId(ctx.content, id)?.typeId;
   const ownedVehicles = oncePerKey((good: number) => seatFleet(world, ctx, player, good, false));
   const freeVehicles = oncePerKey((good: number) => seatFleet(world, ctx, player, good, true));

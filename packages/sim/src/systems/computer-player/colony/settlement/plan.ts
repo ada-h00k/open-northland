@@ -1,11 +1,5 @@
 import { BUILDING_KIND } from '@open-northland/data';
-import {
-  Building,
-  Female,
-  playerPlacementTribes,
-  Residence,
-  UnderConstruction,
-} from '../../../../components/index.js';
+import { Building, Female, Residence, seatNation, UnderConstruction } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity } from '../../../../ecs/world.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
@@ -134,7 +128,7 @@ export function homeSlots(
 function homeStep(env: ColonyEnv, colony: ColonyView, buildings: readonly Entity[]): string[] {
   const { world, ctx, seat } = env;
   const base = buildingTypeByContentId(ctx.content, ROOM_HOME_BUILDING);
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   if (base === undefined || tribe === undefined) return [];
   // Owner ruling: a colony home goes to the top level at once, since the trader brings its materials.
   const type = topEnabledTier(world, ctx, seat, tribe, base);

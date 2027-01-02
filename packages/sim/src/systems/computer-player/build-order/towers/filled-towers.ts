@@ -1,4 +1,4 @@
-import { Building, Stockpile } from '../../../../components/index.js';
+import { Building, Stockpile, seatNation } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { goodTypeByContentId } from '../../../ai-shared/content-lookup.js';
@@ -6,7 +6,6 @@ import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { isTowerBuilding } from '../../../readviews/buildings.js';
 import { wantedInputsOf } from '../../../stores/index.js';
-import { seatNation } from '../../herd.js';
 import { homeStockOf } from '../../home-stock.js';
 import { seatBillsOf } from '../../seat-bills.js';
 import { roomFilled } from '../ground/room.js';

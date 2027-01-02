@@ -16,8 +16,8 @@ import {
   handOnMapBrief,
   isMachinePlayer,
   Owner,
-  playerPlacementTribes,
   Stance,
+  seatNation,
 } from '../../components/index.js';
 import type { Command, PlayerCommand } from '../../core/commands/index.js';
 import type { Entity, World } from '../../ecs/world.js';
@@ -151,7 +151,7 @@ function applyAiControl(
   }
   const modules = computerModuleEnables(command.modules);
   const mapAiEnabled = command.mapAiEnabled ?? true;
-  const tribe = playerPlacementTribes(world, command.player)?.[0];
+  const tribe = seatNation(world, command.player);
   // A monster tribe's seat has no computer player, only the map's plan.
   const computerEnabled =
     (command.computerEnabled ?? true) && (tribe === undefined || !isMonsterTribe(ctx.content, tribe));

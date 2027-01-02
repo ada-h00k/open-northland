@@ -1,9 +1,8 @@
-import { aiControlEntity, ComputerStrategy, type EconomicSide } from '../../components/index.js';
+import { aiControlEntity, ComputerStrategy, type EconomicSide, seatNation } from '../../components/index.js';
 import type { World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { typeAllowed } from '../progression/index.js';
 import type { ComputerProfile } from './difficulty.js';
-import { seatNation } from './herd.js';
 
 /** What a seat's land must give for the storm's house: the oil's mushrooms and the gold of its bill. */
 const STORM_SIDES: readonly EconomicSide[] = ['healingLine', 'goldLine'];

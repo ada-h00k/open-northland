@@ -6,10 +6,10 @@ import {
   JobAssignment,
   Livestock,
   Position,
-  playerPlacementTribes,
   professionProgressionEnabled,
   Settler,
   StayPoint,
+  seatNation,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import { contentIndex } from '../../../core/content-index.js';
@@ -211,7 +211,7 @@ export function seatHuntsGame(world: World, ctx: SystemContext, player: number):
  */
 function huntOpensTrades(world: World, ctx: SystemContext, player: number, tally: StaffingTally): boolean {
   if (!professionProgressionEnabled(world)) return false;
-  const tribe = playerPlacementTribes(world, player)?.[0];
+  const tribe = seatNation(world, player);
   const table = tribe === undefined ? null : technologyTable(ctx.content, tribe);
   if (tribe === undefined || table === null) return false;
   const index = contentIndex(ctx.content);

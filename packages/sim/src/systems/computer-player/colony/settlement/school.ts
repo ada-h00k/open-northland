@@ -1,10 +1,4 @@
-import {
-  Building,
-  Carrying,
-  Female,
-  playerPlacementTribes,
-  TrainingOrder,
-} from '../../../../components/index.js';
+import { Building, Carrying, Female, seatNation, TrainingOrder } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
@@ -50,7 +44,7 @@ export function schoolLacking(env: ColonyEnv, buildings: readonly Entity[]): str
   // Its row waits for the store to stand: before then the plan sizes the founding party and its hold.
   const store = storeOf(env, buildings);
   if (store === null || !isBuilt(world, store)) return [];
-  const tribe = playerPlacementTribes(world, seat)?.[0];
+  const tribe = seatNation(world, seat);
   const school = ctx.content.buildings.find((type) => isSchoolType(type));
   if (tribe === undefined || school === undefined) return [];
   return buildingEnabled(world, ctx, seat, tribe, school.typeId) ? [school.id] : [];

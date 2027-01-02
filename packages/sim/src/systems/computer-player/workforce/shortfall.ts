@@ -1,10 +1,9 @@
 import type { BuildingType } from '@open-northland/data';
-import { meanHeldLately } from '../../../components/index.js';
+import { meanHeldLately, seatNation } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { isEdibleFoodIn } from '../../readviews/index.js';
-import { seatNation } from '../herd.js';
 import { bagUseOf } from './bag-users.js';
 import { enabledProducts, recipeAt } from './craft-goods.js';
 import { shelvesTaking } from './supply.js';
