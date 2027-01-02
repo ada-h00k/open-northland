@@ -287,6 +287,7 @@ interface BattleGoods {
   poison?: EquipClass['poisonOnHit'];
   fire?: EquipClass['fireOnHit'];
   burningShots?: boolean | undefined;
+  shotFire?: EquipClass['shotFire'];
   rage?: EquipClass['rage'];
   agility?: EquipClass['agility'];
   thrown?: EquipClass['thrown'];
@@ -311,6 +312,7 @@ function battleGoodsOf(world: World, content: ContentSet, e: Entity): Readonly<B
     goods.poison ??= equip.poisonOnHit;
     goods.fire ??= equip.fireOnHit;
     goods.burningShots ??= equip.burningShots;
+    goods.shotFire ??= equip.shotFire;
     goods.rage ??= equip.rage;
     goods.agility ??= equip.agility;
     goods.thrown ??= equip.thrown;
@@ -407,7 +409,14 @@ function fighterBuffsOf(
   if (goods.fire !== undefined && weapon !== null) {
     dealtPct = pctOf(dealtPct, PERCENT + fireGainPct(goods.fire, weapon));
   }
-  if (goods.burningShots === true && !melee) dealtPct = pctOf(dealtPct, BURNING_ARROW_VS_BODY_PCT);
+  if (goods.burningShots === true && !melee) {
+    dealtPct = pctOf(dealtPct, BURNING_ARROW_VS_BODY_PCT);
+    // The fire amulet's own fire takes the place of the jar's.
+    if (goods.shotFire !== undefined && goods.fire === undefined && weapon !== null) {
+      const gainPct = pctOf(fireGainPct(goods.shotFire.fire, weapon), goods.shotFire.chancePct);
+      dealtPct = pctOf(dealtPct, PERCENT + gainPct);
+    }
+  }
   if (rage !== undefined) {
     dealtPct = pctOf(dealtPct, overRage(rage, rage.attackPacePct, rage.spentAttackPacePct));
   }

@@ -1420,6 +1420,8 @@ export const deGame = {
       fireBurns: 'Kleines Feuer nimmt {small} Gesundheit in {smallSeconds} s, großes {big} in {bigSeconds} s',
       fireUnmailed:
         'Tiere und Menschen ohne Rüstung, in Tunika und Leder: +{hit} sofort, {small} oder {big} durch Brennen',
+      shotFire:
+        'Setzt Getroffene selten in Brand: {small} oder {big} Gesundheit in {seconds} s, Tiere und Menschen ohne Rüstung, in Tunika und Leder {unmailedSmall} oder {unmailedBig}',
       poison: 'Vergiftet: {pct}% des Hiebs noch einmal über {seconds} s',
       poisonHealing: 'Tränke und Balsam heilen den Vergifteten um {pct}% weniger',
       mend: 'Heilt {pct}% Gesundheit über {seconds} s',

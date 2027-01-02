@@ -141,15 +141,17 @@ export function looseSettlerShot(
   const experience = world.tryGet(shooter, SettlerProgress)?.experience ?? new Map<number, number>();
   const settler = trySettlerIdentity(world, ctx.content, shooter);
   const frostOnHitPct = frostOnHitPctOf(world, ctx.content, shooter);
-  const fireOnHit = fireOnHitOf(world, ctx.content, shooter);
+  const amuletFire = fireOnHitOf(world, ctx.content, shooter);
   // An arrow or a javelin is poisoned as it leaves the hand, so a miss wastes the use.
   const target = typeof mark === 'object' ? null : mark;
   const poison = target === null ? undefined : spendPoisonUse(world, ctx, shooter, target);
   // A thrown good never flies alight, so it leaves the bearer's Greek fire unspent. Our rule.
   const thrown = weapon.thrown === true;
-  const lit = !thrown && target !== null && spendBurningShotUse(world, ctx, shooter);
-  const fuelled = lit || (!thrown && world.has(shooter, BurningShots));
-  const amuletLit = !fuelled && !thrown && fireOnHit !== undefined;
+  const lit = thrown || target === null ? undefined : spendBurningShotUse(world, ctx, shooter);
+  const fuelled = lit !== undefined || (!thrown && world.has(shooter, BurningShots));
+  const amuletLit = !fuelled && !thrown && amuletFire !== undefined;
+  // The amulet's fire lights far more often, so it stands in for the jar's.
+  const fireOnHit = amuletFire ?? lit?.fire;
   const post = standsAtPost(world, shooter);
   const clipTicks = settler === undefined ? 0 : attackClipTiming(ctx.content, settler).length;
   looseProjectile(world, ctx, {

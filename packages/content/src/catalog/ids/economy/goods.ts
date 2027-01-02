@@ -222,6 +222,9 @@ const BEER_COMPANY_HOLD_SECONDS = 720;
 
 /** The shots a jar of Greek fire lights, one use each. Our balance. */
 const GREEK_FIRE_SHOTS = 60;
+/** The fire a jar's shots may light: the fire amulet's, a quarter as often and without its damage at once. Our
+ *  balance: all a jar gives a bowman stays below the strength amulet. */
+const GREEK_FIRE_SHOT_FIRE = { chancePct: 25, fire: { ...AMULET_FIRE_ON_HIT, damage: 0 } } as const;
 
 /**
  * The throwing javelin, our item and our balance. A soldier throws it outside his own weapon's reach, then
@@ -570,6 +573,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     wears: true,
     uses: GREEK_FIRE_SHOTS,
     burningShots: true,
+    shotFire: GREEK_FIRE_SHOT_FIRE,
   },
   {
     typeId: GOOD_BEER,

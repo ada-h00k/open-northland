@@ -147,7 +147,7 @@ export const itContent = {
       'Lo prepara solo il druido egizio. Ogni colpo e ogni tiro andato a segno di chi lo porta avvelena: la vittima continua a perdere salute per qualche secondo, e intanto pozioni e balsamo la curano di meno. A edifici e veicoli non fa nulla.',
     beer: 'La producono solo i Franchi. Dopo un sorso la Socialità non cala per un bel po’, così il colono lascia meno spesso il lavoro per parlare con qualcuno. I soldati non la bevono.',
     greek_fire:
-      'Lo prepara solo il druido bizantino. Arcieri e balestrieri che lo portano tirano frecce infuocate, che feriscono di più le persone e danneggiano ancora di più edifici e veicoli. Serve anche per la Catapulta bizantina.',
+      'Lo prepara solo il druido bizantino. Arcieri e balestrieri che lo portano tirano frecce infuocate, che feriscono di più le persone, ogni tanto le incendiano e danneggiano ancora di più edifici e veicoli. Serve anche per la Catapulta bizantina.',
     crossbow:
       'La costruisce solo l’armaiolo dei Franchi. Tira di rado, ma colpisce più forte e con più precisione dell’Arco lungo, e dà il meglio contro le armature d’acciaio. Dopo il tiro il balestriere la ricarica a lungo e intanto è indifeso.',
     javelin:

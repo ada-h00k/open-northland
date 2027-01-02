@@ -1350,6 +1350,8 @@ export const itGame = {
         'Un fuoco piccolo toglie {small} di Salute in {smallSeconds} s, uno grande {big} in {bigSeconds} s',
       fireUnmailed:
         'Animali e persone senza armatura, con tunica o cuoio: +{hit} subito, {small} o {big} dalle fiamme',
+      shotFire:
+        'Di rado incendia chi colpisce: {small} o {big} di Salute in {seconds} s, {unmailedSmall} o {unmailedBig} ad animali e persone senza armatura, con tunica o cuoio',
       poison: 'Avvelena: {pct}% del colpo di nuovo in {seconds} s',
       poisonHealing: 'Pozioni e balsamo curano l’avvelenato il {pct}% in meno',
       mend: 'Cura il {pct}% di Salute in {seconds} s',

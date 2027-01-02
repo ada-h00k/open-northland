@@ -354,7 +354,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:ablaze|Burning lightly or fiercely]]',
                 'A small fire takes {{fire.small}} health in {{fire.smallSeconds}} s, a big one {{fire.big}} in {{fire.bigSeconds}} s, or {{fire.unmailedSmall}} and {{fire.unmailedBig}} in no armour, a tunic or leather. The more health the blow took, the more often it lights the big one.',
-                '[[good:amulet_fire|Amulet of Fire]]',
+                '[[good:amulet_fire|Amulet of Fire]], [[good:greek_fire|Greek Fire]]',
               ],
               [
                 '[[state:burning|On fire]]',
@@ -1048,6 +1048,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'A bowman or crossbowman who carries it shoots burning arrows. They deal {{greekFire.bodyPct}}% more damage to people and {{greekFire.structurePct}}% more to buildings and vehicles.',
+            'Now and then they also set the person or animal they hit alight, but {{greekFire.rarerTimes}} times less often than the [[good:amulet_fire|Amulet of Fire]].',
             'If the target dies before the arrow leaves the bow, the shot does not count.',
             'The Byzantines build the [[building:catapult_byzantine|Byzantine Catapult]] instead of the ordinary one. It costs {{catapultByzantine.greekFire}} Greek Fire more, shoots burning stones and drives faster.',
           ],

@@ -320,6 +320,10 @@ export const HEALTH_FACTS: Readonly<Record<string, Fact>> = {
   'agility.walkPct': whole((base) => gainPct(agilityPotionOf(base)?.agility?.walkPacePct)),
   'greekFire.uses': whole((base) => equipOf(base, 'greek_fire')?.uses),
   'greekFire.bodyPct': whole(components.BURNING_ARROW_VS_BODY_PCT - PERCENT),
+  'greekFire.rarerTimes': whole((base) => {
+    const chancePct = equipOf(base, 'greek_fire')?.shotFire?.chancePct;
+    return chancePct === undefined ? undefined : PERCENT / chancePct;
+  }),
   'greekFire.structurePct': whole(components.BURNING_ARROW_VS_STRUCTURE_PCT - PERCENT),
 };
 

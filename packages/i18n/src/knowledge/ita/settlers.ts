@@ -359,7 +359,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:ablaze|Brucia appena o forte]]',
                 'Un fuoco piccolo toglie {{fire.small}} di salute in {{fire.smallSeconds}} s, uno grande {{fire.big}} in {{fire.bigSeconds}} s; senza armatura, con tunica o cuoio {{fire.unmailedSmall}} e {{fire.unmailedBig}}. Più salute ha tolto il colpo, più spesso divampa quello grande.',
-                '[[good:amulet_fire|Amuleto del fuoco]]',
+                '[[good:amulet_fire|Amuleto del fuoco]], [[good:greek_fire|Fuoco greco]]',
               ],
               [
                 '[[state:burning|Tra le fiamme]]',
@@ -1063,6 +1063,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Un arciere o un balestriere che lo porta scocca frecce infuocate. Infliggono il {{greekFire.bodyPct}}% di danni in più alle persone e il {{greekFire.structurePct}}% in più a edifici e veicoli.',
+            "Ogni tanto incendiano anche la persona o l'animale che colpiscono, ma {{greekFire.rarerTimes}} volte meno spesso dell'[[good:amulet_fire|Amuleto del fuoco]].",
             'Se il bersaglio muore prima che la freccia parta, il tiro non conta.',
             'I Bizantini costruiscono la [[building:catapult_byzantine|Catapulta bizantina]] al posto di quella comune. Costa {{catapultByzantine.greekFire}} Fuoco greco in più, tira pietre infuocate e si muove più veloce.',
           ],

@@ -367,7 +367,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:ablaze|Brennt leicht oder heftig]]',
                 'Kleines Feuer nimmt ihm {{fire.small}} Gesundheit in {{fire.smallSeconds}} s, großes {{fire.big}} in {{fire.bigSeconds}} s, ohne Rüstung, in Tunika oder Leder {{fire.unmailedSmall}} und {{fire.unmailedBig}}. Je mehr Gesundheit der Hieb nahm, desto öfter entfacht er das große.',
-                '[[good:amulet_fire|Feueramulett]]',
+                '[[good:amulet_fire|Feueramulett]], [[good:greek_fire|Griechisches Feuer]]',
               ],
               [
                 '[[state:burning|Im Feuer]]',
@@ -1054,6 +1054,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Ein Bogen- oder Armbrustschütze, der es trägt, schießt brennende Pfeile. Sie richten an Menschen {{greekFire.bodyPct}}% mehr Schaden an, an Gebäuden und Fahrzeugen {{greekFire.structurePct}}% mehr.',
+            'Manchmal setzen sie auch den getroffenen Menschen oder das Tier in Brand, aber {{greekFire.rarerTimes}}-mal seltener als das [[good:amulet_fire|Feueramulett]].',
             'Stirbt das Ziel, bevor der Pfeil losfliegt, zählt der Schuss nicht.',
             'Die Byzantiner bauen statt des gewöhnlichen Katapults das [[building:catapult_byzantine|Byzantinische Katapult]]. Es kostet {{catapultByzantine.greekFire}} Griechisches Feuer mehr, schießt brennende Steine und fährt schneller.',
           ],

@@ -44,6 +44,9 @@ const AMULET = 999;
 const GUARD = 998;
 /** A thunder amulet whose bolt never fails to come, and the percents it adds to a blow. */
 const THUNDER = 997;
+/** A jar that sets every shot alight and gives half of them {@link JAR_FIRE}. */
+const JAR = 996;
+const JAR_CHANCE_PCT = 50;
 const SHOCK_PCT = 20;
 const BOLT_PCT = 30;
 const GUARDED_PCT = 50;
@@ -59,6 +62,7 @@ const FIRE: EquipFire = {
   big: { burn: 400, seconds: SECONDS },
   unmailedPct: 200,
 };
+const JAR_FIRE: EquipFire = { ...FIRE, damage: 0 };
 const POOL = 10_000;
 const BLOW = 200;
 const ARROW = {
@@ -103,7 +107,19 @@ function fireContent() {
       },
     },
   };
-  return { ...base, goods: [...base.goods, amulet, guard, thunder] };
+  const jar = {
+    ...amulet,
+    typeId: JAR,
+    id: 'greek_fire',
+    equip: {
+      category: 'misc' as const,
+      wears: true,
+      uses: 100,
+      burningShots: true as const,
+      shotFire: { chancePct: JAR_CHANCE_PCT, fire: JAR_FIRE },
+    },
+  };
+  return { ...base, goods: [...base.goods, amulet, guard, thunder, jar] };
 }
 
 function personAt(sim: Simulation, x: number, player: number): Entity {
@@ -212,6 +228,26 @@ describe('a fiery blow', () => {
     resolveCombatHit(sim.world, ctxOf(sim), striker, beast, { damage: BLOW }, [], 'melee');
     expect(POOL - sim.world.get(beast, Health).hitpoints).toBe(BLOW + 2 * FIRE.damage);
     expect(sim.world.get(beast, Ablaze).pending).toBe(2 * FIRE.small.burn);
+  });
+
+  const firesOfShots = (...carried: readonly number[]) => {
+    const { sim, striker, victim } = duel();
+    carry(sim, striker, ...carried);
+    for (let i = 0; i < 40; i++)
+      looseSettlerShot(sim.world, ctxOf(sim), striker, striker, victim, ARROW, null, 0);
+    return [...sim.world.query(Projectile)].map((p) => sim.world.get(p, Projectile).fireOnHit);
+  };
+
+  it('flies with only some of the arrows a jar of Greek fire sets alight', () => {
+    const fires = firesOfShots(JAR);
+    const carrying = fires.filter((fire) => fire !== undefined);
+    expect(carrying.length).toBeGreaterThan(0);
+    expect(carrying.length).toBeLessThan(fires.length);
+    for (const fire of carrying) expect(fire).toEqual(JAR_FIRE);
+  });
+
+  it("is the amulet's on every arrow of a man who carries both", () => {
+    for (const fire of firesOfShots(JAR, AMULET)) expect(fire).toEqual(FIRE);
   });
 
   it('saves with two such arrows in flight', () => {

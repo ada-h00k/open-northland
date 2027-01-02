@@ -328,7 +328,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:ablaze|輕微或猛烈燃燒]]',
                 '小火在{{fire.smallSeconds}}秒內奪去{{fire.small}}點生命，大火在{{fire.bigSeconds}}秒內奪去{{fire.big}}點；無甲、穿束腰外衣或皮甲時為{{fire.unmailedSmall}}和{{fire.unmailedBig}}點。攻擊奪去的生命越多，越容易燃起大火。',
-                '[[good:amulet_fire|火焰護符]]',
+                '[[good:amulet_fire|火焰護符]]、[[good:greek_fire|希臘火]]',
               ],
               [
                 '[[state:burning|身處火中]]',
@@ -934,6 +934,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             '攜帶它的弓箭手或弩手射出火箭，對人的傷害提高{{greekFire.bodyPct}}%，對建築和載具提高{{greekFire.structurePct}}%。',
+            '它們偶爾還會點燃被射中的人或動物，但機率只有[[good:amulet_fire|火焰護符]]的{{greekFire.rarerTimes}}分之一。',
             '如果目標在箭射出前已經死亡，這一箭不計。',
             '拜占庭人建造[[building:catapult_byzantine|拜占庭投石機]]代替普通投石機。它多花{{catapultByzantine.greekFire}}份希臘火，發射燃燒的石彈，行駛也更快。',
           ],

@@ -349,7 +349,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:ablaze|Lekko lub mocno płonie]]',
                 'Lekki ogień zabiera mu {{fire.small}} zdrowia w {{fire.smallSeconds}} s, duży {{fire.big}} w {{fire.bigSeconds}} s, a bez zbroi, w tunice i w skórze {{fire.unmailedSmall}} albo {{fire.unmailedBig}}. Im więcej zdrowia zabrał cios, tym częściej wybucha duży.',
-                '[[good:amulet_fire|Amulet Ognia]]',
+                '[[good:amulet_fire|Amulet Ognia]], [[good:greek_fire|Ogień Grecki]]',
               ],
               [
                 '[[state:burning|W ogniu]]',
@@ -1036,6 +1036,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Łucznik albo kusznik, który go niesie, strzela płonącymi strzałami. Zadają ludziom o {{greekFire.bodyPct}}% więcej obrażeń, a budynkom i pojazdom o {{greekFire.structurePct}}% więcej.',
+            'Czasem podpalają też trafionego człowieka albo zwierzę, ale {{greekFire.rarerTimes}} razy rzadziej niż [[good:amulet_fire|Amulet Ognia]].',
             'Gdy cel zginie, zanim strzała wyleci, strzał się nie liczy.',
             'Bizantyjczycy zamiast zwykłej katapulty budują [[building:catapult_byzantine|Bizantyjską Katapultę]]. Kosztuje dodatkowo {{catapultByzantine.greekFire}} szt. Ognia Greckiego, strzela płonącymi kamieniami i jeździ szybciej.',
           ],

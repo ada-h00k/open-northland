@@ -151,7 +151,7 @@ export const enContent = {
       'Only the Egyptian Druid brews it. Every blow and shot its bearer lands poisons: the victim goes on losing health for a few seconds, and potions and balms heal him less meanwhile. It does nothing to buildings and vehicles.',
     beer: "Only the Franks brew it. After a sip a settler's Social Motivation does not drop for a good while, so he leaves his work for a talk less often. Soldiers do not drink it.",
     greek_fire:
-      'Only the Byzantine Druid makes it. Archers and crossbowmen who carry it shoot burning arrows, which wound people more and harm buildings and vehicles even more. The Byzantine Catapult needs it too.',
+      'Only the Byzantine Druid makes it. Archers and crossbowmen who carry it shoot burning arrows, which wound people more, now and then set them alight, and harm buildings and vehicles even more. The Byzantine Catapult needs it too.',
     crossbow:
       'Only the Frankish Armourer makes it. It shoots seldom, but hits harder and truer than a Longbow, and does best against steel armour. After a shot the crossbowman takes long to reload and is defenceless meanwhile.',
     javelin:

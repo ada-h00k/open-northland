@@ -174,6 +174,20 @@ const EFFECT_CLAUSES: {
       structure: components.BURNING_ARROW_VS_STRUCTURE_PCT - WHOLE_PCT,
     }),
   ],
+  // As with the fire amulet's: a man in metal armour first.
+  shotFire: ({ fire }) => {
+    const mailed = systems.fireVs(fire, systems.ARMOR_MATERIAL.PLATE);
+    const unmailed = systems.fireVs(fire, systems.ARMOR_MATERIAL.NONE);
+    return [
+      formatMessage(copyOf().shotFire, {
+        small: mailed.small,
+        big: mailed.big,
+        seconds: fire.small.seconds,
+        unmailedSmall: unmailed.small,
+        unmailedBig: unmailed.big,
+      }),
+    ];
+  },
   thrown: ({ stunSeconds }) => [
     copyOf().thrown,
     ...(stunSeconds === undefined ? [] : [formatMessage(copyOf().stun, { seconds: stunSeconds })]),

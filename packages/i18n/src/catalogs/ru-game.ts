@@ -1404,6 +1404,8 @@ export const ruGame = {
         'Слабый огонь отнимает {small} Здоровья за {smallSeconds} с, сильный {big} за {bigSeconds} с',
       fireUnmailed:
         'Животные и люди без брони, в тунике и в коже: +{hit} сразу, {small} или {big} от горения',
+      shotFire:
+        'Изредка поджигает того, в кого попал: {small} или {big} Здоровья за {seconds} с, животных и людей без брони, в тунике и в коже {unmailedSmall} или {unmailedBig}',
       poison: 'Отравляет: {pct}% урона удара ещё раз за {seconds} с',
       poisonHealing: 'Зелья и бальзам лечат отравленного на {pct}% слабее',
       mend: 'Лечит {pct}% Здоровья за {seconds} с',

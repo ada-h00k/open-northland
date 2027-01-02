@@ -24,6 +24,8 @@ const AGILITY = 53;
 const JAVELIN = 54;
 const BALM = 55;
 const FIRE_AMULET = 56;
+/** A jar of Greek fire whose shots may light the man they hit as well. */
+const LIGHTING_JAR = 57;
 
 /** The viking sword, spear and bow rows with the real columns (material 0 bare, 1 wool, 2 leather, 3 chain,
  *  4 plate) and the ticks of their trades' attack clips. */
@@ -95,6 +97,19 @@ function soldierContent(): ContentSet {
         ...WEAPONS.map((w) => ({ typeId: w.good, id: w.id })),
         misc(POISON, { poisonOnHit: { damagePct: 35, seconds: 4, healingPct: 50 } }),
         misc(GREEK_FIRE, { burningShots: true }),
+        misc(LIGHTING_JAR, {
+          burningShots: true,
+          shotFire: {
+            chancePct: 20,
+            fire: {
+              damage: 0,
+              ignitePct: 30,
+              small: { burn: 150, seconds: 4 },
+              big: { burn: 1500, seconds: 4 },
+              unmailedPct: 200,
+            },
+          },
+        }),
         misc(BERSERKER_BREW, {
           rage: {
             seconds: 60,
@@ -213,5 +228,6 @@ describe('fighter points', () => {
     };
     expect(gains(SHORT_SWORDSMAN)).toEqual([POISON, BERSERKER_BREW, AGILITY, JAVELIN, BALM, FIRE_AMULET]);
     expect(gains(SHORT_BOWMAN)).toEqual([POISON, GREEK_FIRE, BALM, FIRE_AMULET]);
+    expect(pointsOf(SHORT_BOWMAN, LIGHTING_JAR)).toBeGreaterThan(pointsOf(SHORT_BOWMAN, GREEK_FIRE));
   });
 });

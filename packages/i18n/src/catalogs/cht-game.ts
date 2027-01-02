@@ -1270,6 +1270,8 @@ export const chtGame = {
       fireIgnites: '可能點燃對方，攻擊越重越容易',
       fireBurns: '小火在 {smallSeconds} 秒內奪去 {small} 點生命值，大火在 {bigSeconds} 秒內奪去 {big} 點',
       fireUnmailed: '對動物、無甲、束腰外衣和皮甲：立即 +{hit}，燃燒 {small} 或 {big}',
+      shotFire:
+        '偶爾點燃命中的目標：{seconds} 秒內奪去 {small} 或 {big} 點生命值，對動物、無甲、束腰外衣和皮甲為 {unmailedSmall} 或 {unmailedBig} 點',
       poison: '下毒：{seconds} 秒內再造成該次攻擊 {pct}% 的傷害',
       poisonHealing: '藥水和藥膏對中毒者的治療減少 {pct}%',
       mend: '{seconds}秒內恢復{pct}%生命值',

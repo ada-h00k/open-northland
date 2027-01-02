@@ -358,7 +358,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:ablaze|Слабо или сильно горит]]',
                 'Слабый огонь отнимает {{fire.small}} здоровья за {{fire.smallSeconds}} с, сильный {{fire.big}} за {{fire.bigSeconds}} с, а без брони, в тунике и в коже {{fire.unmailedSmall}} и {{fire.unmailedBig}}. Чем больше здоровья отнял удар, тем чаще вспыхивает сильный.',
-                '[[good:amulet_fire|Амулет Огня]]',
+                '[[good:amulet_fire|Амулет Огня]], [[good:greek_fire|Греческий огонь]]',
               ],
               [
                 '[[state:burning|В огне]]',
@@ -1043,6 +1043,7 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Лучник или арбалетчик, который его несёт, стреляет горящими стрелами. Они наносят людям на {{greekFire.bodyPct}}% больше урона, а зданиям и повозкам на {{greekFire.structurePct}}% больше.',
+            'Иногда они поджигают и того, в кого попали, человека или животное, но в {{greekFire.rarerTimes}} раза реже, чем [[good:amulet_fire|Амулет Огня]].',
             'Если цель погибла до того, как стрела вылетела, выстрел не считается.',
             'Византийцы строят вместо обычной катапульты [[building:catapult_byzantine|Византийскую катапульту]]. Она стоит на {{catapultByzantine.greekFire}} ед. Греческого огня больше, стреляет горящими камнями и ездит быстрее.',
           ],

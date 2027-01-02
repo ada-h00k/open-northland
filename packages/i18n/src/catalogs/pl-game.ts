@@ -1314,6 +1314,8 @@ export const plGame = {
       fireBurns: 'Lekki ogień zabiera {small} Zdrowia w {smallSeconds} s, duży {big} w {bigSeconds} s',
       fireUnmailed:
         'Zwierzęta i ludzie bez zbroi, w tunice i w skórze: +{hit} od razu, {small} albo {big} z płonięcia',
+      shotFire:
+        'Rzadko podpala trafionego: {small} albo {big} Zdrowia w {seconds} s, zwierzęta i ludzi bez zbroi, w tunice i w skórze {unmailedSmall} albo {unmailedBig}',
       poison: 'Trucizna zadaje jeszcze {pct}% obrażeń ciosu w ciągu {seconds} s',
       poisonHealing: 'Mikstury i balsam leczą zatrutego o {pct}% słabiej',
       mend: 'Leczy {pct}% Zdrowia w ciągu {seconds} s',

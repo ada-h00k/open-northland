@@ -196,13 +196,21 @@ export type BlazeSize = (typeof BLAZE_SIZES)[number];
  * of the `big` fire over the `small`. Anyone without mail or plate takes `unmailedPct` percent.
  */
 export const EquipFire = z.strictObject({
-  damage: z.number().int().positive(),
+  damage: z.number().int().nonnegative(),
   ignitePct: z.number().int().min(0).max(100),
   small: EquipBlaze,
   big: EquipBlaze,
   unmailedPct: z.number().int().min(100),
 });
 export type EquipFire = z.infer<typeof EquipFire>;
+
+/** The fire some of a bearer's burning shots carry, our rule: `chancePct` percent of them strike with `fire`,
+ *  which still draws its own chances on the body it wounds. */
+export const EquipShotFire = z.strictObject({
+  chancePct: z.number().int().min(1).max(100),
+  fire: EquipFire,
+});
+export type EquipShotFire = z.infer<typeof EquipShotFire>;
 
 /** The kinds of healing a carried good starts. A body runs one use of each kind at a time, both kinds at once. */
 export const MEND_KINDS = ['potion', 'balm'] as const;
@@ -340,6 +348,8 @@ export const EquipClass = z
     poisonOnHit: EquipPoison.optional(),
     /** The bearer's shots fly alight, each one a use of the good. Our addition. */
     burningShots: z.literal(true).optional(),
+    /** The chance that a shot the good sets alight sets its victim alight too (Greek fire). Our rule. */
+    shotFire: EquipShotFire.optional(),
     /** Seconds one sip keeps the bearer's company bar from falling (beer). Our rule. */
     companyHoldSeconds: z.number().int().positive().optional(),
     /** What a meal the bearer eats gains from one use of it (spices). */
@@ -365,6 +375,9 @@ export const EquipClass = z
       Object.entries(e).every(([field, value]) => value === undefined || ANY_SLOT.has(field)),
     { message: 'only a misc good has the fields of carried goods' },
   )
+  .refine((e) => e.shotFire === undefined || e.burningShots === true, {
+    message: 'only a good that sets shots alight gives them fire',
+  })
   .refine((e) => (e.rage === undefined && e.agility === undefined) || e.wears, {
     message: 'a rage or agility draught must wear down',
   })
@@ -427,6 +440,7 @@ export const CARRIED_EFFECTS: Readonly<Record<CarriedField, CarriedEffect>> = {
   rage: { serves: 'fight', line: 'melee' },
   agility: { serves: 'fight', line: 'melee' },
   burningShots: { serves: 'fight', line: 'ranged' },
+  shotFire: { serves: null },
   poisonOnHit: { serves: 'fight', line: 'any' },
   thrown: { serves: 'fight', line: 'any' },
   hidesAfterSeconds: { serves: 'fight', line: 'any' },

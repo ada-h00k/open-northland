@@ -1336,6 +1336,8 @@ export const enGame = {
       fireBurns: 'A small fire takes {small} Health in {smallSeconds} s, a big one {big} in {bigSeconds} s',
       fireUnmailed:
         'Against animals, no armour, tunic and leather: +{hit} at once, {small} or {big} from burning',
+      shotFire:
+        'Rarely sets the one it hits alight: {small} or {big} Health in {seconds} s, {unmailedSmall} or {unmailedBig} against animals, no armour, tunic and leather',
       poison: 'The poison deals another {pct}% of the blow over {seconds} s',
       poisonHealing: 'Potions and balms heal the poisoned {pct}% less',
       mend: 'Heals {pct}% Health over {seconds} s',
