@@ -29,7 +29,7 @@ import { colonyMakes, storesHeld, workshopGoods } from '../settlement/provision.
 // What a colony keeps in store and what moves between it and home, whatever carries it. Figures are authored
 // unless they say otherwise.
 
-/** Owner ruling: the building materials every colony is filled up to, by content id. */
+/** Our rule: the building materials every colony is filled up to, by content id. */
 export const COLONY_BUILDING_FLOOR: Readonly<Record<string, number>> = {
   brick: 15,
   pillar: 15,
@@ -42,7 +42,7 @@ export const COLONY_BUILDING_FLOOR: Readonly<Record<string, number>> = {
   iron: 1,
 };
 
-/** Owner ruling: the goods a colony's settlers wear or drink, by content id; the iron tool falls back to the
+/** Our rule: the goods a colony's settlers wear or drink, by content id; the iron tool falls back to the
  *  wooden one while home cannot spare enough of it. */
 const SHOES_ID = 'shoes';
 const MEAD_ID = 'mead';
@@ -54,8 +54,7 @@ const TOOL_WOODEN_ID = 'tool_wooden';
 const SETTLER_GOOD_SPARE = 2;
 /** The most a colony stores of a settler good: a store reserve, not a hoard. */
 const SETTLER_GOOD_MOST = 12;
-/** The food a colonist eats over one trader round, the colony's floor of food per mouth: about 0.18 units
- *  a game minute over a round of about 15 minutes (measured on arabskie_wyspy_wolna_gra_mieszana), so an
+/** The food a colonist eats over one trader round (measured), the colony's floor of food per mouth, so an
  *  import is not eaten before the next one lands. */
 const COLONY_FOOD_PER_SETTLER_ROUND = 3;
 /** What a colony is brought of each input of its standing workshops that it does not make; one it makes it
@@ -63,10 +62,10 @@ const COLONY_FOOD_PER_SETTLER_ROUND = 3;
 export const WORKSHOP_INPUT_FLOOR = 5;
 /** Drawn where it is drunk: a well stands wherever a workshop wants it, so it never sails. */
 const WATER_ID = 'water';
-/** Owner ruling: of a colony joinery's goods only the iron tool goes home; a workshop that makes it is
+/** Our rule: of a colony joinery's goods only the iron tool goes home; a workshop that makes it is
  *  one. */
 const JOINERY_EXPORT_ID = TOOL_IRON_ID;
-/** Owner ruling: grain and flour never sail home, whether or not a mill or bakery of the colony's takes them
+/** Our rule: grain and flour never sail home, whether or not a mill or bakery of the colony's takes them
  *  in yet; home grows and grinds its own. */
 const NEVER_HOME_IDS = ['wheat', 'flour'] as const;
 
@@ -132,7 +131,7 @@ function inputFloor(read: StockPolicyRead, good: number): number {
 
 /** The colony's floor of `good`: what it is filled up to and keeps when it sends the rest home. */
 function floorOf(read: StockPolicyRead, good: number): number {
-  // Home's ship yard and sites outrank the colony's own building (owner ruling): of a good home lacks the
+  // Home's ship yard and sites outrank the colony's own building (our rule): of a good home lacks the
   // colony keeps its plain floor, so its builders never stand at none, and the rest goes home.
   const building = read.homeWants.has(good) ? read.plainFloor : read.buildingFloor;
   return Math.max(
@@ -279,7 +278,7 @@ function settlerReserve(
 /**
  * The intermediate goods the colony's own chain consumes: an input good by the content's flag that one of
  * its standing workshops makes and one of its workshops, standing or a site, takes in, such as wheat for its
- * mill and flour for its bakery (owner ruling: these never go home). Home makes its own, and the ship's room
+ * mill and flour for its bakery (our rule: these never go home). Home makes its own, and the ship's room
  * goes to what home lacks.
  */
 export function chainIntermediates(env: ColonyEnv, buildings: readonly Entity[]): Set<number> {
