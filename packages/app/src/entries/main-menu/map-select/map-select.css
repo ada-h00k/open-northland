@@ -751,13 +751,17 @@
 }
 
 .main-menu__map-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: calc(var(--u) * 8);
   color: var(--text-hi);
   font: 700 calc(var(--u) * 24) / 1.2 var(--font-title);
   overflow-wrap: anywhere;
 }
 
 .main-menu__map-name .main-menu__map-version {
-  display: inline-block;
+  margin-left: 0;
   font: 400 calc(var(--u) * 16) / 1.2 var(--font-body);
 }
 
