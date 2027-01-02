@@ -4,7 +4,7 @@ import { components, type Fixed, systems, TICKS_PER_SECOND } from '@open-northla
 import { type BagUnit, bagUnitsAt, heldJobType, num } from '@open-northland/world/game/snapshot/index';
 import { remainingPct } from './bars.js';
 import { type Comp, goodDef, goodLabel, type UnitPanelModelContext } from './context.js';
-import { countedUsesOf, goodEffectText, weaponEffectText } from './good-effect.js';
+import { countedUsesOf, goodEffectText, type UseUnit, useUnitOf, weaponEffectText } from './good-effect.js';
 
 /** A good of one use says no count: it is gone once used. */
 const SINGLE_USE = 1;
@@ -68,16 +68,6 @@ export interface CarriedUses {
   readonly left: number;
   readonly rated: number;
   readonly unit: UseUnit;
-}
-
-/** What one use of a carried good is: a sip of a draught, an eaten portion, a throw or a pinch of
- *  seasoning. */
-export type UseUnit = 'sips' | 'portions' | 'throws' | 'pinches';
-
-function useUnitOf(equip: EquipClass): UseUnit {
-  if (equip.thrown !== undefined) return 'throws';
-  if (equip.mealBonusPct !== undefined) return 'pinches';
-  return systems.isCarriedMeal(equip) ? 'portions' : 'sips';
 }
 
 /** One labeled equipment row. The base rows carry one slot; the misc row carries

@@ -218,6 +218,19 @@ export function goodEffectClauses(equip: EquipClass): readonly string[] {
   return EFFECT_FIELDS.flatMap((field) => fieldClauses(equip, field));
 }
 
+/** What one use of a carried good is: a sip of a draught, an eaten portion, a throw, a poisoned blow, a
+ *  burning shot, a pinch of seasoning or a use of the balm. */
+export type UseUnit = 'sips' | 'portions' | 'throws' | 'blows' | 'shots' | 'pinches' | 'balms';
+
+export function useUnitOf(equip: EquipClass): UseUnit {
+  if (equip.thrown !== undefined) return 'throws';
+  if (equip.poisonOnHit !== undefined) return 'blows';
+  if (equip.burningShots === true) return 'shots';
+  if (equip.mealBonusPct !== undefined) return 'pinches';
+  if (equip.mend?.kind === 'balm') return 'balms';
+  return systems.isCarriedMeal(equip) ? 'portions' : 'sips';
+}
+
 /** How long a piece lasts, in the unit its use is counted in; null for a good that does not say: a weapon, a
  *  piece of armour, a bundle. */
 export function equipDurability(equip: EquipClass): string | null {
@@ -226,14 +239,18 @@ export function equipDurability(equip: EquipClass): string | null {
   if (equip.uses === undefined) return null;
   if (equip.category === 'boots') return formatMessage(text.usesBoots, { count: formatNumber(equip.uses) });
   if (equip.category === 'tool') return formatMessage(text.usesTool, { count: equip.uses });
-  if (equip.thrown !== undefined) return countText(text.usesThrow, equip.uses);
-  if (equip.poisonOnHit !== undefined) return countText(text.usesBlow, equip.uses);
-  if (equip.burningShots === true) return countText(text.usesShot, equip.uses);
-  if (equip.mealBonusPct !== undefined) return countText(text.usesPinch, equip.uses);
   // Its uses are the raw experience it adds; the experience article counts them in works.
   if (equip.experienceGainPct !== undefined) return text.usesExperience;
-  if (equip.mend?.kind === 'balm') return countText(text.usesBalm, equip.uses);
-  return countText(systems.isCarriedMeal(equip) ? text.usesPortion : text.usesSip, equip.uses);
+  const counted = {
+    sips: text.usesSip,
+    portions: text.usesPortion,
+    throws: text.usesThrow,
+    blows: text.usesBlow,
+    shots: text.usesShot,
+    pinches: text.usesPinch,
+    balms: text.usesBalm,
+  }[useUnitOf(equip)];
+  return countText(counted, equip.uses);
 }
 
 function effectLine(equip: EquipClass, counted: boolean): string {

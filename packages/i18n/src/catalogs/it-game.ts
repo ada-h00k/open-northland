@@ -859,6 +859,21 @@ export const itGame = {
         few: '{left} di {count} lanci',
         many: '{left} di {count} lanci',
       },
+      blowsLeft: {
+        one: '{left} di {count} colpo avvelenato',
+        few: '{left} di {count} colpi avvelenati',
+        many: '{left} di {count} colpi avvelenati',
+      },
+      shotsLeft: {
+        one: '{left} di {count} tiro',
+        few: '{left} di {count} tiri',
+        many: '{left} di {count} tiri',
+      },
+      balmLeft: {
+        one: '{left} di {count} uso',
+        few: '{left} di {count} usi',
+        many: '{left} di {count} usi',
+      },
       packed: '{good}: {left}',
       packedNone: 'niente',
       takeOffUnpacks: 'Posate, si dividono: ogni cosa resta a terra per conto suo.',

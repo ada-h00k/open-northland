@@ -896,6 +896,21 @@ export const deGame = {
         few: '{left} von {count} Würfen',
         many: '{left} von {count} Würfen',
       },
+      blowsLeft: {
+        one: '{left} von {count} vergifteten Hieb',
+        few: '{left} von {count} vergifteten Hieben',
+        many: '{left} von {count} vergifteten Hieben',
+      },
+      shotsLeft: {
+        one: '{left} von {count} Schuss',
+        few: '{left} von {count} Schüssen',
+        many: '{left} von {count} Schüssen',
+      },
+      balmLeft: {
+        one: '{left} von {count} Anwendung',
+        few: '{left} von {count} Anwendungen',
+        many: '{left} von {count} Anwendungen',
+      },
       packed: '{good}: {left}',
       packedNone: 'nichts',
       takeOffUnpacks: 'Abgelegt zerfällt er: Jedes Stück liegt einzeln auf dem Boden.',

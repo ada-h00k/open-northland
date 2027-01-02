@@ -839,6 +839,21 @@ export const plGame = {
         few: '{left} z {count} rzutów',
         many: '{left} z {count} rzutów',
       },
+      blowsLeft: {
+        one: '{left} z {count} zatrutego ciosu',
+        few: '{left} z {count} zatrutych ciosów',
+        many: '{left} z {count} zatrutych ciosów',
+      },
+      shotsLeft: {
+        one: '{left} z {count} strzału',
+        few: '{left} z {count} strzałów',
+        many: '{left} z {count} strzałów',
+      },
+      balmLeft: {
+        one: '{left} z {count} użycia',
+        few: '{left} z {count} użyć',
+        many: '{left} z {count} użyć',
+      },
       packed: '{good}: {left}',
       packedNone: 'brak',
       takeOffUnpacks: 'Po zdjęciu każda rzecz leży na ziemi osobno.',

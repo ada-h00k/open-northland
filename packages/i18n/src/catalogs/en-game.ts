@@ -857,6 +857,21 @@ export const enGame = {
         few: '{left} of {count} throws',
         many: '{left} of {count} throws',
       },
+      blowsLeft: {
+        one: '{left} of {count} poisoned blow',
+        few: '{left} of {count} poisoned blows',
+        many: '{left} of {count} poisoned blows',
+      },
+      shotsLeft: {
+        one: '{left} of {count} shot',
+        few: '{left} of {count} shots',
+        many: '{left} of {count} shots',
+      },
+      balmLeft: {
+        one: '{left} of {count} use',
+        few: '{left} of {count} uses',
+        many: '{left} of {count} uses',
+      },
       packed: '{good}: {left}',
       packedNone: 'none',
       takeOffUnpacks: 'Set down, it comes apart: each thing lies on the ground by itself.',

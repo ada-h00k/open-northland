@@ -799,6 +799,21 @@ export const chtGame = {
         few: '剩{left}/{count}次投擲',
         many: '剩{left}/{count}次投擲',
       },
+      blowsLeft: {
+        one: '剩{left}/{count}次帶毒攻擊',
+        few: '剩{left}/{count}次帶毒攻擊',
+        many: '剩{left}/{count}次帶毒攻擊',
+      },
+      shotsLeft: {
+        one: '剩{left}/{count}箭',
+        few: '剩{left}/{count}箭',
+        many: '剩{left}/{count}箭',
+      },
+      balmLeft: {
+        one: '剩{left}/{count}次',
+        few: '剩{left}/{count}次',
+        many: '剩{left}/{count}次',
+      },
       packed: '{good}：{left}',
       packedNone: '無',
       takeOffUnpacks: '放下後會拆開：每樣東西分別留在地上。',

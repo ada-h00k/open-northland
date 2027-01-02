@@ -885,6 +885,21 @@ export const ruGame = {
         few: '{left} из {count} бросков',
         many: '{left} из {count} бросков',
       },
+      blowsLeft: {
+        one: '{left} из {count} отравленного удара',
+        few: '{left} из {count} отравленных ударов',
+        many: '{left} из {count} отравленных ударов',
+      },
+      shotsLeft: {
+        one: '{left} из {count} выстрела',
+        few: '{left} из {count} выстрелов',
+        many: '{left} из {count} выстрелов',
+      },
+      balmLeft: {
+        one: '{left} из {count} применения',
+        few: '{left} из {count} применений',
+        many: '{left} из {count} применений',
+      },
       packed: '{good}: {left}',
       packedNone: 'нет',
       takeOffUnpacks: 'Если положить, он разделится: каждая вещь ляжет на землю отдельно.',

@@ -1,13 +1,20 @@
+import {
+  GOOD_BALM_HEAL,
+  GOOD_GREEK_FIRE,
+  GOOD_MEAD,
+  GOOD_POISON,
+} from '@open-northland/content/catalog/ids/index';
 import { currentLocale, messages, setActiveLocale } from '@open-northland/i18n';
 import { describe, expect, it } from 'vitest';
 import type { EquipRow, SettlerPanelModel } from '../../../../src/hud/details-panel/model/index.js';
-import { PRODUCTION_UNLIMITED } from '../../../../src/hud/details-panel/model/index.js';
+import { equipmentRows, PRODUCTION_UNLIMITED } from '../../../../src/hud/details-panel/model/index.js';
 import { equipmentSockets } from '../../../../src/hud/dom/settler-panel/equipment.js';
 import { settlerHead } from '../../../../src/hud/dom/settler-panel/head.js';
 import { NO_PEERS, tradePeers } from '../../../../src/hud/dom/settler-panel/peers.js';
 import { toggledProductionCount } from '../../../../src/hud/dom/settler-panel/production.js';
 import { seatButton } from '../../../../src/hud/dom/settler-panel/work.js';
 import type { ResidentRow } from '../../../../src/hud/tool-panel/residents/rows.js';
+import { sandboxCtx } from '../../../support/sandbox.js';
 
 const SMITH = 13;
 const BAKER = 20;
@@ -159,6 +166,30 @@ describe('equipment sockets', () => {
       const lone = { ...provisions, packs: [{ ...provisions.packs[2] }] };
       const [single] = equipmentSockets([row('misc', [lone])], false).bag;
       expect(single?.model).toMatchObject({ removeLabel: 'Take off: Provisions' });
+    } finally {
+      setActiveLocale(previous);
+    }
+  });
+});
+
+describe('the uses left in a bag', () => {
+  it('are counted in what one use of the good is', () => {
+    const previous = currentLocale();
+    try {
+      setActiveLocale('eng');
+      const misc = [GOOD_POISON, GOOD_GREEK_FIRE, GOOD_BALM_HEAL, GOOD_MEAD].map((goodType) => ({
+        goodType,
+        degreeOfUse: 0,
+      }));
+      const rows = equipmentRows(sandboxCtx(), { Equipment: { misc } }, 0);
+      const tooltips = equipmentSockets(rows, false).bag.map((spec) => spec.model.tooltip);
+      const counts = [
+        / · 100 of 100 poisoned blows · /,
+        / · 60 of 60 shots · /,
+        / · 2 of 2 uses · /,
+        / · 4 of 4 sips · /,
+      ];
+      for (const [slot, count] of counts.entries()) expect(tooltips[slot]).toMatch(count);
     } finally {
       setActiveLocale(previous);
     }

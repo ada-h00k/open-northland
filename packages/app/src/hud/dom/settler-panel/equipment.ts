@@ -45,7 +45,10 @@ function usesText(uses: CarriedUses | undefined): string {
     sips: copy.sipsLeft,
     portions: copy.portionsLeft,
     throws: copy.throwsLeft,
+    blows: copy.blowsLeft,
+    shots: copy.shotsLeft,
     pinches: copy.pinchesLeft,
+    balms: copy.balmLeft,
   }[uses.unit];
   return countText(left, uses.rated, bcp47Tag(), {
     left: uses.left,
