@@ -56,11 +56,10 @@ function restartWindow(
 }
 
 /**
- * Maintain a firm mover's grind window after collision resolution; soft movers never grind. In its own
- * calm zone (`ghost`), without a post or firm mover in reach (`firmNear`), turning on a started leg
- * (`legCost`, PathFollow's), or held in place, it clears the window. Otherwise each low-progress window asks
- * for a route around the blockers unless a hold is still being waited out, and a bounded run of windows drops
- * the whole navigation goal: the walker rests beside them, one in a fight strikes from where it is.
+ * Maintain a firm mover's grind window after collision resolution; soft movers never grind. A mover in its
+ * own calm zone (`ghost`), with nobody firm in reach (`firmNear`), turning on a started leg (`legCost`) or
+ * held in place clears it. Otherwise each low-progress window asks for a route around the blockers, and a
+ * bounded run of them drops the navigation goal.
  */
 export function updateObstruction(
   world: World,

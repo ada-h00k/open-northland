@@ -98,10 +98,10 @@ export function playerHasMet(
 }
 
 /**
- * Whether `player` currently sees the entity `target`. Authored rule: a unit in fog can be neither
- * auto-engaged nor fled from, while a position-less target has no cell to hide in and is seen. A man who
- * hides ({@link hiddenFrom}) is unseen whatever the fog. A pure read of state frozen this tick, so
- * nearest-search winners stay deterministic.
+ * Whether `player` currently sees the entity `target`. Our rule: a unit in fog can be neither auto-engaged
+ * nor fled from; a position-less target has no cell to hide in and is seen, and a man who hides ({@link
+ * hiddenFrom}) is unseen. A pure read of state frozen this tick, so nearest-search winners stay
+ * deterministic.
  */
 export function playerSeesEntity(
   world: World,

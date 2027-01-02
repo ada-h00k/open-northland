@@ -95,12 +95,10 @@ function place(columns: ColliderColumns, slot: number, e: Entity, x: Fixed, y: F
 }
 
 /**
- * Mover `slot`'s route goal and combat status, captured on the census's first ask. Only an overlapping pair
- * and a firm mover's post test read them, and a mover captures its own on meeting a pair, before its grind
- * bookkeeping can rewrite its route, so a late capture reads what the census would have. That holds only
- * while the pair tests are symmetric: a lower id whose grind stands it down must have met every higher-id
- * partner that later asks for its columns. The neighbour block and the squared distance (exact negation,
- * `fx.mul` truncating toward zero) are.
+ * Mover `slot`'s route goal and combat status, captured on first ask. Safe only while the pair tests are
+ * symmetric: a lower id whose grind stands it down must have met every higher-id partner that later asks for
+ * its columns. The neighbour block and the squared distance (exact negation, `fx.mul` truncating toward zero)
+ * are.
  */
 export function moverGoal(world: World, scratch: SeparationScratch, slot: number): void {
   const movers: MoverColumns = scratch.movers;

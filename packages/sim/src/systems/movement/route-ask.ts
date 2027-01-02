@@ -169,11 +169,10 @@ function finishesStepOnReroute(world: World, e: Entity): boolean {
 }
 
 /**
- * The node ending the step `e` is partway through, when it is free to route from. Starting there keeps the
- * walker on the lattice: from the middle of an edge it would otherwise cut toward the new route's second
- * node, a heading its facing and walk clip cannot show. Undefined for a walker standing on a node.
- * Approximation of the original, whose walk is an atomic one-step action; whether an order can cut that
- * step short is unconfirmed.
+ * The node ending the step `e` is partway through, when it is free to route from; undefined for a walker
+ * standing on a node. From the middle of an edge the walker would cut toward the new route's second node, a
+ * heading its walk clip cannot show. Approximation of the original's atomic one-step walk; whether an order
+ * can cut that step short is unconfirmed.
  */
 function freeStepEnd(world: World, e: Entity, blocked: BlockOverlay): NodeId | undefined {
   const follow = world.tryGet(e, PathFollow);

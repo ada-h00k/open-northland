@@ -49,19 +49,14 @@ import { dropOrderQueue, isPersonOrderable } from '../guards.js';
 export const WORK_FLAG_SNAP_MAX_RADIUS = 6;
 
 /**
- * Place or move one unposted gatherer/fisher flag, or the flag a posted carrier or field worker holds, to
- * node (x,y) - see the command doc. An existing flag is relocated and only the marker moves, because a flag
- * stores nothing and the goods already dropped stay pinned to their tiles; otherwise a fresh flag is minted
- * there and bound with the trade's radius. A building-employed collector has no delivery flag: its
- * workplace is its sink, and its post's flag only bounds where it works.
+ * Place or move a gatherer's, a posted carrier's or a field worker's flag to node (x,y). Only the marker
+ * moves: goods already dropped stay pinned to their tiles. A building-employed collector's flag only bounds
+ * where it works, since its workplace is its sink. The order on any other trade is a no-op.
  *
- * The clicked node snaps to the nearest legal one on its own shore within {@link WORK_FLAG_SNAP_MAX_RADIUS},
- * so "work this iron mine" lands on the ore itself; a click on water snaps to the settler's shore.
- * A player's flag may land beyond the settler's signpost confinement:
- * the settler then stands lost, told at once, until the network reaches the flag (owner ruling). A
- * computer seat's flag still snaps inside that confinement, since its workforce picks spots from the
- * base's reach and has no player to lead a stranded gatherer back. The order on any other trade is a
- * no-op rather than a stray flag.
+ * The node snaps to the nearest legal one on its own shore within {@link WORK_FLAG_SNAP_MAX_RADIUS}; a click
+ * on water snaps to the settler's shore. Our rule: a player's flag may land beyond the signpost confinement,
+ * and the settler stands lost until the network reaches it. A computer seat's flag snaps inside, since nobody
+ * would lead a stranded gatherer back.
  */
 export function setWorkFlag(
   world: World,

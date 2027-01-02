@@ -181,16 +181,13 @@ export function unassignWorker(
 }
 
 /**
- * Assign one owned builder to a specific construction `site` or damaged building, the original's "put a
- * builder on a foundation" and its repair twin - see the command doc. {@link jobCanBuild} admits only a
- * settler already holding a builder job, which is also why this order needs no women-take-no-trade gate.
- * A standing structure's repair crew takes no more than {@link repairCrewLimit}; a building's cap is the
- * original's. A vehicle's site is refused: only the workshop worker raising it builds a vehicle (owner
- * ruling).
+ * Assign one owned builder to a construction `site` or damaged building. {@link jobCanBuild} admits only a
+ * settler already holding a builder job, so this order needs no women-take-no-trade gate. A repair crew takes
+ * no more than {@link repairCrewLimit}; a site's cap is the original's. A vehicle's site is refused: only the
+ * workshop worker raising it builds a vehicle (our rule).
  *
- * Unlike a worker posted beyond its signpost reach, who stands lost, a pinned builder walks to its site: a
- * pinned site is how the player extends the network's frontier, and the builder drive treats it as a bound
- * sink so the crew can raise it from outside the walkable-area rule.
+ * A pinned builder walks to a site beyond his signposts: a pinned site is how the player extends the
+ * network's frontier.
  */
 export function assignBuilder(
   world: World,

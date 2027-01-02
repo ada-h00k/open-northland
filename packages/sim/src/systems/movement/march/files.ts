@@ -34,10 +34,10 @@ interface Placed {
 }
 
 /**
- * Sort a march into files. The men, sorted across the heading they leave with, are dealt out from the left,
- * so the left flank stays the left flank however the way winds. When their places are `interchangeable`
- * those are cut into strips along the heading the band arrives with, and within a file the front man takes
- * the farthest place: nobody crosses the band or walks past a man already standing.
+ * Sort a march into files across the heading they leave with, dealt out from the left, so the left flank
+ * stays the left flank however the way winds. `interchangeable` places are cut into strips along the heading
+ * the band arrives with, the front man taking the farthest: nobody crosses the band or walks past a man
+ * already standing.
  */
 export function marchFiles<K extends number>(
   terrain: TerrainGraph,

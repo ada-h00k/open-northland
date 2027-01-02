@@ -85,9 +85,11 @@ export function visionRadiusForJob(content: ContentSet, tribe: number, jobType: 
   return CIVILIAN_VISION_NODES;
 }
 
-/** Nodes explored around where a settler's shot is aimed, a catapult stone is aimed, and a fisher's catch
- *  came from. Original behavior for the shots; the catch is the original's half adult radius plus one,
- *  kept at 6 by owner ruling. */
+/**
+ * Nodes explored around where a settler's shot is aimed, a catapult stone is aimed, and a fisher's catch came
+ * from. Original behavior for the shots; the catch is the original's half adult radius plus one, kept at 6
+ * (authored).
+ */
 export const SHOT_SIGHT_NODES = 1;
 export const SIEGE_SHOT_SIGHT_NODES = 2;
 export const CATCH_SIGHT_NODES = 6;

@@ -20,9 +20,8 @@ import { ownedBuildings, ownedSettlers } from '../../ai-shared/seat-roster.js';
 
 /**
  * How far from one of its own people, standing buildings or signposts a seat may lay a building, in map
- * points (`hexDistance`): the walk range a civilian plans in one go, about 25 cells. A project rule the
- * owner asked for, not taken from the original, so nobody lays a site across the map where none of the
- * seat's people stands.
+ * points (`hexDistance`): the walk range a civilian plans in one go, about 25 cells. Our rule, so nobody lays
+ * a site across the map where none of the seat's people stands.
  */
 export const SITE_REACH_RADIUS_NODES = WALK_RANGE_NODES;
 

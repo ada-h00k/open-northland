@@ -153,18 +153,13 @@ export function afterPoint(march: Legs): Pick<Legs, 'next' | 'step'> | null {
 }
 
 /**
- * Walk each marching settler from point to point. A man walking a leg turns to the next point once he
- * comes within {@link ROUTE_POINT_REACH} of this one; the last leg of a march that stays is walked out to
- * his own place, and so is a leg that set out within that reach of its point. A man free without a walk,
- * after a fight, a need or a leg that ended, is ordered on: past the point when he stands within that reach
- * of it, or its leg found no way or never got under way, and to the same point otherwise. A march all of
- * whose points in a row gave no way ends where he stands, and an order queued behind a leg ends the march. A
- * fighter marches on an attack-move, so he fights what he meets and walks on after, unless the march is
- * peaceful; a civilian walks. On a march without an end a hungry man walks his leg out and eats before the
- * next.
+ * Walks each marching settler from point to point, turning to the next within {@link ROUTE_POINT_REACH} of
+ * this one; only the last leg of a march that stays is walked out to his own place. A man free without a walk
+ * is ordered on, past a point whose leg found no way; a march all of whose points gave no way ends. A fighter
+ * marches on an attack-move unless the march is peaceful. On an endless march a hungry man eats between legs.
  *
- * Runs after the player-order system retires an arrived or failed walk and before the planner could
- * re-task the man, so one leg ends and the next starts on the same tick.
+ * Runs after the player-order system retires an arrived or failed walk and before the planner could re-task
+ * the man, so one leg ends and the next starts on the same tick.
  */
 export const routeMarchSystem: System = (world, ctx) => {
   const terrain = ctx.terrain;

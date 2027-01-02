@@ -51,10 +51,8 @@ export interface StripReach {
 
 /**
  * The open ground a marching band may use: every node within a few steps of the guide, the route its middle
- * would take, as a small graph of its own that the lanes are searched on. A node knows the guide node it was
- * reached from, its station.
- *
- * One instance is reused by every plan; what it holds is valid until the next {@link lay}.
+ * would take, as a small graph the lanes are searched on. A node's station is the guide node it was reached
+ * from. One instance is reused by every plan; what it holds is valid until the next {@link lay}.
  */
 export class MarchStrip {
   /** Nodes in the strip. */

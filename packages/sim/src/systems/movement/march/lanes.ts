@@ -188,9 +188,9 @@ export class MarchLanes {
 
   /**
    * The straightest of the quickest walks from `from` to the last search's goal, as local nodes joined by
-   * lattice edges. On open ground a whole parallelogram of walks takes the same time: the ones hugging its
-   * left and right side meet where every walk must pass, and between two such nodes the walk keeps near their
-   * straight line with few turns.
+   * lattice edges. On open ground a whole parallelogram of walks takes the same time; its left and right
+   * sides meet where every walk must pass, and between two such nodes this one keeps near their straight
+   * line.
    */
   walk(from: number): number[] {
     const { marked, met } = this;

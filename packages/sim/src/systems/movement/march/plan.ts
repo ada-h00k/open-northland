@@ -59,11 +59,10 @@ export class MarchPlanner {
   }
 
   /**
-   * Ways for the men of `band` under `blocked`, side by side along `guide`, the way of its middle man
-   * ({@link middleMan}). Friends standing on the nodes of `occupied` are walked round where there is room. With
-   * `interchangeable` places a man may be given another's. One missing from the answer does not go this way
-   * ({@link joins}) and keeps his place; so does everybody when the way is too short for lanes or goes for one
-   * man alone.
+   * Ways for the men of `band` under `blocked`, side by side along `guide`, the way of its middle man ({@link
+   * middleMan}), round the friends standing on `occupied` where there is room. With `interchangeable` places
+   * a man may be given another's. One missing from the answer keeps his place; so does everybody when the way
+   * is too short for lanes or goes for one man alone.
    */
   plan<K extends number>(
     guide: readonly NodeId[],

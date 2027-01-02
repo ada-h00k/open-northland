@@ -80,10 +80,9 @@ export interface LiveRoutes {
 }
 
 /**
- * One tick's group-move routes, so an army's search is run in full once. A band's guide (`march/plan.ts`) or
- * a man who marches with none searches on his own, ending on the first shared route his search settles a
- * node of and following that route from there, and offers the result to the ones after him. Every member
- * routes in the same tick.
+ * One tick's group-move routes, so an army's search is run in full once. A band's guide (`march/plan.ts`), or
+ * a man who marches with none, ends his search on the first shared route it settles a node of, follows that
+ * from there and offers the result to the ones after him.
  */
 export class GroupRoutes {
   private readonly routes: GroupRoute[] = [];
@@ -112,9 +111,9 @@ export class GroupRoutes {
 
   /**
    * The nodes of every route under `blocked` that passes within the group's area of `goal`, with `walkers`
-   * the live ones of that key too: a member's own search ends on the first of them it settles, and
-   * {@link followMeeting} takes the route up from there. Null when no route qualifies. Valid until the
-   * next call.
+   * the live ones of that key too: a member's own search ends on the first it settles, and
+   * {@link followMeeting} takes the route up from there. Null when no route qualifies. Valid until the next
+   * call.
    */
   meetingStops(blocked: BlockOverlay, goal: NodeId, walkers: number | undefined): NodeStops | null {
     let stops: StopStamps | undefined;

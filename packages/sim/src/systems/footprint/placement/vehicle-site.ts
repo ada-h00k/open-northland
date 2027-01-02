@@ -30,14 +30,14 @@ import { canPlaceBuilding } from './building.js';
 
 /**
  * Hex rings of the work centre a land vehicle's site is reused from and opened in (`r < 20`, about ten
- * cells). Owner ruling, wider than the original's (placement `r < 10`, reuse `r < 20`): a joinery hemmed
- * in by its own town searches further out for room instead of refusing the cart or catapult.
+ * cells). Our rule, wider than the original's (placement `r < 10`, reuse `r < 20`): a joinery hemmed in by
+ * its own town searches further out for room instead of refusing the cart or catapult.
  */
 export const VEHICLE_SITE_RINGS = 20;
 /**
- * Hex rings a ship yard's site is reused from and opened in (`r < 40`, about twenty cells). Owner ruling:
- * a joinery on a straight shore fits about 14 moored small ships in them where the original's ten rings
- * fit 2, so launched ships no longer cap its output.
+ * Hex rings a ship yard's site is reused from and opened in (`r < 40`, about twenty cells). Our rule: a
+ * joinery on a straight shore fits about 14 moored small ships in them where the original's ten rings fit 2,
+ * so launched ships no longer cap its output.
  */
 export const SHIP_SITE_RINGS = 40;
 

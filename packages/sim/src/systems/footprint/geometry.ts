@@ -296,8 +296,7 @@ export interface ReservedZone {
 /**
  * The reserved build-exclusion zone of `building`, anchored at half-cell `(anchorHx, anchorHy)`: its type's
  * `reserved` footprint cells, the ground a {@link LevelPlot} claims, or the bare anchor for a footprint-less
- * type, translated onto the anchor.
- * Undefined when the zone is empty, which needs a fully off-grid anchor.
+ * type. Undefined when the zone is empty, which needs a fully off-grid anchor.
  */
 export function reservedZoneOf(
   world: World,

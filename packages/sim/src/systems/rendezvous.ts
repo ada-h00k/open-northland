@@ -182,10 +182,10 @@ export function nodeBeside(
 }
 
 /**
- * The one of `nodes` for `walker` to stand on, never a doorway: the nearest one with an open side no other
- * settler stands on, then one another settler stands on, and a sealed nook only when nothing else is left, so a
- * pair always meets. Equal picks keep the first node in scan order. Undefined when the walker reaches none, or
- * none outside his player's forbidden zone.
+ * The one of `nodes` for `walker` to stand on, never a doorway: the nearest with an open side no other
+ * settler stands on, then one somebody stands on, and a sealed nook only when nothing else is left, so a pair
+ * always meets. Equal picks keep the first in scan order. Undefined when it reaches none outside his player's
+ * forbidden zone.
  */
 export function nearestStand(
   world: World,

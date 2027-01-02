@@ -95,7 +95,7 @@ export interface ChaseDrainView {
 }
 
 /**
- * Owner rule: a chase never takes the long way round bodies it fights. Its route follows the walls and the
+ * Our rule: a chase never takes the long way round bodies it fights. Its route follows the walls and the
  * bodies it cannot fight its way through, walks round the ones it fights only when that costs a few nodes
  * more ({@link CHASE_DETOUR_SLACK_NODES}), and otherwise ends before the first of them; where that end, or
  * the goal, is no node to rest on, it ends on a free node beside it ({@link standIn}). One drain's state,

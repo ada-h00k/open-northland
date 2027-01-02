@@ -58,11 +58,9 @@ const WALKS_FAST = 8;
 const LEARNS_WALKING = 16;
 
 /**
- * Per world and content, each asked-about walker's step terms that outlast a step: carried amulets, the
- * ticks his nation gives a soldier's step, equipment weight, age and the script's pace bits, held until
- * a write to one of the {@link INPUTS} names the walker. Read at every leg start, while a settlement
- * rewrites them a few times a tick. Boots, load, fatigue and pace change with the steps themselves and are
- * read fresh by the caller.
+ * Each asked-about walker's step terms that outlast a step: carried amulets, his nation's soldier step ticks,
+ * equipment weight, age and the script's pace bits, held until a write to one of the {@link INPUTS} names the
+ * walker. Boots, load, fatigue and pace change with the steps and are read fresh by the caller.
  */
 class WalkTraitsTable implements HeldColumns {
   private readonly cells: FeedHeldCells;

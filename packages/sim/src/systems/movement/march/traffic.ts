@@ -61,12 +61,10 @@ interface Passage {
 }
 
 /**
- * Who of the marching men passes which node when, for one movement pass. A man about to step asks how long
- * to take over it: the pace of his band, and longer where a mate goes over the same node just before, so that
- * lanes meeting at a narrow place slot into one another. The step grows to twice its length at most and is
- * never refused, so a crowd that finds no gap closes up instead of standing still. Authored.
- *
- * Taken from saved components anew by every pass, so a restored world answers the same.
+ * Who of the marching men passes which node when, for one movement pass. A man about to step takes longer
+ * where a mate goes over the same node just before, so lanes meeting at a narrow place slot into one another.
+ * The step grows to twice its length at most and is never refused, so a crowd closes up instead of standing
+ * still. Authored. Taken from saved components anew by every pass, so a restored world answers the same.
  */
 export class MarchTraffic {
   /** Per node, its latest passage where the stamp is current. Made on the first march. */

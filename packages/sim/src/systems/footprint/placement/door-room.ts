@@ -28,12 +28,12 @@ interface Reshaped {
 }
 
 /**
- * Whether the walls of `house` would cut a door off from open ground: its own, or one of the houses round
- * it. A door that reaches none before is not held against it. Houses being upgraded count at the tier they
- * rise to. Palisades are left out, since their owner opens them, and so are settlers and vehicles.
+ * Whether the walls of `house` would cut a door off from open ground, its own or a neighbour's. A door that
+ * reaches none before is not held against it, and houses being upgraded count at the tier they rise to. Left
+ * out are palisades, which their owner opens, and settlers and vehicles.
  *
- * While the open nodes round the walls hang together, whatever passed through the walls passes round them.
- * Only a house that parts them is flooded, each time at most {@link OPEN_GROUND_NODES} nodes from a start.
+ * Only a house that parts the open nodes round its walls is flooded, each time at most
+ * {@link OPEN_GROUND_NODES} nodes from a start.
  */
 export function wallsInDoor(
   world: World,

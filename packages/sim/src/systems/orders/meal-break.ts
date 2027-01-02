@@ -103,9 +103,9 @@ export function leavesWorkForMeal(world: World, ctx: SystemContext, e: Entity): 
 }
 
 /**
- * Whether `e` brings the load it carries to its place before it answers a need of its own accord (owner's
- * rule): a unit in its hands, or a carrier's goods in its hauling cart. Not once hunger or fatigue is
- * critical, not for a hungry settler whose load is food, which it eats on the spot, and not for a fighter.
+ * Whether `e` brings the load it carries to its place before it answers a need of its own accord (our rule):
+ * a unit in its hands, or a carrier's goods in its hauling cart. Not once hunger or fatigue is critical, not
+ * for a hungry settler whose load is food, which it eats on the spot, and not for a fighter.
  */
 export function deliversBeforeNeeds(world: World, ctx: SystemContext, e: Entity): boolean {
   const inHand = world.tryGet(e, Carrying);
@@ -141,11 +141,10 @@ function mealRetryPending(world: World, ctx: SystemContext, e: Entity): boolean 
 }
 
 /**
- * Whether a hungry `e` may leave what it does to look for food. A soldier whose regeneration the player
- * prohibited keeps going, as it never leaves what it does to look for food; a map-scripted seat's fighter
- * is left to its seat's refill, so a march holds together, but the crew of a siege engine eats where no
- * refill comes, as its seat's map AI is off; and a unit a script controls keeps to the script's walk. Drops
- * a {@link MealBreakRetry} that has run out.
+ * Whether a hungry `e` may leave what it does to look for food. Not a soldier whose regeneration the player
+ * prohibited, nor a unit a script controls, nor a map-scripted seat's fighter, whom its seat's refill feeds
+ * so a march holds together; but the crew of a siege engine eats where no refill comes. Drops a
+ * {@link MealBreakRetry} that has run out.
  */
 export function mayLeaveForMeal(world: World, ctx: SystemContext, e: Entity): boolean {
   const jobType = world.tryGet(e, Settler)?.jobType ?? null;
@@ -174,14 +173,11 @@ export function walksToFood(world: World, ctx: SystemContext, e: Entity): boolea
 }
 
 /**
- * Apply an order the player gives `e` at once (not one lined up behind another), `apply` answering
- * whether it was taken. One taken on a meal break, or with hunger already at the critical level, is
- * obeyed: hunger leaves the settler's orders alone for {@link MEAL_BREAK_RETRY_TICKS}, since the player
- * may be pulling it out of danger. A refused order leaves the break as it was, and an order the commander of
- * a siege engine hands to it leaves his meals alone: the engine waits for him. An order of the computer's
- * (`byComputer`) leaves a meal under way alone, one to a man on a break waiting for its end
- * (`orderAfterMeal`), and holds no hunger off: it is given again at the next decision, so it would starve
- * the man. Run in the command system, before this tick's drain.
+ * Apply an order the player gives `e` at once, `apply` answering whether it was taken. A taken one keeps
+ * hunger off for {@link MEAL_BREAK_RETRY_TICKS}, since the player may be pulling the settler out of danger.
+ * An order handed to a siege engine leaves its commander's meals alone, and one of the computer's
+ * (`byComputer`) a meal under way: it is given again at the next decision, so it would starve the man. Run in
+ * the command system, before this tick's drain.
  */
 export function obeyDespiteHunger(
   world: World,

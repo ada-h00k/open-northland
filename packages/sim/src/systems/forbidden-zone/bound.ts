@@ -34,8 +34,10 @@ const SCRIPT_HELD =
   MISSION_BEHAVIOUR.NOT_CONTROLLABLE |
   MISSION_BEHAVIOUR.DOES_NOT_WORK;
 
-/** The zone that keeps a man of `jobType` and `player` off his own errands there, or null: fighters go where
- *  the fight is. Owner ruling. */
+/**
+ * The zone that keeps a man of `jobType` and `player` off his own errands there, or null: fighters go where
+ * the fight is. Our rule.
+ */
 export function tradeZone(
   world: World,
   content: ContentSet,

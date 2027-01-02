@@ -51,18 +51,16 @@ if (ROUTE_REGION_POCKET_CAP < POCKET_PROBE_MAX_EXPLORED) {
 }
 
 /**
- * One world's request-serving state, emptied at each drain so no view or claim is read past its tick
- * (the last context stays referenced until the next drain). Kept per world so a routing tick
- * reuses its maps instead of minting them; the group helpers are built fresh, and only by a drain that
- * serves a group order.
+ * One world's request-serving state, emptied at each drain so no view or claim is read past its tick (the
+ * last context stays referenced until the next drain). Kept per world so a routing tick reuses its maps
+ * instead of minting them.
  */
 export class PathDrain {
-  // Walk-block overlays, built lazily so only a tick that actually routes pays for them. The standing-unit
-  // stamp applies only to a requester that itself collides: a ghost walks through bodies, and detouring it
-  // would break the economy's exact node-coincidence walks. Only posts at war with the requester's player
-  // block it; player -1 keys an unowned collider, which every post blocks.
-  // `dynamic` is the mask's levelled view, which skips the per-read level check; each request levels it
-  // once before reading it, since the previous request's writes may have moved the version.
+  // Walk-block overlays, built lazily so only a tick that routes pays for them. The standing-unit stamp
+  // applies only to a requester that itself collides: detouring a ghost round bodies would break the
+  // economy's exact node-coincidence walks. Only posts at war with the requester's player block it; player -1
+  // keys an unowned collider, which every post blocks. `dynamic` is the mask's levelled view, which each
+  // request levels once, since the previous one's writes may have moved the version.
   mask: WalkBlockMask | undefined;
   private dynamic: BlockOverlay | undefined;
   private units: UnitWalkBlocks | undefined;
@@ -324,10 +322,9 @@ export class PathDrain {
   }
 
   /**
-   * A member's search ending on the first node of a shared route by `goal` it settles, followed from there.
-   * A remembered sealed goal refuses that search at the plain search's charge, so a search that met a route
-   * it then failed to follow off charges nothing: a sealed goal then costs its own search's settles alone
-   * on every client, whether or not it remembers the seal.
+   * A member's search ending on the first node of a shared route by `goal` it settles, followed from there. A
+   * search that fails on a remembered seal charges nothing extra, so every client charges the same, whether
+   * or not it remembers the seal.
    */
   private meetingRoute(
     groupRoutes: GroupRoutes,
@@ -363,11 +360,10 @@ export class PathDrain {
   }
 
   /**
-   * A request's own search to its goal. A long ghost walk takes the corridor at once. Any other land walk
-   * under the structures, a collider's bodies included, starts map-wide, where a near goal or a small
-   * sealed pocket answers in a few settles, and hands over to the corridor after
-   * {@link CORRIDOR_HANDOVER_SETTLES}. The corridor's refusal is exact; with no verdict from it the
-   * map-wide search runs to its end.
+   * A request's own search to its goal. A long ghost walk takes the corridor at once; any other land walk
+   * under the structures starts map-wide, where a near goal or a small sealed pocket answers in a few
+   * settles, and hands over after {@link CORRIDOR_HANDOVER_SETTLES}. The corridor's refusal is exact; with no
+   * verdict from it the map-wide search runs to its end.
    */
   private ownRoute(
     pockets: SealedPockets,
@@ -407,10 +403,9 @@ export class PathDrain {
   }
 
   /**
-   * The structure mask a land walk between two lattice nodes under `overlay` takes the corridor search
-   * under, when `overlay` is that mask alone or with standing bodies beside it; null for any other walk.
-   * A collider's bodies move without the cluster regions following, so the regions stay the mask's and
-   * only the node search inside the corridor keeps off the bodies.
+   * The structure mask a land walk under `overlay` takes the corridor search under, when `overlay` is that
+   * mask alone or with standing bodies beside it; null for any other walk. Bodies move without the cluster
+   * regions following, so only the node search inside the corridor keeps off them.
    */
   private corridorMaskUnder(
     overlay: BlockOverlay,
