@@ -21,6 +21,9 @@ export {
 export { SCOUT_CHASERS_PER_SCOUT } from './ai-shared/military/defence/militia.js';
 // The band the assistant's flag follow keeps a gatherer's flag in.
 export { FOLLOW_FLAG_BAND } from './assistant/flag-follow.js';
+// Whom the assistant hands a tool (the trades that work with one) and a parchment (fighters, civilians and the
+// trades that learn at work), and the group a man takes drinks and amulets as.
+export { assistantGrantGroupOf, experienceRaiseHelpsJob, toolHelpsJob } from './assistant/grant-trades.js';
 export {
   PRACTICE_BELOW_PCT,
   PRACTICE_FROM_WORK_AT_ONCE,
@@ -165,6 +168,8 @@ export { jobCanHarvestGood, jobUsesWorkFlag } from './economy/work-flag.js';
 // `packBag` packs a bag a scene fills past the commands as one filled in play is.
 export { isBundleGood, packBag, unitsPerPlace } from './equipment/bundle.js';
 export { mendedHitpoints } from './equipment/draughts.js';
+// The goods that meet a drink's want.
+export { drinkEquivalents } from './equipment/drink-equivalents.js';
 export { BARE_HANDS_WORK_FACTOR_PCT, scaledTakenDamage } from './equipment/effects.js';
 // With `defaultWeaponLine`, `weaponGoodsByStrength` and `armorGoodsByProtection`, the lines a seat's assistant
 // starts with, which its window tells a player's own order from.
@@ -524,15 +529,6 @@ export { PAIR_TOP_UP_REACH } from './settlers/drives/economy/pair-top-up.js';
 export { REPAIR_CALM_TICKS } from './settlers/drives/economy/repair.js';
 export { VEHICLE_CARGO_SEARCH_RADIUS } from './settlers/drives/economy/vehicle-cargo.js';
 export { BARRACKS_DRILL_TICKS } from './settlers/drives/training.js';
-// Whom the assistant hands a tool (the trades that work with one) and a parchment (fighters, civilians
-// and the trades that learn at work), the group a man takes drinks and amulets as, and the goods that meet a
-// drink's want.
-export {
-  assistantGrantGroupOf,
-  drinkEquivalents,
-  experienceRaiseHelpsJob,
-  toolHelpsJob,
-} from './settlers/planner/assistant-grants.js';
 // The idle re-plan period, so a real-content probe can wait out an idle settler's reaction to new work.
 export { IDLE_REPLAN_PERIOD_TICKS } from './settlers/planner/idle-replan.js';
 export { BUSH_AT_HAND_NODES, CANDY_INSTEAD_OF_BAG_NODES } from './settlers/targets/food.js';

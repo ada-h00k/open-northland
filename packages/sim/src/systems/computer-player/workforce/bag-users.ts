@@ -3,20 +3,16 @@ import { assistantExperienceLimit, Equipment, unitsCarried } from '../../../comp
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
+import { assistantGrantGroupOf, learnsAtWork } from '../../assistant/grant-trades.js';
 import { takesGrantedThrow } from '../../conflict/thrown.js';
 import type { SystemContext } from '../../context.js';
 import { isMeleeDraught } from '../../equipment/battle-draught.js';
 import { packingPlaceIn } from '../../equipment/bundle.js';
+import { drinkEquivalents, holdsAnyOf } from '../../equipment/drink-equivalents.js';
 import { isMeleeFighter, isRangedFighter } from '../../equipment/fighter-arms.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
 import { heldJobOf, isSoldier, mayChangeEquipment } from '../../readviews/index.js';
-import {
-  assistantGrantGroupOf,
-  drinkEquivalents,
-  holdsAnyOf,
-  learnsAtWork,
-} from '../../settlers/planner/assistant-grants.js';
 
 /** How the seat's men stand to a good they carry in the bag. */
 export interface BagUse {

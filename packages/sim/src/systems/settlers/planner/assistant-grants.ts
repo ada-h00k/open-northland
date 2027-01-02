@@ -22,10 +22,8 @@ import {
   Rider,
   Settler,
   SiteAssignment,
-  unitsAt,
   unitsCarried,
 } from '../../../components/index.js';
-import { CIVILIST_JOB } from '../../../core/content-index/jobs.js';
 import { contentIndex } from '../../../core/content-index.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import { includesSortedId, insertSortedById, removeSortedById } from '../../../core/sorted-id.js';
@@ -33,11 +31,17 @@ import type { ChangeFeed, Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import type { SpatialGate } from '../../../nav/node-circle.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
+import {
+  assistantGrantGroupOf,
+  experienceRaiseHelpsJob,
+  toolHelpsJob,
+} from '../../assistant/grant-trades.js';
 import { mayTakeThrow } from '../../conflict/thrown.js';
 import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
 import { isMeleeDraught } from '../../equipment/battle-draught.js';
+import { drinkEquivalents, holdsAnyOf } from '../../equipment/drink-equivalents.js';
 import { isMeleeFighter, isRangedFighter } from '../../equipment/fighter-arms.js';
 import { isWornAtMost, packingPlaceIn } from '../../equipment/index.js';
 import { hasWeaponLine } from '../../equipment/weapon-line.js';
@@ -48,8 +52,6 @@ import {
   heldJobOf,
   isFighter,
   isFighterJob,
-  isPriestJob,
-  isScoutJob,
   isSoldier,
   isSoldierJob,
   mayChangeEquipment,
@@ -96,61 +98,6 @@ const UPGRADE_VISIT_STRIDE_WORN = 2;
 const UPGRADE_VISIT_STRIDE_FRESH = 5;
 /** "Worn" for the stride: more than `1/divisor` of the tool's rated uses spent. */
 const UPGRADE_WORN_DIVISOR = 2;
-
-/**
- * Whether the assistant hands `jobType` a tool. Authored: a working trade takes one, a fighter sheds it
- * on enlisting, and the scout, the priest and the civilian are passed over so scarce tools go to the trades
- * that work with them, a civilian never operating a workplace. It binds only the assistant; the player may
- * still equip a scout by hand.
- */
-export function toolHelpsJob(content: ContentSet, jobType: number): boolean {
-  return (
-    !isFighterJob(content, jobType) &&
-    !isScoutJob(content, jobType) &&
-    !isPriestJob(content, jobType) &&
-    jobType !== CIVILIST_JOB
-  );
-}
-
-/**
- * Whether the assistant hands `jobType` a good that raises experience (the parchment). Authored: a fighter,
- * who learns in fights, a man without a trade, who takes it into his first one, and a worker who
- * {@link learnsAtWork}. One past the player's experience limit stops taking it
- * ({@link settlerUnderExperienceLimit}). The player may still hand one to anyone.
- */
-export function experienceRaiseHelpsJob(content: ContentSet, jobType: number): boolean {
-  return isFighterJob(content, jobType) || jobType === CIVILIST_JOB || learnsAtWork(content, jobType);
-}
-
-/** Whether the assistant spends experience raises on the worker `jobType`: any that trains a general track.
- *  Owner's ruling: every trade but the scout's. */
-export function learnsAtWork(content: ContentSet, jobType: number): boolean {
-  return (
-    !isFighterJob(content, jobType) &&
-    !isScoutJob(content, jobType) &&
-    jobType !== CIVILIST_JOB &&
-    trainedJobsOf(content).has(jobType)
-  );
-}
-
-/** The jobs with a general experience track, per content set. */
-const trainedJobs = new WeakMap<ContentSet, ReadonlySet<number>>();
-
-function trainedJobsOf(content: ContentSet): ReadonlySet<number> {
-  let jobs = trainedJobs.get(content);
-  if (jobs === undefined) {
-    jobs = new Set(content.jobExperience.filter((t) => t.goodTypes.length === 0).map((t) => t.jobType));
-    trainedJobs.set(content, jobs);
-  }
-  return jobs;
-}
-
-/** The group a man of `jobType` takes the assistant's carried grants as: a fighter, a man without a
- *  trade, or a man with one. */
-export function assistantGrantGroupOf(content: ContentSet, jobType: number | null): AssistantGrantGroup {
-  if (isFighterJob(content, jobType)) return 'soldiers';
-  return jobType === null || jobType === CIVILIST_JOB ? 'civilians' : 'workers';
-}
 
 /** One granted good, its slot group pre-resolved from content. */
 interface GrantSpec {
@@ -588,48 +535,6 @@ const grantSpecMemo = new WeakMap<
     readonly byPlayer: ReadonlyMap<number, readonly GrantSpec[]>;
   }
 >();
-
-/** The effects of a drink (a misc good that wears: mead, a potion, food, spices), as the keys of its
- *  `restorePct`, its drain relief, its meal bonus and the kind of healing it starts, or null for any other
- *  wearable. */
-function drinkEffects(equip: EquipClass): ReadonlySet<string> | null {
-  if (equip.category !== 'misc' || !equip.wears) return null;
-  const effects = new Set(Object.keys(equip.restorePct ?? {}));
-  if (equip.needDrainRelief !== undefined) effects.add('drainRelief');
-  if (equip.mealBonusPct !== undefined) effects.add('mealBonus');
-  if (equip.mend !== undefined) effects.add(equip.mend.kind);
-  return effects.size === 0 ? null : effects;
-}
-
-/** Whether a bag place holds one of `goods`, loose or in a bundle. */
-export function holdsAnyOf(slot: EquipmentSlot, goods: ReadonlySet<number> | null | undefined): boolean {
-  return goods != null && unitsAt(slot).some((unit) => goods.has(unit.goodType));
-}
-
-/** The drink effects a good that holds hunger and fatigue still makes pointless. */
-const BODY_NEED_EFFECTS: ReadonlySet<string> = new Set(['drainRelief', 'fatigue', 'hunger', 'mealBonus']);
-
-/** The other goods that meet the want `equip`'s drink meets: a drink doing all it does (the small and big
- *  potion of one kind), and for mead, spices or a food or stamina draught the goods holding those bars still.
- *  Null when `equip` is no drink or nothing else meets its want. */
-export function drinkEquivalents(
-  content: ContentSet,
-  goodType: number,
-  equip: EquipClass,
-): ReadonlySet<number> | null {
-  const effects = drinkEffects(equip);
-  if (effects === null) return null;
-  const wanted = [...effects];
-  const servesBodyOnly = wanted.every((key) => BODY_NEED_EFFECTS.has(key));
-  const same = new Set<number>();
-  for (const good of content.goods) {
-    if (good.typeId === goodType || good.equip === undefined) continue;
-    const other = drinkEffects(good.equip);
-    const doesAll = other !== null && wanted.every((key) => other.has(key));
-    if (doesAll || (servesBodyOnly && good.equip.holdsBodyNeeds === true)) same.add(good.typeId);
-  }
-  return same.size === 0 ? null : same;
-}
 
 /**
  * The slot a grant of `spec` would fill, or null when the settler is already covered: a named group
