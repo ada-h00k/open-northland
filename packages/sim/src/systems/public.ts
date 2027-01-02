@@ -162,7 +162,8 @@ export { insideBuildingReservedZone } from './economy/reserved-decor.js';
 export { startTreeGrowth, TREE_GROWTH_PERIOD_TICKS } from './economy/tree-growth.js';
 // The harvest gate a spawn's `gatherGood` passes.
 export { jobCanHarvestGood, jobUsesWorkFlag } from './economy/work-flag.js';
-export { isBundleGood, unitsPerPlace } from './equipment/bundle.js';
+// `packBag` packs a bag a scene fills past the commands as one filled in play is.
+export { isBundleGood, packBag, unitsPerPlace } from './equipment/bundle.js';
 export { mendedHitpoints } from './equipment/draughts.js';
 export { BARE_HANDS_WORK_FACTOR_PCT, scaledTakenDamage } from './equipment/effects.js';
 // With `defaultWeaponLine`, `weaponGoodsByStrength` and `armorGoodsByProtection`, the lines a seat's assistant

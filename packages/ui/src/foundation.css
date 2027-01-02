@@ -4258,14 +4258,6 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   opacity: 0.25;
   filter: grayscale(1);
 }
-.on-hud .on-bundle-card__note {
-  margin: 4px 0 0;
-  /* As wide as the places above it, however long the words. */
-  width: 0;
-  min-width: 100%;
-  color: var(--muted);
-  font: 11px / 1.2 var(--font-body);
-}
 /* A pause before the next use: a pale veil over the whole socket that a clock hand sweeps away, the
    icon dimmed under it until the item is ready. */
 .on-hud .on-socket__cooldown {

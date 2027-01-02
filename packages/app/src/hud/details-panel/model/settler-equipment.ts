@@ -48,7 +48,7 @@ export interface EquipSlotModel {
 export interface PackedGood {
   readonly goodId: string;
   readonly label: string;
-  /** The good the bundle starts with: a soldier's food. */
+  /** The bundle's main good: a soldier's food. */
   readonly base: boolean;
   /** Its one-line effect without its rated count; empty when it has none. */
   readonly effect: string;
@@ -128,7 +128,8 @@ function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot, throwWaitTick
   const pauseTicks = (equip?.thrown?.cooldownSeconds ?? 0) * TICKS_PER_SECOND;
   const degreeOfUse = num(slot.degreeOfUse);
   const used = (degreeOfUse ?? 0) as Fixed;
-  const lost = equip?.bundle === undefined && !systems.keepsUses(equip?.uses, used);
+  const lost =
+    equip?.bundle === undefined ? !systems.keepsUses(equip?.uses, used) : loneUnitLost(ctx, bagUnitsAt(slot));
   const weaponEffect = equip?.category === 'weapon' ? weaponEffectText(ctx.weapons, goodType) : '';
   return {
     occupied: true,
@@ -148,6 +149,13 @@ function slotModel(ctx: UnitPanelModelContext, slot: RawEquipSlot, throwWaitTick
     ...(equip?.category === 'misc' ? carriedFacts(equip, used) : {}),
     ...(equip?.bundle === undefined ? {} : { packs: packedGoods(ctx, equip.bundle, bagUnitsAt(slot)) }),
   };
+}
+
+/** Whether a bundle holds nothing but one unit too spent to leave its bearer. */
+function loneUnitLost(ctx: UnitPanelModelContext, units: readonly BagUnit[]): boolean {
+  const [unit, ...others] = units;
+  if (unit === undefined || others.length > 0) return false;
+  return !systems.keepsUses(goodDef(ctx, unit.goodType)?.equip?.uses, (unit.degreeOfUse ?? 0) as Fixed);
 }
 
 /** What a bundle holding `units` has of each good it has room for. */

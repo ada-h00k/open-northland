@@ -163,7 +163,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Una nuova arma cambia subito il tipo di soldato. Senza arma diventa un semplice [[job:soldier_unarmed|Soldato]].',
             'Un oggetto usato conserva la sua usura. Sostituito o tolto, torna in magazzino, e quando il proprietario muore resta a terra. Se ne rimane meno del {{gear.keptPct}}%, va perso.',
-            'In un magazzino o in un mucchio a terra gli oggetti usati della stessa merce si sommano: due paia di scarpe consumate possono farne uno nuovo, e quel che avanza resta come paio consumato, o va perso sotto il {{gear.keptPct}}%. I coloni prendono prima quelli interi. Botteghe, cantieri e commercio usano solo quelli interi.',
+            'In un magazzino o in un mucchio a terra gli oggetti usati della stessa merce si sommano: due paia di scarpe consumate possono farne uno nuovo, e quel che avanza resta come paio consumato, o va perso sotto il {{gear.keptPct}}%. Anche addosso a un colono: un oggetto usato che va a prendere completa quello che ha già, così due pozioni a metà ne fanno una piena in un solo spazio. I coloni prendono prima quelli interi. Botteghe, cantieri e commercio usano solo quelli interi.',
             'Armi, armature e amuleti non si consumano e tornano sempre in magazzino.',
           ],
         },

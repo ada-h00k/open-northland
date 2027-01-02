@@ -43,6 +43,8 @@ const FOOD_AMULET = 23;
 const STAMINA_AMULET = 24;
 const STRENGTH_AMULET = 25;
 const HEADQUARTERS = 1;
+/** The fixture's gear store, given a shelf for mead here. */
+const ARMOURY = 22;
 const WOODCUTTER = 1;
 const SOLDIER = 31;
 const VIKING = 1;
@@ -67,6 +69,11 @@ function freshSim(): Simulation {
   const content = parseContentSet({
     ...base,
     goods: [...base.goods, { typeId: SPICE, id: 'spice', weight: 1, equip }],
+    buildings: base.buildings.map((type) =>
+      type.typeId === ARMOURY
+        ? { ...type, stock: [...type.stock, { goodType: MEAD, capacity: 10, input: false }] }
+        : type,
+    ),
   });
   const sim = new Simulation({ seed: 1, content, map: grassMap(16, 6) });
   setNeedsEnabled(sim.world, false);
@@ -131,7 +138,7 @@ describe('carried food and provisions', () => {
     expect(sim.world.has(civilian, EquipOrder)).toBe(false);
 
     sim.run(ERRAND_TICKS);
-    expect(carried(sim, soldier)).toEqual([FOOD, null, null, null]);
+    expect(sim.world.get(soldier, Equipment).misc).toEqual([provisions(fresh(FOOD)), null, null, null]);
     expect(carried(sim, civilian)).toEqual([]);
   });
 
@@ -144,9 +151,15 @@ describe('carried food and provisions', () => {
     return [...sim.world.get(man, Equipment).misc];
   };
 
-  it('two of food, or food with mead or spices, pack into provisions; one of each alone, and mead with spices, stay loose', () => {
-    for (const alone of [[fresh(FOOD)], [fresh(MEAD)], [fresh(SPICE), fresh(MEAD)]])
-      expect(packed(alone).slice(0, alone.length)).toEqual(alone);
+  it('food, mead and spices pack into provisions on a soldier, one alone too, and stay loose on a civilian', () => {
+    for (const alone of [fresh(FOOD), opened(MEAD), fresh(SPICE)])
+      expect(packed([null, alone])).toEqual([null, provisions(alone), null, null]);
+    expect(packed([fresh(SPICE), fresh(MEAD)])).toEqual([
+      provisions(fresh(MEAD), fresh(SPICE)),
+      null,
+      null,
+      null,
+    ]);
     expect(packed([fresh(FOOD), fresh(FOOD)])[0]).toEqual(provisions(fresh(FOOD), fresh(FOOD)));
     expect(packed([fresh(SPICE), fresh(FOOD)])).toEqual([
       provisions(fresh(FOOD), fresh(SPICE)),
@@ -204,7 +217,7 @@ describe('carried food and provisions', () => {
     const amulets = [fresh(FOOD_AMULET), fresh(STAMINA_AMULET), fresh(STRENGTH_AMULET)];
     const withFood = manAt(sim, 2, 2, SOLDIER);
     const withProvisions = manAt(sim, 2, 4, SOLDIER);
-    carry(sim, withFood, [...amulets, fresh(FOOD)]);
+    carry(sim, withFood, [...amulets, provisions(fresh(FOOD))]);
     carry(sim, withProvisions, [...amulets, provisions(fresh(FOOD), fresh(MEAD))]);
     const store = sim.world.create();
     sim.world.add(store, Position, { x: fx.fromInt(10), y: fx.fromInt(2) });
@@ -317,6 +330,30 @@ describe('carried food and provisions', () => {
       [MEAD, 1],
       [SPICE, 1],
     ]);
+  });
+
+  it('a lone unit of provisions goes back to a store, taken off or swapped out', () => {
+    const sim = freshSim();
+    const stripped = manAt(sim, 4, 2, SOLDIER);
+    const swapped = manAt(sim, 4, 4, SOLDIER);
+    for (const e of [stripped, swapped]) carry(sim, e, [provisions(opened(MEAD))]);
+    const store = sim.world.create();
+    sim.world.add(store, Position, { x: fx.fromInt(10), y: fx.fromInt(2) });
+    sim.world.add(store, Building, {
+      ...standingHouse(sim.content, ARMOURY, VIKING),
+      built: ONE,
+      level: 0,
+    });
+    sim.world.add(store, Stockpile, { amounts: new Map([[POTION, 1]]) });
+    sim.world.add(store, Owner, { player: PLAYER });
+    sim.enqueueSetup({ kind: 'unequipGood', entity: stripped, group: 'misc', slot: 0 });
+    sim.enqueueSetup({ kind: 'equipGood', entity: swapped, group: 'misc', slot: 0, goodType: POTION });
+
+    sim.run(ERRAND_TICKS);
+    expect(carried(sim, stripped)).toEqual([null, null, null, null]);
+    expect(carried(sim, swapped)).toEqual([POTION, null, null, null]);
+    expect(sim.world.get(store, Stockpile).amounts.get(MEAD)).toBe(1); // the two half mugs joined there
+    expect(piles(sim)).toHaveLength(1);
   });
 
   it('provisions taken off by order leave every unit at the feet', () => {

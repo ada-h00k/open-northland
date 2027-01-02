@@ -1,6 +1,6 @@
 import {
+  type CarriedUnit,
   Carrying,
-  type EquipmentSlot,
   EquipOrder,
   isMachinePlayer,
   ownerOf,
@@ -12,7 +12,7 @@ import { type Fixed, ZERO } from '../../../core/fixed.js';
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
-import { displacedFrom, isCarriedOff } from '../../equipment/index.js';
+import { displacedFrom, unitCarriedOff } from '../../equipment/index.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import { heroMayCarry, heroMayChangeSlot, tradeMayCarry } from '../../readviews/equip-pick.js';
@@ -131,8 +131,8 @@ function playerIntentAllowed(
 
 /**
  * The `acquire` stage of a take-off order. Authored: the item stays visibly worn for the walk, so the
- * `unequip` atomic runs at the store the unit will land in. Only a nearly spent unit, a bundle, or a unit no
- * store can take, comes off in place.
+ * `unequip` atomic runs at the store the unit will land in. Only a nearly spent unit, a bundle of several, or
+ * a unit no store can take, comes off in place.
  */
 function planTakeOff(errand: EquipErrand): boolean {
   const { world, ctx, entity, order } = errand;
@@ -142,7 +142,8 @@ function planTakeOff(errand: EquipErrand): boolean {
     startDrop(world, ctx, entity); // free the hands first - the taken-off good may need the back
     return true;
   }
-  const sink = isCarriedOff(ctx.content, takenOff) ? stowSink(errand, takenOff) : null;
+  const stowed = unitCarriedOff(ctx.content, takenOff);
+  const sink = stowed === null ? null : stowSink(errand, stowed);
   if (sink === null) {
     startUnequip(errand, null);
     return true;
@@ -154,8 +155,8 @@ function planTakeOff(errand: EquipErrand): boolean {
 /**
  * The `acquire` stage of a wear order: fetch `goodType`, or for food a dish that becomes it, from the nearest
  * reachable store or pile. Nothing reachable to fetch ends the errand rather than parking the settler. A worn
- * unit is swapped for the nearest whole one of the same good, else for the nearest less used one; a carried
- * one that packs with the bag swaps nothing ({@link displacedFrom}). Only a human seat's own order takes a
+ * unit is swapped for the nearest whole one of the same good, else filled up with the nearest opened one; a
+ * carried one that packs with the bag swaps nothing ({@link displacedFrom}). Only a human seat's own order takes a
  * pile under an enemy tower (owner ruling); a computer seat's order passes over it as the assistant's errands
  * do.
  */
@@ -194,7 +195,7 @@ function planFetch(errand: EquipErrand, goodType: number): boolean {
       openedBelow,
     );
   };
-  const src = swaps ? (nearest(WHOLE_UNITS) ?? nearest(held.degreeOfUse)) : nearest(ANY_UNITS);
+  const src = swaps ? (nearest(WHOLE_UNITS) ?? nearest(ANY_UNITS)) : nearest(ANY_UNITS);
   if (src === null) {
     errand.failedGood = goodType;
     return endErrand(errand);
@@ -372,7 +373,7 @@ function writableOrder(errand: EquipErrand): EquipOrderState {
 }
 
 /** The nearest same-side store that can take `unit`, a part-used one only where it can be fetched again. */
-function stowSink(errand: EquipErrand, unit: EquipmentSlot): Entity | null {
+function stowSink(errand: EquipErrand, unit: CarriedUnit): Entity | null {
   const { world, ctx, here, owner, gate, rank, avoid, targets } = errand;
   const { goodType } = unit;
   const accepts =

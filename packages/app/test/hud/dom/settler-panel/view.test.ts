@@ -143,7 +143,6 @@ describe('equipment sockets', () => {
         foodPct: 50,
         besidePct: 50,
         card: {
-          note: '',
           cells: [
             { goodId: 'food_simple', label: 'Food', lines: ['Energy +40%'], leftPct: 100 },
             { goodId: 'food_simple', label: 'Food', lines: ['none'], leftPct: 0 },
@@ -153,8 +152,11 @@ describe('equipment sockets', () => {
         },
       });
       const [refused] = equipmentSockets([row('misc', [provisions])], false, 'Not yours').bag;
-      const shown = refused?.model.kind === 'item' ? refused.model.bundle : undefined;
-      expect(shown?.card.note).toBe('Not yours');
+      // The card tells only what the provisions hold; why they stay on is the spoken description's to say.
+      expect(refused?.model).toMatchObject({ inert: true, removeLabel: null, bundle: item?.bundle });
+      const lone = { ...provisions, packs: [{ ...provisions.packs[2] }] };
+      const [single] = equipmentSockets([row('misc', [lone])], false).bag;
+      expect(single?.model).toMatchObject({ removeLabel: 'Take off: Provisions' });
     } finally {
       setActiveLocale(previous);
     }

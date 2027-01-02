@@ -135,6 +135,7 @@ function outfit(sim: Simulation, e: Entity, rank: Rank, index: number): void {
   const bag = rank.bags?.[index % rank.bags.length] ?? [];
   const place = (slug: string) => (slug === 'provisions' ? provisionsOf(sim, FULL_PROVISIONS) : slot(slug));
   if (bag.length > 0) equipment.misc = [...bag.map(place), ...equipment.misc.slice(bag.length)];
+  systems.packBag(sim.world, sim, e);
 }
 
 function wound(sim: Simulation, e: Entity, rank: Rank, index: number): void {
@@ -244,8 +245,8 @@ export const groupSelectionScene: SceneDefinition = {
       predicate: (sim) => {
         const mead = goodBySlug(sim, 'mead');
         return (
-          [...sim.world.query(Equipment)].filter((e) =>
-            sim.world.get(e, Equipment).misc.some((slot) => slot?.goodType === mead),
+          [...sim.world.query(Equipment)].filter(
+            (e) => components.unitsCarried(sim.world.get(e, Equipment).misc, mead) > 0,
           ).length === 4
         );
       },

@@ -92,8 +92,8 @@ export const vehicleShipCrewMealScene: SceneDefinition = {
       label: 'every bottle of mead was drunk from',
       predicate: (sim) =>
         crew(sim).every((e) => {
-          const mead = sim.world.tryGet(e, Equipment)?.misc[0] ?? null;
-          return mead === null || mead.degreeOfUse > fx.fromInt(0);
+          const slot = sim.world.tryGet(e, Equipment)?.misc[0] ?? null;
+          return slot === null || components.unitsAt(slot).every((mead) => mead.degreeOfUse > fx.fromInt(0));
         }),
     },
     {

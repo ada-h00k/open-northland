@@ -640,7 +640,7 @@ function freeSlotFor(
   for (let i = 0; i < eq.misc.length; i++) {
     const held = eq.misc[i];
     if (held == null) free ??= i;
-    else if (spec.equivalents?.has(held.goodType) === true) return null; // no bundle holds one
+    else if (spec.equivalents?.has(held.goodType) === true) return null; // what a bundle holds is no stand-in
   }
   if (free !== null) return free;
   const packs = packingPlaceIn(content, eq.misc, spec.goodType, soldier);

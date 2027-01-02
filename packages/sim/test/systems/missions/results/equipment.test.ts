@@ -179,7 +179,7 @@ describe('EquipHumans', () => {
     sim.world.mut(dying, Health).hitpoints = 0;
     const stream = sim.rng.getState();
     expect(equip(sim, [MAIL, MEAD])).toEqual([]);
-    expect(held(sim, soldier)).toEqual({ armor: MAIL, misc: [MEAD] });
+    expect(held(sim, soldier)).toEqual({ armor: MAIL, misc: [PROVISIONS] });
     // A civilian wears no armour; a woman takes nothing, nor one whose life is gone.
     expect(held(sim, woodcutter)).toEqual({ armor: null, misc: [MEAD] });
     expect(held(sim, woman)).toEqual({ armor: null, misc: [] });
@@ -208,16 +208,19 @@ describe('EquipHumans', () => {
     expect(armed).toBeLessThan(SHARED_GROUP);
   });
 
-  it('puts a carried good in the first free place and past the last only where it forms a good with a held part', () => {
+  it('puts a carried good in the first free place and past the last only into provisions with room for it', () => {
     const goods = new Array<number>(MISC_EQUIP_SLOTS).fill(MEAD);
     const { sim, people } = placed([SOLDIER]);
     equip(sim, [...goods, HEAL]);
     const [soldier] = people;
     if (soldier === undefined) throw new Error('unplaced');
-    expect(held(sim, soldier).misc).toEqual(goods);
+    const bag = [PROVISIONS, ...goods.slice(1)];
+    expect(held(sim, soldier).misc).toEqual(bag);
 
     equip(sim, [FOOD]);
-    expect(held(sim, soldier).misc).toEqual([PROVISIONS, ...goods.slice(1)]);
+    expect(held(sim, soldier).misc).toEqual(bag);
+    const packed = sim.world.get(soldier, Equipment).misc[0]?.holds;
+    expect(packed?.map((unit) => unit.goodType)).toEqual([FOOD, MEAD]);
   });
 
   it('arms a soldier with a weapon of another class, his class following it, and keeps his stance and post', () => {
@@ -247,7 +250,10 @@ describe('the hero glow', () => {
     equip(sim, [MAIL, MEAD]);
     replace(sim, BOW, LONG_BOW);
     expect([held(sim, champion), weaponOf(sim, champion)]).toEqual([{ armor: null, misc: [] }, BOW]);
-    expect([held(sim, soldier), weaponOf(sim, soldier)]).toEqual([{ armor: MAIL, misc: [MEAD] }, LONG_BOW]);
+    expect([held(sim, soldier), weaponOf(sim, soldier)]).toEqual([
+      { armor: MAIL, misc: [PROVISIONS] },
+      LONG_BOW,
+    ]);
   });
 });
 

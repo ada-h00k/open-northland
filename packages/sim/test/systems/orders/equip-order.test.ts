@@ -621,8 +621,9 @@ describe('equipGood - fetch, wear, stow the swap-out, walk back', () => {
     }
   });
 
-  it('swap: a worn pair gives way to a less used one and never to a more used one', () => {
-    const wornAfter = (offeredPct: number): Fixed => {
+  it('swap: a worn pair is filled up with the opened one on offer, and what that leaves over is stowed', () => {
+    /** A half-worn pair's degree of use after the errand, and what lies on the shelf then. */
+    const filledWith = (offeredPct: number): { worn: Fixed; left: number; leftUsed: Fixed } => {
       const sim = freshSim();
       const settler = ownedSettler(sim, 2, 2);
       wear(sim, settler, { boots: { goodType: SHOES, usedPct: 50 } });
@@ -632,13 +633,64 @@ describe('equipGood - fetch, wear, stow the swap-out, walk back', () => {
       sim.enqueueSetup(equip(settler, SHOES));
       sim.run(ERRAND_TICKS);
       expect(sim.world.has(settler, EquipOrder)).toBe(false);
-      // Taken or not, a part-used pair lies on the shelf: the one offered, or the one taken off.
-      expect(sim.world.get(armoury, Stockpile).amounts.get(SHOES)).toBe(1);
-      return sim.world.get(settler, Equipment).boots?.degreeOfUse ?? ONE;
+      expect(sim.world.has(settler, Carrying)).toBe(false);
+      expect(sim.checkInvariants()).toEqual([]);
+      return {
+        worn: sim.world.get(settler, Equipment).boots?.degreeOfUse ?? ONE,
+        left: sim.world.get(armoury, Stockpile).amounts.get(SHOES) ?? 0,
+        leftUsed: openedDegreeAt(sim.world, armoury, SHOES),
+      };
     };
-    expect(wornAfter(20)).toBeLessThan(fx.add(usedPct(20), A_WALK_OF_WEAR));
-    expect(wornAfter(70)).toBeLessThan(fx.add(HALF_USED, A_WALK_OF_WEAR));
-    expect(wornAfter(70)).toBeGreaterThanOrEqual(HALF_USED);
+    const expectUsed = (degree: Fixed, pct: number): void => {
+      expect(degree).toBeGreaterThanOrEqual(usedPct(pct));
+      expect(degree).toBeLessThan(fx.add(usedPct(pct), A_WALK_OF_WEAR));
+    };
+    // 50% and 80% left: a whole pair, and one with 30% left for the store.
+    const spare = filledWith(20);
+    expectUsed(spare.worn, 0);
+    expect(spare.left).toBe(1);
+    expectUsed(spare.leftUsed, 70);
+    // Half and half make the one pair whole, half and 30% leave it worn.
+    const halves = filledWith(50);
+    expectUsed(halves.worn, 0);
+    expect(halves.left).toBe(0);
+    const less = filledWith(70);
+    expectUsed(less.worn, 20);
+    expect(less.left).toBe(0);
+  });
+
+  it('fills the opened potion he carries up with the one he fetches, wherever it lies in his bag', () => {
+    const fetched = (usedPctOfFetched: number, place: number): (EquipmentSlot | null)[] => {
+      const sim = freshSim();
+      const settler = ownedSettler(sim, 2, 2);
+      wear(sim, settler, {});
+      const amulet = { goodType: STRENGTH_AMULET, degreeOfUse: ZERO };
+      const opened = { goodType: HEAL_POTION, degreeOfUse: HALF_USED };
+      sim.world.mut(settler, Equipment).misc = [amulet, null, opened, null];
+      const pile = pileAt(sim, 12, 2, HEAL_POTION, 1);
+      setOpenedDegree(sim.world, pile, HEAL_POTION, usedPct(usedPctOfFetched));
+      sim.enqueueSetup({
+        kind: 'equipGood',
+        entity: settler,
+        group: 'misc',
+        slot: place,
+        goodType: HEAL_POTION,
+      });
+      sim.run(ERRAND_TICKS);
+      expect(sim.world.has(settler, EquipOrder)).toBe(false);
+      expect(sim.world.has(settler, Carrying)).toBe(false);
+      const spare = groundUnits(sim, HEAL_POTION);
+      expect(spare).toBe(usedPctOfFetched < 50 && place === 2 ? 1 : 0);
+      return [...sim.world.get(settler, Equipment).misc];
+    };
+    const amulet = { goodType: STRENGTH_AMULET, degreeOfUse: ZERO };
+    const whole = { goodType: HEAL_POTION, degreeOfUse: ZERO };
+    // Two halves make one whole: no second place is taken, nor the amulet put out of its own.
+    for (const place of [0, 1, 2]) expect(fetched(50, place)).toEqual([amulet, null, whole, null]);
+    // What is left over takes the free place it was ordered to, or goes back from the potion's own.
+    const left = { goodType: HEAL_POTION, degreeOfUse: fx.add(HALF_USED, usedPct(20)) };
+    expect(fetched(20, 1)).toEqual([amulet, left, whole, null]);
+    expect(fetched(20, 2)).toEqual([amulet, null, whole, null]);
   });
 
   it('swap: a worn pair gives way to a whole one, though a less used one lies nearer', () => {
@@ -656,7 +708,7 @@ describe('equipGood - fetch, wear, stow the swap-out, walk back', () => {
     expect(sim.world.get(nearer, Stockpile).amounts.get(SHOES)).toBe(1);
   });
 
-  it('swap: keeps the pair he wears when the whole one he came for is gone and a worse one is left', () => {
+  it('swap: fills his pair up with the opened one left when the whole one he came for is gone', () => {
     const sim = freshSim();
     const settler = ownedSettler(sim, 2, 2);
     wear(sim, settler, { boots: { goodType: SHOES, usedPct: 50 } });
@@ -668,10 +720,10 @@ describe('equipGood - fetch, wear, stow the swap-out, walk back', () => {
 
     sim.run(ERRAND_TICKS);
 
-    expect(sim.world.get(settler, Equipment).boots?.degreeOfUse).toBeLessThan(
-      fx.add(HALF_USED, A_WALK_OF_WEAR),
-    );
-    expect(openedDegreeAt(sim.world, pile, SHOES)).toBe(usedPct(70));
+    const worn = sim.world.get(settler, Equipment).boots?.degreeOfUse ?? ONE;
+    expect(worn).toBeGreaterThanOrEqual(usedPct(20));
+    expect(worn).toBeLessThan(fx.add(usedPct(20), A_WALK_OF_WEAR));
+    expect(groundUnits(sim, SHOES)).toBe(0);
     expect(sim.world.has(settler, EquipOrder)).toBe(false);
   });
 
@@ -1098,7 +1150,7 @@ describe('equipPickList - the pick-menu read view', () => {
 
     sim.enqueueSetup(equip(settler, FOOD, 'misc'));
     sim.run(ERRAND_TICKS);
-    expect(sim.world.get(settler, Equipment).misc[0]?.goodType).toBe(FOOD);
+    expect(sim.world.get(settler, Equipment).misc[0]?.holds).toEqual([{ goodType: FOOD, degreeOfUse: ZERO }]);
     expect(sim.world.get(loaves, Stockpile).amounts.get(BREAD)).toBe(1); // the nearest dish
   });
 
@@ -1153,11 +1205,13 @@ describe('equipPicksForSelection - the selection menu read view', () => {
     ]);
   });
 
-  it('tells the wear of the best unit when none in reach is whole, and sends nobody who wears a better one', () => {
+  it('tells the wear of the best unit when none in reach is whole, and sends nobody who wears a whole one', () => {
     const sim = freshSim();
     const barefoot = ownedSettler(sim, 2, 2);
     const shod = ownedSettler(sim, 3, 2);
-    wear(sim, shod, { boots: { goodType: SHOES, usedPct: 50 } });
+    wear(sim, shod, { boots: SHOES });
+    const worn = ownedSettler(sim, 4, 2);
+    wear(sim, worn, { boots: { goodType: SHOES, usedPct: 50 } });
     for (const [x, pct] of [
       [8, 80],
       [10, 60],
@@ -1165,7 +1219,9 @@ describe('equipPicksForSelection - the selection menu read view', () => {
       setOpenedDegree(sim.world, pileAt(sim, x, 2, SHOES, 1), SHOES, usedPct(pct));
     }
     const row = { goodType: SHOES, group: 'boots', available: 2, bestUsed: usedPct(60) };
-    expect(sim.equipPicksForSelection([barefoot, shod])).toEqual([{ ...row, takers: [barefoot] }]);
+    expect(sim.equipPicksForSelection([barefoot, shod, worn])).toEqual([
+      { ...row, takers: [barefoot, worn] },
+    ]);
     expect(sim.equipPickList(shod, 'boots')).toEqual([]);
 
     pileAt(sim, 12, 2, SHOES, 1);

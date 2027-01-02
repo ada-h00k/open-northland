@@ -54,7 +54,7 @@ describe('group panel model', () => {
         .filter((m) => m.kindLabel === kindLabel)
         .slice(0, count)
         .map((m) => m.bag.map((good) => [good.goodId, good.count]));
-    expect(bagsOf('Miecznik (długi miecz)', 2)).toEqual([[['mead', 1]], [['food_simple', 1]]]);
+    expect(bagsOf('Miecznik (długi miecz)', 2)).toEqual([[['provisions', 1]], [['provisions', 1]]]);
     expect(bagsOf('Włócznik', 3)[2]).toEqual([
       ['food_simple', 1],
       ['potion_heal_big', 1],

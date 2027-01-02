@@ -46,7 +46,7 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
 import type { MapContext, SystemContext } from '../../context.js';
-import { isCarriedOff, outlastsBearer, packBag } from '../../equipment/index.js';
+import { outlastsBearer, packBag, unitCarriedOff } from '../../equipment/index.js';
 // Deliberately the module, not `orders/index.js`: that barrel re-exports `orders/work/employment.js`, which
 // imports this package's barrel, so a barrel import would close an import cycle.
 import { anchorAtFeet, moveAnchor, stampDefaultStance } from '../../orders/combat.js';
@@ -210,7 +210,7 @@ function shedSlotGood(
   eq[group] = null;
   const held = world.tryGet(e, Carrying);
   const handsTake = into === 'hands' && (held === undefined || held.goodType === worn.goodType);
-  if (handsTake && isCarriedOff(ctx.content, worn)) {
+  if (handsTake && unitCarriedOff(ctx.content, worn) !== null) {
     addCarry(world, e, worn.goodType, 1, worn.degreeOfUse);
     return;
   }

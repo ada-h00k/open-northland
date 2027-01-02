@@ -217,7 +217,7 @@ export function equipPicksForSelection(
         const equip = wearable.get(worn);
         if (equip === undefined || !tradeMayCarry(content, jobType, equip)) continue;
         if (hero && !heroMayCarryClass(equip)) continue;
-        if (wearsNoWorse(world, entity, equip.category, good)) continue;
+        if (wearsWhole(world, entity, equip.category, good)) continue;
         let row = rows.get(worn);
         if (row === undefined) {
           row = {
@@ -250,12 +250,12 @@ export function equipPicksForSelection(
   return picks;
 }
 
-/** Whether all `source` has of its good is a part-used unit no better than the one `entity` wears, which his
- *  errand would not take. A bag may hold the good in several places, so it is not judged (approximation). */
-function wearsNoWorse(world: World, entity: Entity, group: EquipCategory, source: SourceGood): boolean {
+/** Whether all `source` has of its good is a part-used unit and the one `entity` wears is whole, which his
+ *  errand would not fill up. A bag may hold the good in several places, so it is not judged (approximation). */
+function wearsWhole(world: World, entity: Entity, group: EquipCategory, source: SourceGood): boolean {
   if (source.bestUsed === ZERO || group === 'misc') return false;
   const held = wornSlot(world, entity, group, 0);
-  return held !== null && held.goodType === source.worn && held.degreeOfUse <= source.bestUsed;
+  return held !== null && held.goodType === source.worn && held.degreeOfUse === ZERO;
 }
 
 /** The stores holding a fetchable unit of some equippable good, in world query order. */

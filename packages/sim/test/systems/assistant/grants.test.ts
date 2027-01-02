@@ -27,12 +27,13 @@ import {
   setNeedsEnabled,
   setSettlerJob,
   UnreachableGoals,
+  unitsAt,
 } from '../../../src/components/index.js';
 import { CIVILIST_JOB } from '../../../src/core/content-index/jobs.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { type Fixed, fx, nodeHxOfPosition, nodeHyOfPosition, Simulation } from '../../../src/index.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
-import { spendSip } from '../../../src/systems/equipment/index.js';
+import { packBag, spendSip } from '../../../src/systems/equipment/index.js';
 import {
   EXPERIENCE_MASTERY_XP,
   FIGHT_EXPERIENCE_FULL_UNITS,
@@ -228,6 +229,12 @@ function headquartersAt(sim: Simulation, x: number, y: number): Entity {
   sim.world.add(hq, Stockpile, { amounts: new Map([[WOOD, 0]]) });
   sim.world.add(hq, Owner, { player: HUMAN_PLAYER });
   return hq;
+}
+
+/** The goods of every unit in `e`'s bag, those a bundle holds in its stead. */
+function bagUnits(sim: Simulation, e: Entity): number[] {
+  const misc = sim.world.tryGet(e, Equipment)?.misc ?? [];
+  return misc.flatMap((slot) => (slot === null ? [] : unitsAt(slot))).map((unit) => unit.goodType);
 }
 
 function grant(sim: Simulation, goodType: number, enabled = true, player = HUMAN_PLAYER, units = 1): void {
@@ -661,10 +668,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     expect([...fetched].sort((a, b) => a - b)).toEqual([SHOES, MEAD, STRENGTH_AMULET]);
     const eq = sim.world.get(soldier, Equipment);
     expect(eq.boots?.goodType).toBe(SHOES);
-    expect(eq.misc.flatMap((slot) => (slot === null ? [] : [slot.goodType])).sort((a, b) => a - b)).toEqual([
-      MEAD,
-      STRENGTH_AMULET,
-    ]);
+    expect(bagUnits(sim, soldier).sort((a, b) => a - b)).toEqual([MEAD, STRENGTH_AMULET]);
     expect(nodeOf(sim, soldier)).toBe(post);
   });
 
@@ -805,11 +809,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
 
     sim.run(6 * ERRAND_TICKS);
 
-    const carried = (e: Entity): number[] =>
-      sim.world
-        .get(e, Equipment)
-        .misc.flatMap((s) => (s === null ? [] : [s.goodType]))
-        .sort((a, b) => a - b);
+    const carried = (e: Entity): number[] => bagUnits(sim, e).sort((a, b) => a - b);
     for (const e of [fighter, carrier, civilian, woodcutter]) expect(carried(e)).toEqual([MEAD, PARCHMENT]);
     expect(carried(scout)).toEqual([MEAD]);
   });
@@ -831,8 +831,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
 
     sim.run(6 * ERRAND_TICKS);
 
-    const carried = (e: Entity): number[] =>
-      sim.world.get(e, Equipment).misc.flatMap((s) => (s === null ? [] : [s.goodType]));
+    const carried = (e: Entity): number[] => bagUnits(sim, e);
     expect(carried(veteran)).toEqual([MEAD]);
     expect(carried(recruit)).toEqual([MEAD, PARCHMENT]);
   });
@@ -920,11 +919,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
 
     sim.run(4 * ERRAND_TICKS);
 
-    const carried = (e: Entity): number[] =>
-      sim.world
-        .get(e, Equipment)
-        .misc.flatMap((s) => (s === null ? [] : [s.goodType]))
-        .sort((a, b) => a - b);
+    const carried = (e: Entity): number[] => bagUnits(sim, e).sort((a, b) => a - b);
     expect(carried(fighter)).toEqual([MEAD, BREW]);
     expect(carried(woodcutter)).toEqual([MEAD]);
     expect(carried(civilian)).toEqual([MEAD]);
@@ -942,9 +937,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
 
     sim.run(4 * ERRAND_TICKS);
 
-    expect(sim.world.get(archer, Equipment).misc.flatMap((s) => (s === null ? [] : [s.goodType]))).toEqual([
-      MEAD,
-    ]);
+    expect(bagUnits(sim, archer)).toEqual([MEAD]);
   });
 
   it('hands Greek fire to a soldier armed at range, never to a worker', () => {
@@ -960,11 +953,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
 
     sim.run(4 * ERRAND_TICKS);
 
-    const carried = (e: Entity): number[] =>
-      sim.world
-        .get(e, Equipment)
-        .misc.flatMap((s) => (s === null ? [] : [s.goodType]))
-        .sort((a, b) => a - b);
+    const carried = (e: Entity): number[] => bagUnits(sim, e).sort((a, b) => a - b);
     expect(carried(archer)).toEqual([MEAD, GREEK_FIRE]);
     expect(carried(woodcutter)).toEqual([MEAD]);
   });
@@ -981,9 +970,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
 
     sim.run(4 * ERRAND_TICKS);
 
-    expect(sim.world.get(swordsman, Equipment).misc.flatMap((s) => (s === null ? [] : [s.goodType]))).toEqual(
-      [MEAD],
-    );
+    expect(bagUnits(sim, swordsman)).toEqual([MEAD]);
   });
 
   it('hands each group only the goods it receives: civilians, workers and soldiers apart', () => {
@@ -1003,11 +990,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
 
     sim.run(4 * ERRAND_TICKS);
 
-    const carried = (e: Entity): number[] =>
-      sim.world
-        .get(e, Equipment)
-        .misc.flatMap((s) => (s === null ? [] : [s.goodType]))
-        .sort((a, b) => a - b);
+    const carried = (e: Entity): number[] => bagUnits(sim, e).sort((a, b) => a - b);
     expect(carried(civilian)).toEqual([MEAD]);
     expect(carried(woodcutter)).toEqual([STRENGTH_AMULET, DEFENSE_AMULET]);
     expect(carried(fighter)).toEqual([DEFENSE_AMULET]);
@@ -1151,10 +1134,8 @@ describe('assistant auto-equip - dispatch and reservation', () => {
       });
       mostAfterFood = Math.max(mostAfterFood, afterFood.length);
     }
-    const carried = soldiers.map((e) =>
-      sim.world.get(e, Equipment).misc.flatMap((slot) => (slot === null ? [] : [slot.goodType])),
-    );
-    expect(carried.sort()).toEqual([[MEAD], [PROVISIONS], [PROVISIONS]]);
+    const carried = soldiers.map((e) => bagUnits(sim, e).join());
+    expect(carried.sort()).toEqual([`${MEAD}`, `${FOOD},${MEAD}`, `${FOOD},${MEAD}`]);
     expect(mostAfterFood).toBe(2); // the loaf and the meat count together, and hold one man each
     expect(sim.world.get(kitchen, Stockpile).amounts.get(BREAD)).toBe(0);
   });
@@ -1167,7 +1148,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
     grant(sim, FOOD);
 
     sim.run(ERRAND_TICKS);
-    expect(sim.world.get(soldier, Equipment).misc[0]?.goodType).toBe(FOOD);
+    expect(bagUnits(sim, soldier)).toEqual([FOOD]);
   });
 
   it('chains a loaf baked while a soldier is out for mead onto the same outing', () => {
@@ -1196,6 +1177,7 @@ describe('assistant auto-equip - dispatch and reservation', () => {
         goodType === null ? null : { goodType, degreeOfUse: fx.fromInt(0) },
       );
       sim.world.add(e, Equipment, { boots: null, tool: null, weapon: null, armor: null, misc });
+      packBag(sim.world, ctxOf(sim), e);
       return e;
     };
     const oneFree = soldierWith(1, null);

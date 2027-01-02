@@ -31,7 +31,7 @@ const UNITS_TO_DRINK = 60;
 const RUN_TICKS = 1200;
 const INITIAL_ZOOM = 0.6;
 
-const { Equipment, Position, Settler, SettlerNeeds } = components;
+const { Equipment, Position, Settler, SettlerNeeds, unitsAt } = components;
 
 function build(sim: Simulation): void {
   const mead = { goodType: goodBySlug(sim, 'mead') };
@@ -75,9 +75,10 @@ function arrivedWith(sim: Simulation, y: number, sips: number): boolean {
   const e = settlerOnRow(sim, y);
   if (e === undefined || fx.toInt(sim.world.get(e, Position).x) !== TO_X) return false;
   const relieved = systems.drainReliefPctAt(sim.world.get(e, SettlerNeeds), sim.tick) > 0;
-  const held = sim.world.get(e, Equipment).misc[0] ?? null;
+  const [slot] = sim.world.get(e, Equipment).misc;
+  const held = slot == null ? undefined : unitsAt(slot)[0]; // a soldier's lies in his provisions
   const uses = sim.content.goods.find((good) => good.typeId === goodBySlug(sim, 'mead'))?.equip?.uses;
-  if (held === null || uses === undefined) return false;
+  if (held === undefined || uses === undefined) return false;
   return Math.round(fx.toFloat(held.degreeOfUse) * uses) === sips && relieved === sips > 0;
 }
 

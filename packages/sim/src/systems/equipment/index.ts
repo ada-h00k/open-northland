@@ -5,11 +5,12 @@ export {
   displacedFrom,
   freshSlot,
   isBundleGood,
-  isCarriedOff,
   packBag,
   packingPlaceIn,
   packUnit,
   replaceInBag,
+  topUpWorn,
+  unitCarriedOff,
   unitsPerPlace,
 } from './bundle.js';
 export {

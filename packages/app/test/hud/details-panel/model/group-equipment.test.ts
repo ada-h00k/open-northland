@@ -40,8 +40,8 @@ describe('equipment subgroups', () => {
     const { snapshot, sim } = company();
     const mead = sim.content.goods.find((g) => g.id === 'mead');
     const holder = snapshot.entities.find((e) => {
-      const eq = e.components.Equipment as { misc?: { goodType: number }[] } | undefined;
-      return eq?.misc?.some((slot) => slot?.goodType === mead?.typeId);
+      const eq = e.components.Equipment as { misc?: { holds?: { goodType: number }[] }[] } | undefined;
+      return eq?.misc?.some((slot) => slot?.holds?.some((unit) => unit.goodType === mead?.typeId));
     });
     if (holder === undefined || mead === undefined) throw new Error('missing mead');
     const entity = {

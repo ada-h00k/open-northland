@@ -874,10 +874,10 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'A soldier can carry Food in his bag. He fetches it from a store like Mead: order it in his panel or turn on Food in the [[article:assistant|Assistant]]. When his Energy drops to {{need.drivePct}}% he stops and eats a piece where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
-            'Two pieces of Food, or Food with Mead or [[good:spice|Spices]], become [[good:provisions|Provisions]], which take one slot. They hold {{draught.provisionsMeals}} pieces of Food, one Mead and one Spices. A soldier carries one Provisions at most; what does not fit takes ordinary slots.',
+            "Food, Mead and [[good:spice|Spices]] in a soldier's bag are his [[good:provisions|Provisions]]: together they take one slot, and a single one of them already shows as Provisions. They hold {{draught.provisionsMeals}} pieces of Food, one Mead and one Spices. A soldier carries one Provisions at most; what does not fit takes ordinary slots.",
             'Each thing in the Provisions works and is used up by itself, just as it does when carried loose. A soldier replaces what ran out even with a full bag. The Provisions are gone only when nothing is left in them. Point at them in his panel to see what is left. Hold Alt and the card stays, so you can point at each thing in it.',
             'A hungry soldier spares the Food in his bag when a [[good:candy|Cake]] lies no more than {{draught.cakeWalk}} hexes away: he goes to eat it and keeps the Food for the march. A tower garrison and a soldier with an enemy near eat from the bag.',
-            'Only soldiers carry Food and Provisions. When a soldier puts Provisions down, takes another profession or dies, each thing in them lies on the ground by itself. Opened ones stay opened, and nearly empty ones are lost.',
+            'Only soldiers carry Food and Provisions. When a soldier puts Provisions of several things down, takes another profession or dies, each thing in them lies on the ground by itself. A lone thing he puts down goes back to the store. Opened ones stay opened, and nearly empty ones are lost.',
           ],
         },
         {

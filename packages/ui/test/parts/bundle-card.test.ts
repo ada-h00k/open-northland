@@ -16,7 +16,6 @@ const bundled = (meadPct: number): SocketModel => ({
     foodPct: 50,
     besidePct: meadPct,
     card: {
-      note: '',
       cells: [
         { goodId: 'food_simple', label: 'Food', lines: [], leftPct: 100 },
         { goodId: 'mead', label: 'Mead', lines: [`${meadPct}%`], leftPct: meadPct },

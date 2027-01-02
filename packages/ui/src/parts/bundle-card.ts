@@ -1,4 +1,4 @@
-import { element, setClass, setHidden, setReadout, write } from './dom.js';
+import { element, setClass, setHidden, setReadout } from './dom.js';
 import { type GoodIconPainter, goodIconMarkup } from './good-slot.js';
 import { SOCKET_ICON_PX, setSocketWear } from './socket.js';
 import { TIP_DELAY_MS } from './tip-layer.js';
@@ -15,8 +15,6 @@ export interface BundleCell {
 }
 
 export interface BundleCardModel {
-  /** A line under the places, such as why the bundle cannot be changed now; empty for none. */
-  readonly note: string;
   readonly cells: readonly BundleCell[];
 }
 
@@ -55,8 +53,7 @@ export function createBundleCard(panel: HTMLElement, icons: GoodIconPainter | un
   root.hidden = true;
   root.setAttribute('role', 'tooltip');
   const row = element('div', 'on-bundle-card__cells');
-  const note = element('p', 'on-bundle-card__note');
-  root.append(row, note);
+  root.append(row);
   panel.append(root);
 
   const models = new WeakMap<HTMLElement, BundleCardModel>();
@@ -79,8 +76,6 @@ export function createBundleCard(panel: HTMLElement, icons: GoodIconPainter | un
     return { well, wear };
   };
   const paint = (model: BundleCardModel): void => {
-    write(note, model.note);
-    setHidden(note, model.note === '');
     const goods = model.cells.map(({ goodId }) => goodId).join();
     if (goods !== drawnGoods) {
       drawnGoods = goods;

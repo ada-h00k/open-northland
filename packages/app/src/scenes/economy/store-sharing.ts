@@ -115,7 +115,7 @@ function carries(sim: Simulation, owner: number, slug: string): boolean {
   const goodType = goodBySlug(sim, slug);
   for (const e of sim.world.query(Equipment, Owner)) {
     if (sim.world.get(e, Owner).player !== owner) continue;
-    if (sim.world.get(e, Equipment).misc.some((slot) => slot?.goodType === goodType)) return true;
+    if (components.unitsCarried(sim.world.get(e, Equipment).misc, goodType) > 0) return true;
   }
   return false;
 }

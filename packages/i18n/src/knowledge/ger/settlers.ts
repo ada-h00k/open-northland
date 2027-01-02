@@ -885,10 +885,10 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             'Ein Soldat kann Nahrung im Gepäck tragen. Er holt sie wie Met aus einem Lager: Gib den Befehl in seinem Fenster oder schalte Nahrung im Fenster [[article:assistant|Assistent]] ein. Sinkt seine Energie auf {{need.drivePct}}%, hält er an und isst ein Stück an Ort und Stelle: +{{draught.foodPct}}% Energie, so viel wie eine [[article:food|Mahlzeit außer Haus]].',
-            'Zwei Stück Nahrung oder Nahrung mit Met oder [[good:spice|Gewürzen]] werden zu [[good:provisions|Proviant]], der einen Platz belegt. Er fasst {{draught.provisionsMeals}} Stück Nahrung, einen Met und einmal Gewürze. Ein Soldat trägt höchstens einen Proviant; was nicht hineinpasst, belegt gewöhnliche Plätze.',
+            'Nahrung, Met und [[good:spice|Gewürze]] im Gepäck eines Soldaten sind sein [[good:provisions|Proviant]]: Zusammen belegen sie einen Platz, und schon ein einziges Stück davon erscheint als Proviant. Er fasst {{draught.provisionsMeals}} Stück Nahrung, einen Met und einmal Gewürze. Ein Soldat trägt höchstens einen Proviant; was nicht hineinpasst, belegt gewöhnliche Plätze.',
             'Jedes Stück im Proviant wirkt und verbraucht sich für sich, genau wie einzeln getragen. Was ausgegangen ist, ersetzt der Soldat auch bei vollem Gepäck. Der Proviant verschwindet erst, wenn nichts mehr darin ist. Zeige in seinem Fenster darauf, um zu sehen, was übrig ist. Hältst du Alt, bleibt die Karte stehen, und du kannst auf jedes Stück darin zeigen.',
             'Ein hungriger Soldat schont die Nahrung im Gepäck, wenn höchstens {{draught.cakeWalk}} Hexfelder entfernt ein [[good:candy|Kuchen]] liegt: Er geht ihn essen und behält die Nahrung für den Marsch. Eine Turmbesatzung und ein Soldat mit einem Feind in der Nähe essen aus dem Gepäck.',
-            'Nahrung und Proviant tragen nur Soldaten. Legt ein Soldat Proviant ab, wechselt er den Beruf oder stirbt er, liegt jedes Stück daraus einzeln auf dem Boden. Angebrochenes bleibt angebrochen, fast Leeres geht verloren.',
+            'Nahrung und Proviant tragen nur Soldaten. Legt ein Soldat Proviant aus mehreren Stücken ab, wechselt er den Beruf oder stirbt er, liegt jedes Stück daraus einzeln auf dem Boden. Ein einzelnes Stück, das er ablegt, kommt zurück ins Lager. Angebrochenes bleibt angebrochen, fast Leeres geht verloren.',
           ],
         },
         {

@@ -157,7 +157,7 @@ export const MILITARY: ArticleGroup = {
           list: [
             'Nowa broń od razu zmienia rodzaj żołnierza. Po zdjęciu broni zostaje zwykłym [[job:soldier_unarmed|Żołnierzem]].',
             'Używany przedmiot zachowuje zużycie. Wymieniony albo zdjęty wraca do magazynu, a gdy właściciel zginie, leży na ziemi. Jeśli zostało go mniej niż {{gear.keptPct}}%, przepada.',
-            'W magazynie i w kupce na ziemi używane sztuki jednego towaru się sumują: z dwóch znoszonych par Butów może powstać nowa, a nadwyżka zostaje jako znoszona para albo przepada, gdy jest jej mniej niż {{gear.keptPct}}%. Osadnicy biorą najpierw całe sztuki. Warsztaty, budowa i handel używają tylko całych.',
+            'W magazynie i w kupce na ziemi używane sztuki jednego towaru się sumują: z dwóch znoszonych par Butów może powstać nowa, a nadwyżka zostaje jako znoszona para albo przepada, gdy jest jej mniej niż {{gear.keptPct}}%. U osadnika tak samo: używana sztuka, po którą pójdzie, dopełnia tę, którą już ma, więc dwie Mikstury po połowie dają jedną pełną w jednym miejscu. Osadnicy biorą najpierw całe sztuki. Warsztaty, budowa i handel używają tylko całych.',
             'Broń, pancerz i amulety się nie zużywają i zawsze wracają do magazynu.',
           ],
         },

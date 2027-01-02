@@ -70,6 +70,10 @@ function placeLines({ uses, effect, leftPcts }: PackedGood, leftPct: number): st
   return [leftPcts.length > SINGLE_PLACE ? '' : usesText(uses), effect].filter((line) => line !== '');
 }
 
+/** Whether a bundle holds more than one unit, which are set down apart when it is taken off. */
+const holdsSeveral = (packs: readonly PackedGood[] = []): boolean =>
+  packs.flatMap(({ leftPcts }) => leftPcts.filter((leftPct) => leftPct > 0)).length > 1;
+
 /** A bundle in a socket: its food, the good beside it that has the most left, and its card of places. */
 function bundleOf(packs: readonly PackedGood[]): SocketBundle {
   const mean = (pcts: readonly number[]): number => pcts.reduce((sum, pct) => sum + pct, 0) / pcts.length;
@@ -78,7 +82,6 @@ function bundleOf(packs: readonly PackedGood[]): SocketBundle {
     foodPct: food === undefined ? 0 : mean(food.leftPcts),
     besidePct: Math.max(0, ...packs.flatMap((pack) => (pack.base ? [] : pack.leftPcts))),
     card: {
-      note: '',
       cells: packs.flatMap((pack) =>
         pack.leftPcts.map((leftPct) => ({
           goodId: pack.goodId,
@@ -131,9 +134,9 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
   const takeOff = formatMessage(copy.settlerPanel.takeOff, { good });
   const fate = cell.lostWhenTakenOff
     ? copy.usedItemDiscardHint
-    : cell.packs === undefined
-      ? null
-      : copy.settlerPanel.takeOffUnpacks;
+    : holdsSeveral(cell.packs)
+      ? copy.settlerPanel.takeOffUnpacks
+      : null;
   return {
     ref,
     fixed,
@@ -155,14 +158,7 @@ function socketOf(row: EquipRow, slot: number, label: string, hero: boolean): So
 /** A socket while the seat's orders are refused: it opens no picker and its item stays on. */
 function refusedSocket(model: SocketModel, reason: string): SocketModel {
   if (model.kind !== 'item') return { ...model, inert: true, tooltip: reason };
-  const { bundle } = model;
-  return {
-    ...model,
-    inert: true,
-    tooltip: `${model.tooltip} · ${reason}`,
-    removeLabel: null,
-    bundle: bundle && { ...bundle, card: { ...bundle.card, note: reason } },
-  };
+  return { ...model, inert: true, tooltip: `${model.tooltip} · ${reason}`, removeLabel: null };
 }
 
 /** The sockets a person's equipment rows show: a hero's arms are locked and inert, a worn slot its class

@@ -194,7 +194,7 @@ export function recordGoodsShared(
 export const GEAR_SLOT_UNITS = 1;
 
 /** Count one unit of `player`'s gear consumed: it wore out, was discarded nearly spent, or went into
- *  another part-used one in a store. */
+ *  another part-used one in a store or on a settler. */
 export function recordGearDiscarded(world: World, player: number | undefined, goodType: number): void {
   recordGoods(world, player, 'goodsConsumed', goodType, GEAR_SLOT_UNITS);
   writeLedger(world, player, (ledger) => addTo(ledger.gearSpent, goodType, GEAR_SLOT_UNITS));

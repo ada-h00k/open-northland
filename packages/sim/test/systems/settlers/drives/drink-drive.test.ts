@@ -398,7 +398,7 @@ describe('drink drive - hunger and fatigue draughts', () => {
     expect(drinkingSlot(sim, soldier)).toBe(1);
     finishClip(sim, soldier);
     expect(needsOf(sim, soldier).hunger).toBe(fx.sub(HALF, PORTION));
-    expect(sim.world.get(soldier, Equipment).misc).toEqual([fresh(MEAD), null, null, null]);
+    expect(sim.world.get(soldier, Equipment).misc[0]?.holds).toEqual([fresh(MEAD)]);
     expect(sim.world.has(soldier, NeedOrder)).toBe(false);
   });
 });

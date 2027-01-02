@@ -63,7 +63,7 @@ export function equipScriptedHumans(
     if (category === 'weapon') wieldWeaponGoodInPlace(world, ctx, e, good);
     else if (category !== 'misc' || !packUnit(world, ctx, e, unit)) {
       writeEquipSlot(world, e, category, place, unit);
-      if (unit.holds !== undefined) packBag(world, ctx, e);
+      if (category === 'misc') packBag(world, ctx, e);
     }
   }
 }

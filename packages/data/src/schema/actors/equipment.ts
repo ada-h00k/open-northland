@@ -59,10 +59,10 @@ export type EquipNeedDrainRelief = z.infer<typeof EquipNeedDrainRelief>;
 
 /**
  * The carried goods a bundle packs into one place of the bag, by id, with the units of each it has room for
- * (provisions: two of food, one of spices, one of mead). A bearer who may carry it starts one the moment he
- * holds a unit of `base` and any second unit it has room for, and carries one at most; a further unit it has
- * room for joins it. Each unit in it is used, wears and is set down as if it lay loose. No store keeps a
- * bundle. Our rule.
+ * (provisions: two of food, one of spices, one of mead). A bearer who may carry it starts one with the first
+ * unit of any of them, and carries one at most; a further unit it has room for joins it. Each unit in it is
+ * used and wears as if it lay loose. No store keeps a bundle. Our rule. `base` is the good its socket shows
+ * apart from the others.
  */
 export const EquipBundle = z
   .strictObject({

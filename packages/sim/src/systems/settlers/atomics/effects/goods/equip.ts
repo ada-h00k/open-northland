@@ -17,12 +17,13 @@ import type { Entity, World } from '../../../../../ecs/world.js';
 import type { SystemContext } from '../../../../context.js';
 import {
   displacedFrom,
-  isCarriedOff,
   outlastsBearer,
   packBag,
   packUnit,
   replaceInBag,
   startMending,
+  topUpWorn,
+  unitCarriedOff,
 } from '../../../../equipment/index.js';
 import { exportedGoodForm } from '../../../../readviews/food.js';
 
@@ -38,8 +39,8 @@ export const EQUIP_FETCH_UNITS = 1;
 
 // Take-off rule, ours: a unit taken off or swapped out goes back to a store with its wear, and a nearly spent
 // one is lost (`outlastsBearer`). The original loses every part-used one, manual p. 27: "Partly used items
-// (potions, shoes, ...) you drop are lost." A bundle never leaves the bag whole: what it holds is set down at
-// the settler's feet, each unit by itself.
+// (potions, shoes, ...) you drop are lost." A bundle of several units never leaves the bag whole: they are set
+// down at the settler's feet, each by itself.
 
 /** Shed what no store takes back: each unit of a bundle is set down at the settler's feet, a nearly spent one
  *  is destroyed and counted consumed. */
@@ -59,10 +60,11 @@ function advanceOrder(world: World, settler: Entity, stage: 'stow' | 'return'): 
 /**
  * Resolve one completed `equip`: move one unit of `goodType` out of `from`'s accessible inventory straight
  * into the settler's equipment slot, or into the bundle it is packed in, which may be another place; the
- * source's opened unit goes once no whole one is left, and never in place of a less used unit of the same
- * good. A dish is worn as the edible it becomes ({@link exportedGoodForm}). A swapped-out good lands on the
- * back for the errand's stow step, a nearly spent one is destroyed by the take-off rule and a bundle's units
- * are set down ({@link displacedFrom} says what a bag good swaps out). A source gone or emptied since the
+ * source's opened unit goes once no whole one is left, and fills up the opened one of its good the settler
+ * has ({@link topUpWorn}) before it takes a place of its own. A dish is worn as the edible it becomes
+ * ({@link exportedGoodForm}). A swapped-out good lands on the back for the errand's stow step, a nearly spent
+ * one is destroyed by the take-off rule and the units of a bundle of several are set down
+ * ({@link displacedFrom} says what a bag good swaps out). A source gone or emptied since the
  * planner chose it wears nothing and the errand re-searches. The settler reached here empty-handed, so
  * {@link addCarry} cannot throw on a foreign load. Its pickup claim on the store ends here either way.
  */
@@ -88,32 +90,43 @@ export function equipFromStore(
   const previous =
     group === 'misc' ? displacedFrom(world, ctx, settler, slot, worn) : wornSlot(world, settler, group, slot);
   const degreeOfUse = have === EQUIP_FETCH_UNITS ? openedDegreeAt(world, from, goodType) : ZERO;
-  if (degreeOfUse > ZERO && previous?.goodType === worn && previous.degreeOfUse <= degreeOfUse) return;
+  if (degreeOfUse > ZERO && previous?.goodType === worn && previous.degreeOfUse === ZERO) return;
   setAccessibleStockAmount(world, from, goodType, have - EQUIP_FETCH_UNITS);
   recordGoodsShared(world, ownerOf(world, from), ownerOf(world, settler), goodType, EQUIP_FETCH_UNITS);
   reapEmptyLoosePile(world, from);
   ensureEquipment(world, settler);
-  const unit = { goodType: worn, degreeOfUse };
+  const fetched = { goodType: worn, degreeOfUse };
+  const unit = topUpWorn(world, settler, group, fetched);
+  if (unit === null) {
+    recordGearDiscarded(world, ownerOf(world, settler), worn); // two opened units made one
+    advanceOrder(world, settler, 'return');
+    return;
+  }
   if (group === 'misc' && packUnit(world, ctx, settler, unit)) {
     advanceOrder(world, settler, 'return'); // the addressed place keeps what it holds
+    return;
+  }
+  if (unit !== fetched && previous !== null) {
+    addCarry(world, settler, unit.goodType, EQUIP_FETCH_UNITS, unit.degreeOfUse); // what filling up left over
+    advanceOrder(world, settler, 'stow');
     return;
   }
   if (group === 'weapon') wieldWeaponGood(world, ctx, settler, worn);
   else if (group === 'misc') replaceInBag(world, settler, slot, previous, unit);
   else writeEquipSlot(world, settler, group, slot, unit);
-  const stows = previous !== null && isCarriedOff(ctx.content, previous);
-  if (stows) addCarry(world, settler, previous.goodType, 1, previous.degreeOfUse);
+  const stowed = previous === null ? null : unitCarriedOff(ctx.content, previous);
+  if (stowed !== null) addCarry(world, settler, stowed.goodType, 1, stowed.degreeOfUse);
   else if (previous !== null) shedTakenOff(world, ctx, settler, previous);
   if (group === 'misc') {
-    packBag(world, ctx, settler); // loose units may start a bundle where the one swapped out was
+    packBag(world, ctx, settler); // the unit itself may start a bundle
     startMending(world, ctx, settler); // a settler already wounded starts the healing it has just taken
   }
-  advanceOrder(world, settler, stows ? 'stow' : 'return');
+  advanceOrder(world, settler, stowed === null ? 'return' : 'stow');
 }
 
 /**
  * Resolve one completed `unequip`: take the good in the addressed slot off. A nearly spent unit is destroyed
- * where the settler stands by the take-off rule, and what a bundle holds is set down there; any other
+ * where the settler stands by the take-off rule, and what a bundle of several holds is set down there; any other
  * deposits into `sink`, capacity-capped, with any overflow left on the back for the stow leg. A null `sink`
  * leaves the whole unit on the back.
  */
@@ -131,12 +144,13 @@ export function unequipWornGood(
   if (group === 'weapon') unwieldWeapon(world, ctx, settler);
   else writeEquipSlot(world, settler, group, slot, null);
   if (group === 'misc') packBag(world, ctx, settler); // loose units may start a bundle where one was
-  if (!isCarriedOff(ctx.content, previous)) {
+  const stowed = unitCarriedOff(ctx.content, previous);
+  if (stowed === null) {
     shedTakenOff(world, ctx, settler, previous);
     advanceOrder(world, settler, 'return');
     return;
   }
-  addCarry(world, settler, previous.goodType, 1, previous.degreeOfUse);
+  addCarry(world, settler, stowed.goodType, 1, stowed.degreeOfUse);
   if (sink !== null) pileupIntoStore(world, ctx, settler, sink);
   // Stow either way: emptied hands fall through to return, a leftover re-plans the deposit.
   advanceOrder(world, settler, 'stow');
