@@ -217,7 +217,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Più punti si hanno, più lentamente la battaglia ne aggiunge: a {{combat.fightGainSamplePoints}} punti colpi e tiri, inferti e subiti, danno il {{combat.fightGainSamplePct}}% dei loro punti, e poco prima del contatore pieno il {{combat.fightGainAtFullPct}}%. L’esercitazione dà sempre tutti i suoi {{coinDrill.points}} punti.',
         },
         {
-          p: "Con una [[good:parchment|Pergamena]] nella borsa il combattimento dà ×{{parchment.factor}} punti finché non si consuma: ne aggiunge circa {{parchment.fight}}. L'addestramento a monete resta com'è.",
+          p: 'Con una [[good:parchment|Pergamena]] nella borsa il combattimento dà ×{{parchment.factor}} punti finché non si consuma: ne aggiunge circa {{parchment.fight}}.',
         },
         {
           p: 'I [[tribe:1|Vichinghi]] guadagnano punti di combattimento ×{{nation.viking.fightXpFactor}}.',
@@ -232,10 +232,16 @@ export const EXPERIENCE: ArticleGroup = {
           when: 'nation.byzantine.coinPoints',
         },
         {
-          p: 'Pugni e ogni arma contano allo stesso modo, anche i tiri del [[job:hunter|cacciatore]]. L’esperienza resta dopo un cambio d’arma o di professione. Chi ha {{coinDrill.limit}} punti o più non si esercita più e guadagna il resto in battaglia. Se una battaglia o un nuovo ordine interrompe l’esercitazione, la moneta torna indietro e non dà punti. Partono solo tanti soldati quante sono le monete libere della caserma, i più vicini per primi; gli altri restano dove sono.',
+          list: [
+            'Pugni e ogni arma contano allo stesso modo, anche i tiri del [[job:hunter|cacciatore]]. L’esperienza resta dopo un cambio d’arma o di professione.',
+            'Chi ha {{coinDrill.limit}} punti o più non si esercita più e guadagna il resto in battaglia.',
+            'Se una battaglia o un nuovo ordine interrompe l’esercitazione, la moneta torna indietro e non dà punti.',
+            'Partono solo tanti soldati quante sono le monete libere della caserma, i più vicini per primi; gli altri restano dove sono.',
+            "Il combattimento non fa crescere l'esperienza di un eroe, a meno che la missione non lo consenta.",
+          ],
         },
         {
-          p: "Nel pannello del colono è la riga Combattimento: la sua quota del contatore pieno in percentuale e, nel suggerimento, i bonus: più danni inflitti con un'arma da mischia o a mani nude, la precisione con un arco e quanti danni in meno subisce. Il combattimento non fa crescere l'esperienza di un eroe, a meno che la missione non lo consenta.",
+          p: "Nel pannello del colono è la riga Combattimento: la sua quota del contatore pieno in percentuale e, nel suggerimento, i bonus: più danni inflitti con un'arma da mischia o a mani nude, la precisione con un arco e quanti danni in meno subisce.",
         },
         {
           p: "Le armi migliori si sbloccano fabbricandole, non combattendo. La scheda dell'arma indica il requisito, per esempio [[good:sword_long|spada lunga]]. Chi porta quale arma: [[article:equip|Equipaggiare i soldati]].",

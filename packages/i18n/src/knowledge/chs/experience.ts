@@ -198,7 +198,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: '点数越多，战斗中涨得越慢：到 {{combat.fightGainSamplePoints}} 点时，出手和挨打的每一击、每一箭只给原来 {{combat.fightGainSamplePct}}% 的点数，快满时只给 {{combat.fightGainAtFullPct}}%。金币操练始终给足 {{coinDrill.points}} 点。',
         },
         {
-          p: '包里有[[good:parchment|羊皮纸]]时，战斗所得点数为×{{parchment.factor}}，直到羊皮纸用完：它约增加{{parchment.fight}}点。金币操练不受影响。',
+          p: '包里有[[good:parchment|羊皮纸]]时，战斗所得点数为×{{parchment.factor}}，直到羊皮纸用完：它约增加{{parchment.fight}}点。',
         },
         {
           p: '[[tribe:1|维京人]]在战斗中获得 ×{{nation.viking.fightXpFactor}} 的点数。',
@@ -213,10 +213,16 @@ export const EXPERIENCE: ArticleGroup = {
           when: 'nation.byzantine.coinPoints',
         },
         {
-          p: '拳头和任何武器都一样，[[job:hunter|猎人]]的射击也算。更换武器或职业后经验保留。达到 {{coinDrill.limit}} 点及以上的人不再操练，其余的要在战斗中获得。战斗或新命令打断操练时，金币退回，不得点数。兵营有几枚空闲金币就去几名士兵，离得最近的先去；其余的留在原地。',
+          list: [
+            '拳头和任何武器都一样，[[job:hunter|猎人]]的射击也算。更换武器或职业后经验保留。',
+            '达到 {{coinDrill.limit}} 点及以上的人不再操练，其余的要在战斗中获得。',
+            '战斗或新命令打断操练时，金币退回，不得点数。',
+            '兵营有几枚空闲金币就去几名士兵，离得最近的先去；其余的留在原地。',
+            '战斗不会提高英雄的经验，除非任务开启。',
+          ],
         },
         {
-          p: '在居民面板中这是“战斗”一行：显示计数占满值的百分比，提示中列出加成：用近战武器或徒手时造成更多伤害，用弓时的命中率，以及受到的伤害减少多少。战斗不会提高英雄的经验，除非任务开启。',
+          p: '在居民面板中这是“战斗”一行：显示计数占满值的百分比，提示中列出加成：用近战武器或徒手时造成更多伤害，用弓时的命中率，以及受到的伤害减少多少。',
         },
         {
           p: '更好的武器靠制造解锁，不靠战斗。要求写在武器卡片上，例如[[good:sword_long|长剑]]。谁拿什么武器：[[article:equip|士兵装备]]。',

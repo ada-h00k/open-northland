@@ -200,18 +200,18 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Fighting: a melee blow that deals damage gives {{combat.fightMeleePerSecond}} point for every second of its swing, a shot {{combat.fightShotPerSecond}} point for every second of the draw. A slow weapon earns as fast as a quick one, and a bow earns less per second. The Egyptian spears swing faster, but each of their blows still pays for a full swing, so they earn faster.',
+            'A melee blow that deals damage gives {{combat.fightMeleePerSecond}} point for every second of its swing, a shot {{combat.fightShotPerSecond}} point for every second of the draw. So a slow and a quick weapon teach at the same pace, and a bow more slowly. The Egyptians strike faster with spears than others do, and each of their blows still counts as a full swing, so they learn faster.',
             'Blows and shots on buildings, [[article:walls|stockades]] and [[article:vehicles|vehicles]] give {{combat.fightStructurePct}}% of that.',
             'Animals teach only up to {{exp.animalFightPoints}} points, through blows and shots at them and through the wounds they give. Past that only fighting people counts.',
-            "Taking blows: whoever wounds a person, a man, a beast, a tower or a catapult, he gets {{combat.fightTakenPerSecond}} point for every second of that attacker's blow.",
-            'Coin drill: a soldier, armed or not, pays one [[good:coin|Coin]] for {{coinDrill.termSeconds}} s in your [[building:barracks|Barracks]] and gets {{coinDrill.points}} points when the term ends. Select the soldiers and right-click your own Barracks.',
+            "The wounded learn too: one who is hit gets {{combat.fightTakenPerSecond}} point for every second of the attacker's blow, be it a man, an animal, a tower or a catapult.",
+            'A soldier, armed or not, can drill in your [[building:barracks|Barracks]] for one [[good:coin|Coin]]. After {{coinDrill.termSeconds}} s he gets {{coinDrill.points}} points. Select the soldiers and right-click your own Barracks.',
           ],
         },
         {
           p: 'The more points, the slower battle adds them: at {{combat.fightGainSamplePoints}} points blows and shots, dealt and taken, give {{combat.fightGainSamplePct}}% of their points, and just short of a full counter {{combat.fightGainAtFullPct}}%. The coin drill always gives its full {{coinDrill.points}} points.',
         },
         {
-          p: 'With a [[good:parchment|Parchment]] in the bag fighting gives ×{{parchment.factor}} points until the Parchment is used up: it adds about {{parchment.fight}}. The coin drill stays as it is.',
+          p: 'With a [[good:parchment|Parchment]] in the bag fighting gives ×{{parchment.factor}} points until the Parchment is used up. It adds about {{parchment.fight}} in all.',
         },
         {
           p: '[[tribe:1|Vikings]] gain combat points ×{{nation.viking.fightXpFactor}}.',
@@ -226,10 +226,16 @@ export const EXPERIENCE: ArticleGroup = {
           when: 'nation.byzantine.coinPoints',
         },
         {
-          p: "Fists and every weapon count alike, and [[job:hunter|Hunter's]] shots count too. Experience stays after a change of weapon or profession. A soldier with {{coinDrill.limit}} points or more no longer drills and earns the rest in battle. A drill cut short by a fight or a new order gives the coin back and no points. Only as many soldiers go as the Barracks has free coins, the nearest first; the rest stay where they are.",
+          list: [
+            "Fists and every weapon count alike, and [[job:hunter|Hunter's]] shots count too. Experience stays after a change of weapon or profession.",
+            'A soldier with {{coinDrill.limit}} points or more can no longer drill. He earns the rest in battle.',
+            'When a fight or a new order cuts a drill short, the coin comes back but there are no points.',
+            'Only as many soldiers go as the Barracks has free coins, the nearest first. The rest stay where they are.',
+            'A hero gains no experience from fighting, unless the mission allows it.',
+          ],
         },
         {
-          p: "In the settler panel this is the Fighting row: its share of the full counter as a percent, and in its tooltip the bonuses: more damage dealt with a melee weapon or bare hands, the accuracy with a bow, and how much less damage he takes. Fighting doesn't raise a hero's experience, unless the mission turns it on.",
+          p: 'In the settler panel the Fighting row shows combat experience as a percent of the full counter. Point at it to see how much more damage he deals hand to hand, his accuracy with a bow and how much less damage he takes.',
         },
         {
           p: 'Better weapons are unlocked by making them, not by fighting. The weapon card gives the requirement, e.g. [[good:sword_long|Longsword]]. Who carries which weapon: [[article:equip|Equipping Soldiers]].',

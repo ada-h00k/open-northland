@@ -190,7 +190,7 @@ export const EXPERIENCE: ArticleGroup = {
           h: 'Z amuletami',
         },
         {
-          p: '[[good:amulet_strength|Amulet Siły]] dodaje swoją premię do premii z doświadczenia: przy pełnym doświadczeniu cios wręcz ma ×{{combat.fightStrengthFactor}} obrażeń. [[good:amulet_defense|Amulet Obrony]] mnoży się z doświadczeniem: z pełnym doświadczeniem wojownik dostaje ×{{combat.fightDefenseFactor}} obrażeń. Amulety: [[article:draughts|Napoje i amulety]].',
+          p: '[[good:amulet_strength|Amulet Siły]] dodaje swoją premię do premii z doświadczenia: przy pełnym doświadczeniu cios wręcz zadaje ×{{combat.fightStrengthFactor}} obrażeń. [[good:amulet_defense|Amulet Obrony]] mnoży się z doświadczeniem: przy pełnym doświadczeniu wojownik dostaje ×{{combat.fightDefenseFactor}} obrażeń. Więcej o amuletach: [[article:draughts|Napoje i amulety]].',
         },
         {
           p: 'Łucznik bez doświadczenia trafia {{aim.basePct}}% strzałów, a od {{aim.noSpreadPoints}} pkt każdy strzał spada w cel. [[article:catapult|Katapulta]] liczy własne trafienia. Szczegóły: [[article:aim|Trafienie i strzelanie]].',
@@ -200,18 +200,18 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Walka: cios wręcz, który zadał obrażenia, daje {{combat.fightMeleePerSecond}} pkt za każdą sekundę zamachu, a strzał {{combat.fightShotPerSecond}} pkt za każdą sekundę naciągania cięciwy. Wolna broń zbiera punkty w tym samym tempie co szybka, a łuk na sekundę daje mniej. Włócznie Egipcjan tną szybciej, ale każdy ich cios płaci jak za pełny zamach, więc zbierają punkty szybciej.',
-            'Ciosy i strzały w budynki, [[article:walls|palisady]] i [[article:vehicles|pojazdy]] dają {{combat.fightStructurePct}}% tego.',
-            'Zwierzęta uczą tylko do {{exp.animalFightPoints}} pkt: ciosy i strzały w nie oraz rany, które zadają. Dalej liczy się tylko walka z ludźmi.',
-            'Przyjęte ciosy: ranny dostaje {{combat.fightTakenPerSecond}} pkt za każdą sekundę ciosu napastnika, czy to człowiek, zwierzę, wieża czy katapulta.',
-            'Musztra: żołnierz, z bronią czy bez, płaci jedną [[good:coin|Monetę]] za {{coinDrill.termSeconds}} s ćwiczeń w twoich [[building:barracks|Koszarach]] i po ich końcu dostaje {{coinDrill.points}} pkt. Zaznacz żołnierzy i kliknij prawym przyciskiem własne Koszary.',
+            'Cios wręcz, który zada obrażenia, daje {{combat.fightMeleePerSecond}} pkt za każdą sekundę zamachu, a strzał {{combat.fightShotPerSecond}} pkt za każdą sekundę naciągania cięciwy. Wolna i szybka broń uczą więc w tym samym tempie, a łuk wolniej. Egipcjanie atakują włóczniami szybciej niż inni, a każdy ich cios liczy się jak pełny zamach, więc uczą się szybciej.',
+            'Ciosy i strzały w budynki, [[article:walls|palisady]] i [[article:vehicles|pojazdy]] dają tylko {{combat.fightStructurePct}}% tych punktów.',
+            'Walka ze zwierzętami uczy tylko do {{exp.animalFightPoints}} pkt, także przez rany, które zadają. Dalej liczy się tylko walka z ludźmi.',
+            'Ranny też się uczy: dostaje {{combat.fightTakenPerSecond}} pkt za każdą sekundę ciosu napastnika, czy to człowiek, zwierzę, wieża czy katapulta.',
+            'Żołnierz, z bronią czy bez, może ćwiczyć za jedną [[good:coin|Monetę]] w twoich [[building:barracks|Koszarach]]. Po {{coinDrill.termSeconds}} s musztry dostaje {{coinDrill.points}} pkt. Zaznacz żołnierzy i kliknij prawym przyciskiem własne Koszary.',
           ],
         },
         {
-          p: 'Im więcej punktów, tym wolniej przybywają w walce: przy {{combat.fightGainSamplePoints}} pkt ciosy i strzały, zadane i przyjęte, dają {{combat.fightGainSamplePct}}% swoich punktów, a tuż przed pełnym licznikiem {{combat.fightGainAtFullPct}}%. Musztra zawsze daje pełne {{coinDrill.points}} pkt.',
+          p: 'Im więcej ktoś ma punktów, tym wolniej przybywają w walce. Przy {{combat.fightGainSamplePoints}} pkt ciosy i strzały, zadane i otrzymane, dają {{combat.fightGainSamplePct}}% swoich punktów, a tuż przed pełnym licznikiem {{combat.fightGainAtFullPct}}%. Musztra zawsze daje pełne {{coinDrill.points}} pkt.',
         },
         {
-          p: 'Z [[good:parchment|Pergaminem]] w torbie walka daje ×{{parchment.factor}} punktów, aż Pergamin się zużyje: dodaje ich około {{parchment.fight}}. Musztry nie zmienia.',
+          p: 'Z [[good:parchment|Pergaminem]] w torbie walka daje ×{{parchment.factor}} punktów, aż Pergamin się zużyje. Dodaje ich w sumie około {{parchment.fight}}.',
         },
         {
           p: '[[tribe:1|Wikingowie]] zdobywają w walce ×{{nation.viking.fightXpFactor}} punktów.',
@@ -226,13 +226,19 @@ export const EXPERIENCE: ArticleGroup = {
           when: 'nation.byzantine.coinPoints',
         },
         {
-          p: 'Pięść i każda broń liczą się tak samo, strzały [[job:hunter|Myśliwego]] też. Doświadczenie zostaje po zmianie broni i zawodu. Kto ma {{coinDrill.limit}} pkt lub więcej, już nie ćwiczy, resztę zdobywa w walce. Gdy walka albo nowy rozkaz przerwie musztrę, moneta wraca, a punktów nie ma. Idzie tylu żołnierzy, ile Koszary mają wolnych monet, najpierw najbliżsi; reszta zostaje na miejscu.',
+          list: [
+            'Pięść i każda broń liczą się tak samo, strzały [[job:hunter|Myśliwego]] też. Doświadczenie zostaje po zmianie broni i zawodu.',
+            'Kto ma {{coinDrill.limit}} pkt lub więcej, nie może już ćwiczyć. Resztę zdobywa w walce.',
+            'Gdy walka albo nowy rozkaz przerwie musztrę, moneta wraca, ale punktów nie ma.',
+            'Na musztrę idzie tylu żołnierzy, ile Koszary mają wolnych monet, najpierw najbliżsi. Reszta zostaje na miejscu.',
+            'Bohater nie zdobywa doświadczenia w walce, chyba że misja na to pozwala.',
+          ],
         },
         {
-          p: 'W panelu osadnika to wiersz Walka: jego udział w pełnym liczniku w procentach, a w podpowiedzi premie: z bronią do walki wręcz lub gołymi rękami więcej zadawanych obrażeń, z łukiem celność, i o ile mniej obrażeń otrzymuje. Bohaterowi walka nie podnosi doświadczenia, chyba że misja to włącza.',
+          p: 'W panelu osadnika doświadczenie w walce pokazuje wiersz Walka, w procentach pełnego licznika. Najedź na niego, żeby zobaczyć, o ile więcej obrażeń osadnik zadaje wręcz, jaką ma celność z łukiem i o ile mniej obrażeń otrzymuje.',
         },
         {
-          p: 'Lepszą broń odkrywa się wyrobem, nie walką. Wymóg podaje karta broni, np. [[good:sword_long|Długi Miecz]]. Kto jaką broń nosi: [[article:equip|Wyposażanie żołnierzy]].',
+          p: 'Lepszą broń odkrywa się, robiąc broń w warsztacie, a nie walcząc. Wymóg podaje karta broni, na przykład [[good:sword_long|Długi Miecz]]. Kto jaką broń nosi: [[article:equip|Wyposażanie żołnierzy]].',
         },
       ],
       see: [

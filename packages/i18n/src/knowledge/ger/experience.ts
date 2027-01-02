@@ -217,7 +217,7 @@ export const EXPERIENCE: ArticleGroup = {
           p: 'Je mehr Punkte, desto langsamer kommen im Kampf neue hinzu: bei {{combat.fightGainSamplePoints}} Punkten bringen ausgeteilte und erlittene Schläge und Schüsse {{combat.fightGainSamplePct}}% ihrer Punkte, kurz vor dem vollen Zähler {{combat.fightGainAtFullPct}}%. Das Exerzieren bringt immer die vollen {{coinDrill.points}} Punkte.',
         },
         {
-          p: 'Mit einem [[good:parchment|Pergament]] in der Tasche bringt der Kampf ×{{parchment.factor}} Punkte, bis es verbraucht ist: Es fügt etwa {{parchment.fight}} hinzu. Am Münzdrill ändert es nichts.',
+          p: 'Mit einem [[good:parchment|Pergament]] in der Tasche bringt der Kampf ×{{parchment.factor}} Punkte, bis es verbraucht ist: Es fügt etwa {{parchment.fight}} hinzu.',
         },
         {
           p: '[[tribe:1|Wikinger]] sammeln im Kampf ×{{nation.viking.fightXpFactor}} Punkte.',
@@ -232,10 +232,16 @@ export const EXPERIENCE: ArticleGroup = {
           when: 'nation.byzantine.coinPoints',
         },
         {
-          p: 'Faust und jede Waffe zählen gleich, die Schüsse des [[job:hunter|Jägers]] auch. Die Erfahrung bleibt nach einem Waffen- oder Berufswechsel. Wer {{coinDrill.limit}} Punkte oder mehr hat, exerziert nicht mehr und holt sich den Rest im Kampf. Unterbrechen ein Kampf oder ein neuer Befehl das Exerzieren, kommt die Münze zurück, Punkte gibt es keine. Es gehen nur so viele Soldaten, wie die Kaserne freie Münzen hat, die nächsten zuerst; die übrigen bleiben stehen.',
+          list: [
+            'Faust und jede Waffe zählen gleich, die Schüsse des [[job:hunter|Jägers]] auch. Die Erfahrung bleibt nach einem Waffen- oder Berufswechsel.',
+            'Wer {{coinDrill.limit}} Punkte oder mehr hat, exerziert nicht mehr und holt sich den Rest im Kampf.',
+            'Unterbrechen ein Kampf oder ein neuer Befehl das Exerzieren, kommt die Münze zurück, Punkte gibt es keine.',
+            'Es gehen nur so viele Soldaten, wie die Kaserne freie Münzen hat, die nächsten zuerst; die übrigen bleiben stehen.',
+            'Einem Helden steigt die Erfahrung durch Kämpfen nicht, außer die Mission schaltet es ein.',
+          ],
         },
         {
-          p: 'Im Siedlerfenster ist das die Zeile Kämpfen: ihr Anteil am vollen Zähler in Prozent und im Tooltip die Boni: mehr verursachter Schaden mit einer Nahkampfwaffe oder bloßen Händen, die Treffsicherheit mit einem Bogen und wie viel weniger Schaden er erleidet. Einem Helden steigt die Erfahrung durch Kämpfen nicht, außer die Mission schaltet es ein.',
+          p: 'Im Siedlerfenster ist das die Zeile Kämpfen: ihr Anteil am vollen Zähler in Prozent und im Tooltip die Boni: mehr verursachter Schaden mit einer Nahkampfwaffe oder bloßen Händen, die Treffsicherheit mit einem Bogen und wie viel weniger Schaden er erleidet.',
         },
         {
           p: 'Bessere Waffen schaltet die Herstellung frei, nicht der Kampf. Die Bedingung steht auf der Karte der Waffe, z. B. [[good:sword_long|Langschwert]]. Wer welche Waffe trägt: [[article:equip|Soldaten ausrüsten]].',
