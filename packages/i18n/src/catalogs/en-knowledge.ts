@@ -384,7 +384,7 @@ export const enKnowledge = {
           ],
         },
         frank: {
-          lead: "The Franks are hard-working craftsmen who grow more skilled than any others. Their army marches slowly but can take a lot.",
+          lead: 'The Franks are hard-working craftsmen who grow more skilled than any others. Their army marches slowly but can take a lot.',
           lines: [
             'In the workshops they learn faster and can learn more than others. The longer a man works at his trade, the bigger his lead.',
             'Frankish swords were prized all over Europe. Only the Franks have the [[building:work_smithy_02|Smithy 3]], where more blacksmiths can work than at the lower levels.',
@@ -420,7 +420,7 @@ export const enKnowledge = {
             'Their buildings are on average the cheapest, but also the easiest to tear down. Strike first and fight on enemy ground.',
             'Instead of a Defence Tower with two levels they build one [[building:tower|Tower]]. It holds more archers than the first level elsewhere and fewer than the second, and it needs no upgrade.',
             'The Saracens traded in spices, so instead of Mead from the Brewery they have Spices from the Drying House. With every meal these give a settler extra Energy and Stamina.',
-            'Their Merchants run a [[article:bazaar|Bazaar]], where you turn surplus goods into those you lack, and talks with them restore the neighbours' Social Motivation.',
+            'Their Merchants run a [[article:bazaar|Bazaar]], where you turn surplus goods into those you lack, and talking to them restores the Social Motivation of the neighbours.',
             'Every enemy killed and building razed brings their Bazaar [[article:bazaar|spoils of war]], more trade value. Frequent attacks pay better than one huge battle.',
           ],
         },
