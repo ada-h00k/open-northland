@@ -4,11 +4,7 @@ import type { ArticleBlock } from '@open-northland/i18n/knowledge/article';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import { describe, expect, it, vi } from 'vitest';
 import { knowledgeContent } from '../../../../../../content/test/support/knowledge-content.js';
-import {
-  type ArticleScope,
-  blockShown,
-  renderBlock,
-} from '../../../../../src/hud/dom/knowledge/articles/blocks.js';
+import { type ArticleScope, renderBlock } from '../../../../../src/hud/dom/knowledge/articles/blocks.js';
 import { createKnowledgeBase } from '../../../../../src/hud/knowledge/base.js';
 
 const figure = vi.hoisted(() => vi.fn());
@@ -55,14 +51,6 @@ describe('links', () => {
 
   it('escapes what an article writes', () => {
     expect(render({ p: '<img src=x>' }).querySelector('img')).toBeNull();
-  });
-});
-
-describe('when', () => {
-  it('shows a block only where the game reads its fact', () => {
-    expect(blockShown({ p: 'x', when: 'health.human' }, scope)).toBe(true);
-    expect(blockShown({ p: 'x', when: 'nation.saracen.scoutSight' }, scope)).toBe(false);
-    expect(blockShown({ p: 'x' }, scope)).toBe(true);
   });
 });
 

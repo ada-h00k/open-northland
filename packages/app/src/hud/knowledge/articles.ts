@@ -7,6 +7,7 @@ import type {
 } from '@open-northland/i18n/knowledge/article';
 import { diag } from '@open-northland/platform/log';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
+import { factText } from './facts/index.js';
 
 export interface LoadedArticles {
   readonly groups: readonly ArticleGroup[];
@@ -102,8 +103,10 @@ export function tokensOf(text: string): readonly string[] {
   return [...text.matchAll(TOKEN)].flatMap((match) => match[1] ?? []);
 }
 
-/** Whether a block shows while `tribe` is picked: a block kept to nations shows only to theirs. */
-export function blockShownTo(block: ArticleBlock, base: KnowledgeBase, tribe: number): boolean {
+/** Whether a block shows while `tribe` is picked: one with a `when` fact only where the game reads that fact,
+ *  one kept to nations only to theirs. */
+export function blockShown(block: ArticleBlock, base: KnowledgeBase, tribe: number): boolean {
+  if (block.when !== undefined && factText(block.when, base) === undefined) return false;
   if (block.tribes === undefined) return true;
   const slug = base.content.tribes.find((row) => row.typeId === tribe)?.id;
   return slug !== undefined && block.tribes.includes(slug);

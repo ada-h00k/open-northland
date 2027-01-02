@@ -3,13 +3,13 @@ import type { Article, ArticleGroup } from '@open-northland/i18n/knowledge/artic
 import { button, element, write } from '@open-northland/ui/parts/dom';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import {
-  blockShownTo,
+  blockShown,
   findArticle,
   type LoadedArticles,
   loadArticles,
   loadedArticles,
 } from '../../../knowledge/articles.js';
-import { type ArticleScope, appendInline, blockShown, goLink, renderBlock } from './blocks.js';
+import { type ArticleScope, appendInline, goLink, renderBlock } from './blocks.js';
 import { createCalculator, focusCalculator, selectCalculatorWeapon } from './calculator/index.js';
 import { renderDataBlock } from './data-blocks.js';
 import './article.css';
@@ -72,8 +72,7 @@ function articleBody(article: Article, scope: ArticleScope): HTMLElement {
     body.append(lead);
   }
   for (const block of article.blocks) {
-    if (!blockShownTo(block, scope.context.base, scope.context.tribe())) continue;
-    if (!blockShown(block, scope)) continue;
+    if (!blockShown(block, scope.context.base, scope.context.tribe())) continue;
     if ('data' in block && block.data === 'matrix') body.append(createCalculator(scope.context));
     body.append(renderBlock(block, scope));
   }

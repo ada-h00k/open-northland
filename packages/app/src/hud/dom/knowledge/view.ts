@@ -18,7 +18,7 @@ import type {
   KnowledgeTab,
   KnowledgeTree,
 } from '@open-northland/world-view/knowledge/model';
-import { blockShownTo, loadArticles } from '../../knowledge/articles.js';
+import { blockShown, loadArticles } from '../../knowledge/articles.js';
 import { placeOf as entryPlaceOf } from '../../knowledge/entry-blocks.js';
 import { treeHolds } from '../../knowledge/lanes.js';
 import { nationHas } from '../../knowledge/nations.js';
@@ -277,7 +277,7 @@ export function createKnowledgeView(deps: KnowledgeDeps): KnowledgeView {
           goodId: target.entry.kind === 'good' ? target.entry.id : null,
         },
       })),
-      ...articleHits(articleGroups(), (block) => blockShownTo(block, deps.base, tribe)),
+      ...articleHits(articleGroups(), (block) => blockShown(block, deps.base, tribe)),
     ];
   };
 

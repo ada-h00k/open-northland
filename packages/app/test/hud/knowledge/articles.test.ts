@@ -1,18 +1,24 @@
 import type { ArticleBlock } from '@open-northland/i18n/knowledge/article';
 import { describe, expect, it } from 'vitest';
 import { FRANK, knowledgeContent, VIKING } from '../../../../content/test/support/knowledge-content.js';
-import { blockShownTo, fillTokens, tokensOf } from '../../../src/hud/knowledge/articles.js';
+import { blockShown, fillTokens, tokensOf } from '../../../src/hud/knowledge/articles.js';
 import { createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import { HUMAN_HITPOINTS } from '../../../src/hud/knowledge/combat.js';
 import { FACTS, factText } from '../../../src/hud/knowledge/facts/index.js';
 
-describe('nation blocks', () => {
-  it('shows a block kept to nations only while one of them is picked', () => {
-    const base = createKnowledgeBase(knowledgeContent());
+describe('the blocks shown', () => {
+  const base = createKnowledgeBase(knowledgeContent());
+
+  it('holds a block kept to nations only while one of them is picked', () => {
     const kept: ArticleBlock = { tribes: ['frank'], p: 'x' };
-    expect(blockShownTo(kept, base, FRANK)).toBe(true);
-    expect(blockShownTo(kept, base, VIKING)).toBe(false);
-    expect(blockShownTo({ p: 'x' }, base, VIKING)).toBe(true);
+    expect(blockShown(kept, base, FRANK)).toBe(true);
+    expect(blockShown(kept, base, VIKING)).toBe(false);
+    expect(blockShown({ p: 'x' }, base, VIKING)).toBe(true);
+  });
+
+  it('holds a block with a fact only where the game reads it', () => {
+    expect(blockShown({ p: 'x', when: 'health.human' }, base, VIKING)).toBe(true);
+    expect(blockShown({ p: 'x', when: 'nation.saracen.scoutSight' }, base, VIKING)).toBe(false);
   });
 });
 
