@@ -390,7 +390,7 @@ describe('active effects', () => {
     const until = 60 * TICKS_PER_SECOND;
     const cared = soldier(GOOD_SWORD_SHORT, 0, {}, { DivineCare: { until, leftPct: 10 } });
     expect(effectsOf(cared)).toMatchObject([
-      { kind: 'cared', text: 'Raz przeżyje śmiertelny cios i zostanie mu 10% zdrowia.', secondsLeft: 60 },
+      { kind: 'cared', text: 'Raz przeżyje śmiertelny cios i zostanie mu 10% Zdrowia.', secondsLeft: 60 },
     ]);
     expect(effectsOf(cared, OWN, until)).toEqual([]);
   });
