@@ -228,7 +228,7 @@ const noviceWorkTicks = (workSeconds: FactValue, units: number): FactValue =>
 
 function toolBonus(base: KnowledgeBase, tool: string): number {
   const toolPct = equipOf(base, tool)?.productionBonusPct ?? 0;
-  return systems.toolBonusTenths(toolPct) / systems.OUTPUT_TENTHS_PER_UNIT;
+  return systems.percentToTenths(toolPct) / systems.OUTPUT_TENTHS_PER_UNIT;
 }
 
 /** How long `repeats` plays of `good`'s harvest clip take `jobType`. */
@@ -299,24 +299,27 @@ export const BUILD_TABLE_FACTS: Readonly<Record<string, Fact>> = Object.fromEntr
   ),
 );
 
-/** A novice's strokes and casts per unit with each tool, and the pieces a tool adds to every cycle. */
-export const TOOL_FACTS: Readonly<Record<string, Fact>> = Object.fromEntries(
-  TOOLS.flatMap(([name, tool]) => [
-    [`tool.strokes.${name}`, oneDecimal((base) => strokes(base, 'collector_wood', 0, tool))],
-    [`tool.casts.${name}`, oneDecimal((base) => strokes(base, 'fisher_general', 0, tool))],
-    [`tool.masterStrokes.${name}`, oneDecimal((base) => strokes(base, 'collector_wood', PERCENT, tool))],
-    [`tool.masterCasts.${name}`, twoDecimals((base) => strokes(base, 'fisher_general', PERCENT, tool))],
-    ...(tool === null
-      ? []
-      : [
-          [`tool.bonus.${name}`, fixedOneDecimal((base) => toolBonus(base, tool))],
-          [
-            `tool.fieldPct.${name}`,
-            whole((base) => toolBonus(base, tool) * systems.REAP_TOOL_BONUS_SHARE_PCT),
-          ],
-        ]),
-  ]),
-);
+/** A novice's strokes and casts per unit with each tool, a master's with the iron one, and the pieces a tool
+ *  adds to every cycle. */
+export const TOOL_FACTS: Readonly<Record<string, Fact>> = {
+  'tool.masterStrokes.iron': oneDecimal((base) => strokes(base, 'collector_wood', PERCENT, 'tool_iron')),
+  'tool.masterCasts.iron': twoDecimals((base) => strokes(base, 'fisher_general', PERCENT, 'tool_iron')),
+  ...Object.fromEntries(
+    TOOLS.flatMap(([name, tool]) => [
+      [`tool.strokes.${name}`, oneDecimal((base) => strokes(base, 'collector_wood', 0, tool))],
+      [`tool.casts.${name}`, oneDecimal((base) => strokes(base, 'fisher_general', 0, tool))],
+      ...(tool === null
+        ? []
+        : [
+            [`tool.bonus.${name}`, fixedOneDecimal((base) => toolBonus(base, tool))],
+            [
+              `tool.fieldPct.${name}`,
+              whole((base) => toolBonus(base, tool) * systems.REAP_TOOL_BONUS_SHARE_PCT),
+            ],
+          ]),
+    ]),
+  ),
+};
 
 function buildPoints(base: KnowledgeBase, pct: number, tool: string | null): FactValue {
   const factor = workFactor(base, tool);
@@ -585,7 +588,6 @@ export const WORK_FACTS: Readonly<Record<string, Fact>> = {
     'scout_general',
     () => (TICKS_PER_MINUTE * PERCENT) / systems.WALK_LESSON_PER_MINUTE,
   ),
-  ...trackFacts('hunt', 'hunter_general'),
   ...trackFacts('pick', 'collector_mushroom'),
   ...trackFacts('field', 'farmer_general'),
   ...trackFacts('workshop', 'smith_general'),
