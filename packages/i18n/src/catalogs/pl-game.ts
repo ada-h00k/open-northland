@@ -852,7 +852,7 @@ export const plGame = {
           outOfReach: 'Brak magazynu w zasięgu drogowskazów: {good}. Połącz drogowskazami z magazynem',
           unknown: 'Nie wiadomo, gdzie oddać towar: {good}',
         },
-        noResourceInArea: 'Nie ma czego zbierać w obszarze pracy: {goods}',
+        noResourceInArea: 'W obszarze pracy nie ma czego zbierać: {goods}',
         noEligibleResource: 'Nie ma czego zbierać: {goods}',
         resourceRouteBlocked: 'Brak dojścia do zasobów: {goods}',
         waitingInput: '{product}: brakuje w warsztacie {inputs}',
@@ -1865,7 +1865,7 @@ export const plGame = {
       },
       orders: 'Zamówienia',
       ordersTip:
-        'Licznik maleje, gdy urodzi się dziecko, a przy żołnierzach po szkoleniu albo gdy wezmą broń. Twoje rozkazy mają pierwszeństwo.',
+        'Licznik maleje, gdy urodzi się dziecko, rekrut skończy szkolenie albo żołnierz weźmie broń. Twoje rozkazy mają pierwszeństwo.',
       standing: 'Stałe polecenia',
       standingTip:
         'Kto czegoś nie ma, sam idzie po to do magazynu. Asystent nikogo nie odrywa od zadania, a twoje rozkazy mają pierwszeństwo.',
