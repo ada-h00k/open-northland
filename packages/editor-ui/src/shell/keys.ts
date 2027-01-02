@@ -238,8 +238,8 @@ export function watchFieldTyping(root: Window, signal: AbortSignal): FieldTyping
 export function shellKeyOf(
   event: KeyboardEvent,
   typing: FieldTyping,
-  clean: string | null = CLEAN_VIEW_BINDING,
-  seeThrough: string | null = SEE_THROUGH_BINDING,
+  clean: readonly string[] = [CLEAN_VIEW_BINDING],
+  seeThrough: readonly string[] = [SEE_THROUGH_BINDING],
   mapKeys: MapKeys = nothingFocused,
 ): ShellKey | null {
   if (event.isComposing) return null;
@@ -305,10 +305,10 @@ export interface ShellKeyActions {
   readonly stage: (index: number) => void;
   /** Whether the editor is held still, as while a copy saves: then no key of the shell answers. */
   readonly held: () => boolean;
-  /** The key that hides and shows the editor's chrome for a clean view of the world. */
-  readonly cleanBinding: string | null;
-  /** The key of the see-through view, which answers only where `mapKeys` gives the keys to the map. */
-  readonly seeThroughBinding: string | null;
+  /** The keys that hide and show the editor's chrome for a clean view of the world. */
+  readonly cleanChords: readonly string[];
+  /** The keys of the see-through view, which answer only where `mapKeys` gives the keys to the map. */
+  readonly seeThroughChords: readonly string[];
   readonly mapKeys: MapKeys;
   /** Whether the clean view shows now: then its key and Esc bring the editor back, save still saves and
    *  every other key of the shell waits. */
@@ -318,7 +318,7 @@ export interface ShellKeyActions {
 
 /** Answer a keydown on the window as the shell's keys say. */
 export function handleShellKey(event: KeyboardEvent, actions: ShellKeyActions, typing: FieldTyping): void {
-  const key = shellKeyOf(event, typing, actions.cleanBinding, actions.seeThroughBinding, actions.mapKeys);
+  const key = shellKeyOf(event, typing, actions.cleanChords, actions.seeThroughChords, actions.mapKeys);
   if (key === null) return;
   if (actions.held()) {
     event.preventDefault();

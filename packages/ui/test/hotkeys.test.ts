@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isFieldKey, isOrderHotkey } from '../src/hotkeys.js';
-import { DEFAULT_KEY_BINDINGS, type KeyBindings } from '../src/keybindings.js';
+import { assignBinding, DEFAULT_KEY_BINDINGS } from '../src/keybindings.js';
 
 /** An order key answers with Shift held, so arming it keeps a Shift-queue going. */
 
@@ -24,19 +24,17 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('isOrderHotkey', () => {
   it('arms the attack-move with or without Shift', () => {
-    const key = DEFAULT_KEY_BINDINGS.attackMove ?? '';
+    const key = DEFAULT_KEY_BINDINGS.main.attackMove ?? '';
     expect(isOrderHotkey(press(key, false), DEFAULT_KEY_BINDINGS, 'attackMove')).toBe(true);
     expect(isOrderHotkey(press(key, true), DEFAULT_KEY_BINDINGS, 'attackMove')).toBe(true);
   });
 
   it('leaves a chord another action is bound to exactly to that action', () => {
-    const bindings: KeyBindings = {
-      ...DEFAULT_KEY_BINDINGS,
-      roadTool: `Shift+${DEFAULT_KEY_BINDINGS.attackMove}`,
-    };
-    expect(isOrderHotkey(press(DEFAULT_KEY_BINDINGS.attackMove ?? '', true), bindings, 'attackMove')).toBe(
-      false,
-    );
+    const key = DEFAULT_KEY_BINDINGS.main.attackMove ?? '';
+    for (const slot of ['main', 'alternative'] as const) {
+      const bindings = assignBinding(DEFAULT_KEY_BINDINGS, 'roadTool', slot, `Shift+${key}`);
+      expect(isOrderHotkey(press(key, true), bindings, 'attackMove'), slot).toBe(false);
+    }
   });
 });
 

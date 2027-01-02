@@ -745,6 +745,8 @@ export const plSurfaces = {
       bindingUnassigned: 'nieprzypisany',
       bindingFixedTip: 'Stały skrót, nie można go zmienić.',
       bindingRebindTip: 'Kliknij, potem naciśnij nowy klawisz lub kombinację. Esc anuluje.',
+      bindingClearTip: 'Backspace usuwa skrót. W drugim polu ustawisz skrót alternatywny.',
+      alternativeBinding: 'Skrót alternatywny',
       escapeBindingRebindTip:
         'Kliknij, potem naciśnij nowy klawisz lub kombinację; Esc też można tu przypisać. Kliknięcie obok anuluje. Esc najpierw zamyka to, co otwarte, a menu otwiera, gdy nie ma już nic do zamknięcia.',
       recallSelectedTip: 'Naciśnięty, gdy grupa jest już zaznaczona, wyśrodkowuje widok na grupie.',

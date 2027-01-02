@@ -1,5 +1,6 @@
 import { DEFAULT_VOLUMES, type MixerVolumes } from '@open-northland/audio';
 import { defaultSettings } from '@open-northland/client-shell/settings/store';
+import { assignBinding } from '@open-northland/ui/keybindings';
 import { uiScaleFor } from '@open-northland/ui/layout/ui-scale';
 import { enhancementsOf } from '@open-northland/world-view/graphics/enhancements';
 import { describe, expect, it, vi } from 'vitest';
@@ -194,7 +195,12 @@ describe('createGameSettingsRuntime', () => {
       edgeScrollEnabled: false,
       invertDragScroll: true,
     });
-    const keyBindings = { ...defaultSettings().keyBindings, controlGroup1Replace: 'Alt+Digit1' };
+    const keyBindings = assignBinding(
+      defaultSettings().keyBindings,
+      'controlGroup1Replace',
+      'main',
+      'Alt+Digit1',
+    );
     await h.settings.update({ keyBindings });
 
     expect(h.settings.current()).toMatchObject({

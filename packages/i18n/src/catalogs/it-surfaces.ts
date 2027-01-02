@@ -792,6 +792,8 @@ export const itSurfaces = {
       bindingUnassigned: 'non assegnato',
       bindingFixedTip: 'Scorciatoia fissa, non si può cambiare.',
       bindingRebindTip: 'Clicca, poi premi il nuovo tasto o la combinazione. Esc annulla.',
+      bindingClearTip: 'Backspace cancella il tasto. Il secondo campo accetta un tasto alternativo.',
+      alternativeBinding: 'Tasto alternativo',
       escapeBindingRebindTip:
         'Clicca, poi premi il nuovo tasto o la combinazione; qui si può assegnare Esc. Un clic altrove annulla. Esc prima chiude ciò che è aperto e apre il menu quando non resta nulla da chiudere.',
       recallSelectedTip: 'Premuto quando il gruppo è già selezionato, centra la vista sul gruppo.',

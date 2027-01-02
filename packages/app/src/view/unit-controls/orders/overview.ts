@@ -23,7 +23,7 @@ export interface OverviewOrderDeps {
   readonly rightClick: Pick<RightClickController, 'pressGround'>;
   /** Read at press time; the order controller is built after the pick mode it resolves through. */
   readonly orders: () => Pick<UnitOrderController, 'issueSetWorkFlag'>;
-  readonly workFlagBinding: () => string | null;
+  readonly workFlagChords: () => readonly string[];
   /** The GUI click: an order that commanded someone confirms, a called-off pick fails. Absent, silent. */
   readonly cue?: (cue: UiCue) => void;
 }
@@ -49,7 +49,7 @@ export function createOverviewOrders(deps: OverviewOrderDeps): OverviewPress {
       if (cue !== null) deps.cue?.(cue);
       return true;
     }
-    const workFlag = matchesMouseBinding(event, deps.workFlagBinding());
+    const workFlag = matchesMouseBinding(event, deps.workFlagChords());
     if (event.button !== RIGHT_BUTTON) {
       if (workFlag) confirmIf(deps.orders().issueSetWorkFlag(target));
       return workFlag;

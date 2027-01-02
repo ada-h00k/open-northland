@@ -2,7 +2,7 @@ import { setCanvasCursor } from '@open-northland/client-shell/cursors/element';
 import type { SignalNode } from '@open-northland/net-protocol';
 import type { MapPing } from '@open-northland/render';
 import type { DiplomacyState } from '@open-northland/sim';
-import { type KeyBindings, keyDisplayLabel } from '@open-northland/ui/keybindings';
+import { chordsOf, type KeyBindings, keyDisplayLabel } from '@open-northland/ui/keybindings';
 import type { MinimapHandle } from '../../hud/minimap/index.js';
 import { createMapPingController, type MapPingController } from './controller.js';
 import { createMapPings, type NetSignalSource, pingColour } from './pings.js';
@@ -70,11 +70,10 @@ export function createMapPingSession(deps: MapPingSessionDeps): MapPingSession {
     if (controller.armed() && (!controller.available() || deps.toolHeld())) controller.cancel();
     const minimap = deps.minimap();
     if (minimap === undefined) return;
-    const { mapPingMode } = deps.bindings;
-    const key = `${controller.available()}|${controller.armed()}|${mapPingMode}`;
+    const keys = chordsOf(deps.bindings, 'mapPingMode').map(keyDisplayLabel);
+    const key = `${controller.available()}|${controller.armed()}|${keys.join()}`;
     if (key === shown) return;
     shown = key;
-    const keys = mapPingMode === null ? [] : [keyDisplayLabel(mapPingMode)];
     minimap.setSignal({ available: controller.available(), armed: controller.armed(), keys });
   };
   const controller = createMapPingController({

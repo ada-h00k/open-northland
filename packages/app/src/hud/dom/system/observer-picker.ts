@@ -1,7 +1,7 @@
 import { teamColourVersion, teamSwatchHex } from '@open-northland/client-shell/accessibility/team-colour';
 import { messages } from '@open-northland/i18n';
 import { GLYPH } from '@open-northland/ui/icons';
-import { type KeyBindings, keyDisplayLabel } from '@open-northland/ui/keybindings';
+import { bindingLabel, type KeyBindings } from '@open-northland/ui/keybindings';
 import type { ObserverSeatEntry } from '@open-northland/world/game/match/observer-seats';
 import {
   numberedSeat,
@@ -135,8 +135,7 @@ export function createObserverPicker(deps: ObserverPickerDeps): ObserverPicker {
   const seatOrder = deps.seats.map((seat) => seat.player);
   const keyOf = (seat: WatchTarget): string | null => {
     const action = watchActionOf(seat, seatOrder);
-    const binding = action === null ? null : (deps.bindings?.[action] ?? null);
-    return binding === null ? null : keyDisplayLabel(binding);
+    return action === null || deps.bindings === undefined ? null : bindingLabel(deps.bindings, action);
   };
 
   const entries = new Map<WatchTarget, HTMLButtonElement>();

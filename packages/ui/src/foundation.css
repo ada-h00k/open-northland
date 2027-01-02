@@ -11267,6 +11267,14 @@ body.on-game :is(input, textarea, .on-net-chat__list, .on-report__json) {
   border-radius: 3px;
   background: #0003;
 }
+.on-hud .on-settings .main-menu__settings-keys {
+  gap: 6px;
+}
+.on-hud .on-settings .main-menu__settings-keys > .main-menu__settings-key {
+  width: 130px;
+  max-width: none;
+  padding-inline: 6px;
+}
 .on-hud .on-settings .main-menu__settings-key.is-capturing {
   border-color: var(--focus);
   color: var(--focus);

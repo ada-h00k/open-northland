@@ -726,6 +726,8 @@ export const chtSurfaces = {
       bindingUnassigned: '未指定',
       bindingFixedTip: '固定快捷鍵，無法變更。',
       bindingRebindTip: '點擊後按下新的按鍵或組合鍵。按 Esc 取消。',
+      bindingClearTip: '按 Backspace 清除按鍵。第二個欄位可設定備用按鍵。',
+      alternativeBinding: '備用按鍵',
       escapeBindingRebindTip:
         '點擊後按下新的按鍵或組合鍵；這裡也可以指定 Esc。點擊其他地方即可取消。Esc 會先關閉已開啟的項目，沒有可關閉的東西時才開啟選單。',
       recallSelectedTip: '在編組已被選取時按下，會將視角置中於該編組。',

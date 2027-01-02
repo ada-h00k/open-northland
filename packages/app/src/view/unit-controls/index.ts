@@ -1,7 +1,7 @@
 import { setCanvasCursor } from '@open-northland/client-shell/cursors/element';
 import { entityById, MAX_UNIT_ORDER_MEMBERS, systems, type WorldSnapshot } from '@open-northland/sim';
 import { isActionHotkey, isFieldKey, isOrderHotkey } from '@open-northland/ui/hotkeys';
-import { type ModifierState, matchesMouseBinding } from '@open-northland/ui/keybindings';
+import { chordsOf, type ModifierState, matchesMouseBinding } from '@open-northland/ui/keybindings';
 import { canvasToClient } from '@open-northland/ui/layout/geometry';
 import { jobDisplayName } from '@open-northland/world/game/names';
 import {
@@ -485,7 +485,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     pickMode,
     rightClick,
     orders: () => orders,
-    workFlagBinding: () => opts.bindings.workFlagOrder,
+    workFlagChords: () => chordsOf(opts.bindings, 'workFlagOrder'),
     cue: orderCue,
   });
 
@@ -528,7 +528,10 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
     if (pickMode.isArmed())
       return pickHint(opts.snapshot(), pickMode.aimAt(clientX, clientY, dockLandingOf(mods), mods.shiftKey));
     if (selection.ids().size === 0) return null;
-    const workFlag = matchesMouseBinding({ ...mods, button: RIGHT_BUTTON }, opts.bindings.workFlagOrder);
+    const workFlag = matchesMouseBinding(
+      { ...mods, button: RIGHT_BUTTON },
+      chordsOf(opts.bindings, 'workFlagOrder'),
+    );
     return planHint(
       hintContext(),
       rightClick.inputAt(toWorld(clientX, clientY), hit, rightClickMods(mods), workFlag),
@@ -604,7 +607,7 @@ export async function createUnitControls(opts: UnitControlsOptions): Promise<Uni
       if (pickCue !== null) orderCue(pickCue);
       return;
     }
-    const workFlag = matchesMouseBinding(e, opts.bindings.workFlagOrder);
+    const workFlag = matchesMouseBinding(e, chordsOf(opts.bindings, 'workFlagOrder'));
     if (e.button === RIGHT_BUTTON) {
       rightClick.press(e, toWorld(e.clientX, e.clientY), workFlag);
       return;

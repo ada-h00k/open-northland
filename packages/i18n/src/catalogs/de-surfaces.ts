@@ -791,6 +791,8 @@ export const deSurfaces = {
       bindingUnassigned: 'nicht belegt',
       bindingFixedTip: 'Diese feste Tastenkombination lässt sich nicht ändern.',
       bindingRebindTip: 'Anklicken und die neue Taste oder Tastenkombination drücken. Esc bricht ab.',
+      bindingClearTip: 'Die Rücktaste löscht die Belegung. Das zweite Feld nimmt eine alternative Taste auf.',
+      alternativeBinding: 'Alternative Taste',
       escapeBindingRebindTip:
         'Anklicken und die neue Taste oder Tastenkombination drücken. Hier lässt sich auch Esc zuweisen; ein Klick außerhalb bricht ab. Esc schließt zuerst offene Fenster und öffnet das Menü, wenn keines mehr offen ist.',
       recallSelectedTip:

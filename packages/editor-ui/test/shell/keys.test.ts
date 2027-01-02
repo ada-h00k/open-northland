@@ -189,8 +189,8 @@ describe('handleShellKey', () => {
       },
       stage: (index) => done.push(`stage ${index}`),
       held: () => held,
-      cleanBinding: CLEAN_VIEW_BINDING,
-      seeThroughBinding: SEE_THROUGH_BINDING,
+      cleanChords: [CLEAN_VIEW_BINDING],
+      seeThroughChords: [SEE_THROUGH_BINDING],
       mapKeys: () => true,
       clean: () => clean,
       toggleClean() {

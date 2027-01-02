@@ -748,6 +748,8 @@ export const enSurfaces = {
       bindingUnassigned: 'unbound',
       bindingFixedTip: 'Fixed shortcut, it cannot be changed.',
       bindingRebindTip: 'Click, then press the new key or combination. Esc cancels.',
+      bindingClearTip: 'Backspace clears the key. The second field takes an alternative key.',
+      alternativeBinding: 'Alternative key',
       escapeBindingRebindTip:
         'Click, then press the new key or combination; Esc can be assigned here. Clicking elsewhere cancels. Esc first closes whatever is open and opens the menu once nothing is left to close.',
       recallSelectedTip: 'Pressed while the group is already selected, it centres the view on the group.',

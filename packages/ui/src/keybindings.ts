@@ -137,9 +137,16 @@ export const KEYBINDING_ACTIONS = [
   ...SPECTATOR_ACTIONS,
 ] as const;
 
-/** Rebindable player actions. A binding is a normalized input chord; `null` is unbound. */
+/** Rebindable player actions. */
 export type KeybindingAction = (typeof KEYBINDING_ACTIONS)[number];
-export type KeyBindings = Readonly<Record<KeybindingAction, string | null>>;
+
+/** An action answers to up to two chords; labels name the main one while it is bound. */
+export const KEYBINDING_SLOTS = ['main', 'alternative'] as const;
+export type KeybindingSlot = (typeof KEYBINDING_SLOTS)[number];
+
+/** A binding is a normalized input chord; `null` is unbound. */
+export type SlotBindings = Readonly<Record<KeybindingAction, string | null>>;
+export type KeyBindings = Readonly<Record<KeybindingSlot, SlotBindings>>;
 
 const controlGroupDefaults = Object.fromEntries(
   CONTROL_GROUP_ACTIONS.flatMap((action, index) => {
@@ -150,28 +157,28 @@ const controlGroupDefaults = Object.fromEntries(
       [`${action}Add`, `Shift+Digit${digit}`],
     ];
   }),
-) as Pick<KeyBindings, ControlGroupBindingAction>;
+) as Pick<SlotBindings, ControlGroupBindingAction>;
 
 const spectatorSeatDefaults = Object.fromEntries(
   SPECTATOR_SEAT_ACTIONS.map((action, index) => [action, `Digit${index + 1}`]),
-) as Pick<KeyBindings, (typeof SPECTATOR_SEAT_ACTIONS)[number]>;
+) as Pick<SlotBindings, (typeof SPECTATOR_SEAT_ACTIONS)[number]>;
 
 const mapButtonDefaults = Object.fromEntries(
   MAP_BUTTON_ACTIONS.map((action, index) => [action, `Shift+F${index + 1}`]),
-) as Pick<KeyBindings, MapButtonAction>;
+) as Pick<SlotBindings, MapButtonAction>;
 
 /** The default key that hides the interface, the game's and the map editor's alike. */
 export const HUD_TOGGLE_KEY = 'F8';
 /** The default key of the see-through view, the game's and the map editor's alike. */
 export const REVEAL_TOGGLE_KEY = 'Tab';
 
-export const DEFAULT_KEY_BINDINGS: KeyBindings = {
+const DEFAULT_MAIN_BINDINGS: SlotBindings = {
   panLeft: 'ArrowLeft',
   panRight: 'ArrowRight',
   panUp: 'ArrowUp',
   panDown: 'ArrowDown',
   // The defaults follow the original's keys where it has one: F3 load, F4 save, F5 diplomacy, F6
-  // statistics, B, E, S, D, Shift+D, V, Shift+V, P, L, H, the selection keys . , / M F X Y, C, W and the
+  // statistics, B, E, S, D, Shift+D, V, Shift+V, P, L, H, the selection keys . , / M F Y, C, W and the
   // digit groups. Ours: Esc's game menu (the original's options sit on F2), F1 the mission (the
   // original's help), F2 the subjects (the original's F7), F7 the knowledge (the original's technology
   // tree on F8), F8 the HUD, N the network panel of a relayed game (a letter: Mac keyboards give F9 to
@@ -252,7 +259,7 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   addSoldiers: 'Shift+KeyM',
   selectHeroes: 'KeyF',
   addHeroes: 'Shift+KeyF',
-  keepHeroes: 'KeyX',
+  keepHeroes: null,
   keepSoldiers: 'KeyY',
   ...mapButtonDefaults,
   ...controlGroupDefaults,
@@ -262,6 +269,25 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   watchPlayersSight: 'Backquote',
   watchRevealedMap: 'Digit0',
 };
+
+const NO_BINDINGS = Object.fromEntries(KEYBINDING_ACTIONS.map((action) => [action, null])) as SlotBindings;
+
+export const DEFAULT_KEY_BINDINGS: KeyBindings = {
+  main: DEFAULT_MAIN_BINDINGS,
+  alternative: {
+    ...NO_BINDINGS,
+    // X puts the free civilians under the left hand, beside Q, W and C.
+    nextCivilian: 'KeyX',
+    addNextCivilian: 'Shift+KeyX',
+    selectCivilians: 'Alt+KeyX',
+    addCivilians: 'Shift+Alt+KeyX',
+  },
+};
+
+/** The chords `action` answers to, the main one first. */
+export function chordsOf(bindings: KeyBindings, action: KeybindingAction): readonly string[] {
+  return KEYBINDING_SLOTS.flatMap((slot) => bindings[slot][action] ?? []);
+}
 
 const SPECTATOR_ACTION_SET: ReadonlySet<string> = new Set(SPECTATOR_ACTIONS);
 const CONTROL_GROUP_BINDING_SET: ReadonlySet<string> = new Set(CONTROL_GROUP_BINDING_ACTIONS);
@@ -360,25 +386,26 @@ export function bindingFromMouseEvent(event: MousePress): string | null {
   return BINDABLE_POINTER_CODE.test(code) ? eventBinding(code, event) : null;
 }
 
-export function matchesKeyboardBinding(event: KeyPress, binding: string | null): boolean {
+/** Whether the press is one of `chords`. */
+export function matchesKeyboardBinding(event: KeyPress, chords: readonly string[]): boolean {
   const actual = bindingFromKeyboardEvent(event);
-  return binding !== null && actual !== null && matchesEventBinding(actual, binding);
+  return actual !== null && chords.some((chord) => matchesEventBinding(actual, chord));
 }
 
 /**
- * {@link matchesKeyboardBinding}, also taking the press with Shift held over a binding without Shift: the
+ * {@link matchesKeyboardBinding}, also taking the press with Shift held over a chord without Shift: the
  * key of an order the player gives while queueing orders with Shift.
  */
-export function matchesKeyboardBindingUnderShift(event: KeyPress, binding: string | null): boolean {
-  if (matchesKeyboardBinding(event, binding)) return true;
-  if (!event.shiftKey || binding === null || binding.split('+').includes('Shift')) return false;
+export function matchesKeyboardBindingUnderShift(event: KeyPress, chords: readonly string[]): boolean {
+  if (matchesKeyboardBinding(event, chords)) return true;
+  if (!event.shiftKey) return false;
   const { code, ctrlKey, altKey, metaKey } = event;
-  return matchesKeyboardBinding({ code, ctrlKey, shiftKey: false, altKey, metaKey }, binding);
+  return matchesKeyboardBinding({ code, ctrlKey, shiftKey: false, altKey, metaKey }, chords);
 }
 
-export function matchesMouseBinding(event: MousePress, binding: string | null): boolean {
+export function matchesMouseBinding(event: MousePress, chords: readonly string[]): boolean {
   const actual = bindingFromMouseEvent(event);
-  return binding !== null && actual !== null && matchesEventBinding(actual, binding);
+  return actual !== null && chords.some((chord) => matchesEventBinding(actual, chord));
 }
 
 function matchesEventBinding(actual: string, expected: string): boolean {
@@ -405,24 +432,22 @@ export function bindingAllowedFor(action: KeybindingAction, binding: string): bo
   return !mouse && !parts.includes('Primary');
 }
 
-/** The bindings a player moved off their defaults, which is all that settings keep. */
-export function changedKeyBindings(bindings: KeyBindings): Partial<Record<KeybindingAction, string | null>> {
+/** The bindings of `slot` a player moved off their defaults, which is all that settings keep. */
+export function changedKeyBindings(bindings: KeyBindings, slot: KeybindingSlot): Partial<SlotBindings> {
   return Object.fromEntries(
-    KEYBINDING_ACTIONS.filter((action) => bindings[action] !== DEFAULT_KEY_BINDINGS[action]).map((action) => [
-      action,
-      bindings[action],
-    ]),
+    KEYBINDING_ACTIONS.filter((action) => bindings[slot][action] !== DEFAULT_KEY_BINDINGS[slot][action]).map(
+      (action) => [action, bindings[slot][action]],
+    ),
   );
 }
 
 /**
- * Parse stored bindings, filling missing or malformed actions from the current defaults. A stored chord
- * claims its key before any default does, so a new default never takes a key the player picked; within
- * each pass the earlier action wins a chord two conflicting actions claim and the later one is left
- * unbound.
+ * Parse the stored bindings of each slot, filling missing or malformed actions from the current defaults.
+ * A stored chord claims its key before any default does, so a new default never takes a key the player
+ * picked; within each pass the main slot and then the earlier action wins a chord two conflicting actions
+ * claim and the later one is left unbound.
  */
-export function parseKeyBindings(value: unknown): KeyBindings {
-  const record = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+export function parseKeyBindings(stored: Readonly<Record<KeybindingSlot, unknown>>): KeyBindings {
   const holders = new Map<string, KeybindingAction[]>();
   const claim = (action: KeybindingAction, binding: string | null): string | null => {
     if (binding === null) return null;
@@ -432,29 +457,57 @@ export function parseKeyBindings(value: unknown): KeyBindings {
     holders.set(binding, held);
     return binding;
   };
-  const own = new Map<KeybindingAction, string | null>();
-  for (const action of KEYBINDING_ACTIONS) {
-    const stored = record[action];
-    if (stored === null) own.set(action, null);
-    else if (typeof stored === 'string' && isBindableBinding(stored) && bindingAllowedFor(action, stored)) {
-      own.set(action, claim(action, stored));
+  const perSlot = <T>(read: (slot: KeybindingSlot) => T): Record<KeybindingSlot, T> => ({
+    main: read('main'),
+    alternative: read('alternative'),
+  });
+  const own = perSlot((slot) => {
+    const value = stored[slot];
+    const record = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+    const kept = new Map<KeybindingAction, string | null>();
+    for (const action of KEYBINDING_ACTIONS) {
+      const binding = record[action];
+      if (binding === null) kept.set(action, null);
+      else if (
+        typeof binding === 'string' &&
+        isBindableBinding(binding) &&
+        bindingAllowedFor(action, binding)
+      ) {
+        kept.set(action, claim(action, binding));
+      }
     }
-  }
-  const result = {} as Record<KeybindingAction, string | null>;
-  for (const action of KEYBINDING_ACTIONS) {
-    const binding = own.get(action);
-    result[action] = binding !== undefined ? binding : claim(action, DEFAULT_KEY_BINDINGS[action]);
-  }
-  return result;
+    return kept;
+  });
+  return perSlot((slot) => {
+    const result = {} as Record<KeybindingAction, string | null>;
+    for (const action of KEYBINDING_ACTIONS) {
+      const binding = own[slot].get(action);
+      result[action] = binding !== undefined ? binding : claim(action, DEFAULT_KEY_BINDINGS[slot][action]);
+    }
+    return result;
+  });
 }
 
-/** Give `binding` to `action`; an action conflicting with it that held the same chord becomes unbound. */
-export function assignBinding(bindings: KeyBindings, action: KeybindingAction, binding: string): KeyBindings {
-  const next: Record<KeybindingAction, string | null> = { ...bindings, [action]: binding };
-  for (const other of KEYBINDING_ACTIONS) {
-    if (other !== action && bindings[other] === binding && bindingsConflict(action, other))
-      next[other] = null;
+/** Put `binding` into a slot of `action`, or empty it with null; every other slot holding the same chord
+ *  for the action itself or one conflicting with it becomes unbound. */
+export function assignBinding(
+  bindings: KeyBindings,
+  action: KeybindingAction,
+  slot: KeybindingSlot,
+  binding: string | null,
+): KeyBindings {
+  const next: Record<KeybindingSlot, Record<KeybindingAction, string | null>> = {
+    main: { ...bindings.main },
+    alternative: { ...bindings.alternative },
+  };
+  if (binding !== null) {
+    for (const held of KEYBINDING_SLOTS) {
+      for (const other of KEYBINDING_ACTIONS) {
+        if (next[held][other] === binding && bindingsConflict(action, other)) next[held][other] = null;
+      }
+    }
   }
+  next[slot][action] = binding;
   return next;
 }
 
@@ -492,4 +545,10 @@ export function keyDisplayLabel(binding: string): string {
   const numpad = /^Numpad([0-9])$/.exec(code)?.[1];
   if (numpad !== undefined) codeLabel = `Num ${numpad}`;
   return [...parts.map((part) => (part === 'Primary' ? 'Ctrl/Cmd' : part)), codeLabel].join(' + ');
+}
+
+/** The label of the chord that stands for `action` where the interface names one; null while unbound. */
+export function bindingLabel(bindings: KeyBindings, action: KeybindingAction): string | null {
+  const chord = chordsOf(bindings, action)[0];
+  return chord === undefined ? null : keyDisplayLabel(chord);
 }

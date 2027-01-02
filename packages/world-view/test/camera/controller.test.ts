@@ -1,7 +1,7 @@
 import { setCanvasCursor } from '@open-northland/client-shell/cursors/element';
 import { diag } from '@open-northland/platform/log';
 import type { Camera } from '@open-northland/render';
-import { DEFAULT_KEY_BINDINGS, type KeyBindings } from '@open-northland/ui/keybindings';
+import { assignBinding, DEFAULT_KEY_BINDINGS, type KeyBindings } from '@open-northland/ui/keybindings';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DRAG_SCROLL_CLASS, DRAG_SCROLL_FREE_CLASS } from '../../src/camera/drag-capture.js';
 import { JUMP_FLOOR_PX } from '../../src/camera/drag-jump-filter.js';
@@ -335,12 +335,25 @@ describe('createCameraController pan bindings', () => {
   });
 
   it('follows a rebound pan key and ignores the freed default arrow', () => {
-    const { ctl, press, release } = install({ ...DEFAULT_KEY_BINDINGS, panLeft: 'KeyJ' });
+    const { ctl, press, release } = install(assignBinding(DEFAULT_KEY_BINDINGS, 'panLeft', 'main', 'KeyJ'));
     press('ArrowLeft');
     expect(panStep(ctl)).toBe(0);
     press('KeyJ');
     expect(panStep(ctl)).toBeGreaterThan(0);
     release('KeyJ');
+    ctl.dispose();
+  });
+
+  it('keeps panning on the alternative key after the main one is let go', () => {
+    const { ctl, press, release } = install(
+      assignBinding(DEFAULT_KEY_BINDINGS, 'panLeft', 'alternative', 'KeyJ'),
+    );
+    press('ArrowLeft');
+    press('KeyJ');
+    release('ArrowLeft');
+    expect(panStep(ctl)).toBeGreaterThan(0);
+    release('KeyJ');
+    expect(panStep(ctl)).toBe(0);
     ctl.dispose();
   });
 
@@ -366,7 +379,9 @@ describe('createCameraController pan bindings', () => {
   });
 
   it('leaves a numpad key the player bound to another action to that action', () => {
-    const { ctl, press } = install({ ...DEFAULT_KEY_BINDINGS, selectHeroes: 'Numpad4' });
+    const { ctl, press } = install(
+      assignBinding(DEFAULT_KEY_BINDINGS, 'selectHeroes', 'alternative', 'Numpad4'),
+    );
     press('Numpad4');
     expect(panStep(ctl)).toBe(0);
     ctl.dispose();
@@ -377,7 +392,14 @@ describe('createCameraController pan bindings', () => {
     press('ArrowLeft');
     press('Numpad4');
     expect(panStep(ctl)).toBeGreaterThan(0);
-    ctl.setBindings({ ...DEFAULT_KEY_BINDINGS, panLeft: 'KeyJ', selectHeroes: 'Numpad4' });
+    ctl.setBindings(
+      assignBinding(
+        assignBinding(DEFAULT_KEY_BINDINGS, 'panLeft', 'main', 'KeyJ'),
+        'selectHeroes',
+        'main',
+        'Numpad4',
+      ),
+    );
     expect(panStep(ctl)).toBe(0);
     ctl.dispose();
   });
@@ -390,7 +412,9 @@ describe('createCameraController pan bindings', () => {
   });
 
   it('stops a modifier chord when its modifier is released first', () => {
-    const { ctl, press, release } = install({ ...DEFAULT_KEY_BINDINGS, panLeft: 'Meta+KeyJ' });
+    const { ctl, press, release } = install(
+      assignBinding(DEFAULT_KEY_BINDINGS, 'panLeft', 'main', 'Meta+KeyJ'),
+    );
     press('KeyJ', { metaKey: true });
     expect(panStep(ctl)).toBeGreaterThan(0);
     release('MetaLeft');

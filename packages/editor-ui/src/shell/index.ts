@@ -19,7 +19,7 @@ import type {
 import type { MinimapObjects } from '@open-northland/render/data';
 import type { NodeFactsAnswer, WorldSnapshot } from '@open-northland/sim';
 import { isTypingTarget } from '@open-northland/ui/hotkeys';
-import { keyDisplayLabel } from '@open-northland/ui/keybindings';
+import { bindingLabel, chordsOf, keyDisplayLabel } from '@open-northland/ui/keybindings';
 import { displayViewOf, uiScaleFor } from '@open-northland/ui/layout/ui-scale';
 import { attachTipLayer } from '@open-northland/ui/parts/tip-layer';
 import { createTooltip } from '@open-northland/ui/parts/tooltip';
@@ -302,12 +302,15 @@ export function mountEditorShell(deps: EditorShellDeps): EditorShell {
   plane.classList.add('editor');
   const chip = createTooltip();
   const tips = attachTipLayer(plane, chip);
-  /** The key of the clean view, as the player bound the game's own key that hides its interface. */
-  const cleanBinding = readStoredSettings().keyBindings.hudToggle ?? CLEAN_VIEW_BINDING;
-  const cleanKey = keyDisplayLabel(cleanBinding);
-  /** The key of the see-through view, as the player bound the game's own. */
-  const seeThroughBinding = readStoredSettings().keyBindings.revealToggle ?? SEE_THROUGH_BINDING;
-  const seeThroughKey = keyDisplayLabel(seeThroughBinding);
+  const { keyBindings } = readStoredSettings();
+  /** The keys of the clean view, as the player bound the game's own that hide its interface. */
+  const boundClean = chordsOf(keyBindings, 'hudToggle');
+  const cleanChords = boundClean.length > 0 ? boundClean : [CLEAN_VIEW_BINDING];
+  const cleanKey = bindingLabel(keyBindings, 'hudToggle') ?? keyDisplayLabel(CLEAN_VIEW_BINDING);
+  /** The keys of the see-through view, as the player bound the game's own. */
+  const boundSeeThrough = chordsOf(keyBindings, 'revealToggle');
+  const seeThroughChords = boundSeeThrough.length > 0 ? boundSeeThrough : [SEE_THROUGH_BINDING];
+  const seeThroughKey = bindingLabel(keyBindings, 'revealToggle') ?? keyDisplayLabel(SEE_THROUGH_BINDING);
 
   // The opening stage is entered from the editor's first, as a switch to it would be.
   let stage: StageId = OPENING_STAGE;
@@ -1019,8 +1022,8 @@ export function mountEditorShell(deps: EditorShellDeps): EditorShell {
       if (next !== undefined) openStage(next);
     },
     held: () => hold.held,
-    cleanBinding,
-    seeThroughBinding,
+    cleanChords,
+    seeThroughChords,
     mapKeys: watchMapKeys(window, deps.canvas, lifetime.signal),
     clean: () => cleanView.shown(),
     toggleClean: () => cleanView.toggle(),

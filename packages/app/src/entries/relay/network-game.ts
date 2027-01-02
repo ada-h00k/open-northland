@@ -12,7 +12,7 @@ import { MAX_LOADING_PROGRESS, type ServerMessage, type SignalNode } from '@open
 import { diag } from '@open-northland/platform/log';
 import { menuSearch } from '@open-northland/platform/url-params';
 import { serializeSaveGame } from '@open-northland/sim';
-import { keyDisplayLabel } from '@open-northland/ui/keybindings';
+import { bindingLabel } from '@open-northland/ui/keybindings';
 import { currentDiagGameSession, setDiagGameSession } from '@open-northland/world/diag/session';
 import type { LinkReport } from '@open-northland/world/session/worker/net-protocol';
 import {
@@ -466,10 +466,7 @@ export function renderNetworkGame(
           readout,
           relayUrl: connection.url,
           nickOf: seatNicks.nickOf,
-          networkKey: () => {
-            const { network } = readStoredSettings().keyBindings;
-            return network === null ? null : keyDisplayLabel(network);
-          },
+          networkKey: () => bindingLabel(readStoredSettings().keyBindings, 'network'),
         });
         dismissPlaque();
         if (resyncing !== null) {

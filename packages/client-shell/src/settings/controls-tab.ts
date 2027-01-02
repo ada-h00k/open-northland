@@ -7,7 +7,9 @@ import {
   CONTROL_GROUP_ACTIONS,
   isSpectatorAction,
   KEYBINDING_ACTIONS,
+  KEYBINDING_SLOTS,
   type KeybindingAction,
+  type KeybindingSlot,
   keyDisplayLabel,
 } from '@open-northland/ui/keybindings';
 import { settingRow } from './controls.js';
@@ -17,11 +19,17 @@ import type { MenuSettings } from './store.js';
 const RECALL_ACTIONS: ReadonlySet<string> = new Set(CONTROL_GROUP_ACTIONS);
 /** The camera's fixed numpad scrolling, as its row names the keys. */
 const NUMPAD_PAN_KEYS = 'Num 8 2 4 6 / 7 9 1 3';
+/** No binding may take it, so while a chip waits for a chord it empties the slot instead. */
+const CLEAR_CODE = 'Backspace';
+/** An empty alternative slot: most actions have none, so it stays quieter than a missing main key. */
+const EMPTY_ALTERNATIVE = '+';
 
 export interface ControlsTab {
   rows(): HTMLElement[];
   disarm(): void;
 }
+
+const focusKey = (action: KeybindingAction, slot: KeybindingSlot): string => `binding:${action}:${slot}`;
 
 export function createControlsTab(opts: {
   readonly current: () => MenuSettings;
@@ -30,14 +38,20 @@ export function createControlsTab(opts: {
 }): ControlsTab {
   let cancelCapture: (() => void) | null = null;
 
-  const paintKeyChip = (chip: HTMLElement, binding: string | null): void => {
+  const paintKeyChip = (chip: HTMLElement, action: KeybindingAction, slot: KeybindingSlot): void => {
     const text = messages().mainMenu.settings;
+    const binding = opts.current().keyBindings[slot][action];
+    const empty = slot === 'main' ? text.bindingUnassigned : EMPTY_ALTERNATIVE;
     chip.classList.remove('is-capturing');
     chip.classList.toggle('is-unassigned', binding === null);
-    chip.textContent = binding === null ? text.bindingUnassigned : keyDisplayLabel(binding);
+    chip.textContent = binding === null ? empty : keyDisplayLabel(binding);
+    if (slot === 'alternative') {
+      const shown = binding === null ? text.bindingUnassigned : keyDisplayLabel(binding);
+      chip.setAttribute('aria-label', `${text.alternativeBinding}: ${shown}`);
+    }
   };
 
-  const startCapture = (action: KeybindingAction, chip: HTMLButtonElement): void => {
+  const startCapture = (action: KeybindingAction, slot: KeybindingSlot, chip: HTMLButtonElement): void => {
     cancelCapture?.();
     const text = messages().mainMenu.settings;
     chip.classList.add('is-capturing');
@@ -47,15 +61,15 @@ export function createControlsTab(opts: {
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('mousedown', onMouse, true);
       window.removeEventListener('blur', stop);
-      paintKeyChip(chip, opts.current().keyBindings[action]);
+      paintKeyChip(chip, action, slot);
     };
-    const take = (event: Event, binding: string): void => {
+    const take = (event: Event, binding: string | null): void => {
       event.preventDefault();
       event.stopPropagation();
-      const next = assignBinding(opts.current().keyBindings, action, binding);
+      const next = assignBinding(opts.current().keyBindings, action, slot, binding);
       void opts.update({ keyBindings: next }).then((applied) => {
         stop();
-        if (applied) opts.repaintPanel(`binding:${action}`);
+        if (applied) opts.repaintPanel(focusKey(action, slot));
       });
     };
     const onKey = (event: KeyboardEvent): void => {
@@ -67,6 +81,10 @@ export function createControlsTab(opts: {
         event.preventDefault();
         event.stopPropagation();
         stop();
+        return;
+      }
+      if (event.code === CLEAR_CODE) {
+        take(event, null);
         return;
       }
       const binding = bindingFromKeyboardEvent(event);
@@ -89,21 +107,27 @@ export function createControlsTab(opts: {
 
   const rows = (): HTMLElement[] => {
     const text = messages().mainMenu.settings;
-    const bindings = opts.current().keyBindings;
-    const rebindable = KEYBINDING_ACTIONS.map((action) => {
+    const keyChip = (action: KeybindingAction, slot: KeybindingSlot): HTMLButtonElement => {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'main-menu__settings-key';
-      chip.dataset.settingsFocus = `binding:${action}`;
-      paintKeyChip(chip, bindings[action]);
-      chip.addEventListener('click', () => startCapture(action, chip));
-      return settingRow(text.bindings[action], chip, {
+      chip.dataset.settingsFocus = focusKey(action, slot);
+      paintKeyChip(chip, action, slot);
+      chip.addEventListener('click', () => startCapture(action, slot, chip));
+      return chip;
+    };
+    const rebindable = KEYBINDING_ACTIONS.map((action) => {
+      const chips = document.createElement('div');
+      chips.className = 'main-menu__settings-keys';
+      chips.append(...KEYBINDING_SLOTS.map((slot) => keyChip(action, slot)));
+      return settingRow(text.bindings[action], chips, {
         tip: [
           action === 'workFlagOrder'
             ? text.pointerBindingRebindTip
             : bindingAllowedFor(action, 'Escape')
               ? text.escapeBindingRebindTip
               : text.bindingRebindTip,
+          text.bindingClearTip,
           ...(RECALL_ACTIONS.has(action) ? [text.recallSelectedTip] : []),
           ...(action === 'hudToggle' ? [text.hudToggleTip] : []),
           ...(isSpectatorAction(action) ? [text.spectatorKeyTip] : []),

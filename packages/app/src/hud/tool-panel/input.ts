@@ -1,6 +1,7 @@
 import type { UiCue } from '@open-northland/audio';
 import { isActionHotkey, isFieldKey } from '@open-northland/ui/hotkeys';
 import {
+  chordsOf,
   isFunctionKeyCode,
   type KeyBindings,
   type KeybindingAction,
@@ -273,8 +274,8 @@ export function createToolPanelInput(deps: ToolPanelInputDeps): ToolPanelInput {
       }
     }
     // A held see-through or next-alike key stays the game's: its repeats must not walk the browser's focus away.
-    const onTab = [deps.bindings.revealToggle, deps.bindings.nextAlike];
-    if (e.repeat && onTab.some((binding) => matchesKeyboardBinding(e, binding)) && !keyboardOwned(e)) {
+    const onTab = [...chordsOf(deps.bindings, 'revealToggle'), ...chordsOf(deps.bindings, 'nextAlike')];
+    if (e.repeat && matchesKeyboardBinding(e, onTab) && !keyboardOwned(e)) {
       consume(e);
       return;
     }

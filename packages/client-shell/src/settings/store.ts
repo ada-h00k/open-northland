@@ -541,7 +541,10 @@ export function parseStoredSettings(raw: string | null): MenuSettings {
     edgeScrollSpeed: clampScrollSpeed(record.edgeScrollSpeed),
     dragScrollSpeed: clampScrollSpeed(record.dragScrollSpeed),
     cursorConfine: CURSOR_CONFINES.find((mode) => mode === record.cursorConfine) ?? defaults.cursorConfine,
-    keyBindings: parseKeyBindings(record.changedKeyBindings),
+    keyBindings: parseKeyBindings({
+      main: record.changedKeyBindings,
+      alternative: record.changedAlternativeBindings,
+    }),
     netNick: optionalText(record.netNick),
     netFlag: optionalText(record.netFlag),
     netCustomRelayUrl: optionalText(record.netCustomRelayUrl),
@@ -591,6 +594,7 @@ export function readStoredSettings(): MenuSettings {
 type StoredSettings = Omit<MenuSettings, 'language' | 'keyBindings'> & {
   readonly language?: MenuSettings['language'];
   readonly changedKeyBindings: ReturnType<typeof changedKeyBindings>;
+  readonly changedAlternativeBindings: ReturnType<typeof changedKeyBindings>;
 };
 
 /**
@@ -603,7 +607,8 @@ function storedShape(settings: MenuSettings): StoredSettings {
   return {
     ...rest,
     ...(language === defaultLocale() ? {} : { language }),
-    changedKeyBindings: changedKeyBindings(keyBindings),
+    changedKeyBindings: changedKeyBindings(keyBindings, 'main'),
+    changedAlternativeBindings: changedKeyBindings(keyBindings, 'alternative'),
   };
 }
 

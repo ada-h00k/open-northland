@@ -1,5 +1,5 @@
 import { currentLocale, formatMessage, type Locale, messages } from '@open-northland/i18n';
-import { type KeyBindings, type KeybindingAction, keyDisplayLabel } from '@open-northland/ui/keybindings';
+import { bindingLabel, type KeyBindings, type KeybindingAction } from '@open-northland/ui/keybindings';
 
 export type LoadingTipId = keyof ReturnType<typeof messages>['loadingTips']['tips'];
 
@@ -33,7 +33,7 @@ const QUEUE_MODIFIER = 'Shift';
 
 /** The tips the player's bindings can show. */
 export function availableTips(bindings: KeyBindings): LoadingTipId[] {
-  return LOADING_TIPS.filter((tip) => tip.key === undefined || bindings[tip.key] !== null).map(
+  return LOADING_TIPS.filter((tip) => tip.key === undefined || bindingLabel(bindings, tip.key) !== null).map(
     (tip) => tip.id,
   );
 }
@@ -53,13 +53,13 @@ export function tipSegments(
     area: text.hud.settlerPanel.workArea,
   });
   const action = LOADING_TIPS.find((tip) => tip.id === id)?.key;
-  const binding = action === undefined ? null : bindings[action];
+  const key = action === undefined ? null : bindingLabel(bindings, action);
   return template
     .split(/(\{key\}|\{shift\})/)
     .filter((part) => part.length > 0)
     .map((part) => {
       if (part === '{shift}') return { keycap: QUEUE_MODIFIER };
-      if (part === '{key}' && binding !== null) return { keycap: keyDisplayLabel(binding) };
+      if (part === '{key}' && key !== null) return { keycap: key };
       return { text: part };
     });
 }

@@ -5,6 +5,7 @@ import {
   CONTROL_GROUP_BINDING_ACTIONS,
   type ControlGroupAction,
   type ControlGroupMode,
+  chordsOf,
   controlGroupBinding,
   type KeyBindings,
   type KeyPress,
@@ -28,7 +29,7 @@ export function controlGroupCommand(
 ): ControlGroupCommand | null {
   if (event.repeat) return null;
   const action = CONTROL_GROUP_BINDING_ACTIONS.find((candidate) =>
-    matchesKeyboardBinding(event, bindings[candidate]),
+    matchesKeyboardBinding(event, chordsOf(bindings, candidate)),
   );
   if (action === undefined) return null;
   const resolved = controlGroupBinding(action);

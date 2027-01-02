@@ -1,4 +1,4 @@
-import { DEFAULT_KEY_BINDINGS } from '@open-northland/ui/keybindings';
+import { assignBinding, DEFAULT_KEY_BINDINGS } from '@open-northland/ui/keybindings';
 import { describe, expect, it } from 'vitest';
 import { snapshotOf } from '../../../../world/test/support/snapshot.js';
 import {
@@ -30,19 +30,22 @@ describe('controlGroupCommand', () => {
     expect(controlGroupCommand(press({ ctrlKey: true }), DEFAULT_KEY_BINDINGS)?.mode).toBe('replace');
     expect(controlGroupCommand(press({ shiftKey: true }), DEFAULT_KEY_BINDINGS)?.mode).toBe('add');
     expect(
-      controlGroupCommand(press({ code: 'KeyG' }), {
-        ...DEFAULT_KEY_BINDINGS,
-        controlGroup1: 'KeyG',
-      })?.action,
+      controlGroupCommand(
+        press({ code: 'KeyG' }),
+        assignBinding(DEFAULT_KEY_BINDINGS, 'controlGroup1', 'alternative', 'KeyG'),
+      )?.action,
     ).toBe('controlGroup1');
   });
 
   it('uses independently rebound recall, replace, and steal chords', () => {
     const bindings = {
       ...DEFAULT_KEY_BINDINGS,
-      controlGroup1: 'KeyR',
-      controlGroup1Replace: 'Shift+KeyR',
-      controlGroup1Add: 'Ctrl+KeyG',
+      main: {
+        ...DEFAULT_KEY_BINDINGS.main,
+        controlGroup1: 'KeyR',
+        controlGroup1Replace: 'Shift+KeyR',
+        controlGroup1Add: 'Ctrl+KeyG',
+      },
     };
     expect(controlGroupCommand(press({ code: 'KeyR' }), bindings)?.mode).toBe('recall');
     expect(controlGroupCommand(press({ code: 'KeyR', shiftKey: true }), bindings)?.mode).toBe('replace');

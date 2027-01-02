@@ -2,7 +2,7 @@ import type { UiCue } from '@open-northland/audio';
 import { VEHICLE_SHIP_SMALL } from '@open-northland/content/catalog/ids/index';
 import { halfCellToScreen } from '@open-northland/render';
 import { type Command, fx, type PlayerCommand, type WorldSnapshot } from '@open-northland/sim';
-import { DEFAULT_KEY_BINDINGS } from '@open-northland/ui/keybindings';
+import { chordsOf, DEFAULT_KEY_BINDINGS } from '@open-northland/ui/keybindings';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { sandboxContent } from '@open-northland/world/game/sandbox/index';
 import { fixedViewerSeat } from '@open-northland/world/game/viewer-seat';
@@ -103,10 +103,7 @@ const pressOn = (
   return press(spot.x, spot.y, event as MouseEvent);
 };
 
-function harness(
-  workFlagBinding = DEFAULT_KEY_BINDINGS.workFlagOrder,
-  wildlife: UnitTargets['wildlife'] = () => [],
-): {
+function harness(wildlife: UnitTargets['wildlife'] = () => []): {
   press: OverviewPress;
   pickMode: PickModeController;
   issued: Command[];
@@ -182,7 +179,7 @@ function harness(
     pickMode,
     rightClick,
     orders: () => orders,
-    workFlagBinding: () => workFlagBinding,
+    workFlagChords: () => chordsOf(DEFAULT_KEY_BINDINGS, 'workFlagOrder'),
     cue: (cue) => {
       cues.push(cue);
     },
@@ -308,9 +305,7 @@ describe('a world press on an armed pick mode', () => {
 
   it('assaults a wild animal an attack-move is pressed on instead of marching past it', () => {
     const DEER = 40;
-    const { pickMode, issued } = harness(DEFAULT_KEY_BINDINGS.workFlagOrder, () => [
-      { ref: DEER, x: 10, y: 10, kind: 'settler' },
-    ]);
+    const { pickMode, issued } = harness(() => [{ ref: DEER, x: 10, y: 10, kind: 'settler' }]);
     pickMode.arm({ kind: 'attack-move', units: [SCOUT.id], vehicles: [] });
     expect(pickMode.handleMouseDown(click(0))).toBe('ordered');
     expect(issued).toEqual([{ kind: 'attackUnit', entity: SCOUT.id, target: DEER, assault: true }]);

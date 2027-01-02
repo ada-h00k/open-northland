@@ -3,6 +3,7 @@ import * as graphicsStartup from '@open-northland/client-shell/graphics/startup'
 import { defaultSettings, type MenuSettings } from '@open-northland/client-shell/settings/store';
 import { currentLocale, messages, setActiveLocale } from '@open-northland/i18n';
 import { NO_RULE_OVERRIDES } from '@open-northland/lockstep';
+import { chordsOf } from '@open-northland/ui/keybindings';
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReplayOffer } from '../../../../src/hud/dom/match-result.js';
@@ -335,14 +336,34 @@ describe('system menu navigation', () => {
     menu.toggle();
     openSettings();
     button(messages().mainMenu.settings.tabs.controls).click();
-    const chip = document.querySelector<HTMLButtonElement>('[data-settings-focus="binding:pauseToggle"]');
-    const prior = settings.current().keyBindings.pauseToggle;
+    const chip = document.querySelector<HTMLButtonElement>(
+      '[data-settings-focus="binding:pauseToggle:main"]',
+    );
+    const prior = settings.current().keyBindings.main.pauseToggle;
     chip?.click();
     expect(chip?.classList.contains('is-capturing')).toBe(true);
     menu.toggle();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'o', code: 'KeyO', bubbles: true }));
     await Promise.resolve();
-    expect(settings.current().keyBindings.pauseToggle).toBe(prior);
+    expect(settings.current().keyBindings.main.pauseToggle).toBe(prior);
+  });
+
+  it('binds an alternative key beside the main one, and Backspace empties it again', async () => {
+    const { menu, settings } = mount();
+    menu.toggle();
+    openSettings();
+    button(messages().mainMenu.settings.tabs.controls).click();
+    const rebind = async (code: string): Promise<void> => {
+      document
+        .querySelector<HTMLButtonElement>('[data-settings-focus="binding:pauseToggle:alternative"]')
+        ?.click();
+      window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
+      await vi.waitFor(() => expect(document.querySelector('.is-capturing')).toBeNull());
+    };
+    await rebind('BracketLeft');
+    expect(chordsOf(settings.current().keyBindings, 'pauseToggle')).toEqual(['KeyP', 'BracketLeft']);
+    await rebind('Backspace');
+    expect(chordsOf(settings.current().keyBindings, 'pauseToggle')).toEqual(['KeyP']);
   });
 
   it('applies live audio settings and requires confirmation before resetting all categories', async () => {

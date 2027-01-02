@@ -24,7 +24,7 @@ import type {
   WorldSnapshot,
 } from '@open-northland/sim';
 import { ACTION_ART_PX, paintedIcon, RESIDENTS_TOKEN } from '@open-northland/ui/icons';
-import { type KeyBindings, keyDisplayLabel } from '@open-northland/ui/keybindings';
+import { bindingLabel, type KeyBindings } from '@open-northland/ui/keybindings';
 import { minimapReserve } from '@open-northland/ui/layout/minimap-reserve';
 import { planeSize } from '@open-northland/ui/layout/plane-size';
 import { giveSwitchStock } from '@open-northland/world/game/assistant-grant-ids';
@@ -600,10 +600,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       },
     );
     domParts.push(piecePalette);
-    const upgradeGroundKey = (): string | null => {
-      const binding = opts.bindings.upgradeGround;
-      return binding === null ? null : keyDisplayLabel(binding);
-    };
+    const upgradeGroundKey = (): string | null => bindingLabel(opts.bindings, 'upgradeGround');
     const upgradeGroundSwitch = createUpgradeGroundSwitch(
       strip.attach,
       upgradeGroundKey,
@@ -631,10 +628,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       onUpgradeGround: (on) => upgradeGroundSwitch.show(on),
       wallKit: palisadeTools.kit,
       onPieceHeld: (index) => piecePalette.show(index),
-      rotateKey: () => {
-        const binding = opts.bindings.turnWallPiece;
-        return binding === null ? null : keyDisplayLabel(binding);
-      },
+      rotateKey: () => bindingLabel(opts.bindings, 'turnWallPiece'),
       // A pick hid the window for the placement; its cancel brings it back where it was, and a place-any
       // plan back into the hand it was picked with, so the next pick still spends it.
       onCancel: (paper) => {
@@ -652,10 +646,8 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
       stoneWall: stoneWallOffered,
       wallDemolish: true,
     };
-    const keyLabel = (action: 'roadTool' | 'palisadeTool' | 'stoneWallTool'): string | null => {
-      const binding = opts.bindings[action];
-      return binding === null ? null : keyDisplayLabel(binding);
-    };
+    const keyLabel = (action: 'roadTool' | 'palisadeTool' | 'stoneWallTool'): string | null =>
+      bindingLabel(opts.bindings, action);
     // A cancel runs the modes in this order, so the plan a cancelled placement hands back stays held
     // until the next cancel drops it: one rung per press.
     const held: readonly HeldMode[] = [heldPaper, placement, wallBrush, zoneBrush];
@@ -714,10 +706,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
           onShowOnMap: (target) => opts.onShowOnMap?.(target),
           onCentreView: (target) => opts.onCentreView?.(target),
           onSlipOpen: () => openGoals?.(),
-          bookKey: () => {
-            const binding = opts.bindings.mission;
-            return binding === null ? null : keyDisplayLabel(binding);
-          },
+          bookKey: () => bindingLabel(opts.bindings, 'mission'),
           cue: ctx.cue,
           ...(opts.missionVoice === undefined ? {} : { voice: opts.missionVoice }),
           ...(opts.missionFilms === undefined ? {} : { films: opts.missionFilms }),
@@ -858,10 +847,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
             return true;
           },
           onHold: (held) => opts.onDiplomacyHold?.(held),
-          mapKey: () => {
-            const binding = opts.bindings.diplomacyMap;
-            return binding === null ? null : keyDisplayLabel(binding);
-          },
+          mapKey: () => bindingLabel(opts.bindings, 'diplomacyMap'),
         });
         window.onDismiss(() => focusOwner?.('diplomacy'));
         return window;
@@ -953,8 +939,7 @@ export async function mountToolPanel(opts: ToolPanelOptions): Promise<ToolPanelC
     }
     const showNavKeys = (): void => {
       for (const id of NAV_ENTRY_IDS) {
-        const binding = opts.bindings[NAV_KEYS[id]];
-        nav.setKey(id, binding === null ? null : keyDisplayLabel(binding));
+        nav.setKey(id, bindingLabel(opts.bindings, NAV_KEYS[id]));
       }
     };
     showNavKeys();

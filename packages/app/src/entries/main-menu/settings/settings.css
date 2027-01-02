@@ -176,6 +176,19 @@
     color 150ms ease-out;
 }
 
+/* An action's two keys, in columns down the list: a chord too long for its chip wraps. */
+.main-menu__settings-keys {
+  display: flex;
+  flex: none;
+  gap: calc(var(--u) * 12);
+}
+
+.main-menu__settings-keys > .main-menu__settings-key {
+  box-sizing: border-box;
+  width: calc(var(--u) * 250);
+  padding-inline: calc(var(--u) * 10);
+}
+
 button.main-menu__settings-key:hover,
 button.main-menu__settings-key:focus-visible {
   border-color: var(--accent);

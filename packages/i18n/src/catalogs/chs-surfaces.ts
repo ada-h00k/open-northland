@@ -726,6 +726,8 @@ export const chsSurfaces = {
       bindingUnassigned: '未绑定',
       bindingFixedTip: '固定快捷键，无法更改。',
       bindingRebindTip: '点击后按下新的按键或组合键。Esc 取消。',
+      bindingClearTip: '按 Backspace 清除按键。第二个栏位可设置备用按键。',
+      alternativeBinding: '备用按键',
       escapeBindingRebindTip:
         '点击后按下新的按键或组合键；此处也可以分配 Esc。点击其他位置取消。Esc 会先关闭当前打开的内容，没有可关闭的内容时才打开菜单。',
       recallSelectedTip: '编队已被选中时再次按下，会将视角对准该编队。',

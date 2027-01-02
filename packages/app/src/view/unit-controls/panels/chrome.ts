@@ -12,7 +12,7 @@ import {
   type WorldSnapshot,
 } from '@open-northland/sim';
 import { createHudConfirm } from '@open-northland/ui/confirm';
-import { type KeybindingAction, keyDisplayLabel } from '@open-northland/ui/keybindings';
+import { bindingLabel, type KeybindingAction } from '@open-northland/ui/keybindings';
 import { clientToCanvas } from '@open-northland/ui/layout/geometry';
 import { createTooltip } from '@open-northland/ui/parts/tooltip';
 import { isRenamable, namedSettlerOf } from '@open-northland/world/game/character-names/index';
@@ -220,10 +220,8 @@ export async function createUnitChrome(
     const at = projectNode(opts.elevation, hx, hy);
     opts.centerOn(at.x, at.y);
   };
-  const keyLabel = (action: KeybindingAction): string => {
-    const binding = opts.bindings[action];
-    return binding === null ? messages().mainMenu.settings.bindingUnassigned : keyDisplayLabel(binding);
-  };
+  const keyLabel = (action: KeybindingAction): string =>
+    bindingLabel(opts.bindings, action) ?? messages().mainMenu.settings.bindingUnassigned;
   // Its own card: the world hover hides the plane's shared one every frame the cursor is over the HUD.
   const icons = createGoodIconPainter(opts.domHud.pack, opts.content);
   const hoverCard = createHoverCard({

@@ -1,7 +1,7 @@
 import type { UiCue } from '@open-northland/audio';
 import type { PlayerCommand, ShownButton, SimEvent } from '@open-northland/sim';
 import { isActionHotkey } from '@open-northland/ui/hotkeys';
-import { type KeyBindings, keyDisplayLabel, MAP_BUTTON_ACTIONS } from '@open-northland/ui/keybindings';
+import { bindingLabel, type KeyBindings, MAP_BUTTON_ACTIONS } from '@open-northland/ui/keybindings';
 import type { SessionHost } from '@open-northland/world/session/host';
 import { createMapButtonsPanel } from '../../hud/dom/map-buttons/panel.js';
 import {
@@ -94,8 +94,7 @@ export function mountScriptButtons(deps: ScriptButtonsDeps): ScriptButtons {
     plane: deps.plane,
     keyLabel: (slot) => {
       const action = MAP_BUTTON_ACTIONS[slot];
-      const binding = action === undefined ? null : deps.bindings[action];
-      return binding === null ? null : keyDisplayLabel(binding);
+      return action === undefined ? null : bindingLabel(deps.bindings, action);
     },
     onPress: press,
     cue: deps.cue,

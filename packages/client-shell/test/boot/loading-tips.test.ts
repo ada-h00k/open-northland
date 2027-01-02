@@ -1,5 +1,5 @@
 import { LOCALE_CODES, messages } from '@open-northland/i18n';
-import { DEFAULT_KEY_BINDINGS } from '@open-northland/ui/keybindings';
+import { assignBinding, DEFAULT_KEY_BINDINGS } from '@open-northland/ui/keybindings';
 import { describe, expect, it } from 'vitest';
 import { availableTips, drawTip, type LoadingTipId, tipSegments } from '../../src/boot/loading-tips.js';
 
@@ -33,7 +33,9 @@ describe('loading tips', () => {
     const keycaps = (id: LoadingTipId, bindings = DEFAULT_KEY_BINDINGS) =>
       tipSegments(id, bindings).flatMap((segment) => ('keycap' in segment ? [segment.keycap] : []));
     expect(keycaps('attackMove')).toEqual(['A']);
-    expect(keycaps('attackMove', { ...DEFAULT_KEY_BINDINGS, attackMove: 'KeyK' })).toEqual(['K']);
+    expect(keycaps('attackMove', assignBinding(DEFAULT_KEY_BINDINGS, 'attackMove', 'main', 'KeyK'))).toEqual([
+      'K',
+    ]);
     expect(keycaps('queueOrders')).toEqual(['Shift']);
     expect(keycaps('nextCivilian')).toEqual(['.']);
   });

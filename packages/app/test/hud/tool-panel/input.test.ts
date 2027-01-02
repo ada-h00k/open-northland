@@ -1,5 +1,5 @@
 import type { UiCue } from '@open-northland/audio';
-import { DEFAULT_KEY_BINDINGS } from '@open-northland/ui/keybindings';
+import { assignBinding, DEFAULT_KEY_BINDINGS } from '@open-northland/ui/keybindings';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createToolPanelInput, type HeldMode } from '../../../src/hud/tool-panel/input.js';
 import type { NavEntryId } from '../../../src/hud/tool-panel/nav-effects.js';
@@ -374,7 +374,7 @@ describe('tool panel Escape ladder', () => {
 
   it('opens the menu at once on a key of its own, and keeps Escape as the plain cancel', () => {
     const { input, arm, held, openWindow, closed, windowTarget, menuOpened } = mount(undefined, () => false);
-    const bindings = { ...DEFAULT_KEY_BINDINGS, gameMenu: 'KeyM' };
+    const bindings = assignBinding(DEFAULT_KEY_BINDINGS, 'gameMenu', 'main', 'KeyM');
     const other = createToolPanelInput({
       canvas: new EventTarget() as unknown as HTMLCanvasElement,
       held: [],
@@ -533,7 +533,7 @@ describe('tool panel Escape ladder', () => {
 
   it('toggles the diplomacy map on its key, which a modal dialog keeps for its search', () => {
     const { input, windowTarget, ran } = mount();
-    const mapKey = DEFAULT_KEY_BINDINGS.diplomacyMap;
+    const mapKey = DEFAULT_KEY_BINDINGS.main.diplomacyMap;
     if (mapKey === null) throw new Error('diplomacy map key unbound');
     const typed = key(mapKey);
     Object.defineProperty(typed, 'target', { value: new DialogButton() });
@@ -547,7 +547,7 @@ describe('tool panel Escape ladder', () => {
 
   it('toggles the see-through view once per press, keeps a held key from the browser and leaves a modal dialog its own', () => {
     const { input, windowTarget, ran } = mount();
-    const revealKey = DEFAULT_KEY_BINDINGS.revealToggle;
+    const revealKey = DEFAULT_KEY_BINDINGS.main.revealToggle;
     if (revealKey === null) throw new Error('see-through key unbound');
     const typed = key(revealKey);
     Object.defineProperty(typed, 'target', { value: new DialogButton() });

@@ -2,7 +2,12 @@ import { setCanvasCursor } from '@open-northland/client-shell/cursors/element';
 import { cursorConfined } from '@open-northland/client-shell/page/cursor-confine';
 import type { Camera, Viewport, WorldBounds } from '@open-northland/render';
 import { isFieldKey } from '@open-northland/ui/hotkeys';
-import { bindingFromKeyboardEvent, type KeyBindings } from '@open-northland/ui/keybindings';
+import {
+  bindingFromKeyboardEvent,
+  chordsOf,
+  KEYBINDING_SLOTS,
+  type KeyBindings,
+} from '@open-northland/ui/keybindings';
 import type { CameraGestures } from './camera-gestures.js';
 import { createDragCapture } from './drag-capture.js';
 import {
@@ -190,16 +195,13 @@ export function createCameraController(
       y: (insets.top + canvas.height / res - insets.bottom) / 2,
     };
   };
-  const panActionFor = (event: KeyboardEvent): PanAction | undefined => {
-    const binding = bindingFromKeyboardEvent(event);
-    return binding === null ? undefined : PAN_ACTIONS.find((action) => activeBindings[action] === binding);
-  };
-  const held = new Set<PanAction>();
+  /** The held chords that pan, so letting one of an action's two keys go keeps the other's pan. */
+  const held = new Map<string, PanAction>();
   const heldNumpad = new Set<string>();
   const numpadPans = (e: KeyboardEvent): boolean => {
     if (NUMPAD_PAN[e.code] === undefined || e.ctrlKey || e.altKey || e.metaKey) return false;
     const binding = bindingFromKeyboardEvent(e);
-    return !Object.values(activeBindings).some((bound) => bound === binding);
+    return !KEYBINDING_SLOTS.some((slot) => Object.values(activeBindings[slot]).includes(binding));
   };
   let dragging = false;
   // The button whose release ends the drag scroll it started.
@@ -338,8 +340,9 @@ export function createCameraController(
   const holdPanKey = (e: KeyboardEvent): boolean => {
     // A focused control that took the key (a tab strip's arrows) keeps it from the camera.
     if (suspended || e.defaultPrevented || isFieldKey(e)) return false;
-    const action = panActionFor(e);
-    if (action !== undefined) held.add(action);
+    const chord = bindingFromKeyboardEvent(e) ?? '';
+    const action = PAN_ACTIONS.find((pan) => chordsOf(activeBindings, pan).includes(chord));
+    if (action !== undefined) held.set(chord, action);
     else if (numpadPans(e)) heldNumpad.add(e.code);
     else return false;
     e.preventDefault(); // arrow keys (the default bindings) would otherwise scroll the page
@@ -379,15 +382,10 @@ export function createCameraController(
           : e.code.startsWith('Meta')
             ? 'Meta'
             : null;
-    for (const action of PAN_ACTIONS) {
-      const binding = activeBindings[action];
-      if (binding === null) continue;
-      const parts = binding.split('+');
-      const usesReleasedModifier =
-        releasedModifier !== null &&
-        (parts.includes(releasedModifier) ||
-          (parts.includes('Primary') && (releasedModifier === 'Ctrl' || releasedModifier === 'Meta')));
-      if (parts.at(-1) === e.code || usesReleasedModifier) held.delete(action);
+    for (const chord of [...held.keys()]) {
+      const parts = chord.split('+');
+      if (parts.at(-1) === e.code || (releasedModifier !== null && parts.includes(releasedModifier)))
+        held.delete(chord);
     }
   };
   // Losing focus mid-gesture drops the keyup or mouseup, which would leave a key stuck in `held` or
@@ -487,7 +485,7 @@ export function createCameraController(
       let desiredY = 0;
       const keyboardSpeed = tuning.arrowPanSpeed * activeInputSettings.keyboardScrollSpeed;
       const panning = (action: PanAction): boolean => {
-        if (held.has(action)) return true;
+        for (const pan of held.values()) if (pan === action) return true;
         for (const code of heldNumpad) if (NUMPAD_PAN[code]?.includes(action) === true) return true;
         return false;
       };

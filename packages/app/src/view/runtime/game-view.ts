@@ -51,7 +51,7 @@ import {
   systems,
   type WorldSnapshot,
 } from '@open-northland/sim';
-import { keyDisplayLabel } from '@open-northland/ui/keybindings';
+import { bindingLabel } from '@open-northland/ui/keybindings';
 import { displayViewOf, uiScaleFor } from '@open-northland/ui/layout/ui-scale';
 import { colourHex } from '@open-northland/ui/parts/dom';
 import { createTooltip, TOOLTIP_Z_INDEX } from '@open-northland/ui/parts/tooltip';
@@ -1435,10 +1435,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
         available: () => !readOnly(),
         held: forbiddenZone.isActive,
         toggle: forbiddenZone.toggle,
-        key: () => {
-          const binding = keyBindings.forbiddenZoneBrush;
-          return binding === null ? null : keyDisplayLabel(binding);
-        },
+        key: () => bindingLabel(keyBindings, 'forbiddenZoneBrush'),
       },
     };
     const zoneOverlay = createForbiddenZoneOverlay(app.stage, deps.mapSize, deps.elevation);
@@ -1494,8 +1491,7 @@ export async function startGameView(deps: GameViewDeps): Promise<GameViewHandle>
     const mountedMinimap = minimap;
     cleanup.push(() => mountedMinimap.dispose());
     const showDiplomacyMapKey = (): void => {
-      const binding = keyBindings.diplomacyMap;
-      mountedMinimap.setOverviewKey(binding === null ? null : keyDisplayLabel(binding));
+      mountedMinimap.setOverviewKey(bindingLabel(keyBindings, 'diplomacyMap'));
     };
     showDiplomacyMapKey();
     const mountedDiplomacyMap = createDiplomacyMap({
