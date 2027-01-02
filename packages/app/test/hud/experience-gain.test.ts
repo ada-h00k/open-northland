@@ -7,7 +7,7 @@ import {
   JOB_SMITH,
   JOB_TRADER,
 } from '@open-northland/content/catalog/jobs';
-import { TempleRites } from '@open-northland/data';
+import { TempleRitesRule } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
@@ -35,7 +35,7 @@ describe('what a trade’s experience gives', () => {
   });
 
   it('adds the grace of an offering for a priest whose nation holds rites', () => {
-    const templeRites = TempleRites.parse({
+    const templeRites = TempleRitesRule.parse({
       goodType: 8,
       gracePerUnit: 20,
       graceMax: 100,

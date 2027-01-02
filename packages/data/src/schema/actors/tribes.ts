@@ -123,7 +123,7 @@ export type MixedHerd = z.infer<typeof MixedHerd>;
 
 /** The rites a nation's temples hold for the grace their priests gather by burning a good. A rite works on
  *  the owner's people all over the map. Our rule. */
-export const TempleRites = z.strictObject({
+export const TempleRitesRule = z.strictObject({
   /** `templeGrace <goodType> <grace> <max>`: the good the priests burn, the grace a unit of it gives, and
    *  the most a seat's temples hold together. */
   goodType: TypeId,
@@ -145,12 +145,12 @@ export const TempleRites = z.strictObject({
     graceAtTen: z.number().int().positive(),
   }),
 });
-export type TempleRites = z.infer<typeof TempleRites>;
+export type TempleRitesRule = z.infer<typeof TempleRitesRule>;
 
 /** `homeTax <goodType> <seconds> ...`: the good the working families of a nation's home pay. `seconds[i]` is how
  *  long a home where `i + 1` of them live takes to bring a unit, the last one for any more. A family pays no less
  *  in a fuller home, or spreading people over homes would raise what they pay. Our rule. */
-export const HomeTax = z
+export const HomeTaxRule = z
   .strictObject({
     goodType: TypeId,
     seconds: z.array(z.number().int().positive()).min(1),
@@ -159,7 +159,7 @@ export const HomeTax = z
     ({ seconds }) => seconds.every((time, i) => i === 0 || time * (i + 1) <= (seconds[i - 1] ?? 0) * i),
     { message: 'a family of a fuller home pays less of the home tax' },
   );
-export type HomeTax = z.infer<typeof HomeTax>;
+export type HomeTaxRule = z.infer<typeof HomeTaxRule>;
 
 /** What a playable nation does differently from the others. Our rule. Records are keyed by the job,
  *  good or house type in string form. */
@@ -251,9 +251,9 @@ export const TribeRecord = z.strictObject({
   /** `practiceHouse <houseType>`: the houses where this tribe's people practise their own trade. Our rule. */
   practiceHouses: z.array(TypeId).default([]),
   /** The rites its priests hold; absent for a tribe whose priests only bless. */
-  templeRites: TempleRites.optional(),
+  templeRites: TempleRitesRule.optional(),
   /** What the families of its homes pay; absent for a tribe that takes no tax. */
-  homeTax: HomeTax.optional(),
+  homeTax: HomeTaxRule.optional(),
   /** The building set the tribe builds with; absent for a tribe that builds nothing. */
   buildingSet: BuildingLookId.optional(),
   source: Provenance.optional(),

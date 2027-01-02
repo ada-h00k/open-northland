@@ -1,4 +1,4 @@
-import type { StockSlot, TempleRites as TempleRitesRule } from '@open-northland/data';
+import type { StockSlot, TempleRitesRule } from '@open-northland/data';
 import {
   Building,
   CurrentAtomic,

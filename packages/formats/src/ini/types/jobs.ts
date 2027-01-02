@@ -1,6 +1,6 @@
 import {
   GOOD_SLOTS_PER_TRACK,
-  HomeTax,
+  HomeTaxRule,
   type HouseWorks,
   HumanJobExperienceType,
   type JobEnables,
@@ -13,7 +13,7 @@ import {
   MonsterTribe,
   NationTraits,
   SoldierTraits,
-  TempleRites,
+  TempleRitesRule,
   TribeRecord,
   type WorkPace,
 } from '@open-northland/data';
@@ -314,7 +314,7 @@ function extractMixedHerd(sec: RuleSection, src: SourceRef): MixedHerd | undefin
 }
 
 /** A record's temple rites; undefined for a record without one. Their three lines come together. */
-function extractTempleRites(sec: RuleSection, src: SourceRef): TempleRites | undefined {
+function extractTempleRites(sec: RuleSection, src: SourceRef): TempleRitesRule | undefined {
   const triple = (key: string): readonly [number, number, number] | undefined => {
     const [line, ...repeated] = nationLines(sec, key, src, ([first, second, third, ...extra]) =>
       first === undefined || second === undefined || third === undefined || extra.length > 0
@@ -332,7 +332,7 @@ function extractTempleRites(sec: RuleSection, src: SourceRef): TempleRites | und
     throw new Error(
       `ini: \`templeGrace\`, \`divineCareRite\` and \`goldenAgeRite\` come together in ${src.file}`,
     );
-  return TempleRites.parse({
+  return TempleRitesRule.parse({
     goodType: grace[0],
     gracePerUnit: grace[1],
     graceMax: grace[2],
@@ -342,12 +342,12 @@ function extractTempleRites(sec: RuleSection, src: SourceRef): TempleRites | und
 }
 
 /** A record's `homeTax <goodType> <seconds> ...` line; undefined for a record without one. */
-function extractHomeTax(sec: RuleSection, src: SourceRef): HomeTax | undefined {
+function extractHomeTax(sec: RuleSection, src: SourceRef): HomeTaxRule | undefined {
   const [tax, ...repeated] = nationLines(sec, 'homeTax', src, ([goodType, ...seconds]) =>
     goodType === undefined || seconds.length === 0 ? undefined : { goodType, seconds },
   );
   if (repeated.length > 0) throw new Error(`ini: \`homeTax\` repeated in ${src.file}`);
-  return tax === undefined ? undefined : HomeTax.parse(tax);
+  return tax === undefined ? undefined : HomeTaxRule.parse(tax);
 }
 
 /** The readable mod `tribetypes.ini` covers the playable tribes and the animal tribes alike. */

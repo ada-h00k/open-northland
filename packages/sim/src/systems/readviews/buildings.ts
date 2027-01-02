@@ -2,11 +2,11 @@ import {
   BUILDING_KIND,
   type BuildingType,
   type ContentSet,
-  type HomeTax,
+  type HomeTaxRule,
   PRAYER_SITE,
   type PrayerSite,
   type StockSlot,
-  type TempleRites,
+  type TempleRitesRule,
 } from '@open-northland/data';
 import { Building, UnderConstruction } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
@@ -132,7 +132,7 @@ export function isTempleFuel(world: World, ctx: ContentContext, building: Entity
 }
 
 /** The rites the nation of `house` holds in its temples; undefined for any other house and nation. */
-export function templeRitesOf(content: ContentSet, house: StandingHouseFields): TempleRites | undefined {
+export function templeRitesOf(content: ContentSet, house: StandingHouseFields): TempleRitesRule | undefined {
   const index = contentIndex(content);
   if (index.buildings.get(house.buildingType)?.prayerSite !== PRAYER_SITE.temple) return undefined;
   const nation = houseNationOf(content, house);
@@ -141,7 +141,7 @@ export function templeRitesOf(content: ContentSet, house: StandingHouseFields): 
 
 /** What the families of `house` pay its owner, by the nation it is built as; undefined for any other house and
  *  nation. */
-export function homeTaxOf(content: ContentSet, house: StandingHouseFields): HomeTax | undefined {
+export function homeTaxOf(content: ContentSet, house: StandingHouseFields): HomeTaxRule | undefined {
   const index = contentIndex(content);
   if (index.buildings.get(house.buildingType)?.kind !== BUILDING_KIND.home) return undefined;
   const nation = houseNationOf(content, house);

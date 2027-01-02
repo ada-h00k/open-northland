@@ -1,4 +1,4 @@
-import type { ContentSet, HomeTax as HomeTaxRule } from '@open-northland/data';
+import type { ContentSet, HomeTaxRule } from '@open-northland/data';
 import {
   Building,
   Female,
