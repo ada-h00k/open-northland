@@ -294,7 +294,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Bei {{health.nearDeath}} Gesundheit meldet das Spiel, dass der Siedler im Sterben liegt.',
+          p: 'Bei {{health.nearDeath}} Gesundheit meldet das Spiel, dass der Siedler im Sterben liegt, außer wenn gerade ein Heiltrank in ihm wirkt.',
         },
         {
           h: 'Heiltränke',

@@ -276,7 +276,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Przy {{health.nearDeath}} zdrowia gra pokazuje powiadomienie, że osadnik umiera.',
+          p: 'Przy {{health.nearDeath}} zdrowia gra pokazuje powiadomienie, że osadnik umiera, chyba że właśnie leczy go mikstura.',
         },
         {
           h: 'Mikstury Lecznicze',

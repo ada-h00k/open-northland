@@ -255,7 +255,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '生命值到{{health.nearDeath}}时，游戏会通知该居民濒临死亡。',
+          p: '生命值到{{health.nearDeath}}时，游戏会通知该居民濒临死亡，除非治疗药水正在为他疗伤。',
         },
         {
           h: '治疗药水',

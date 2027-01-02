@@ -286,7 +286,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'A {{health.nearDeath}} di salute il gioco avvisa che il colono sta morendo.',
+          p: 'A {{health.nearDeath}} di salute il gioco avvisa che il colono sta morendo, a meno che una pozione curativa non lo stia curando.',
         },
         {
           h: 'Pozioni di guarigione',

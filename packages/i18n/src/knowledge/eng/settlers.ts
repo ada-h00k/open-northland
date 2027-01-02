@@ -281,7 +281,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'At {{health.nearDeath}} health the game shows a notice that the settler is dying.',
+          p: 'At {{health.nearDeath}} health the game shows a notice that the settler is dying, unless a healing potion is at work in him.',
         },
         {
           h: 'Healing Potions',
