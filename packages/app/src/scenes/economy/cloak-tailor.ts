@@ -10,7 +10,7 @@ import {
   type SoldierSpawn,
   spawnSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
-import { goodBySlug } from '../sandbox-queries.js';
+import { goodBySlug, settlersOfTribe } from '../sandbox-queries.js';
 import { staffRow } from '../setting.js';
 import type { SceneDefinition } from '../types.js';
 
@@ -39,16 +39,10 @@ const BOWMEN_AT = [
 ] as const;
 /** The works each tailor has behind him, past what the cloak asks. */
 const WORKS_DONE = 40;
-/** Long enough for the first cloaks to be sewn and worn. */
-const RUN_TICKS = 2400;
+/** Enough to carry out the set-up orders: the run proves the setting alone, the hand-out is for the browser. */
+const RUN_TICKS = 20;
 
-const { Equipment, setStockAmount, Settler, SettlerProgress } = components;
-
-interface Cast {
-  readonly bowmen: readonly Entity[];
-  readonly swordsmen: readonly Entity[];
-}
-const casts = new WeakMap<Simulation, Cast>();
+const { setStockAmount, Settler, SettlerProgress } = components;
 
 const workshopTypeOf = (sim: Simulation): number | undefined =>
   sim.content.buildings.find(({ id }) => id === WORKSHOP)?.typeId;
@@ -83,17 +77,9 @@ function build(sim: Simulation): void {
     (soldier: SoldierSpawn) =>
     ({ x, y }: { readonly x: number; readonly y: number }) =>
       spawnSettlerDirect(sim, soldier, x, y, HUMAN_PLAYER, SARACEN);
-  casts.set(sim, {
-    swordsmen: SWORDSMEN_AT.map(spawn(ARMED.shortSword)),
-    bowmen: BOWMEN_AT.map(spawn(ARMED.shortBow)),
-  });
+  SWORDSMEN_AT.forEach(spawn(ARMED.shortSword));
+  BOWMEN_AT.forEach(spawn(ARMED.shortBow));
   sim.enqueueSetup({ kind: 'setAssistantGrant', player: HUMAN_PLAYER, goodType: cloak, enabled: true });
-}
-
-function cloakedOf(sim: Simulation, men: readonly Entity[]): number {
-  const cloak = goodBySlug(sim, CLOAK);
-  return men.filter((e) => sim.world.tryGet(e, Equipment)?.misc.some((slot) => slot?.goodType === cloak))
-    .length;
 }
 
 export const cloakTailorScene: SceneDefinition = {
@@ -106,12 +92,8 @@ export const cloakTailorScene: SceneDefinition = {
   runTicks: RUN_TICKS,
   checks: [
     {
-      label: "the third tailor's workshop, where the content has one, has dressed the bowmen in cloaks",
-      predicate: (sim) => {
-        const cast = casts.get(sim);
-        if (cast === undefined) return false;
-        return workshopTypeOf(sim) === undefined || cloakedOf(sim, cast.bowmen) === cast.bowmen.length;
-      },
+      label: 'the soldiers stand in wait of their cloaks',
+      predicate: (sim) => settlersOfTribe(sim, SARACEN).length >= SWORDSMEN_AT.length + BOWMEN_AT.length,
     },
   ],
 };

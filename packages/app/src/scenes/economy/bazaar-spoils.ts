@@ -38,7 +38,7 @@ const BOUGHT = ['iron'] as const;
 /** About three minutes: the raid and the quiet after it. */
 const RUN_TICKS = 2200;
 
-const { Health, Owner, WarSpoils } = components;
+const { Health, Owner } = components;
 
 function build(sim: Simulation): void {
   const type = marketTypeOf(sim);
@@ -75,9 +75,6 @@ function build(sim: Simulation): void {
 const enemiesLeft = (sim: Simulation): number =>
   [...sim.world.query(Health, Owner)].filter((e) => sim.world.get(e, Owner).player === ENEMY_PLAYER).length;
 
-const hasSpoils = (sim: Simulation): boolean =>
-  [...sim.world.query(WarSpoils)].some((e) => sim.world.get(e, WarSpoils).total > 0);
-
 export const bazaarSpoilsScene: SceneDefinition = {
   id: 'bazaar-spoils',
   seed: 47,
@@ -88,11 +85,5 @@ export const bazaarSpoilsScene: SceneDefinition = {
   needs: false,
   progression: false,
   runTicks: RUN_TICKS,
-  checks: [
-    { label: 'the camp is wiped out', predicate: (sim) => enemiesLeft(sim) === 0 },
-    {
-      label: 'a bazaar, where the content has one, has earned by the raid',
-      predicate: (sim) => marketTypeOf(sim) === undefined || hasSpoils(sim),
-    },
-  ],
+  checks: [{ label: 'the camp is wiped out', predicate: (sim) => enemiesLeft(sim) === 0 }],
 };

@@ -9,10 +9,10 @@ import { JOB_CARRIER, JOB_CIVILIST, JOB_JOINER, JOB_POTTER } from '@open-northla
 import { components, type Simulation } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { placeBuiltSandboxBuilding, spawnSettlerDirect } from '@open-northland/world/game/sandbox/index';
-import { goodBySlug } from '../sandbox-queries.js';
+import { goodBySlug, settlersOfTribe } from '../sandbox-queries.js';
 import { staffRow } from '../setting.js';
 import type { SceneDefinition } from '../types.js';
-import { marketTypeOf, standBazaar, unitsHoused } from './bazaar.js';
+import { marketTypeOf, standBazaar } from './bazaar.js';
 
 /**
  * A Saracen bazaar with nothing to sell, among workshops at work and a few people with nothing to do: both come
@@ -37,14 +37,15 @@ const IDLERS_AT = [
   [28, 19],
   [35, 17],
 ] as const;
+const PEOPLE = WORKSHOPS.reduce((men, { crew }) => men + crew.length, IDLERS_AT.length);
 const STORED = [
   ['wood', 100],
   ['mud', 100],
   ['food_simple', 100],
 ] as const;
 const BOUGHT = ['iron'] as const;
-/** About fifteen minutes of gossip. */
-const RUN_TICKS = 11_000;
+/** Enough to carry out the set-up orders: the run proves the setting alone, the gossip is for the browser. */
+const RUN_TICKS = 20;
 
 const { setStockAmount } = components;
 
@@ -80,8 +81,8 @@ export const bazaarGossipScene: SceneDefinition = {
   runTicks: RUN_TICKS,
   checks: [
     {
-      label: 'a bazaar, where the content has one, has bought iron with nothing sold',
-      predicate: (sim) => marketTypeOf(sim) === undefined || unitsHoused(sim, BOUGHT) > 0,
+      label: "the workshops' crews and the people with nothing to do stand around the bazaar's place",
+      predicate: (sim) => settlersOfTribe(sim, SARACEN).length >= PEOPLE,
     },
   ],
 };

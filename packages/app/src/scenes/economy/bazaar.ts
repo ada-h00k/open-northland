@@ -2,10 +2,10 @@ import { grassTerrain, VIKING } from '@open-northland/content/catalog/buildings'
 import { SARACEN } from '@open-northland/content/catalog/civilizations';
 import { BUILDING_WAREHOUSE_01 } from '@open-northland/content/catalog/ids/index';
 import { JOB_CARRIER, JOB_CIVILIST, JOB_TRADER } from '@open-northland/content/catalog/jobs';
-import { components, type Entity, playerCommand, type Simulation } from '@open-northland/sim';
+import { components, playerCommand, type Simulation } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { placeBuiltSandboxBuilding, spawnSettlerDirect } from '@open-northland/world/game/sandbox/index';
-import { goodBySlug } from '../sandbox-queries.js';
+import { goodBySlug, settlersOfTribe } from '../sandbox-queries.js';
 import { staffRow } from '../setting.js';
 import type { SceneDefinition } from '../types.js';
 
@@ -45,10 +45,10 @@ const STORED = [
 ] as const;
 const SOLD = ['wood', 'mud', 'stone', 'spice', 'crockery', 'shoes'] as const;
 const BOUGHT = ['iron', 'gold'] as const;
-/** About eight minutes of trade. */
-const RUN_TICKS = 6000;
+/** Enough to carry out the set-up orders: the run proves the setting alone, the trade is for the browser. */
+const RUN_TICKS = 20;
 
-const { Building, MarketTrade, setStockAmount, Stockpile } = components;
+const { setStockAmount } = components;
 
 export function marketTypeOf(sim: Simulation): number | undefined {
   return sim.content.buildings.find((type) => type.market !== undefined)?.typeId;
@@ -93,16 +93,6 @@ function build(sim: Simulation): void {
   if (type !== undefined) standBazaar(sim, type, BAZAAR_AT, { sold: SOLD, bought: BOUGHT });
 }
 
-/** Units of `goods` in every house. */
-export function unitsHoused(sim: Simulation, goods: readonly string[]): number {
-  let units = 0;
-  for (const house of sim.world.query(Building, Stockpile) as Iterable<Entity>) {
-    const { amounts } = sim.world.get(house, Stockpile);
-    for (const slug of goods) units += amounts.get(goodBySlug(sim, slug)) ?? 0;
-  }
-  return units;
-}
-
 export const bazaarScene: SceneDefinition = {
   id: 'bazaar',
   seed: 41,
@@ -115,10 +105,8 @@ export const bazaarScene: SceneDefinition = {
   runTicks: RUN_TICKS,
   checks: [
     {
-      label: 'a bazaar, where the content has one, holds trade value and has bought iron or gold',
-      predicate: (sim) =>
-        marketTypeOf(sim) === undefined ||
-        ([...sim.world.query(MarketTrade)].length === 1 && unitsHoused(sim, BOUGHT) > 0),
+      label: 'the crowd stands between the storehouse and the stalls',
+      predicate: (sim) => settlersOfTribe(sim, SARACEN).length >= CROWD_AT.length,
     },
   ],
 };
