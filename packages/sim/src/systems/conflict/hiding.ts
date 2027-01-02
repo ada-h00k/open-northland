@@ -32,7 +32,8 @@ import { armedAtRange } from './weapons.js';
 /** How near (map points) a person or an animal sees a hidden man all the same: the next node. */
 const HIDDEN_SEEN_WITHIN_NODES = 1;
 
-/** The clips a man keeps still in: he stands, eats, drinks or sleeps, or cannot move. */
+/** The clips a man keeps still in: he stands, eats, drinks or sleeps, or is held by a stun or by frost. One
+ *  held by a shock starts counting once he is free. */
 const STILL_CLIPS: ReadonlySet<AtomicEffect['kind']> = new Set<AtomicEffect['kind']>([
   'idle',
   'eat',
