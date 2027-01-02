@@ -1,20 +1,14 @@
 import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
-import { diag } from '@open-northland/platform/log';
 import type { PlayerBuildingsView } from '@open-northland/sim';
 import { element, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
 import { gestureOf } from '../../../dom/residents-window.js';
+import { createLiveBuildingsRead } from '../../buildings-read.js';
 import { createChartSection } from '../../chart-section.js';
 import { percentOf } from '../../percent.js';
 import { perMinute } from '../../rates.js';
 import { ROUND_CELL_CLASS } from '../../round-cell.js';
 import type { SeatPerson } from '../../seat-people.js';
-import {
-  liveReadDue,
-  NEVER_READ,
-  type StatisticsTab,
-  type StatisticsTabFactory,
-  type StatisticsUpdate,
-} from '../../tab.js';
+import type { StatisticsTab, StatisticsTabFactory, StatisticsUpdate } from '../../tab.js';
 import { watchTabSize } from '../../tab-size.js';
 import {
   EARNED_SOURCES,
@@ -120,10 +114,6 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
   let latest: StatisticsUpdate | null = null;
   let people: readonly SeatPerson[] = [];
   let buildings: PlayerBuildingsView | null = null;
-  let liveAt = NEVER_READ;
-  let reading = false;
-  /** Bumped when the seat changes, so a buildings read in flight for the last seat is dropped. */
-  let seatEpoch = 0;
 
   const drawChart = (): void => {
     if (latest === null) return;
@@ -169,27 +159,12 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     table.update(experienceLines(rows, open));
   };
 
-  /** Read the seat's buildings afresh, and its people once the answer lands a frame or more later, so the
-   *  table is drawn once for both: one walk over each. */
-  const readLive = (): void => {
-    liveAt = deps.tick();
-    if (reading) return;
-    reading = true;
-    const epoch = seatEpoch;
-    deps
-      .buildingsReport()
-      .then((next) => {
-        if (epoch !== seatEpoch) return;
-        buildings = next;
-        people = deps.people();
-        drawTable();
-      })
-      .catch((error: unknown) => diag.warn('hud', `statistics experience read: ${String(error)}`))
-      .finally(() => {
-        reading = false;
-        if (epoch !== seatEpoch) liveAt = NEVER_READ;
-      });
-  };
+  /** The people are read again once the buildings' answer lands, so the table is drawn for both of one time. */
+  const live = createLiveBuildingsRead(deps, (next) => {
+    buildings = next;
+    people = deps.people();
+    drawTable();
+  });
 
   const fitChart = (): void => section.fit(root.clientWidth, root.clientHeight);
   const endResize = watchTabSize(root, root, fitChart);
@@ -198,10 +173,7 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     element: root,
     update(update) {
       latest = update;
-      if (liveReadDue(deps.tick(), liveAt)) {
-        people = deps.people();
-        readLive();
-      }
+      if (live.readIfDue()) people = deps.people();
       drawTotals();
       drawChart();
       drawTable();
@@ -209,16 +181,15 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
     },
     show() {
       table.thaw();
-      liveAt = NEVER_READ;
+      live.expire();
     },
     refresh() {
-      if (liveReadDue(deps.tick(), liveAt)) readLive();
+      live.readIfDue();
     },
     forget() {
-      seatEpoch += 1;
       people = [];
       buildings = null;
-      liveAt = NEVER_READ;
+      live.forget();
     },
     onKey: (event) => table.onKey(event),
     dispose() {

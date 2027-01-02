@@ -1,19 +1,12 @@
 import type { ContentSet } from '@open-northland/data';
 import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
-import { diag } from '@open-northland/platform/log';
 import type { PlayerBuildingsView } from '@open-northland/sim';
 import { element, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
 import { gestureOf } from '../../../dom/residents-window.js';
+import { createLiveBuildingsRead } from '../../buildings-read.js';
 import { createRangePicker } from '../../range-picker.js';
 import { sectionHead } from '../../section-head.js';
-import {
-  liveReadDue,
-  NEVER_READ,
-  type StatisticsNaming,
-  type StatisticsTab,
-  type StatisticsTabFactory,
-  type StatisticsUpdate,
-} from '../../tab.js';
+import type { StatisticsNaming, StatisticsTab, StatisticsTabFactory, StatisticsUpdate } from '../../tab.js';
 import { type BuildingGroup, buildingGroups, buildingLines, groupOpens } from './report.js';
 import { type BuildingView, createBuildingsTable } from './table.js';
 import './buildings.css';
@@ -115,10 +108,6 @@ export const createBuildingsTab: StatisticsTabFactory = (deps): StatisticsTab =>
 
   let latest: StatisticsUpdate | null = null;
   let view: PlayerBuildingsView | null = null;
-  let liveAt = NEVER_READ;
-  let reading = false;
-  /** Bumped when the seat changes, so a read in flight for the last seat is dropped. */
-  let seatEpoch = 0;
 
   const draw = (): void => {
     if (latest === null) return;
@@ -146,44 +135,28 @@ export const createBuildingsTab: StatisticsTabFactory = (deps): StatisticsTab =>
     setHidden(warnFigure.parentElement ?? warnFigure, marked === 0);
   };
 
-  /** Read the seat's buildings afresh: one walk over its own buildings, answered a frame or more later. */
-  const readLive = (): void => {
-    liveAt = deps.tick();
-    if (reading) return;
-    reading = true;
-    const epoch = seatEpoch;
-    deps
-      .buildingsReport()
-      .then((next) => {
-        if (epoch !== seatEpoch) return;
-        view = next;
-        draw();
-      })
-      .catch((error: unknown) => diag.warn('hud', `statistics buildings read: ${String(error)}`))
-      .finally(() => {
-        reading = false;
-        if (epoch !== seatEpoch) liveAt = NEVER_READ;
-      });
-  };
+  const live = createLiveBuildingsRead(deps, (next) => {
+    view = next;
+    draw();
+  });
 
   return {
     element: root,
     update(update) {
       latest = update;
-      if (liveReadDue(deps.tick(), liveAt)) readLive();
+      live.readIfDue();
       draw();
     },
     show() {
       table.thaw();
-      liveAt = NEVER_READ;
+      live.expire();
     },
     refresh() {
-      if (liveReadDue(deps.tick(), liveAt)) readLive();
+      live.readIfDue();
     },
     forget() {
-      seatEpoch += 1;
       view = null;
-      liveAt = NEVER_READ;
+      live.forget();
     },
     onKey: (event) => table.onKey(event),
     dispose() {
