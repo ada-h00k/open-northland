@@ -307,6 +307,12 @@ export const BuildingType = z.strictObject({
 });
 export type BuildingType = z.infer<typeof BuildingType>;
 
+/** The slot of the oil a temple's priests bless with: its first input, past which stands what a nation's rites
+ *  burn. Our rule, not the original's. Undefined for every other type and for a temple that takes nothing in. */
+export function templeOilSlotOf(type: Pick<BuildingType, 'prayerSite' | 'stock'>): StockSlot | undefined {
+  return type.prayerSite === PRAYER_SITE.temple ? type.stock.find((slot) => slot.input) : undefined;
+}
+
 /** The recipes a house of `nation` runs at a type: the shared ones, each nation recipe of `nation` in place
  *  of the shared recipe for its product. A nation of no recipe of its own, or none, runs the shared ones. */
 export function recipesForNation(

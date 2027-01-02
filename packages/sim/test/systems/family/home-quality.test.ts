@@ -127,7 +127,7 @@ function content() {
           id: 'work_temple',
           kind: 'workplace',
           prayerSite: 'temple',
-          stock: [{ goodType: OIL, capacity: TEMPLE_OIL_CAPACITY }],
+          stock: [{ goodType: OIL, capacity: TEMPLE_OIL_CAPACITY, input: true }],
         },
         {
           typeId: OIL_WORKSHOP,

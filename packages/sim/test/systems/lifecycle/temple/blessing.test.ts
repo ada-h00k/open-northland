@@ -102,7 +102,7 @@ function templeContent(rites = false): ContentSet {
                 { jobType: CARRIER, count: 1 },
               ],
               stock: [
-                { goodType: OIL, capacity: OIL_CAPACITY, input: rites },
+                { goodType: OIL, capacity: OIL_CAPACITY, input: true },
                 ...(rites ? [{ goodType: RITE_COIN, capacity: COIN_SHELF, input: true }] : []),
               ],
             }

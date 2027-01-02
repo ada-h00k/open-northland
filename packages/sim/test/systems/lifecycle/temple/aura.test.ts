@@ -77,7 +77,7 @@ function fuelledContent(): ContentSet {
     ...base,
     buildings: base.buildings.map((b) =>
       b.typeId === TEMPLE_TYPE
-        ? { ...b, stock: [{ goodType: FUEL, capacity: FUEL_CAPACITY, input: false }] }
+        ? { ...b, stock: [{ goodType: FUEL, capacity: FUEL_CAPACITY, input: true }] }
         : b,
     ),
   };

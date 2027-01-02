@@ -5,6 +5,7 @@ import {
   PRAYER_SITE,
   type Recipe,
   recipesForNation,
+  templeOilSlotOf,
 } from '@open-northland/data';
 import { Building, ownerOf, Settler } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
@@ -44,13 +45,12 @@ export function inputWantedBy(
   return !consumed;
 }
 
-/** Whether a temple's slot of `goodType` holds what rites burn: every slot past the first, its oil's
- *  (`templeFuelSlotOf`). */
+/** Whether a temple's slot of `goodType` holds what rites burn: every input but its oil. */
 function isRiteShelf(type: Pick<BuildingType, 'stock' | 'prayerSite'>, goodType: number): boolean {
   return (
     type.prayerSite === PRAYER_SITE.temple &&
-    type.stock[0]?.goodType !== goodType &&
-    type.stock.some((slot) => slot.goodType === goodType)
+    templeOilSlotOf(type)?.goodType !== goodType &&
+    type.stock.some((slot) => slot.input && slot.goodType === goodType)
   );
 }
 

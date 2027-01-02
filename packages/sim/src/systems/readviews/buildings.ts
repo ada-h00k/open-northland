@@ -7,6 +7,7 @@ import {
   type PrayerSite,
   type StockSlot,
   type TempleRitesRule,
+  templeOilSlotOf,
 } from '@open-northland/data';
 import { Building, UnderConstruction } from '../../components/index.js';
 import { contentIndex } from '../../core/content-index.js';
@@ -117,12 +118,10 @@ export function isFinishedPrayerSite(
   return b !== undefined && b.built >= ONE && prayerSiteOf(ctx, b.buildingType) === site;
 }
 
-/** The store slot whose good a temple's priests bless with: its first, past which stands what a nation's
- *  rites burn. Owner ruling, not the original's. Undefined for every other type and for a temple that stores
- *  nothing. */
+/** The store slot whose good a temple's priests bless with ({@link templeOilSlotOf}). */
 export function templeFuelSlotOf(content: ContentSet, buildingType: number): StockSlot | undefined {
   const type = contentIndex(content).buildings.get(buildingType);
-  return type?.prayerSite === PRAYER_SITE.temple ? type.stock[0] : undefined;
+  return type === undefined ? undefined : templeOilSlotOf(type);
 }
 
 /** Whether `goodType` is the oil `building`'s priests bless with. */

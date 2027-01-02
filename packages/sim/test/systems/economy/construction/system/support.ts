@@ -123,7 +123,7 @@ export function constructionContent(): ContentSet {
           id: 'work_temple',
           kind: 'workplace',
           prayerSite: 'temple',
-          stock: [{ goodType: WOOD, capacity: TEMPLE_FUEL_CAPACITY }],
+          stock: [{ goodType: WOOD, capacity: TEMPLE_FUEL_CAPACITY, input: true }],
           construction: [
             { goodType: STONE, amount: 2 },
             { goodType: WOOD, amount: 1 },

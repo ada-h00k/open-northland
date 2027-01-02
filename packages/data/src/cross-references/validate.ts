@@ -12,6 +12,7 @@ import {
   PERSONAL_FIGHT_TRACK,
   PRAYER_SITE,
   type SpeciesType,
+  templeOilSlotOf,
   type WorkerSlot,
 } from '../schema/index.js';
 import { checkHumanPalettes } from './human-palettes.js';
@@ -328,9 +329,8 @@ function checkTribes(set: ContentSet, ids: IdSets): string[] {
       if (!ids.goodIds.has(riteGood)) errors.push(`tribe "${t.id}" rites burn unknown goodType ${riteGood}`);
       for (const house of set.buildings) {
         if (house.prayerSite !== PRAYER_SITE.temple) continue;
-        // The first input is the oil every nation's priests bless with; the rites burn a later one.
-        const [, ...rest] = house.stock.filter((slot) => slot.input);
-        if (!rest.some((slot) => slot.goodType === riteGood))
+        const oil = templeOilSlotOf(house);
+        if (!house.stock.some((slot) => slot.input && slot !== oil && slot.goodType === riteGood))
           errors.push(
             `tribe "${t.id}" rites burn goodType ${riteGood}, which "${house.id}" has no shelf for`,
           );
