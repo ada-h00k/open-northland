@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The completion check of a task (docs/TESTING.md "Finishing a change"): lint, types and the tests that
-// belong to the files changed since the branch left its trunk, committed or not, side by side.
+// belong to the files changed since the branch left main, committed or not, side by side.
 //
-//   npm run test:changed                 against the merge base with the nearest trunk
+//   npm run test:changed                 against the merge base with main
 //   npm run test:changed -- --base HEAD  uncommitted changes only
 //   npm run test:changed -- --list       names the checks without running them
 import { execFileSync, spawn } from 'node:child_process';
@@ -15,30 +15,15 @@ const MAX_OUTPUT_BYTES = 256 * 1024 * 1024;
 /** Lines of a failed check's output worth showing: the end holds the summary. */
 const SHOWN_LINES = 120;
 const SLOW_LIST = 'vitest.config.ts';
-const MAIN = 'main';
-/** The branches a task starts from and returns to. One far ahead of main has to be measured against itself:
- *  against main every task on it would select the whole suite. */
-const TRUNKS = [MAIN, 'balance-rework'];
 
 const git = (...args) =>
   execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', maxBuffer: MAX_OUTPUT_BYTES }).trim();
 const lines = (text) => text.split('\n').filter(Boolean);
 const args = process.argv.slice(2);
 const at = args.indexOf('--base');
-const base = at >= 0 ? args[at + 1] : branchPoint();
-
-/** Where HEAD left the nearest trunk: on main itself what GitHub has, on another trunk its own tip. */
-function branchPoint() {
-  const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
-  if (branch === MAIN) return git('merge-base', 'origin/main', 'HEAD');
-  const refs = TRUNKS.map((name) => `refs/heads/${name}`);
-  const points = lines(git('for-each-ref', '--format=%(refname)', ...refs)).map((ref) => {
-    const commit = git('merge-base', ref, 'HEAD');
-    return { commit, ahead: Number(git('rev-list', '--count', `${commit}..HEAD`)) };
-  });
-  if (points.length === 0) throw new Error(`test:changed: none of ${TRUNKS.join(', ')} is here, give --base`);
-  return points.reduce((near, point) => (point.ahead < near.ahead ? point : near)).commit;
-}
+// On main itself the branch point is what GitHub has.
+const trunk = git('rev-parse', '--abbrev-ref', 'HEAD') === 'main' ? 'origin/main' : 'main';
+const base = at >= 0 ? args[at + 1] : git('merge-base', trunk, 'HEAD');
 
 const untracked = lines(git('ls-files', '--others', '--exclude-standard'));
 const changed = [...new Set([...lines(git('diff', '--name-only', '--no-renames', base)), ...untracked])];
