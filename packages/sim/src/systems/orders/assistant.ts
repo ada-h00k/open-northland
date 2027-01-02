@@ -5,6 +5,7 @@ import {
   ASSISTANT_EXPERIENCE_LIMIT_MAX,
   ASSISTANT_EXPERIENCE_LIMIT_MIN,
   ASSISTANT_GRANT_GROUPS,
+  ASSISTANT_SETTING_COMPONENTS,
   ASSISTANT_WITHHELD_GRANTS,
   AssistantArmorOrders,
   type AssistantCounterKind,
@@ -151,6 +152,16 @@ export function setAssistantPractice(
   command: Extract<Command, { kind: 'setAssistantPractice' }>,
 ): void {
   setAssistantSwitch(world, AssistantPractisesTrades, command.player, command.enabled);
+}
+
+/** Put every assistant setting of `player` back to its default, as a machine takes his seat: it sets its own and
+ *  would never lift one he left, such as a veto on a weapon. Births and drills under way go on; a recruit still
+ *  waiting for his weapon is let go and booked again once the seat asks for him. */
+export function resetAssistantSettings(world: World, player: number): void {
+  for (const setting of ASSISTANT_SETTING_COMPONENTS) {
+    const carrier = playerCarrier(world, setting, player);
+    if (carrier !== null) world.destroy(carrier);
+  }
 }
 
 /** Turn `player`'s `toggle` on or off: the carrier exists while it is on. */

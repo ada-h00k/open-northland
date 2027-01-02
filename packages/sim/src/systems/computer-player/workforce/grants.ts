@@ -2,10 +2,8 @@ import type { EquipCategory } from '@open-northland/data';
 import {
   ASSISTANT_GRANT_GROUPS,
   type AssistantGrantGroup,
-  assistantExperienceLimit,
   assistantGrantedGoods,
   assistantWithheldGoods,
-  DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
 } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { World } from '../../../ecs/world.js';
@@ -48,17 +46,12 @@ export function settlementGrantGoods(ctx: SystemContext): number[] {
 }
 
 /** The commands granting the settlement goods to their groups until they are: the same hand-out a player
- *  switches on, whose pass then sends a settler with a free slot to the store for one. Groups and an experience
- *  limit set otherwise, as a hand that played the seat before may have left them, are set right first. While the
- *  seat is raided its fighters get none, as with their outfit (`../military/outfit.ts`), and nobody shoes, which the
- *  assistant cannot keep from them alone. */
+ *  switches on, whose pass then sends a settler with a free slot to the store for one. While the seat is raided its
+ *  fighters get none, as with their outfit (`../military/outfit.ts`), and nobody shoes, which the assistant cannot
+ *  keep from them alone. */
 export function settlementGrantOrders(world: World, ctx: SystemContext, player: number): PlayerCommand[] {
   const commands: PlayerCommand[] = [];
   const granted = assistantGrantedGoods(world, player);
-  if (assistantExperienceLimit(world, player) !== DEFAULT_ASSISTANT_EXPERIENCE_LIMIT) {
-    const percent = DEFAULT_ASSISTANT_EXPERIENCE_LIMIT;
-    commands.push({ kind: 'setAssistantExperienceLimit', player, percent });
-  }
   const raided = underAttack(world, player);
   for (const { goodType, category, groups: usual } of settlementGrants(ctx)) {
     // Only what goes in a bag is handed out by group.

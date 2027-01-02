@@ -36,6 +36,7 @@ import {
   clearAssistantWeaponVetoes,
   liftAssistantGrantLimits,
   resetAssistantCounters,
+  resetAssistantSettings,
   revokeAssistantGrants,
   setAssistantSwitch,
 } from './assistant.js';
@@ -56,7 +57,10 @@ export function setAiControl(
   const wasLeft = seatLeftToMapAi(world, command.player);
   const released = applyAiControl(world, ctx, command);
   followSeatControl(world, command.player, command.enabled);
-  if (!wasMachine && isMachinePlayer(world, command.player)) endHeldFire(world, ctx, command.player);
+  if (!wasMachine && isMachinePlayer(world, command.player)) {
+    endHeldFire(world, ctx, command.player);
+    resetAssistantSettings(world, command.player);
+  }
   if (!wasLeft && seatLeftToMapAi(world, command.player)) standFightersOnDefence(world, ctx, command.player);
   return released;
 }

@@ -435,8 +435,9 @@ export function assistantPractisesTrades(world: World, player: number): boolean 
   return playerCarrier(world, AssistantPractisesTrades, player) !== null;
 }
 
-/** Every per-player carrier the assistant views read: its lists, orders, counters and switches. */
-const ASSISTANT_SETTING_COMPONENTS: readonly Component<unknown>[] = [
+/** Every per-player carrier of an assistant setting: its lists, orders, counters and switches, each at its default
+ *  while the player has no carrier. */
+export const ASSISTANT_SETTING_COMPONENTS: readonly Component<{ player: number }>[] = [
   AssistantGrants,
   AssistantPairGrants,
   AssistantWithheldFromCivilians,

@@ -593,6 +593,33 @@ describe('workforce module - the barracks and craft selections', () => {
     expect(playedJobOf(seat.sim.world, seat.sim.content, man)).toBe(SWORDSMAN);
   });
 
+  it('arms the recruits of a player whose seat it takes, whatever weapon he had vetoed', () => {
+    const seat = armedSeat([{ good: SWORD, amount: ARMOURY }], { men: 0 });
+    const { world, content } = seat.sim;
+    const player = SEAT;
+    seat.sim.enqueueSetup({ kind: 'setAiControl', player, enabled: false });
+    seat.sim.enqueueSetup({ kind: 'setAssistantWeaponVeto', player, goodType: SWORD, vetoed: true });
+    seat.sim.enqueueSetup({
+      kind: 'setAssistantCounter',
+      player,
+      counter: 'trainBow',
+      value: BARE_SOLDIERS,
+      infinite: false,
+    });
+    spawnBareSoldiers(seat, BARE_SOLDIERS);
+    const men = ownedSettlers(world, SEAT).filter((e) => world.get(e, Settler).jobType === BARE_SOLDIER);
+    const barracks = ownedBuildings(world, SEAT).find(
+      (b) => world.get(b, Building).buildingType === BARRACKS_TYPE,
+    );
+    if (barracks === undefined) throw new Error('setup: no barracks');
+    // Waiting for bows the seat holds none of.
+    for (const e of men) world.add(e, AssistantRecruit, { intent: 'trainBow', armed: false, barracks });
+    seat.sim.enqueueSetup({ kind: 'setAiControl', player, enabled: true });
+    seat.sim.run(ARMING_TICKS);
+    expect(men.map((e) => playedJobOf(world, content, e))).toEqual(men.map(() => SWORDSMAN));
+    expect([...world.query(AssistantRecruit)]).toEqual([]);
+  });
+
   it('arms with the weaker weapon while the best one is not in store, and lifts a standing veto', () => {
     // The smith opens on the wooden spear and earns the iron one later.
     const seat = armedSeat([{ good: SPEAR, amount: ARMOURY }], { content: ironSpearContent() });

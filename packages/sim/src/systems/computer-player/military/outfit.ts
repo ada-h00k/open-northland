@@ -1,7 +1,6 @@
 import {
   AssistantRecruit,
   assistantGrantedGoods,
-  assistantPairGrants,
   assistantWithheldGoods,
   Building,
   Equipment,
@@ -84,16 +83,14 @@ export function outfitGrantOrders(world: World, ctx: SystemContext, player: numb
   const fromWorkers = assistantWithheldGoods(world, player, 'workers');
   const fromSoldiers = assistantWithheldGoods(world, player, 'soldiers');
   const granted = assistantGrantedGoods(world, player);
-  // One unit a man, food included; a hand that played the seat before may have left it at two.
-  const pairs = assistantPairGrants(world, player);
   const enabled = !underAttack(world, player);
   for (const goodType of soldierOutfitGoods(ctx)) {
     const soldiersAlone =
       fromCivilians.includes(goodType) && fromWorkers.includes(goodType) && !fromSoldiers.includes(goodType);
     if (!soldiersAlone)
       commands.push({ kind: 'setAssistantGrantAudience', player, goodType, groups: ['soldiers'] });
-    if (granted.includes(goodType) !== enabled || pairs.includes(goodType))
-      commands.push({ kind: 'setAssistantGrant', player, goodType, enabled, units: 1 });
+    if (granted.includes(goodType) !== enabled)
+      commands.push({ kind: 'setAssistantGrant', player, goodType, enabled });
   }
   return commands;
 }

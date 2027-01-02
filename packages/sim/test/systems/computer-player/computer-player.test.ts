@@ -2,10 +2,11 @@ import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   AiControl,
+  ASSISTANT_SETTING_COMPONENTS,
   aiControlEntity,
-  DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
   isMachinePlayer,
 } from '../../../src/components/index.js';
+import { playerCarrier } from '../../../src/components/players/carrier.js';
 import { CommandQueue } from '../../../src/core/command-queue.js';
 import { PersonalNames } from '../../../src/core/personal-names.js';
 import { World } from '../../../src/ecs/world.js';
@@ -18,10 +19,7 @@ import {
   runComputerModules,
 } from '../../../src/systems/computer-player/index.js';
 import { outfitGrantOrders } from '../../../src/systems/computer-player/military/outfit.js';
-import {
-  settlementGrantGoods,
-  settlementGrantOrders,
-} from '../../../src/systems/computer-player/workforce/grants.js';
+import { settlementGrantGoods } from '../../../src/systems/computer-player/workforce/grants.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
@@ -150,7 +148,7 @@ describe('setAiControl - the AI seat flag', () => {
     expect(published).toEqual(
       outfit.flatMap((goodType) => [
         { kind: 'setAssistantGrantAudience', player: AI_SEAT, goodType, groups: ['soldiers'] },
-        { kind: 'setAssistantGrant', player: AI_SEAT, goodType, enabled: true, units: 1 },
+        { kind: 'setAssistantGrant', player: AI_SEAT, goodType, enabled: true },
       ]),
     );
     const standing = [...outfit].sort((a, b) => a - b);
@@ -163,13 +161,6 @@ describe('setAiControl - the AI seat flag', () => {
       workers: standing,
       soldiers: [],
     });
-    // A hand that chose two pieces of food is set back to one.
-    const food = { kind: 'setAssistantGrant', player: AI_SEAT, goodType: FOOD, enabled: true } as const;
-    sim.enqueueSetup({ ...food, units: 2 });
-    sim.step();
-    expect(outfitGrantOrders(sim.world, ctxOf(sim), AI_SEAT)).toEqual([{ ...food, units: 1 }]);
-    sim.run(DECISION_ROUND_TICKS);
-    expect(sim.assistantPairGrants(AI_SEAT)).toEqual([]);
     // A hand that opens one outfit good to the workers is closed again on the next round.
     sim.enqueueSetup({
       kind: 'setAssistantGrantAudience',
@@ -214,17 +205,39 @@ describe('setAiControl - the AI seat flag', () => {
     });
   });
 
-  it('sets an experience limit another hand left back to the default', () => {
-    const sim = fresh();
-    const limits = () =>
-      settlementGrantOrders(sim.world, ctxOf(sim), AI_SEAT).filter(
-        (command) => command.kind === 'setAssistantExperienceLimit',
-      );
-    expect(limits()).toEqual([]);
-    sim.enqueueSetup({ kind: 'setAssistantExperienceLimit', player: AI_SEAT, percent: 10 });
+  it('takes a seat with its assistant at the defaults, whatever the player left set, and hands it back so', () => {
+    const sim = new Simulation({ seed: 1, content: outfitContent(), map: grassNodeMap(32, 32) });
+    const set = (player: number) =>
+      ASSISTANT_SETTING_COMPONENTS.filter((setting) => playerCarrier(sim.world, setting, player) !== null);
+    const groups = ['workers'] as const;
+    for (const player of [AI_SEAT, OTHER_SEAT]) {
+      sim.enqueueSetup({ kind: 'setAssistantExperienceLimit', player, percent: 10 });
+      sim.enqueueSetup({ kind: 'setAssistantGrant', player, goodType: FOOD, enabled: true, units: 2 });
+      sim.enqueueSetup({ kind: 'setAssistantGrantAudience', player, goodType: HEAL_BIG, groups });
+      sim.enqueueSetup({
+        kind: 'setAssistantCounter',
+        player,
+        counter: 'trainSpear',
+        value: 0,
+        infinite: true,
+      });
+      sim.enqueueSetup({ kind: 'setAssistantUpgradeTools', player, enabled: true });
+    }
     sim.step();
-    const percent = DEFAULT_ASSISTANT_EXPERIENCE_LIMIT;
-    expect(limits()).toEqual([{ kind: 'setAssistantExperienceLimit', player: AI_SEAT, percent }]);
+    const left = set(OTHER_SEAT);
+    expect(left.length).toBeGreaterThan(0);
+    expect(set(AI_SEAT)).toEqual(left);
+
+    sim.enqueueSetup({ kind: 'setAiControl', player: AI_SEAT, enabled: true });
+    sim.step();
+    expect(set(AI_SEAT)).toEqual([]);
+    expect(set(OTHER_SEAT)).toEqual(left);
+
+    sim.run(DECISION_ROUND_TICKS);
+    expect(set(AI_SEAT)).not.toEqual([]);
+    sim.enqueueSetup({ kind: 'setAiControl', player: AI_SEAT, enabled: false });
+    sim.step();
+    expect(set(AI_SEAT)).toEqual([]);
   });
 
   it('hands the settlement goods on without the groups it kept them to', () => {
