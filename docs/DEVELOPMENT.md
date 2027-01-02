@@ -140,13 +140,12 @@ stage over half the logical cores, at most 16 threads and one per 2 GB of memory
 a build that encodes everything takes up to about 1 GB per thread. A build during which the pipeline is
 compiled again fails, because its stages may have run different code.
 
-The slow encodings (sprite atlases, sound clips, briefing voices, music tracks) are kept under the
-primary checkout's ignored `.cache/pipeline/`, which every worktree shares, so a build after a rule edit
-encodes nothing again. A result is named by a digest of all it is made from: its input, the code that
-makes it, the installed packages and the Node version. A change of any of them makes a new result, so the
-directory never needs clearing by hand and is safe to delete while no build runs. One pack's results take
-about 0.5 GB; a build removes those unused for 14 days, then the longest unused above 3 GiB. Two builds
-at once share the work, and a build that cannot write there goes on without it.
+The slow encodings (sprite atlases, sound clips, briefing voices, music tracks) are kept under the primary
+checkout's ignored `.cache/pipeline/`, which every worktree shares, so a build after a rule edit encodes
+nothing again. A result is named by a digest of all it is made from: its input, the code that makes it, the
+installed packages and the Node version. A change of any of them makes a new result. The directory is safe
+to delete while no build runs. One pack's results take about 0.5 GB; a build removes those unused for 14
+days, then the longest unused above 3 GiB. Two builds at once share the work.
 
 To run the pipeline against an already unpacked pack, with `--cache` to reuse and keep results as above:
 

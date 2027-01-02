@@ -315,9 +315,8 @@ random colour and no map struck.
   count: entering another room takes the account out of it.
 
 `rooms` lists a ranked room with `seats` 2, its players alone as `members`, and `ranked: { choice, speed,
-observersAllowed, observers, rating, account }`: whether others may watch, how many do, and the creator's points and
-account. A
-drawn map is listed as `UNDRAWN_MAP_ID` until the match starts.
+observersAllowed, observers, rating, account }`: whether others may watch, how many do, and the creator's
+points and account. A drawn map is listed as `UNDRAWN_MAP_ID` until the match starts.
 
 While the accounts server does not answer, `welcome` and `rooms` stop offering ranked games, and nobody opens a
 ranked room, joins one or readies up in one (`rankedUnreachable`). Open rooms stay and running matches play on.
@@ -364,15 +363,14 @@ reports and drops the choices no longer offered. While ranked games are closed n
 
 ### Observers of a ranked match
 
-A new room lets nobody watch. Its creator may let in up to `MAX_RANKED_OBSERVERS`, which asks both players for
-their readiness anew: whoever is ready has agreed to be watched. `joinRoom { roomId, password?, observe: true }`
-takes a place in a room whose match has not started, or is refused with `noObserverSlot`. It needs no ranked ticket but an account
-(`ticketRequired`), and an account that plays or already watches in the room is refused (`accountInRoom`). The
-members who are none of the view's `players` watch. A creator who lets nobody watch any more puts them all out
-(`error` with `noObserverSlot`, then `left`).
+A new room lets nobody watch. Its creator may let in up to `MAX_RANKED_OBSERVERS`, which asks both players
+for their readiness anew: whoever is ready has agreed to be watched. `joinRoom { roomId, password?, observe:
+true }` takes a place in a room whose match has not started, or is refused with `noObserverSlot`. It needs
+no ranked ticket but an account (`ticketRequired`), and an account that plays or already watches in the room
+is refused (`accountInRoom`). The members who are none of the view's `players` watch. A creator who lets
+nobody watch any more puts them all out (`error` with `noObserverSlot`, then `left`).
 
-An observer sees the whole map as it is, so nothing but the players' consent keeps one from passing on what a
-player should not know. What the relay sees to is that observers cost the players nothing:
+An observer sees the whole map as it is. The relay sees to it that observers cost the players nothing:
 
 - Before the start an observer loads the map and reports its compatibility as the players do. Two agreed setups
   wait `RANKED_OBSERVER_GRACE_MS` at most for reports still missing. Then an observer without one, or with other
