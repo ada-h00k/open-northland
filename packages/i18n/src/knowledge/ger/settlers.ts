@@ -1073,7 +1073,14 @@ export const SETTLERS: ArticleGroup = {
           },
         },
       ],
-      see: ['article:needs', 'article:health', 'article:heroes', 'article:damage', 'article:walking'],
+      see: [
+        'article:needs',
+        'article:health',
+        'article:states',
+        'article:heroes',
+        'article:damage',
+        'article:walking',
+      ],
     },
   ],
 };

@@ -324,7 +324,7 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'states',
       name: 'Settler States',
-      lead: 'The icons beside the gear in a settler’s panel show what acts on him now. Point at an icon to see when it ends.',
+      lead: "The icons beside the gear in a settler's panel show what acts on him now. Point at an icon to see when it ends.",
       blocks: [
         { h: 'Harmful' },
         {
@@ -348,7 +348,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[state:poisoned|Poisoned]]',
-                'Within {{poison.seconds}} s he loses another {{poison.pct}}% of the blow’s damage, and potions and balms heal him {{poison.healingLostPct}}% less.',
+                "Within {{poison.seconds}} s he loses another {{poison.pct}}% of the blow's damage, and potions and balms heal him {{poison.healingLostPct}}% less.",
                 'Egyptian [[good:poison|Poison]]',
               ],
               [
@@ -374,7 +374,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:weakened|Weakened]]',
                 'His attacks are {{brew.spentAttackPct}}% and his march {{brew.spentWalkPct}}% slower.',
-                '[[good:potion_berserker|Berserker’s Brew]]: {{brew.spentSeconds}} s after the rage',
+                "[[good:potion_berserker|Berserker's Brew]]: {{brew.spentSeconds}} s after the rage",
               ],
               [
                 '[[state:tired|Tired]]',
@@ -427,7 +427,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:raging|Raging]]',
                 'His attacks are {{brew.attackPct}}% and his march {{brew.walkPct}}% faster. Blows hurt him {{brew.takenPct}}% less.',
-                '[[good:potion_berserker|Berserker’s Brew]] for {{brew.rageSeconds}} s',
+                "[[good:potion_berserker|Berserker's Brew]] for {{brew.rageSeconds}} s",
               ],
               [
                 '[[state:agile|Blurred]]',
@@ -1067,7 +1067,14 @@ export const SETTLERS: ArticleGroup = {
           },
         },
       ],
-      see: ['article:needs', 'article:health', 'article:heroes', 'article:damage', 'article:walking'],
+      see: [
+        'article:needs',
+        'article:health',
+        'article:states',
+        'article:heroes',
+        'article:damage',
+        'article:walking',
+      ],
     },
   ],
 };
