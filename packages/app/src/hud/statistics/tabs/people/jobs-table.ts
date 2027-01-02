@@ -3,8 +3,8 @@ import { GLYPH } from '@open-northland/ui/icons';
 import { element, setClass, setTip, write } from '@open-northland/ui/parts/dom';
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
+import { NO_FIGURE } from '../../format.js';
 import { writeMeter } from '../../meter.js';
-import { NO_FIGURE } from '../economy/format.js';
 import { type JobRow, vacantOf } from './jobs.js';
 
 const DEFAULT_JOBS_SORT: GridSort = { column: 'vacant', descending: true };

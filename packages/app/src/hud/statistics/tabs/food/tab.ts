@@ -5,6 +5,9 @@ import { button, element, onPress, setClass, setHidden, setTip, write } from '@o
 import { gestureOf } from '../../../dom/residents-window.js';
 import type { StatChartData } from '../../chart/stat-chart.js';
 import { createChartSection } from '../../chart-section.js';
+import { formatBalance, formatRate, lastsDashTip, lastsText, NO_FIGURE } from '../../format.js';
+import { goodName } from '../../good-cell.js';
+import { asStockedForms, foodTotal, RECENT_MINUTES } from '../../rates.js';
 import { createScrollColumn } from '../../scroll-column.js';
 import type { SeatPerson } from '../../seat-people.js';
 import { sectionHead } from '../../section-head.js';
@@ -16,9 +19,6 @@ import {
   type StatisticsUpdate,
 } from '../../tab.js';
 import { watchTabSize } from '../../tab-size.js';
-import { goodName } from '../buildings/table.js';
-import { formatBalance, formatRate, lastsDashTip, lastsText, NO_FIGURE } from '../economy/format.js';
-import { asStockedForms, foodTotal, RECENT_MINUTES } from '../economy/rows.js';
 import {
   averagedRate,
   FLOW_AVERAGE_MINUTES,

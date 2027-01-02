@@ -5,6 +5,7 @@ import { element, setHidden, setTip, write } from '@open-northland/ui/parts/dom'
 import { gestureOf } from '../../../dom/residents-window.js';
 import { createChartSection } from '../../chart-section.js';
 import { percentOf } from '../../percent.js';
+import { perMinute } from '../../rates.js';
 import { ROUND_CELL_CLASS } from '../../round-cell.js';
 import type { SeatPerson } from '../../seat-people.js';
 import {
@@ -15,7 +16,6 @@ import {
   type StatisticsUpdate,
 } from '../../tab.js';
 import { watchTabSize } from '../../tab-size.js';
-import { perMinute } from '../economy/rows.js';
 import {
   EARNED_SOURCES,
   type ExperienceLine,

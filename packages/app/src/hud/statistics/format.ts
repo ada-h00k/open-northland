@@ -1,5 +1,5 @@
 import { formatDuration, formatMessage, formatNumber, messages } from '@open-northland/i18n';
-import { type GoodLasts, LASTS_LEAST_SAMPLES } from './rows.js';
+import { type GoodLasts, LASTS_LEAST_SAMPLES } from './rates.js';
 
 /** Rates keep one decimal; a trickle under the least one shown reads "< 0,1", and nothing at all a dash. */
 const RATE_DIGITS = 1;

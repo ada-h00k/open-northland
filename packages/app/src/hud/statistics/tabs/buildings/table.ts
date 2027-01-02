@@ -4,10 +4,11 @@ import { element, setHidden, setStyleVar, setTip, write } from '@open-northland/
 import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
+import { formatRate, NO_FIGURE } from '../../format.js';
+import { goodName } from '../../good-cell.js';
 import { percentOf } from '../../percent.js';
 import { BUTTON_TRACK, roundButtonCell, showOnMapCell } from '../../round-cell.js';
 import type { StatisticsNaming } from '../../tab.js';
-import { formatRate, NO_FIGURE } from '../economy/format.js';
 import {
   type BuildingGroup,
   type BuildingLine,
@@ -58,10 +59,6 @@ const byGroup =
   (value: (group: BuildingGroup) => number) =>
   (a: BuildingView, b: BuildingView): number =>
     value(a.line.group) - value(b.line.group);
-
-export function goodName(naming: StatisticsNaming, goodType: number): string {
-  return naming.goodLabel(goodType) ?? naming.goodIdOf(goodType) ?? `#${goodType}`;
-}
 
 /** Each product's rate on its own line, for a tooltip. */
 function goodsTip(naming: StatisticsNaming, goods: readonly GoodRate[]): string {

@@ -3,9 +3,9 @@ import { element, setClass, setTip, write } from '@open-northland/ui/parts/dom';
 import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
+import { NO_FIGURE } from '../../format.js';
 import { BUTTON_TRACK, showOnMapCell } from '../../round-cell.js';
 import type { StatisticsNaming } from '../../tab.js';
-import { NO_FIGURE } from '../economy/format.js';
 import { type GearRow, namedHolders } from './equipment.js';
 
 /** Design px of an item's icon and of its column, as the goods table sets them; the icon shows a slot's

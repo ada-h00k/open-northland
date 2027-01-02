@@ -1,13 +1,8 @@
 import { diag } from '@open-northland/platform/log';
 import type { HudModel } from '@open-northland/render';
 import { goodRates, type PlayerHistoryView, TICKS_PER_MINUTE } from '@open-northland/sim';
+import { foodTotal, LASTS_LEAST_SAMPLES, RECENT_MINUTES, RUNS_OUT_MINUTES } from '../statistics/rates.js';
 import { samplesTaken } from '../statistics/reads.js';
-import {
-  foodTotal,
-  LASTS_LEAST_SAMPLES,
-  RECENT_MINUTES,
-  RUNS_OUT_MINUTES,
-} from '../statistics/tabs/economy/rows.js';
 import { amountOf, groupGoods, type StockGroupId, type StockTally } from './stock.js';
 
 /** `missing`: work or a meal waits for it. `low`: it is used up faster than it comes in and will be gone within

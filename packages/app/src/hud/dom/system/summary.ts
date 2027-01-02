@@ -5,7 +5,7 @@ import { removeAttribute, setAttribute, setClass, setHidden, write } from '@open
 import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import type { GiveSwitchId } from '@open-northland/world/game/assistant-grant-ids';
 import type { Carriers, SwitchCarriers } from '@open-northland/world/game/assistant-shortages';
-import { lastsText } from '../../statistics/tabs/economy/format.js';
+import { lastsText } from '../../statistics/format.js';
 import type { Housing } from '../../summary/housing.js';
 import { summaryPopulation } from '../../summary/model.js';
 import { type Shortage, type StockShortages, shortGoods } from '../../summary/shortages.js';

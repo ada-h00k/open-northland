@@ -4,12 +4,12 @@ import { element, setClass, setHidden, setTip, write } from '@open-northland/ui/
 import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
+import { NO_FIGURE } from '../../format.js';
+import { goodName } from '../../good-cell.js';
 import { writeMeter } from '../../meter.js';
 import { percentOf } from '../../percent.js';
 import { BUTTON_TRACK, roundButtonCell, showOnMapCell } from '../../round-cell.js';
 import type { StatisticsNaming } from '../../tab.js';
-import { goodName } from '../buildings/table.js';
-import { NO_FIGURE } from '../economy/format.js';
 import {
   EARNED_SOURCES,
   type ExperienceBuilding,

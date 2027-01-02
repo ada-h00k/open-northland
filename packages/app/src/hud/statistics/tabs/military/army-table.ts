@@ -2,11 +2,11 @@ import { compareLabels, formatMessage, formatNumber, messages } from '@open-nort
 import { GLYPH } from '@open-northland/ui/icons';
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
+import { NO_FIGURE } from '../../format.js';
 import { writeMeter } from '../../meter.js';
 import { PERCENT } from '../../percent.js';
 import { BUTTON_TRACK, roundButtonCell } from '../../round-cell.js';
 import type { StatisticsNaming } from '../../tab.js';
-import { NO_FIGURE } from '../economy/format.js';
 import type { ArmyRow } from './army.js';
 import { kitLineName, writeKitCell } from './kit.js';
 import { type KitLine, kitLineExpanded, kitRowClass, lineKit } from './kit-groups.js';

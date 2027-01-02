@@ -6,6 +6,7 @@ import {
   type PlayerBuildingsView,
   TICKS_PER_MINUTE,
 } from '@open-northland/sim';
+import { byNumber, type RangeRead, rangeRead } from '../../buildings-read.js';
 import type { StatisticsRange } from '../../reads.js';
 
 /** Game minutes a building works after it last became standing before its output is judged against its
@@ -87,20 +88,6 @@ export interface BuildingGroup {
   readonly members: readonly BuildingMember[];
   /** Members by warning. */
   readonly warnings: ReadonlyMap<BuildingWarning, number>;
-}
-
-/** Where the range starts and which of the read's windows sums it; `at` is null for the whole game. Null
- *  for a range the read has no window of. */
-export interface RangeRead {
-  readonly fromTick: number;
-  readonly at: number | null;
-}
-
-export function rangeRead(view: PlayerBuildingsView, range: StatisticsRange): RangeRead | null {
-  if (range === null) return { fromTick: 0, at: null };
-  const at = view.windows.findIndex((window) => window.minutes === range);
-  const window = view.windows[at];
-  return window === undefined ? null : { fromTick: window.fromTick, at };
 }
 
 function perMinute(units: number, ticks: number): number | null {
@@ -197,12 +184,6 @@ function groupOutput(reports: readonly BuildingReport[], view: PlayerBuildingsVi
   const goods = goodRates(units, ticks);
   return { goods, rate: goods.length === 0 ? perMinute(0, ticks) : sumRates(goods) };
 }
-
-const stageRank = (stage: BuildingStage): number => (stage === 'site' ? 1 : 0);
-
-/** The order a type's buildings are numbered in: finished ones first, then sites, each ascending by id. */
-export const byNumber = (a: BuildingReport, b: BuildingReport): number =>
-  stageRank(a.stage) - stageRank(b.stage) || a.entity - b.entity;
 
 /** The seat's buildings by type over the range, in the list's default order: by kind, production first,
  *  then as the content lists them. */

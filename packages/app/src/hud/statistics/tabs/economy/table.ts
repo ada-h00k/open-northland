@@ -5,11 +5,11 @@ import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/g
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
 import { createSparkline, type Sparkline } from '../../chart/stat-chart.js';
-import { formatBalance, formatRate, lastsDashTip, lastsText, NO_FIGURE } from './format.js';
-import { compareLasts, type GoodRow, RUNS_OUT_MINUTES } from './rows.js';
+import { formatBalance, formatRate, lastsDashTip, lastsText, NO_FIGURE } from '../../format.js';
+import { ROW_ICON_PX } from '../../good-cell.js';
+import { RUNS_OUT_MINUTES } from '../../rates.js';
+import { compareLasts, type GoodRow } from './rows.js';
 
-/** Design px of a row's good icon. */
-export const ROW_ICON_PX = 20;
 /** The least stock span a trend line is scaled to, so a few units' wobble stays flat. */
 const TREND_LEAST_SPAN = 10;
 /**

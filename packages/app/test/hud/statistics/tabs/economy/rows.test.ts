@@ -1,10 +1,10 @@
 import { type PlayerHistoryView, type PlayerLedger, TICKS_PER_MINUTE } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
+import { LASTS_LEAST_SAMPLES } from '../../../../../src/hud/statistics/rates.js';
 import {
   type EconomyStats,
   type GoodRow,
   goodRows,
-  LASTS_LEAST_SAMPLES,
   lastsOf,
   rangeRates,
 } from '../../../../../src/hud/statistics/tabs/economy/rows.js';

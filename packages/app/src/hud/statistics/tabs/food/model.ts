@@ -6,8 +6,8 @@ import {
   type PlayerHistoryView,
   TICKS_PER_MINUTE,
 } from '@open-northland/sim';
+import { rangeRate } from '../../rates.js';
 import type { SeatStatistics } from '../../reads.js';
-import { rangeRate } from '../economy/rows.js';
 
 /** What the food section reads. */
 export type FoodStats = Pick<SeatStatistics, 'fromTick' | 'history'>;

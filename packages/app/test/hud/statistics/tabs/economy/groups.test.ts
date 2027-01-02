@@ -1,15 +1,8 @@
 import { GoodType, WeaponType } from '@open-northland/data';
-import { type PlayerHistoryView, TICKS_PER_MINUTE } from '@open-northland/sim';
 import { sandboxContent } from '@open-northland/world/game/sandbox/index';
 import { describe, expect, it } from 'vitest';
 import { goodsGroups } from '../../../../../src/hud/statistics/tabs/economy/groups.js';
-import {
-  edibleStock,
-  foodTotal,
-  type GoodRow,
-  RECENT_MINUTES,
-} from '../../../../../src/hud/statistics/tabs/economy/rows.js';
-import { historyOf } from '../../../../support/statistics.js';
+import { edibleStock, type GoodRow } from '../../../../../src/hud/statistics/tabs/economy/rows.js';
 
 const sandbox = sandboxContent();
 const WOOD = 1;
@@ -109,38 +102,7 @@ describe('goods groups', () => {
   });
 });
 
-describe('foodTotal', () => {
-  const MEALS = 4;
-  const PROVISIONS = 2;
-  const MADE = 2;
-  /** `minutes` samples: food made and used at a steady rate, but for the meals of the first `lean`. */
-  const stats = (minutes: number, lean = 0) => {
-    const ticks = Array.from({ length: minutes }, (_, i) => (i + 1) * TICKS_PER_MINUTE);
-    const at = (perMinute: number, idle = 0) => ticks.map((_, i) => Math.max(0, i + 1 - idle) * perMinute);
-    const history: PlayerHistoryView = {
-      ...historyOf(ticks),
-      foodMade: new Map([[BREAD, at(MADE)]]),
-      foodUsed: [
-        { use: 'men', goodType: FOOD, units: at(MEALS, lean) },
-        { use: 'bags', goodType: FOOD, units: at(PROVISIONS) },
-      ],
-    };
-    return { fromTick: 0, history };
-  };
-
-  it('counts the provisions used up among the food, and says how long the stock lasts', () => {
-    const total = foodTotal(40, stats(5));
-    expect(total.flow).toEqual({ produced: MADE, consumed: MEALS + PROVISIONS, balance: -4 });
-    expect(total.lasts).toEqual({ kind: 'falls', minutes: 10 });
-    expect(total.alert).toBe('low');
-    expect(foodTotal(40, stats(1)).lasts).toEqual({ kind: 'early' });
-  });
-
-  it('measures the last minutes alone, whatever came before them in the range', () => {
-    const LEAN = 30;
-    expect(foodTotal(40, stats(LEAN + RECENT_MINUTES, LEAN)).flow?.consumed).toBe(MEALS + PROVISIONS);
-  });
-
+describe('edibleStock', () => {
   it('stocks the eaten goods alone', () => {
     const row = (goodType: number, stock: number | null): GoodRow => ({
       goodType,

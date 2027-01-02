@@ -1,9 +1,9 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import { element, setClass, setTip, write } from '@open-northland/ui/parts/dom';
 import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
+import { formatRate } from '../../format.js';
+import { ROW_ICON_PX } from '../../good-cell.js';
 import { createKeyedList } from '../../keyed-list.js';
-import { formatRate } from '../economy/format.js';
-import { ROW_ICON_PX } from '../economy/table.js';
 import type { FoodSaverRow } from './model.js';
 import { shareText } from './tables.js';
 

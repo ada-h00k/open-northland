@@ -6,7 +6,9 @@ import { createCategoryTabs } from '@open-northland/ui/parts/category-tabs';
 import { element, setClass, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
 import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { gestureOf } from '../../../dom/residents-window.js';
+import { formatBalance, lastsPhrase, NO_FIGURE } from '../../format.js';
 import { createRangePicker } from '../../range-picker.js';
+import { asStockedForms, foodTotal, perMinute, RECENT_MINUTES } from '../../rates.js';
 import {
   liveReadDue,
   type StatisticsTab,
@@ -15,19 +17,9 @@ import {
 } from '../../tab.js';
 import { watchTabSize } from '../../tab-size.js';
 import { type EconomyIndex, economyIndex } from './chain.js';
-import { formatBalance, lastsPhrase, NO_FIGURE } from './format.js';
 import { GOODS_GROUPS, type GoodsGroup, type GoodsGroups, goodsGroups } from './groups.js';
 import { createGoodPanel } from './panel.js';
-import {
-  asStockedForms,
-  edibleStock,
-  foodTotal,
-  type GoodRow,
-  goodRow,
-  goodRows,
-  perMinute,
-  RECENT_MINUTES,
-} from './rows.js';
+import { edibleStock, type GoodRow, goodRow, goodRows } from './rows.js';
 import { createGoodsTable } from './table.js';
 import './economy.css';
 

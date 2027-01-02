@@ -2,12 +2,12 @@ import type { ContentSet, HumanJobExperienceType } from '@open-northland/data';
 import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { components, type PlayerBuildingsView, type PlayerHistoryView, systems } from '@open-northland/sim';
 import { experienceGainLines } from '../../../experience-gain.js';
+import { byNumber, rangeRead } from '../../buildings-read.js';
+import { goodName } from '../../good-cell.js';
 import { PERCENT } from '../../percent.js';
 import type { SeatStatistics, StatisticsRange } from '../../reads.js';
 import type { SeatPerson } from '../../seat-people.js';
 import type { StatisticsNaming } from '../../tab.js';
-import { byNumber, rangeRead } from '../buildings/report.js';
-import { goodName } from '../buildings/table.js';
 
 /** What the experience tab draws the range's figures from. */
 export type ExperienceStats = Pick<SeatStatistics, 'fromTick' | 'history'>;

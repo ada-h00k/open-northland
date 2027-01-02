@@ -3,10 +3,10 @@ import { setTip } from '@open-northland/ui/parts/dom';
 import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
+import { formatRate, NO_FIGURE } from '../../format.js';
+import { ROW_ICON_PX } from '../../good-cell.js';
 import { writeMeter } from '../../meter.js';
 import { percentOf } from '../../percent.js';
-import { formatRate, NO_FIGURE } from '../economy/format.js';
-import { ROW_ICON_PX } from '../economy/table.js';
 import type { FoodReasonRow, FoodSource, FoodUseRow } from './model.js';
 
 /** Digits of a "one meal every" figure under ten minutes; a longer wait is whole minutes. */
@@ -160,6 +160,9 @@ export function createUsesTable(
 
 export function createReasonsTable(): TableGrid<FoodReasonRow, string> {
   const copy = messages().hud.statisticsFood;
+  // A reason that is also a use is worded as that use.
+  const names = { ...copy.useNames, ...copy.reasonNames };
+  const tips = { ...copy.useTips, ...copy.reasonTips };
   return createTableGrid<FoodReasonRow, string>({
     label: copy.reasons,
     columns: [
@@ -168,10 +171,10 @@ export function createReasonsTable(): TableGrid<FoodReasonRow, string> {
         label: copy.columns.reason,
         track: 'minmax(120px, 1fr)',
         truncate: true,
-        compare: (a, b) => compareLabels()(copy.reasonNames[a.reason], copy.reasonNames[b.reason]),
+        compare: (a, b) => compareLabels()(names[a.reason], names[b.reason]),
         render: (row, cell) => {
-          cell.textContent = copy.reasonNames[row.reason];
-          setTip(cell, copy.reasonTips[row.reason]);
+          cell.textContent = names[row.reason];
+          setTip(cell, tips[row.reason]);
         },
       },
       rateColumn(copy.tips.reasonRate),
