@@ -116,7 +116,7 @@ export const plContent = {
   },
   houseHelp: {
     tower:
-      'Wieża obronna, którą mają tylko Saraceni, bez poziomów. Mieści więcej łuczników niż pierwsza wieża innych nacji, a mniej niż druga. Łucznicy z dowolnym łukiem lub kuszą strzelają z niej do nadciągających wrogów.',
+      'Stawiają ją tylko Saraceni, zamiast Wieży obronnej. Nie da się jej rozbudować. Mieści więcej łuczników niż Wieża obronna poziomu 1, a mniej niż poziomu 2. Kusznicy też mogą z niej strzelać.',
     work_drying_house:
       'Zastępuje Saracenom i Egipcjanom Browar. Suszarz robi w niej z miodu i ziół Przyprawy, z którymi każdy posiłek daje więcej Energii i Wytrzymałości.',
     work_bazaar:
@@ -124,7 +124,7 @@ export const plContent = {
     work_hunter_hut:
       'Unikalny budynek Franków, którzy byli świetnymi myśliwymi. Zapewnia im nieskończoną ilość zwierzyny, a z niej mięso i skórę, więc mogą grać bez Fermy bydła.',
     work_pyramid:
-      'Piramida Seta to ostatni budynek Egipcjan i każdy gracz może mieć tylko jedną. Kapłani spalają w niej oliwę, składają w ofierze monety i ładują Gniew Seta. Pełny ładunek przywołuje burzę piaskową, która na dużym obszarze spowalnia chód i ataki wojowników, Egipcjan mniej niż innych. Uderza tylko tam, gdzie w pobliżu stoi nasz wojownik, i krąży wokół tego miejsca.',
+      'Ostatni budynek Egipcjan. Każdy gracz może mieć tylko jedną. Kapłani wzbudzają w niej Gniew Seta za Oliwę i Monety. Pełny ładunek przywołuje burzę piaskową, która spowalnia chód i ataki wojowników, Egipcjan mniej niż innych.',
     work_tailor_02:
       'Mają go tylko Saraceni. Może w nim pracować więcej krawców niż na niższych poziomach i tylko tu powstaje Płaszcz Pustyni.',
     work_druid_02: 'Mają ją tylko Egipcjanie. Może w niej pracować więcej druidów niż na niższych poziomach.',
@@ -137,11 +137,11 @@ export const plContent = {
   },
   goodHelp: {
     provisions:
-      'Żywność, Miód Pitny i Przyprawy żołnierza spakowane w jedno miejsce. Mieści dwie sztuki żywności, jeden miód i jedne przyprawy, a każda z tych rzeczy zużywa się osobno. Żołnierz nosi najwyżej jeden Prowiant. Nie trafia do magazynu.',
+      'Żywność, Miód Pitny i Przyprawy żołnierza spakowane w jedno miejsce torby. Każda z tych rzeczy zużywa się osobno. Żołnierz nosi najwyżej jeden Prowiant, a magazyny go nie przyjmują.',
     amulet_wanderer:
       'Kto go nosi, nie głodnieje i nie męczy się, także w pracy i w drodze. Amulet robi Mincerz w Mennicy. Nigdy się nie zużywa.',
     desert_cloak:
-      'Kto stoi w nim bez ruchu, znika z oczu wszystkim oprócz swoich i sojuszników. Widzi go tylko ten, kto podejdzie tuż obok. Marsz, praca, zadany albo otrzymany cios od razu go zdradzają. Pierwszy cios z ukrycia jest mocniejszy. Szyje go tylko saraceński Krawiec w Zakładzie krawieckim 3, można go też kupić na Bazarze. Nigdy się nie zużywa.',
+      'Kto stoi w nim bez ruchu, jest niewidoczny dla wszystkich oprócz swoich i sojuszników, chyba że ktoś podejdzie tuż obok. Zdradza go każdy ruch, praca i walka. Pierwszy cios z ukrycia jest mocniejszy. Szyje go tylko saraceński Krawiec, można go też kupić na Bazarze. Nigdy się nie zużywa.',
     poison:
       'Warzy ją tylko egipski Druid. Każdy celny cios i strzał noszącego zatruwa: trafiony jeszcze przez kilka sekund traci zdrowie, a mikstury i balsam leczą go wtedy słabiej. Na budynki i pojazdy nie działa.',
     beer: 'Warzą je tylko Frankowie. Po łyku Towarzystwo przez dłuższy czas nie spada, więc osadnik rzadziej odchodzi od pracy, żeby porozmawiać. Żołnierze go nie piją.',
@@ -162,18 +162,18 @@ export const plContent = {
     catapult_byzantine:
       'Bizantyjczycy budują ją zamiast zwykłej Katapulty. Jeździ szybciej i bije mocniej, a jej płonące kamienie zostawiają na ziemi ogień.',
     parchment:
-      'Pergamin robi Krawiec ze skóry, tak jak buty: od pierwszego Zakładu krawieckiego i bez doświadczenia. Kto go nosi, zdobywa więcej doświadczenia z każdej pracy swojego zawodu i z każdej walki, aż pergamin się zużyje. Zużywa się od tego, ile nauczył, zwykle w pół godziny do ponad godziny pracy. Przy pełnym doświadczeniu działa za to jak słabe narzędzie. Musztra za monety i nauka w szkole się nie liczą.',
+      'Robi go Krawiec. Kto go nosi, zdobywa więcej doświadczenia z pracy i z walki, aż Pergamin się zużyje. Przy pełnym doświadczeniu działa jak słabe narzędzie. Musztra za Monety i nauka w Szkole się nie liczą.',
     balm_heal:
-      'Balsam Leczniczy uciera tylko egipski druid w dużej chatce alchemika, z wody i ziół. Kto go nosi, sam wciera porcję, gdy rana obniży jego zdrowie poniżej progu. Nie leczy od razu: zdrowie wraca powoli przez dłuższą chwilę, a Mikstura Lecznicza działa szybciej.',
+      'Uciera go tylko egipski Druid. Ranny sam wciera porcję i powoli odzyskuje zdrowie. Mikstura Lecznicza działa szybciej.',
     potion_berserker:
-      'Wywar berserkera warzy tylko druid wikingów, w dużej chatce alchemika. Żołnierz walczący wręcz sam wypija łyk, gdy w walce padnie cios. Wpada wtedy w szał: bije i chodzi szybciej, a ciosy ranią go słabiej. Gdy szał minie, przez pewien czas jest wolniejszy niż zwykle.',
+      'Warzy go tylko Druid Wikingów. Żołnierz walczący wręcz sam wypija łyk, gdy w walce padnie cios. Wpada wtedy w szał: bije i chodzi szybciej, a ciosy ranią go słabiej. Potem przez pewien czas jest osłabiony.',
     potion_agility:
-      'Miksturę Rozmycia warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk, gdy strzała ma go zranić. Przez pewien czas jego postać się wtedy rozmywa i większość strzał, już od tej pierwszej, wbija się w ziemię u jego stóp, zamiast go ranić, a przez krótką chwilę szybciej chodzi. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle. Łucznicy i kusznicy jej nie piją.',
+      'Warzy ją Druid. Kto ją nosi, sam wypija łyk, gdy strzała ma go zranić. Przez pewien czas większość strzał go nie trafia. Przed ciosami i kamieniami katapult nie chroni. Łucznicy i kusznicy jej nie piją.',
     spice:
-      'Przyprawy robi z miodu i ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w torbie, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
+      'Robi je Suszarz Saracenów i Egipcjan. Szczypta przy każdym posiłku daje więcej Energii i Wytrzymałości, w domu i poza nim. Żołnierz pakuje je do Prowiantu.',
     wrath_of_set:
-      'Gniew Seta wzbudza tylko egipski kapłan w Piramidzie Seta za oliwę i monety. Nigdy nie leży w magazynie: ładuje piramidę, a pełny ładunek przywołuje jedną burzę piaskową.',
-    game: 'Zwierzynę przynosi w całości tylko myśliwy pracujący w Chacie myśliwego Franków. Na miejscu sam oprawia ją na mięso i skórę. Nie trafia do magazynów.',
+      'Wzbudza go tylko egipski Kapłan w Piramidzie Seta za Oliwę i Monety. Nie leży w magazynie, tylko ładuje Piramidę. Pełny ładunek przywołuje jedną burzę piaskową.',
+    game: 'Przynosi ją w całości tylko Myśliwy z Chaty myśliwego i na miejscu oprawia na mięso i skórę. Nie trafia do magazynów.',
   },
   goods: {
     wood: 'Drewno',

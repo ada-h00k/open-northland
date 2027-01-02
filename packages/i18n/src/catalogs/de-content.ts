@@ -116,7 +116,7 @@ export const deContent = {
   },
   houseHelp: {
     tower:
-      'Ein Wachturm, den nur die Sarazenen haben, ohne Ausbaustufen. Er fasst mehr Schützen als der erste Wachturm anderer Völker und weniger als der zweite. Schützen mit beliebigem Bogen oder Armbrust schießen von ihm auf nahende Feinde.',
+      'Ihn bauen nur die Sarazenen, anstelle des Wachturms. Er lässt sich nicht ausbauen. Er fasst mehr Schützen als ein Wachturm der Stufe 1 und weniger als einer der Stufe 2. Auch Armbrustschützen können von ihm schießen.',
     work_drying_house:
       'Sarazenen und Ägypter haben es anstelle der Brauerei. Der Dörrer macht dort aus Honig und Kräutern Gewürze, und mit ihnen gibt jede Mahlzeit mehr Energie und Kondition.',
     work_bazaar:
@@ -124,7 +124,7 @@ export const deContent = {
     work_hunter_hut:
       'Ein Gebäude, das nur die Franken haben. Sie waren hervorragende Jäger, und es liefert ihnen endlos Wild für Fleisch und Leder, sie kommen also ohne Viehzüchterei aus.',
     work_pyramid:
-      'Die Pyramide des Seth ist das letzte Gebäude der Ägypter, und jeder Spieler darf nur eine haben. Ihre Priester verbrennen Öl, opfern Münzen und laden den Zorn des Seth auf. Eine volle Ladung beschwört einen Sandsturm, der in einem großen Gebiet Gang und Angriffe der Kämpfer verlangsamt, Ägypter weniger als andere. Er trifft nur dort, wo einer unserer Kämpfer in der Nähe steht, und zieht um diese Stelle umher.',
+      'Das letzte Gebäude der Ägypter. Jeder Spieler darf nur eine haben. Ihre Priester wecken den Zorn des Seth für Öl und Münzen. Eine volle Ladung beschwört einen Sandsturm, der Gang und Angriffe der Kämpfer verlangsamt, Ägypter weniger als andere.',
     work_tailor_02:
       'Nur die Sarazenen haben sie. Hier können mehr Näher arbeiten als auf den niedrigeren Stufen, und nur hier entsteht der Wüstenumhang.',
     work_druid_02:
@@ -140,11 +140,11 @@ export const deContent = {
   },
   goodHelp: {
     provisions:
-      'Nahrung, Met und Gewürze eines Soldaten, auf einen Platz gepackt. Proviant fasst zwei Stück Nahrung, einen Met und einmal Gewürze, und jedes davon wird für sich verbraucht. Ein Soldat trägt höchstens einen Proviant. Kein Lager nimmt ihn an.',
+      'Nahrung, Met und Gewürze eines Soldaten, auf einen Platz der Tasche gepackt. Jedes davon wird für sich verbraucht. Ein Soldat trägt höchstens einen Proviant, und kein Lager nimmt ihn an.',
     amulet_wanderer:
       'Wer es trägt, wird weder hungrig noch müde, auch nicht bei der Arbeit und unterwegs. Der Münzmacher stellt es in der Münzpräge her. Es nutzt sich nie ab.',
     desert_cloak:
-      'Wer darin stillsteht, ist nur noch für die eigene Seite und ihre Verbündeten zu sehen. Sonst sieht ihn nur, wer direkt neben ihm steht. Gehen, Arbeiten, ein Schlag oder ein Treffer verraten ihn sofort. Sein erster Schlag aus dem Versteck ist stärker. Nur der sarazenische Näher fertigt ihn, in der Näherei 3, und im Basar gibt es ihn auch zu kaufen. Er nutzt sich nie ab.',
+      'Wer darin stillsteht, ist nur für die eigene Seite und ihre Verbündeten zu sehen, es sei denn, jemand kommt direkt neben ihn. Jeder Schritt, jede Arbeit und jeder Kampf verrät ihn. Sein erster Schlag aus dem Versteck ist stärker. Nur der sarazenische Näher fertigt ihn, und im Basar gibt es ihn auch zu kaufen. Er nutzt sich nie ab.',
     poison:
       'Nur der ägyptische Druide braut es. Jeder Hieb und Schuss des Trägers, der trifft, vergiftet: Der Getroffene verliert noch einige Sekunden lang Gesundheit, und Tränke und Balsam heilen ihn so lange weniger. Gebäuden und Fahrzeugen schadet es nicht.',
     beer: 'Nur die Franken brauen es. Nach einem Schluck sinkt die Soziale Motivation eine ganze Weile nicht, der Siedler verlässt also seltener die Arbeit, um mit jemandem zu reden. Soldaten trinken es nicht.',
@@ -165,18 +165,18 @@ export const deContent = {
     catapult_byzantine:
       'Die Byzantiner bauen es anstelle des gewöhnlichen Katapults. Es fährt schneller und trifft härter, und seine brennenden Steine hinterlassen Feuer am Boden.',
     parchment:
-      'Pergament fertigt der Näher aus Leder, genau wie Schuhe: schon in der ersten Näherei und ohne Erfahrung. Wer es trägt, sammelt bei jeder Arbeit seines Berufs und in jedem Kampf mehr Erfahrung, bis es verbraucht ist. Es nutzt sich nach dem ab, was es gelehrt hat, meist in einer halben bis gut einer Stunde Arbeit. Bei voller Erfahrung wirkt es stattdessen wie ein schwaches Werkzeug. Münzdrill und Schulunterricht zählen nicht.',
+      'Der Näher fertigt es. Wer es trägt, sammelt bei der Arbeit und im Kampf mehr Erfahrung, bis das Pergament verbraucht ist. Bei voller Erfahrung wirkt es wie ein schwaches Werkzeug. Münzdrill und Schulunterricht zählen nicht.',
     balm_heal:
-      'Den Heilbalsam rührt nur der ägyptische Druide in der großen Alchemistenhütte an, aus Wasser und Kräutern. Wer ihn trägt, reibt sich von selbst etwas davon ein, sobald eine Wunde seine Gesundheit unter eine Schwelle drückt. Er heilt nicht sofort: Die Gesundheit kehrt über eine Weile langsam zurück, ein Heiltrank wirkt schneller.',
+      'Nur der ägyptische Druide rührt ihn an. Ein Verwundeter reibt sich von selbst eine Portion ein und wird langsam gesund. Ein Heiltrank wirkt schneller.',
     potion_berserker:
-      'Den Berserkertrank braut nur der Druide der Wikinger, in der großen Alchemistenhütte. Ein Nahkämpfer trinkt von selbst einen Schluck, sobald im Kampf ein Hieb trifft. Dann gerät er in Raserei: Er schlägt und läuft schneller, und Hiebe verletzen ihn weniger. Ist die Raserei vorbei, ist er eine Zeit lang langsamer als sonst.',
+      'Nur der Druide der Wikinger braut ihn. Ein Nahkämpfer trinkt von selbst einen Schluck, sobald im Kampf ein Hieb trifft. Dann gerät er in Raserei: Er schlägt und läuft schneller, und Hiebe verletzen ihn weniger. Danach ist er eine Zeit lang geschwächt.',
     potion_agility:
-      'Den Trank des Verschwimmens braut der Druide in der großen Alchemistenhütte. Wer ihn trägt, trinkt von selbst einen Schluck, wenn ein Pfeil ihn verwunden würde. Eine Zeit lang verschwimmt dann seine Gestalt, und die meisten Pfeile, schon von diesem an, bleiben zu seinen Füßen im Boden stecken, statt ihn zu verwunden, und für einen kurzen Moment geht er schneller. Hiebe im Nahkampf und Katapultsteine treffen wie gewohnt. Bogen- und Armbrustschützen trinken ihn nie.',
+      'Der Druide braut ihn. Wer ihn trägt, trinkt von selbst einen Schluck, wenn ein Pfeil ihn verwunden würde. Eine Zeit lang verfehlen ihn dann die meisten Pfeile. Vor Hieben und Katapultsteinen schützt er nicht. Bogen- und Armbrustschützen trinken ihn nicht.',
     spice:
-      'Nur der sarazenische und der ägyptische Dörrer stellt Gewürze her, aus Honig und Kräutern im Dörrhaus. Wer sie bei sich trägt, verbraucht bei jeder Mahlzeit eine Prise, auch bei Beeren vom Strauch, und die Mahlzeit gibt ihm mehr Energie und Kondition, daheim wie unterwegs. Eine Prise wartet, solange seine Energie zu voll ist, um sie aufzunehmen. Ein Soldat packt Gewürze mit Nahrung zu Proviant, wie Met.',
+      'Der Dörrer der Sarazenen und der Ägypter stellt sie her. Eine Prise zu jeder Mahlzeit gibt mehr Energie und Kondition, daheim wie unterwegs. Ein Soldat packt sie in seinen Proviant.',
     wrath_of_set:
-      'Den Zorn des Seth weckt nur der ägyptische Priester in der Pyramide des Seth, für Öl und Münzen. Er liegt nie im Lager: Er lädt die Pyramide auf, und eine volle Ladung beschwört einen Sandsturm.',
-    game: 'Nur ein Jäger, der in der Jagdhütte der Franken arbeitet, bringt sein Wild im Ganzen heim. Dort zerlegt er es selbst in Fleisch und Leder. Kein Lager nimmt es an.',
+      'Nur der ägyptische Priester weckt ihn, in der Pyramide des Seth, für Öl und Münzen. Er liegt nicht im Lager, sondern lädt die Pyramide auf. Eine volle Ladung beschwört einen Sandsturm.',
+    game: 'Nur ein Jäger der Jagdhütte bringt es im Ganzen heim und zerlegt es dort in Fleisch und Leder. Kein Lager nimmt es an.',
   },
   goods: {
     wood: 'Holz',

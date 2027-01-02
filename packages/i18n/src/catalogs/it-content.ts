@@ -117,7 +117,7 @@ export const itContent = {
   },
   houseHelp: {
     tower:
-      'Una torre di difesa che hanno solo i Saraceni, senza livelli. Contiene più arcieri della prima torre degli altri popoli e meno della seconda. Gli arcieri con qualsiasi arco o balestra tirano da lì sui nemici in avvicinamento.',
+      'La costruiscono solo i Saraceni, al posto della Torre di difesa. Non si può migliorare. Contiene più arcieri di una Torre di difesa di livello 1 e meno di una di livello 2. Possono tirare da lì anche i balestrieri.',
     work_drying_house:
       'Saraceni ed Egizi lo hanno al posto della Distilleria. L’essiccatore vi ricava da miele ed erbe le Spezie, con cui ogni pasto dà più energia e resistenza.',
     work_bazaar:
@@ -125,7 +125,7 @@ export const itContent = {
     work_hunter_hut:
       'Un edificio che hanno solo i Franchi. Erano ottimi cacciatori, e la capanna dà loro selvaggina senza fine per carne e cuoio, quindi possono giocare senza Allevamento.',
     work_pyramid:
-      "La Piramide di Seth è l'ultimo edificio degli Egizi e ogni giocatore può averne una sola. I suoi sacerdoti bruciano olio, offrono monete e caricano l'Ira di Seth. Una carica piena evoca una tempesta di sabbia che in una vasta area rallenta il passo e gli attacchi dei combattenti, gli Egizi meno degli altri. Colpisce solo dove c'è un nostro combattente nei paraggi e vaga attorno a quel punto.",
+      "L'ultimo edificio degli Egizi. Ogni giocatore può averne una sola. I suoi sacerdoti risvegliano l'Ira di Seth in cambio di olio e monete. Una carica piena evoca una tempesta di sabbia che rallenta il passo e gli attacchi dei combattenti, gli Egizi meno degli altri.",
     work_tailor_02:
       'Ce l’hanno solo i Saraceni. Vi possono lavorare più sarti che ai livelli inferiori, e solo qui si cuce il Mantello del deserto.',
     work_druid_02: 'Ce l’hanno solo gli Egizi. Vi possono lavorare più druidi che ai livelli inferiori.',
@@ -138,11 +138,11 @@ export const itContent = {
   },
   goodHelp: {
     provisions:
-      'Cibo, Idromele e Spezie di un soldato raccolti in un solo spazio. Contengono due pezzi di cibo, un idromele e una dose di spezie, e ognuno si consuma per conto suo. Un soldato porta al massimo una dose di provviste. Nessun magazzino le accetta.',
+      'Cibo, Idromele e Spezie di un soldato raccolti in un solo spazio della borsa. Ognuno si consuma per conto suo. Un soldato porta al massimo una dose di provviste, e nessun magazzino le accetta.',
     amulet_wanderer:
       'Chi lo porta non ha mai fame né si stanca, nemmeno al lavoro e in viaggio. Lo fa il coniatore nella Zecca. Non si consuma mai.',
     desert_cloak:
-      'Chi lo indossa e sta fermo sparisce agli occhi di tutti, tranne i suoi e gli alleati. Lo vede solo chi gli arriva accanto. Camminare, lavorare, colpire o essere colpito lo tradisce subito. Il suo primo colpo dal nascondiglio è più forte. Lo cuce solo il Sarto saraceno nella Bottega del sarto 3, e si compra anche al Bazar. Non si consuma mai.',
+      'Chi lo indossa e sta fermo è invisibile a tutti tranne ai suoi e agli alleati, a meno che qualcuno non gli arrivi accanto. Ogni passo, lavoro o combattimento lo tradisce. Il suo primo colpo dal nascondiglio è più forte. Lo cuce solo il Sarto saraceno, e si compra anche al Bazar. Non si consuma mai.',
     poison:
       'Lo prepara solo il druido egizio. Ogni colpo e ogni tiro andato a segno di chi lo porta avvelena: la vittima continua a perdere salute per qualche secondo, e intanto pozioni e balsamo la curano di meno. A edifici e veicoli non fa nulla.',
     beer: 'La producono solo i Franchi. Dopo un sorso la Socialità non cala per un bel po’, così il colono lascia meno spesso il lavoro per parlare con qualcuno. I soldati non la bevono.',
@@ -163,18 +163,18 @@ export const itContent = {
     catapult_byzantine:
       'I Bizantini la costruiscono al posto della Catapulta comune. Si muove più veloce e colpisce più forte, e le sue pietre infuocate lasciano il fuoco sul terreno.',
     parchment:
-      "La Pergamena la fa il Sarto con il cuoio, proprio come le scarpe: già nella prima Bottega del sarto e senza esperienza. Chi la porta guadagna più esperienza da ogni lavoro del suo mestiere e da ogni combattimento finché non si consuma. Si consuma con quello che ha insegnato, di solito in mezz'ora o anche più di un'ora di lavoro. A piena esperienza funziona invece come un attrezzo debole. L'addestramento a monete e le lezioni a scuola non contano.",
+      "La fa il Sarto. Chi la porta guadagna più esperienza dal lavoro e dal combattimento finché la Pergamena non si consuma. A piena esperienza funziona come un attrezzo debole. L'addestramento a monete e le lezioni a scuola non contano.",
     balm_heal:
-      "Il balsamo curativo lo prepara solo il druido egizio, nella grande capanna dell'alchimista, con acqua ed erbe. Chi lo porta se ne spalma un po' da solo quando una ferita gli fa scendere la salute sotto una soglia. Non cura subito: la salute torna piano per un certo tempo, e una pozione di guarigione agisce più in fretta.",
+      'Lo prepara solo il druido egizio. Un ferito se ne spalma una dose da solo e recupera piano la salute. Una pozione di guarigione agisce più in fretta.',
     potion_berserker:
-      "L'infuso del berserker è preparato solo dal druido dei vichinghi, nella grande capanna dell'alchimista. Un soldato che combatte corpo a corpo ne beve un sorso da solo quando nello scontro va a segno un colpo. Allora entra in furia: colpisce e cammina più in fretta, e i colpi lo feriscono meno. Finita la furia, per un po' è più lento del solito.",
+      "Lo prepara solo il druido dei Vichinghi. Un soldato che combatte corpo a corpo ne beve un sorso da solo quando nello scontro va a segno un colpo. Allora entra in furia: colpisce e cammina più in fretta, e i colpi lo feriscono meno. Dopo è indebolito per un po'.",
     potion_agility:
-      "La pozione della sfocatura è preparata dal druido nella grande capanna dell'alchimista. Chi la porta ne beve un sorso da solo quando una freccia sta per ferirlo. Per un po' la sua figura si sfoca e la maggior parte delle frecce, già da quella, si pianta nel terreno ai suoi piedi invece di ferirlo, e per un breve momento cammina più veloce. I colpi nel corpo a corpo e le pietre delle catapulte colpiscono come sempre. Arcieri e balestrieri non la bevono mai.",
+      "La prepara il druido. Chi la porta ne beve un sorso da solo quando una freccia sta per ferirlo. Per un po' la maggior parte delle frecce lo manca. Non protegge dai colpi e dalle pietre delle catapulte. Arcieri e balestrieri non la bevono.",
     spice:
-      "Solo l'essiccatore saraceno ed egizio prepara le spezie, con miele ed erbe nell'essiccatoio. Chi le porta con sé ne usa un pizzico a ogni pasto, anche di bacche dal cespuglio, e il pasto gli dà più energia e resistenza, a casa e fuori. Il pizzico aspetta finché la sua energia è troppo piena per prenderlo. Un soldato unisce le spezie al cibo in provviste, come fa con l'idromele.",
+      "Le prepara l'essiccatore dei Saraceni e degli Egizi. Un pizzico a ogni pasto dà più Energia e Resistenza, a casa e fuori. Un soldato le mette nelle provviste.",
     wrath_of_set:
-      "L'Ira di Seth la risveglia solo il sacerdote egizio, nella Piramide di Seth, in cambio di olio e monete. Non sta mai in un magazzino: carica la piramide, e una carica piena evoca una tempesta di sabbia.",
-    game: 'Solo un cacciatore che lavora nella Capanna del cacciatore dei Franchi porta a casa la selvaggina intera. Lì la macella lui stesso in carne e cuoio. Nessun magazzino la accetta.',
+      'La risveglia solo il sacerdote egizio, nella Piramide di Seth, in cambio di olio e monete. Non sta in un magazzino, ma carica la Piramide. Una carica piena evoca una tempesta di sabbia.',
+    game: 'Solo un cacciatore della Capanna del cacciatore la porta a casa intera, e lì la macella in carne e cuoio. Nessun magazzino la accetta.',
   },
   goods: {
     wood: 'Legno',

@@ -118,7 +118,7 @@ export const enContent = {
   /** The Knowledge description of each building the pack's help text does not cover, by building slug. */
   houseHelp: {
     tower:
-      'A defence tower only the Saracens have, without levels. It holds more archers than the first Defence Tower of other nations and fewer than the second. Archers with any bow or crossbow shoot from it at approaching enemies.',
+      'Only the Saracens build it, in place of the Defence Tower. It cannot be upgraded. It holds more archers than a level 1 Defence Tower and fewer than a level 2 one. Crossbowmen can shoot from it too.',
     work_drying_house:
       'The Saracens and the Egyptians have it in place of a Brewery. The Dryer makes Spices from honey and herbs there, and with them every meal gives more Energy and Stamina.',
     work_bazaar:
@@ -126,7 +126,7 @@ export const enContent = {
     work_hunter_hut:
       'A building only the Franks have. They were excellent hunters, and it gives them endless game for meat and leather, so they can play without a Cattle Farm.',
     work_pyramid:
-      'The Pyramid of Set is the last building of the Egyptians, and a player may have only one. Its priests burn oil, offer coins and charge the Wrath of Set. A full charge calls a sandstorm that slows the walk and the attacks of the fighters in a wide area, Egyptians less than others. It strikes only where one of our fighters stands nearby, and wanders about that spot.',
+      'The last building of the Egyptians. Each player may have only one. Its Priests stir up the Wrath of Set for Oil and Coins. A full charge calls a sandstorm that slows the walking and the attacks of fighters, Egyptians less than others.',
     work_tailor_02:
       'Only the Saracens have this workshop. More tailors can work in it than at the lower levels, and only here the Desert Cloak is made.',
     work_druid_02: 'Only the Egyptians have this hut. More druids can work in it than at the lower levels.',
@@ -142,11 +142,11 @@ export const enContent = {
   /** The Knowledge description of each good the pack's help text does not cover, by good slug. */
   goodHelp: {
     provisions:
-      "A soldier's food, Mead and Spices packed into one slot. They hold two pieces of food, one Mead and one Spices, and each of these is used up by itself. A soldier carries one Provisions at most. No store takes them.",
+      "A soldier's food, Mead and Spices packed into one slot of his bag. Each of these is used up by itself. A soldier carries one Provisions at most, and no store takes them.",
     amulet_wanderer:
       'Whoever wears it grows neither hungry nor tired, at work and on the road too. The Mint Worker makes it in the Coin Mint. It never wears out.',
     desert_cloak:
-      "Whoever stands still in it vanishes from the eyes of everyone but his own side and his allies. Only somebody right beside him sees him. Walking, working, striking or being struck gives him away at once. His first blow from hiding is stronger. Only the Saracen Tailor makes it, in the Tailor's Workshop 3, and it can be bought at the Bazaar too. It never wears out.",
+      'Whoever stands still in it is hidden from everyone but his own side and his allies, unless somebody comes right beside him. Any walking, work or fighting gives him away. His first blow from hiding is stronger. Only the Saracen Tailor makes it, and it can be bought at the Bazaar too. It never wears out.',
     poison:
       'Only the Egyptian Druid brews it. Every blow and shot its bearer lands poisons: the victim goes on losing health for a few seconds, and potions and balms heal him less meanwhile. It does nothing to buildings and vehicles.',
     beer: "Only the Franks brew it. After a sip a settler's Social Motivation does not drop for a good while, so he leaves his work for a talk less often. Soldiers do not drink it.",
@@ -167,18 +167,18 @@ export const enContent = {
     catapult_byzantine:
       'The Byzantines build it in place of the usual Catapult. It drives faster and hits harder, and its burning stones leave fire on the ground.',
     parchment:
-      "Parchment is made by the Tailor from leather, just like shoes: in the first Tailor's Workshop already and without any experience. Whoever carries it gains more experience from every work of his trade and from every fight until it is used up. It wears by what it has taught, usually over half an hour to more than an hour of work. At full experience it works like a weak tool instead. The coin drill and lessons at school do not count.",
+      'The Tailor makes it. Whoever carries it gains more experience from work and fighting until the Parchment is used up. At full experience it works like a weak tool. The coin drill and lessons at School do not count.',
     balm_heal:
-      "The healing balm is mixed only by the Egyptian druid, in the large alchemist's hut, from water and herbs. Whoever carries it rubs some in by himself once a wound takes his health below a mark. It does not heal at once: his health comes back slowly over a while, and a healing potion works faster.",
+      'Only the Egyptian Druid mixes it. A wounded man rubs in a portion by himself and slowly gets his health back. A Healing Potion works faster.',
     potion_berserker:
-      "The berserker's brew is brewed only by the Viking druid, in the large alchemist's hut. A soldier who fights hand to hand drinks a sip by himself when a blow lands in the fight. He then flies into a rage: he strikes and walks faster, and blows hurt him less. Once the rage is over, he is slower than usual for a while.",
+      'Only the Viking Druid brews it. A soldier who fights hand to hand drinks a sip by himself when a blow lands in the fight. He then flies into a rage: he strikes and walks faster, and blows hurt him less. Afterwards he is weakened for a while.',
     potion_agility:
-      "The blur potion is brewed by the druid in the large alchemist's hut. Whoever carries it drinks a sip by himself as an arrow is about to wound him. For a while his body then blurs and most arrows, from that one on, stick in the ground at his feet instead of wounding him, and for a short moment he walks faster. Blows in a hand-to-hand fight and catapult stones land as usual. Archers and crossbowmen never drink it.",
+      'The Druid brews it. Whoever carries it drinks a sip by himself as an arrow is about to wound him. For a while most arrows miss him. It does not protect from blows and catapult stones. Archers and crossbowmen do not drink it.',
     spice:
-      'Only the Saracen and Egyptian dryer makes spices, from honey and herbs in the drying house. A settler who carries them uses a pinch with every meal, berries from a bush included, and the meal gives him more energy and stamina, at home and away. A pinch waits while his energy is too full to take it. A soldier packs spices with food into provisions, as he does mead.',
+      'The Saracen and the Egyptian Dryer make them. A pinch with every meal gives more Energy and Stamina, at home and away. A soldier packs them into his Provisions.',
     wrath_of_set:
-      'The Wrath of Set is stirred up only by the Egyptian priest, in the Pyramid of Set, for oil and coins. It never lies in a store: it charges the pyramid, and a full charge calls one sandstorm.',
-    game: "Only a hunter who works at the Franks' Hunter's Hut brings his game home whole. There he dresses it himself into meat and leather. No store takes it.",
+      'Only the Egyptian Priest stirs it up, in the Pyramid of Set, for Oil and Coins. It does not lie in a store but charges the Pyramid. A full charge calls one sandstorm.',
+    game: "Only a Hunter of the Hunter's Hut brings it home whole, and there he dresses it into meat and leather. No store takes it.",
   },
   goods: {
     wood: 'Wood',
