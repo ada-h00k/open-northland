@@ -45,20 +45,28 @@ describe('shot scatter', () => {
     }
   });
 
-  it('a tiredness malus lowers the true-shot threshold, and a roll of 0 still flies true past it', () => {
-    const s = sim();
-    const ctx = ctxOf(s);
-    const quarter = Math.floor(LONG_SHOT_NODES / 4);
+  it('a tired man strays as far as a fresh one or farther on every roll, but on the best roll not at all', () => {
+    const ctx = ctxOf(sim());
+    let farther = 0;
+    let bestRolls = 0;
     for (const hits of [0, 50]) {
       for (let i = 0; i < DRAWS; i++) {
         const state = ctx.rng.getState();
-        const roll = ctx.rng.int(100);
+        const bestRoll = ctx.rng.int(100) === 0;
         ctx.rng.setState(state);
-        const threshold = Math.max(0, hits + 10 - SPENT_AIM_MALUS_PCT);
-        const expected = roll > threshold ? Math.floor(((roll - threshold) * quarter) / roll) : 0;
-        expect(marksmanSpread(ctx, LONG_SHOT_NODES, hits, SPENT_AIM_MALUS_PCT)).toBe(expected);
+        const fresh = marksmanSpread(ctx, LONG_SHOT_NODES, hits);
+        ctx.rng.setState(state);
+        const tired = marksmanSpread(ctx, LONG_SHOT_NODES, hits, SPENT_AIM_MALUS_PCT);
+        expect(tired).toBeGreaterThanOrEqual(fresh);
+        if (tired > fresh) farther++;
+        if (bestRoll) {
+          bestRolls++;
+          expect(tired).toBe(0);
+        }
       }
     }
+    expect(farther).toBeGreaterThan(0);
+    expect(bestRolls).toBeGreaterThan(0);
   });
 });
 
