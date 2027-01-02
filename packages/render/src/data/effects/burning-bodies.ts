@@ -9,6 +9,8 @@ import { frac } from './random.js';
 
 /** How a body burns between frames: what the sim says of it, eased, so a fire flares up and dies down. */
 export interface BodyBlaze {
+  /** A person, whose weapon stretches what is drawn. Kept here, since a fire outlives the body's components. */
+  readonly armed: boolean;
   /** 0..1, towards the {@link LEVEL_OF} the fire's size. */
   level: number;
   /** The hitpoints still to burn off as last seen: more of them is another fiery blow. */
@@ -35,8 +37,9 @@ const BIG_FROM = 0.6;
 const CAUGHT_LEVEL_OF: Readonly<Record<BlazeSize, number>> = { small: 0.2, big: BIG_FROM };
 
 /** The fire of `size` that has just caught on a body, out of the blow that lit it. */
-export function caughtBlaze(size: BlazeSize, pending: number, renderTime: number): BodyBlaze {
+export function caughtBlaze(size: BlazeSize, pending: number, armed: boolean, renderTime: number): BodyBlaze {
   return {
+    armed,
     level: CAUGHT_LEVEL_OF[size],
     pending,
     at: renderTime,
@@ -130,9 +133,9 @@ export interface BlazePose {
   frontAlpha: number;
 }
 
-/** How the fire of `blaze` stands on its body; `armed` for a person, whose weapon stretches what is drawn. */
-export function poseBlaze(blaze: BodyBlaze, armed: boolean, out: BlazePose): void {
-  const { level, body } = blaze;
+/** How the fire of `blaze` stands on its body. */
+export function poseBlaze(blaze: BodyBlaze, out: BlazePose): void {
+  const { armed, level, body } = blaze;
   const height = body?.height ?? BODY_FIRE_MAN;
   const width = body?.width ?? 0;
   const covers = clamp(height / BODY_FIRE_MAN, SIZE_MIN, armed ? ARMED_SIZE_MAX : BEAST_SIZE_MAX);

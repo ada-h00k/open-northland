@@ -27,3 +27,8 @@ export function easeOutCubic(t: number): number {
 export function easeInQuad(t: number): number {
   return t * t;
 }
+
+/** The fractional part of `t`, for a loop that runs 0 to 1 over and over. */
+export function cycle(t: number): number {
+  return t - Math.floor(t);
+}

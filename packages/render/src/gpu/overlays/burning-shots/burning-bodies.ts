@@ -20,6 +20,7 @@ import {
   loseBody,
   poseBlaze,
 } from '../../../data/effects/index.js';
+import { cycle } from '../../../data/math.js';
 import { bodiesAblazeOf } from '../../../data/scene/index.js';
 import { readAblaze, readPersonView } from '../../../data/scene/snapshot-readers/index.js';
 import type { BodyFireArt } from './body-fire-art.js';
@@ -75,8 +76,6 @@ const PUFF_DRAW = 80;
 export class BurningBodies {
   private readonly blazes = new Map<number, BodyBlaze>();
   private readonly alight = new Set<number>();
-  /** The bodies whose drawn bounds a weapon stretches; the fire outlives the components this is read from. */
-  private readonly armed = new Set<number>();
   private readonly pose: BlazePose = {
     fire: 'small',
     size: 1,
@@ -107,19 +106,13 @@ export class BurningBodies {
       if (!this.alight.has(id)) easeBlaze(blaze, null, 0, frame.renderTime);
       const out = !this.alight.has(id) && blaze.level <= 0;
       if (!out && this.drawBody(frame, id, blaze, shown < MAX_FULL_BODIES)) shown++;
-      else if (!this.alight.has(id)) this.forget(id);
+      else if (!this.alight.has(id)) this.blazes.delete(id);
     }
   }
 
   destroy(): void {
     this.blazes.clear();
-    this.armed.clear();
     this.art.destroy();
-  }
-
-  private forget(id: number): void {
-    this.blazes.delete(id);
-    this.armed.delete(id);
   }
 
   private keepAlight(entity: EntitySnapshot, renderTime: number): void {
@@ -128,9 +121,8 @@ export class BurningBodies {
     this.alight.add(entity.id);
     let blaze = this.blazes.get(entity.id);
     if (blaze === undefined) {
-      blaze = caughtBlaze(fire.size, fire.pending, renderTime);
+      blaze = caughtBlaze(fire.size, fire.pending, holdsWeapon(entity.components), renderTime);
       this.blazes.set(entity.id, blaze);
-      if (holdsWeapon(entity.components)) this.armed.add(entity.id);
     }
     easeBlaze(blaze, fire.size, fire.pending, renderTime);
   }
@@ -146,7 +138,7 @@ export class BurningBodies {
     }
     followBody(blaze, feet.x, Math.max(1, feet.y - bounds.minY), bounds.maxX - bounds.minX);
     const { brush, art, pose } = this;
-    poseBlaze(blaze, this.armed.has(id), pose);
+    poseBlaze(blaze, pose);
     brush.source('body', id);
     if (full) this.drawGlow(frame.renderTime, id, blaze, feet, depth - 2 * FLAME_DEPTH_EPS);
     for (let i = 0; i < pose.fires; i++) {
@@ -239,5 +231,3 @@ function holdsWeapon(components: EntitySnapshot['components']): boolean {
   const view = readPersonView(components);
   return view !== undefined && view.species === undefined;
 }
-
-const cycle = (t: number): number => t - Math.floor(t);

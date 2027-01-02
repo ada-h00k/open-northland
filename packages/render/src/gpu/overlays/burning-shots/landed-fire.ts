@@ -16,7 +16,7 @@ import {
   groundFireFlame,
   groundFireStrength,
 } from '../../../data/effects/index.js';
-import { clamp01 } from '../../../data/math.js';
+import { clamp01, cycle } from '../../../data/math.js';
 import {
   halfCellToScreenX,
   halfCellToScreenY,
@@ -232,9 +232,7 @@ export class LandedFire {
     strength: number,
     over: number,
   ): void {
-    const x = halfCellToScreenX(hx, hy);
-    const groundY = halfCellToScreenY(hy);
-    const lift = terrainLiftAtNode(frame.elevation, hx, hy);
+    const { x, groundY, lift } = nodePoint(frame, hx, hy);
     const glowDepth = Math.max(over, screenDepth(x, groundY - TILE_HALF_H, 'projectile'));
     this.brush.puff(id, x, groundY - lift, glowDepth, GROUND_GLOW_SCALE, GLOW_ALPHA * strength, FIRE_GLOW);
     const grown = GROUND_FLAME_LOW_SHARE + (1 - GROUND_FLAME_LOW_SHARE) * strength;
@@ -259,9 +257,8 @@ export class LandedFire {
     strength: number,
     over: number,
   ): void {
-    const x = halfCellToScreenX(hx, hy);
-    const groundY = halfCellToScreenY(hy);
-    const y = groundY - terrainLiftAtNode(frame.elevation, hx, hy);
+    const { x, groundY, lift } = nodePoint(frame, hx, hy);
+    const y = groundY - lift;
     const depth = Math.max(over, screenDepth(x, groundY + TILE_HALF_H, 'projectile'));
     for (let i = 0; i < GROUND_FIRE_PUFFS; i++) {
       const t = cycle(frame.renderTime / PUFF_RISE_TICKS + frac(id, i + PUFF_PHASE_DRAW));
@@ -285,9 +282,8 @@ export class LandedFire {
     const age = frame.renderTime - tick;
     if (age < 0 || !inView(frame, hx, hy, GROUND_FIRE_REACH_PX)) return;
     const { brush } = this;
-    const x = halfCellToScreenX(hx, hy);
-    const groundY = halfCellToScreenY(hy);
-    const y = groundY - terrainLiftAtNode(frame.elevation, hx, hy);
+    const { x, groundY, lift } = nodePoint(frame, hx, hy);
+    const y = groundY - lift;
     const front = screenDepth(x, groundY + BURST_FORWARD_ROWS * TILE_HALF_H, 'projectile');
     const depth = Math.max(this.frontOf(frame, over), front);
     const full = frame.detail.fireEmbers;
@@ -338,9 +334,8 @@ export class LandedFire {
     const age = frame.renderTime - mark.tick;
     if (age < 0 || !inView(frame, hx, hy)) return;
     const left = clamp01(1 - age / markLife(mark));
-    const x = halfCellToScreenX(hx, hy);
-    const groundY = halfCellToScreenY(hy);
-    const y = groundY - terrainLiftAtNode(frame.elevation, hx, hy) - (ground ? 0 : STRIKE_HEIGHT_PX);
+    const { x, groundY, lift } = nodePoint(frame, hx, hy);
+    const y = groundY - lift - (ground ? 0 : STRIKE_HEIGHT_PX);
     const scale = ground
       ? ARROW_GROUND_FLAME_SCALE * (MARK_FLAME_LOW_SHARE + (1 - MARK_FLAME_LOW_SHARE) * left)
       : ARROW_FLASH_SCALE * (MARK_FLASH_GROWTH - left);
@@ -378,13 +373,24 @@ function nodeKey(hx: number, hy: number): number {
   return hy * NODE_ROW_STRIDE + hx;
 }
 
+interface NodePoint {
+  readonly x: number;
+  /** Where the node lies on flat ground, which its depth sorts by. */
+  readonly groundY: number;
+  /** How far the terrain lifts it, world px. */
+  readonly lift: number;
+}
+
+function nodePoint(frame: BurningShotFrame, hx: number, hy: number): NodePoint {
+  return {
+    x: halfCellToScreenX(hx, hy),
+    groundY: halfCellToScreenY(hy),
+    lift: terrainLiftAtNode(frame.elevation, hx, hy),
+  };
+}
+
 /** Whether node `(hx, hy)` is within `reach` of the cull box and the viewer sees it through the fog. */
 function inView(frame: BurningShotFrame, hx: number, hy: number, reach?: number): boolean {
   if (!isVisible(frame.viewport, halfCellToScreenX(hx, hy), halfCellToScreenY(hy), reach)) return false;
   return frame.fogVisible === undefined || frame.fogVisible((hx - rowStagger(hy / 2)) / 2, hy / 2);
-}
-
-/** The fractional part of `t`, for a loop that runs 0..1 over and over. */
-function cycle(t: number): number {
-  return t - Math.floor(t);
 }

@@ -30,11 +30,11 @@ const blank = (): BlazePose => ({
 
 /** The fire of `size` that has settled on a body this tall and wide. */
 function settled(size: BlazeSize, body: { height: number; width: number } = MAN, armed = true): BlazePose {
-  const blaze = caughtBlaze(size, 10, 0);
+  const blaze = caughtBlaze(size, 10, armed, 0);
   easeBlaze(blaze, size, 10, LONG);
   followBody(blaze, 0, body.height, body.width);
   const pose = blank();
-  poseBlaze(blaze, armed, pose);
+  poseBlaze(blaze, pose);
   return pose;
 }
 
@@ -55,13 +55,13 @@ describe('fire on a body', () => {
   });
 
   it('trails a body that runs, and stands straight on one that does not', () => {
-    const blaze = caughtBlaze('big', 10, 0);
+    const blaze = caughtBlaze('big', 10, true, 0);
     const pose = blank();
     for (let tick = 0; tick <= LONG; tick++) {
       easeBlaze(blaze, 'big', 10, tick);
       followBody(blaze, 4 * tick, MAN.height, MAN.width);
     }
-    poseBlaze(blaze, true, pose);
+    poseBlaze(blaze, pose);
     expect(pose.lean, 'to the left of one running right').toBeGreaterThan(0);
     expect(settled('small').lean).toBe(0);
   });
@@ -77,7 +77,7 @@ describe('fire on a body', () => {
   });
 
   it('flares up at a further fiery blow, not as it burns off, and dies down once out', () => {
-    const blaze = caughtBlaze('big', 100, 0);
+    const blaze = caughtBlaze('big', 100, true, 0);
     easeBlaze(blaze, 'big', 80, LONG);
     expect(blazeFlare(blaze)).toBe(0);
     easeBlaze(blaze, 'big', 120, LONG + 1);
