@@ -4,6 +4,7 @@ import {
   Age,
   ASSISTANT_ARMING_INTENTS,
   ASSISTANT_EXPERIENCE_LIMIT_MAX,
+  AssistantPractisesTrades,
   AssistantWeaponVetoes,
   Building,
   Chest,
@@ -15,6 +16,7 @@ import {
   Hero,
   JobAssignment,
   MAX_STORAGE_CAPACITY_FACTOR,
+  MarketTrade,
   Marriage,
   Monster,
   PAPER_KINDS,
@@ -22,11 +24,16 @@ import {
   type Paper,
   PathFollow,
   PathRequest,
+  PRIEST_TASK_ORDERS,
+  PRIEST_TASKS,
   PRODUCTION_UNLIMITED,
+  PriestTasks,
   Residence,
   Resting,
+  RITES,
   Settler,
   Sheltering,
+  TrainingOrder,
   VEHICLE_STANCES,
   Vehicle,
   VehicleDrive,
@@ -91,10 +98,28 @@ const HOME_TIER3_TYPE = 98;
 const UPGRADE_TARGETS = [undefined, HOME_TIER2_TYPE, HOME_TIER3_TYPE, HOME_TYPE, INVALID_TYPE] as const;
 /** The garrison-capable type the harness alarms. */
 const SHELTER_TYPE = 30;
+/** The fixture's temple, which {@link fuzzContent} gives priests, shelves and the viking rites. */
+const TEMPLE_TYPE = 3;
+/** The fuzz houses behind the sandstorm, the market and the practice course. */
+const STORM_TYPE = 31;
+const MARKET_TYPE = 32;
+const SCHOOL_TYPE = 33;
 /** The fixture's `food_simple` good - what the fuzz home's larder stocks and the preamble drops. */
 const FOOD_GOOD = 3;
-/** Building types: HQ / sawmill / temple / tech-gated smithy / footprinted hut / home / unknown. */
-const BUILDING_TYPES = [1, 2, 3, 4, FOOTPRINTED_TYPE, HOME_TYPE, INVALID_TYPE] as const;
+/** Building types: HQ / sawmill / temple / tech-gated smithy / footprinted hut / home / the storm's house /
+ *  market / school / unknown. */
+const BUILDING_TYPES = [
+  1,
+  2,
+  TEMPLE_TYPE,
+  4,
+  FOOTPRINTED_TYPE,
+  HOME_TYPE,
+  STORM_TYPE,
+  MARKET_TYPE,
+  SCHOOL_TYPE,
+  INVALID_TYPE,
+] as const;
 /** The papers the grant and placement rolls share: place-any, the home named, a stocked hut, and an
  *  inert indulgence - a placement's covers-the-house accept path and both refusals (another house
  *  named, a kind that places nothing). */
@@ -130,16 +155,70 @@ const RESOURCE_GOOD = 1;
 const RESOURCE_LANDSCAPE_TYPE = 20;
 const RESOURCE_GFX_INDEX = 200;
 
+/** The fixture's `plank` good: the oil the priests bless with, and the second good of the fuzz market. */
+const PLANK_GOOD = 2;
+/** The priest's trade {@link fuzzContent} adds and the action that makes it one. */
+const PRIEST_JOB = 59;
+const BLESS_ATOMIC = 19;
+/** The good that charges the storm's house. */
+const STORM_CHARGE_GOOD = 94;
+/** One unit of wood pays for both rites, so the stream's calls are not all refused for want of grace. */
+const FUZZ_RITES = {
+  goodType: RESOURCE_GOOD,
+  gracePerUnit: 500,
+  graceMax: 1000,
+  divineCare: { seconds: 5, leftPct: 10, graceAtTen: 10 },
+  goldenAge: { seconds: 5, bonusTenths: 5, graceAtTen: 10 },
+};
+/** A storm short enough to end within a run, called from anywhere near a fighter on the small map. */
+const FUZZ_STORM = {
+  chargeGood: STORM_CHARGE_GOOD,
+  chargeFull: 2,
+  radius: 8,
+  coreRadius: 4,
+  callRadius: 12,
+  gatherSeconds: 1,
+  seconds: 4,
+  walkPacePct: 50,
+  attackPacePct: 40,
+  shotLossPct: 50,
+  kin: { walkPacePct: 80, attackPacePct: 70 },
+  wanderRadius: 3,
+  wanderPace: 120,
+};
+const FUZZ_MARKET = {
+  purse: 400,
+  pursePerPerson: 0,
+  buyPct: 150,
+  sellFloorPct: 40,
+  buyCeilingPct: 200,
+  recoverySeconds: 30,
+  talkValue: 5,
+  dealSeconds: 2,
+  goods: [
+    { goodType: RESOURCE_GOOD, value: 20, depth: 10, sellable: true },
+    { goodType: PLANK_GOOD, value: 50, depth: 10, sellable: false },
+  ],
+};
+
 /** The fixture content plus the footprinted hut, the home, the soldier's sword class, and the footprinted
  *  wood resource - all fuzz-local so the golden fixtures stay untouched (a footprint on a shared type would
  *  re-gate the goldens' pinned placements). */
 function fuzzContent() {
   const base = testContent();
-  assertFreeIds('building', base.buildings, [FOOTPRINTED_TYPE, HOME_TYPE, HOME_TIER2_TYPE, SHELTER_TYPE]);
-  assertFreeIds('job', base.jobs, [SWORD_CLASS, CATAPULT_JOB]);
+  assertFreeIds('building', base.buildings, [
+    FOOTPRINTED_TYPE,
+    HOME_TYPE,
+    HOME_TIER2_TYPE,
+    SHELTER_TYPE,
+    STORM_TYPE,
+    MARKET_TYPE,
+    SCHOOL_TYPE,
+  ]);
+  assertFreeIds('job', base.jobs, [SWORD_CLASS, CATAPULT_JOB, PRIEST_JOB]);
   assertFreeIds('weapon', base.weapons, [FUZZ_SWORD_WEAPON, FUZZ_LONG_SWORD_WEAPON, FUZZ_CATAPULT_WEAPON]);
   assertFreeIds('landscape', base.landscape, [RESOURCE_LANDSCAPE_TYPE]);
-  assertFreeIds('good', base.goods, [WARD_DRAUGHT_GOOD]);
+  assertFreeIds('good', base.goods, [WARD_DRAUGHT_GOOD, STORM_CHARGE_GOOD]);
   return parseContentSet(
     withLooks({
       ...base,
@@ -147,7 +226,13 @@ function fuzzContent() {
         ...base.jobs,
         { typeId: SWORD_CLASS, id: 'soldier_sword', plays: { profession: SOLDIER_JOB, armed: true } },
         { typeId: CATAPULT_JOB, id: 'vehicle_catapult' },
+        { typeId: PRIEST_JOB, id: 'priest', baseJob: CIVILIST, allowedAtomics: [BLESS_ATOMIC] },
       ],
+      tribes: base.tribes.map((tribe) =>
+        tribe.typeId === VIKING
+          ? { ...tribe, templeRites: FUZZ_RITES, practiceHouses: [SCHOOL_TYPE] }
+          : tribe,
+      ),
       // The catapult's stone (`weapons.ini` type 21's shape), so a crewed catapult in the stream fires and
       // its ground burst runs under the fuzzed orders; and the soldier's sword class armed with the
       // fixture's two swords, so a soldier holding either is played as it, a weapon he takes up or lays
@@ -155,6 +240,7 @@ function fuzzContent() {
       // A battle draught, so a draught order roll has a line to set.
       goods: [
         ...base.goods,
+        { typeId: STORM_CHARGE_GOOD, id: 'fuzz_storm_charge', weight: 0 },
         {
           typeId: WARD_DRAUGHT_GOOD,
           id: 'fuzz_ward_draught',
@@ -207,7 +293,37 @@ function fuzzContent() {
         },
       ],
       buildings: [
-        ...base.buildings,
+        ...base.buildings.map((building) =>
+          building.typeId === TEMPLE_TYPE
+            ? {
+                ...building,
+                workers: [{ jobType: PRIEST_JOB, count: 2 }],
+                // The first input is the oil, the second what the rites burn.
+                stock: [
+                  { goodType: PLANK_GOOD, capacity: 5, input: true },
+                  { goodType: RESOURCE_GOOD, capacity: 5, input: true },
+                ],
+              }
+            : building,
+        ),
+        {
+          typeId: STORM_TYPE,
+          id: 'fuzz_storm_house',
+          kind: 'workplace',
+          workers: [{ jobType: ATTACH_TRADE, count: 1 }],
+          recipes: [{ inputs: [], outputs: [{ goodType: STORM_CHARGE_GOOD, amount: 1 }], ticks: 20 }],
+          stock: [],
+          sandstorm: FUZZ_STORM,
+        },
+        {
+          typeId: MARKET_TYPE,
+          id: 'fuzz_market',
+          kind: 'workplace',
+          workers: [{ jobType: TRADER_JOB, count: 2 }],
+          stock: FUZZ_MARKET.goods.map(({ goodType }) => ({ goodType, capacity: 10, input: true })),
+          market: FUZZ_MARKET,
+        },
+        { typeId: SCHOOL_TYPE, id: 'fuzz_school', kind: 'training', schoolSize: 5 },
         {
           typeId: HOME_TYPE,
           id: 'fuzz_home',
@@ -559,6 +675,32 @@ const HEADQUARTERS_TYPE = 1;
 const HANDCART_TYPE = 1;
 const SHIP_TYPE = 3;
 const TRADER_JOB = 25;
+/** The preamble's temple, storm house, market and school, then its priest, its merchant and the man it sends to
+ *  practise, minted after the second ally's one unit. */
+const PREAMBLE_TEMPLE = (PREAMBLE_SWORDSMAN + PREAMBLE_PEOPLE.length + 1) as Entity;
+const PREAMBLE_STORM_HOUSE = (PREAMBLE_TEMPLE + 1) as Entity;
+const PREAMBLE_MARKET = (PREAMBLE_TEMPLE + 2) as Entity;
+const PREAMBLE_SCHOOL = (PREAMBLE_TEMPLE + 3) as Entity;
+const PREAMBLE_PRIEST = (PREAMBLE_TEMPLE + 4) as Entity;
+const PREAMBLE_PUPIL = (PREAMBLE_TEMPLE + 6) as Entity;
+const PREAMBLE_TEMPLE_NODE = { x: 12, y: 20 } as const;
+const PREAMBLE_MARKET_NODE = { x: 16, y: 8 } as const;
+const PREAMBLE_ORDER_HOUSES = [
+  { type: TEMPLE_TYPE, node: PREAMBLE_TEMPLE_NODE },
+  { type: STORM_TYPE, node: { x: 8, y: 18 } },
+  { type: MARKET_TYPE, node: PREAMBLE_MARKET_NODE },
+  { type: SCHOOL_TYPE, node: { x: 14, y: 4 } },
+] as const;
+const PREAMBLE_ORDER_PEOPLE = [
+  { jobType: PRIEST_JOB, x: 12, y: 18, workplace: PREAMBLE_TEMPLE_NODE },
+  { jobType: TRADER_JOB, x: 16, y: 10, workplace: PREAMBLE_MARKET_NODE },
+  { jobType: ATTACH_TRADE, x: 14, y: 6 },
+] as const;
+/** The harness refills the temple and the storm house and repeats its rite, storm, deal, priest and practice
+ *  orders on this cadence, so each is carried out on every seed whatever the stream does between. */
+const HOUSE_ORDERS_EVERY = 40;
+/** Where the harness calls its storm, beside the preamble's swordsman. */
+const STORM_NODE = { x: 6, y: 20 } as const;
 
 /** The middle wall of the preamble run, where the harness cuts its gate. */
 const PREAMBLE_GATE_CENTRE = (ATTACHED_SETTLER + 6) as Entity;
@@ -587,6 +729,10 @@ function riderTarget(rng: Rng): Entity {
 function wallTarget(rng: Rng): Entity {
   return rng.int(2) === 0 ? pick(rng, PREAMBLE_WALL_IDS) : ((rng.int(TARGET_ID_RANGE) + 1) as Entity);
 }
+/** The target of an order on one of the preamble's own: half the time `aimed`, else any id. */
+function aimedTarget(rng: Rng, aimed: Entity): Entity {
+  return rng.int(2) === 0 ? aimed : ((rng.int(TARGET_ID_RANGE) + 1) as Entity);
+}
 /** Past the tribute table's 44 slots, so the out-of-range refusal is rolled too. */
 const TRIBUTE_SLOT_RANGE = 48;
 const TICKS = 600;
@@ -608,7 +754,7 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
   const y = rng.int(NODE_H);
   // Every roll is an explicit case, so a modulus that drifts past the case list throws below instead
   // of silently dropping a command kind from the stream.
-  const roll = rng.int(94);
+  const roll = rng.int(100);
   switch (roll) {
     case 31:
       // An AI-seat flip: valid players (the AiControl carrier created/updated/destroyed - the
@@ -1394,6 +1540,42 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
         shape: pick(rng, FORBIDDEN_ZONE_SHAPES),
         closed: rng.int(3) > 0,
       };
+    case 94:
+      // A rite: paid for out of the seat's grace, or refused while it works, short of grace, without a temple
+      // and for the out-of-range seat.
+      return { kind: 'callRite', player: pick(rng, OWNERS), rite: pick(rng, RITES) };
+    case 95:
+      // A sandstorm: it slows and blinds the fuzzed fighters while it wanders; refused on a short charge, away
+      // from the seat's fighters and for a house without the power.
+      return { kind: 'callSandstorm', building: aimedTarget(rng, PREAMBLE_STORM_HOUSE), x, y };
+    case 96:
+      // A practice course at the school or anywhere else: the walk, the course and the banked practice, under
+      // the stream's job changes.
+      return {
+        kind: 'practiseTrade',
+        entity: aimedTarget(rng, PREAMBLE_PUPIL),
+        house: aimedTarget(rng, PREAMBLE_SCHOOL),
+      };
+    case 97:
+      // The assistant's practice switch: on, it sends the seat's idle workers to the school by itself.
+      return { kind: 'setAssistantPractice', player: pick(rng, OWNERS), enabled: rng.int(2) === 0 };
+    case 98:
+      // A market deal: sell, buy or neither; the good the market only buys and one it does not trade are
+      // refused, as is a house with no market.
+      return {
+        kind: 'setMarketDeal',
+        building: aimedTarget(rng, PREAMBLE_MARKET),
+        goodType: pick(rng, [RESOURCE_GOOD, PLANK_GOOD, FOOD_GOOD]),
+        deal: pick(rng, ['sell', 'buy', 'none'] as const),
+      };
+    case 99:
+      // A priest's task on, off or alone; refused for whoever is no priest of a temple with rites.
+      return {
+        kind: 'setPriestTask',
+        entity: aimedTarget(rng, PREAMBLE_PRIEST),
+        task: pick(rng, PRIEST_TASKS),
+        order: pick(rng, PRIEST_TASK_ORDERS),
+      };
     default:
       throw new Error(`fuzz roll ${roll} has no case: widen the switch or the modulus above`);
   }
@@ -1440,6 +1622,17 @@ function submit(sim: Simulation, gen: Rng, command: Command): void {
 type PersonShape = 'hero' | 'monster' | 'staged' | 'seat' | 'armed';
 const PERSON_SHAPES: readonly PersonShape[] = ['hero', 'monster', 'staged', 'seat', 'armed'];
 
+/** An order to a temple, the storm's house, a market or a school that the run saw carried out. */
+type HouseOrder = 'rite' | 'sandstorm' | 'marketDeal' | 'priestTask' | 'practice' | 'assistantPractice';
+const HOUSE_ORDERS: readonly HouseOrder[] = [
+  'rite',
+  'sandstorm',
+  'marketDeal',
+  'priestTask',
+  'practice',
+  'assistantPractice',
+];
+
 interface FuzzRun {
   readonly finalHash: string;
   /** `hashState()` at every CHECKPOINT_EVERY-th tick - localizes a run-twice divergence. */
@@ -1479,6 +1672,8 @@ interface FuzzRun {
   /** Whether the preamble's ship sailed under its trader's pin, so the stream's vehicle orders met the lock
    *  on a voyage as well as at the shore. */
   readonly pinnedShipSailed: boolean;
+  /** The {@link HouseOrder}s carried out, so a gate change cannot quietly turn them all into refusals. */
+  readonly houseOrders: ReadonlySet<HouseOrder>;
 }
 
 /** Export → parse → restore at a live checkpoint: the restored sim must hash exactly like the live
@@ -1641,6 +1836,19 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
     tribe: VIKING,
     owner: ALLY_PAIR[1],
   });
+  // The houses the rite, storm, market and practice orders need, and their people; placed last so the pinned
+  // ids above hold.
+  for (const { type, node } of PREAMBLE_ORDER_HOUSES) {
+    sim.enqueueSetup({
+      kind: 'placeBuilding',
+      ...placing(sim.content, type, VIKING),
+      ...node,
+      owner: FUZZ_SEAT,
+    });
+  }
+  for (const person of PREAMBLE_ORDER_PEOPLE) {
+    sim.enqueueSetup({ kind: 'spawnSettler', tribe: VIKING, owner: FUZZ_SEAT, ...person });
+  }
   // An independent generator stream (any fixed derivation of the fuzz seed works - it only must
   // differ from the sim's seed so the two streams aren't trivially correlated).
   const gen = new Rng(fuzzSeed ^ 0x5eed);
@@ -1659,6 +1867,7 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
   let alliesJoinedAndSplit = false;
   let pinnedShipSailed = false;
   const shapes = new Set<PersonShape>();
+  const houseOrders = new Set<HouseOrder>();
   /** The job each soldier was played as at the last tick, so a change of class while he lives shows. */
   const soldierClasses = new Map<Entity, number | null>();
   let rearmed = false;
@@ -1766,6 +1975,25 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
       sim.enqueueSetup({ kind: 'unequipGood', entity: PREAMBLE_SWORDSMAN, group: 'weapon', slot: 0 });
     if (t === SAIL_TICK)
       sim.enqueueSetup({ kind: 'moveVehicle', vehicle: PREAMBLE_SHIP, ...PREAMBLE_SAIL_NODE });
+    // Keep the temple and the storm house supplied and repeat an order of each kind. Fixed input, logged like
+    // every command.
+    if (t % HOUSE_ORDERS_EVERY === 1) {
+      for (const target of [PREAMBLE_TEMPLE, PREAMBLE_STORM_HOUSE]) {
+        sim.enqueueSetup({ kind: 'debugFillStockpile', target });
+      }
+      for (const rite of RITES) sim.enqueueSetup({ kind: 'callRite', player: FUZZ_SEAT, rite });
+      sim.enqueueSetup({ kind: 'callSandstorm', building: PREAMBLE_STORM_HOUSE, ...STORM_NODE });
+      sim.enqueueSetup({
+        kind: 'setMarketDeal',
+        building: PREAMBLE_MARKET,
+        goodType: RESOURCE_GOOD,
+        deal: 'sell',
+      });
+      // Grace alone, or the soldiers round the temple would keep him blessing and no rite be paid for.
+      sim.enqueueSetup({ kind: 'setPriestTask', entity: PREAMBLE_PRIEST, task: 'grace', order: 'only' });
+      sim.enqueueSetup({ kind: 'practiseTrade', entity: PREAMBLE_PUPIL, house: PREAMBLE_SCHOOL });
+      sim.enqueueSetup({ kind: 'setAssistantPractice', player: FUZZ_SEAT, enabled: true });
+    }
     if (gen.int(COMMAND_EVERY) === 0) submit(sim, gen, nextCommand(gen, sim.content));
     sim.step();
     if (t === 0) {
@@ -1779,6 +2007,10 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
       const vehicles = sim.world.has(PREAMBLE_SHIP, Vehicle) && sim.world.has(PREAMBLE_CART, Vehicle);
       if (!traded || !vehicles || !sim.world.has(PREAMBLE_TRADER, Settler)) {
         throw new Error('preamble trade house, ship, cart or trader id drifted');
+      }
+      const school = sim.world.tryGet(PREAMBLE_SCHOOL, Building)?.buildingType;
+      if (school !== SCHOOL_TYPE || sim.world.tryGet(PREAMBLE_PUPIL, Settler)?.jobType !== ATTACH_TRADE) {
+        throw new Error('preamble school or pupil id drifted');
       }
     }
     // A per-tick snapshot populates the clone cache, arming the cachesCoherent invariant's stale-clone
@@ -1812,6 +2044,18 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
     }
     if (!pinnedShipSailed && sim.world.has(PREAMBLE_SHIP, VehicleDrive)) {
       pinnedShipSailed = sim.world.get(PREAMBLE_SHIP, Vehicle).hauler === PREAMBLE_TRADER;
+    }
+    for (const { kind } of sim.events.current()) {
+      if (kind === 'riteCalled') houseOrders.add('rite');
+      if (kind === 'sandstormCalled') houseOrders.add('sandstorm');
+    }
+    for (const e of sim.world.query(MarketTrade)) {
+      if (sim.world.get(e, MarketTrade).deals.length > 0) houseOrders.add('marketDeal');
+    }
+    for (const _ of sim.world.query(PriestTasks)) houseOrders.add('priestTask');
+    for (const _ of sim.world.query(AssistantPractisesTrades)) houseOrders.add('assistantPractice');
+    for (const e of sim.world.query(TrainingOrder)) {
+      if (sim.world.get(e, TrainingOrder).lesson?.kind === 'practice') houseOrders.add('practice');
     }
     if (!gateSwung)
       gateSwung = PREAMBLE_WALL_IDS.some((id) => sim.world.tryGet(id, Palisade)?.gate?.open === true);
@@ -1856,6 +2100,7 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
     alliesJoinedAndSplit,
     pinnedShipSailed,
     shapes,
+    houseOrders,
     rearmed,
     log: [...sim.commands.log],
   };
@@ -1889,6 +2134,7 @@ describe('fuzz: randomized command streams stay deterministic, replayable, and i
       expect(a.weaponVetoed).toBe(true); // and a weapon veto really stood, not just the arms-no-class skip
       expect(a.pinnedShipSailed).toBe(true); // and a pinned ship really sailed, its trader aboard
       expect([...a.shapes].sort()).toEqual([...PERSON_SHAPES].sort()); // every kind of person stood
+      expect([...a.houseOrders].sort()).toEqual([...HOUSE_ORDERS].sort()); // each order was carried out once
       expect(a.rearmed).toBe(true); // and a soldier changed class, the rearm path
       expect(a.violations).toEqual([]);
       expect(b.violations).toEqual([]);
