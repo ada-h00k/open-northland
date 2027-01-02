@@ -12,6 +12,7 @@ import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { isRangedFighter, weaponMix } from '../../../ai-shared/military/census.js';
+import { isLiveFighter } from '../../../ai-shared/military/points.js';
 import { anchorCentroid } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { vehicleAnchor } from '../../../footprint/index.js';
@@ -93,6 +94,17 @@ export function marchingWave(
   const barracks = seatBarracksOf(world, ctx, player);
   const state = barracks === null ? undefined : world.tryGet(barracks, WaveMarch);
   return state === undefined ? null : { men: new Set(state.men), catapults: new Set(state.catapults) };
+}
+
+/** Takes the fallen off the seat's marching wave, so that whoever counts its men counts the living; a wave with
+ *  nobody left ends. */
+export function dropFallen(world: World, ctx: SystemContext, player: number): void {
+  const barracks = seatBarracksOf(world, ctx, player);
+  const march = barracks === null ? undefined : world.tryGet(barracks, WaveMarch);
+  if (barracks === null || march === undefined) return;
+  const living = march.men.filter((e) => isLiveFighter(world, e));
+  if (living.length === 0) endMarch(world, barracks);
+  else if (living.length < march.men.length) world.mut(barracks, WaveMarch).men = living;
 }
 
 export function endMarch(world: World, barracks: Entity): void {

@@ -679,6 +679,20 @@ describe('raid operations', () => {
       expect(onlyRaid(sim).target).toEqual({ hx: door.x, hy: door.y, entity: null, owner: null });
     });
 
+    it('counts the living men alone of a wave that may spare a band, and the wave lets go of the fallen', () => {
+      const LIVING = 7;
+      const { sim, barracks, men, foeHq } = raidWorld([EXPOSED], LIVING + 2 * LIVING, SPEARMAN);
+      if (foeHq === null) throw new Error('setup: no enemy headquarters');
+      holdPosture(sim, 'aggressive', 'attack');
+      const march = { target: foeHq, gatherAt: null, since: LOOK, firstArrival: null, catapults: [] };
+      sim.world.add(barracks, WaveMarch, { ...march, men });
+      const living = men.slice(0, LIVING);
+      for (const e of men.slice(LIVING)) sim.world.mut(e, Health).hitpoints = 0;
+      decide(sim, LOOK);
+      expect(raids(sim)).toEqual([]);
+      expect(sim.world.get(barracks, WaveMarch).men).toEqual(living);
+    });
+
     it('runs home rather than onto a wave that only a way under bows leads to', () => {
       const { sim, barracks, door, men } = raidWorld([EXPOSED], ARMY, SPEARMAN, false);
       decide(sim, LOOK);

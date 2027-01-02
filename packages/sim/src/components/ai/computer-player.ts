@@ -57,7 +57,7 @@ export interface WaveMarchState {
   /** The tick the first man reached the gathering point, null before: the wait for the rest counts from
    *  it. */
   firstArrival: number | null;
-  /** The men and catapults the wave marched with, ascending id. */
+  /** The men the wave has left as of its last decision and the catapults it marched with, ascending id. */
   men: Entity[];
   catapults: Entity[];
 }

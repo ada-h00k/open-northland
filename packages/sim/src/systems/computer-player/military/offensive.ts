@@ -1,4 +1,4 @@
-import { Building, Health, Position, seatPeaceEndTick, WaveMarch } from '../../../components/index.js';
+import { Building, seatPeaceEndTick, WaveMarch } from '../../../components/index.js';
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
@@ -149,7 +149,7 @@ export function runOffensive(
   // An army at its cap grows no further by waiting, so it goes in at a higher price.
   const armyCap = fullArmyMen(armyProfile.cap, orders.draftCapShare);
   const limit = ownMen >= armyCap ? Math.max(costLimit, FULL_ARMY_COST_LIMIT) : costLimit;
-  const marchers = liveMarchers(world, barracks);
+  const marchers = world.tryGet(barracks, WaveMarch)?.men ?? [];
   let marchOn: WaveDecision = NO_WAVE;
   if (marchers.length === 0) endMarch(world, barracks);
   else {
@@ -432,12 +432,6 @@ function assaultCosts(
       return assaultCost(force, fieldPoints, strongholds, nodeOf(terrain, node));
     };
   };
-}
-
-/** The live men of the seat's wave, in a fight or not; none with no wave out. */
-function liveMarchers(world: World, barracks: Entity): readonly Entity[] {
-  const men = world.tryGet(barracks, WaveMarch)?.men ?? [];
-  return men.filter((e) => world.has(e, Position) && (world.tryGet(e, Health)?.hitpoints ?? 0) > 0);
 }
 
 /** Send `formed` out as the seat's wave, with the catapults parked at home, toward its gathering point. */

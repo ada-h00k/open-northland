@@ -332,7 +332,7 @@ function havenOf(
   sight: RaidSight,
 ): { at: HalfCellNode; waypoints: HalfCellNode[] } {
   const home = homeOf(env);
-  const men = (waveOut(env)?.men ?? []).filter((e) => isAlive(env.world, e));
+  const men = waveOut(env)?.men ?? [];
   const wave = leadNode(env.world, men);
   if (wave !== null && nodeManhattan(band.at, wave) < nodeManhattan(band.at, home)) {
     const outweighs = bandPoints(env, men) > pointsAbout(sight, band.at, RAID_SHAKEN_RADIUS_HEX);
@@ -599,8 +599,7 @@ function bandOf(env: OperationEnv, free: readonly Entity[], marching: readonly E
   if (spare >= RAID_MIN_MEN) return chooseRaiders(world, ctx, whole, spare, homeOf(env));
   if (marching.length < RAID_WAVE_MIN_MEN) return [];
   const idle = marching.filter(
-    (e) =>
-      isAlive(world, e) && !world.has(e, Engagement) && !world.has(e, AttackOrder) && fitToRaid(world, e),
+    (e) => !world.has(e, Engagement) && !world.has(e, AttackOrder) && fitToRaid(world, e),
   );
   return chooseRaiders(world, ctx, idle, RAID_BAND_MEN, leadNode(world, idle) ?? homeOf(env));
 }

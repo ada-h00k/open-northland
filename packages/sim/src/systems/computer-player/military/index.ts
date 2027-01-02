@@ -16,7 +16,7 @@ import type { ComputerModule } from '../index.js';
 import { militaryOrdersOf } from '../strategy/military.js';
 import { coinDrillOrders, coinPriorityOrders } from './coin-drill.js';
 import { armourWaiters, isFitSoldier, NO_ARMOUR_WAIT } from './fit.js';
-import { marchingWave } from './march/index.js';
+import { dropFallen, marchingWave } from './march/index.js';
 import { armyDoorOf, armyStandOf, recallStands, runOffensive } from './offensive.js';
 import { lastCall } from './operations/hold.js';
 import { runOperations } from './operations/index.js';
@@ -79,6 +79,7 @@ function runMilitary(world: World, ctx: SystemContext, player: number): readonly
   if (moduleBeatDue(ctx.tick, player, SURRENDER_LOOK_EVERY_DECISIONS) && givesUp(world, ctx, player))
     return [{ kind: 'surrender', player }];
   if (!moduleBeatDue(ctx.tick, player, computerProfileOf(world, player).army.ordersEveryDecisions)) return [];
+  dropFallen(world, ctx, player);
   const owned = homeBuildings(world, ctx, player);
   const {
     army,
