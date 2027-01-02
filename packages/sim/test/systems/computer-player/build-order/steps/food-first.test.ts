@@ -102,19 +102,27 @@ const FOCUS_CHAINS: readonly (readonly string[])[] = [
   ['work_herb_hut'],
 ];
 const FOCUS_TYPES = new Map(FOCUS_CHAINS.flat().map((id, i) => [id, DRUID_TYPE + i]));
+const focusType = (id: string): number => {
+  const typeId = FOCUS_TYPES.get(id);
+  if (typeId === undefined) throw new Error(`setup: no type ${id}`);
+  return typeId;
+};
 const focusContent = parseContentSet(
   withLooks({
     ...base,
     buildings: [
       ...base.buildings.filter((b) => !FOCUS_TYPES.has(b.id)),
       ...FOCUS_CHAINS.flatMap((chain) =>
-        chain.map((id, tier) => ({
-          typeId: FOCUS_TYPES.get(id),
-          id,
-          kind: 'workplace',
-          upgradeTarget: FOCUS_TYPES.get(chain[tier + 1] ?? ''),
-          construction: [{ goodType: STONE, amount: 1 }],
-        })),
+        chain.map((id, tier) => {
+          const next = chain[tier + 1];
+          return {
+            typeId: focusType(id),
+            id,
+            kind: 'workplace' as const,
+            ...(next === undefined ? {} : { upgradeTarget: focusType(next) }),
+            construction: [{ goodType: STONE, amount: 1 }],
+          };
+        }),
       ),
     ],
   }),
@@ -189,11 +197,7 @@ describe('focusChainSite', () => {
   it('goes past the chain from house to house in one order, each upgrade opened as soon as it can', () => {
     const sim = aiSim(1, focusContent);
     placeHq(sim);
-    const firstTiers = [
-      ...FOCUS_CHAINS.map(([first]) => FOCUS_TYPES.get(first ?? '') ?? 0),
-      BARRACKS_TYPE,
-      HOME_TYPE,
-    ];
+    const firstTiers = [...FOCUS_CHAINS.map(([first]) => focusType(first ?? '')), BARRACKS_TYPE, HOME_TYPE];
     for (const [i, buildingType] of firstTiers.entries()) {
       sim.enqueueSetup({
         kind: 'placeBuilding',
@@ -216,7 +220,7 @@ describe('focusChainSite', () => {
       sim.step();
     };
     for (const id of ['work_tailor_01', 'work_smithy_01', 'work_armory_00'])
-      raise(entityOfBuilding(sim, FOCUS_TYPES.get(id) ?? 0));
+      raise(entityOfBuilding(sim, focusType(id)));
     finish(sim, HOME_TYPE);
 
     const everything = new Set(FOCUS_TYPES.keys());
