@@ -58,245 +58,113 @@ an overlay language the pack also ships: where the pack carries Italian text, it
 repository's `ita` overlays per map, per object-table id, for the history book and for a campaign title
 ([translations contract](../translations/AGENTS.md)).
 
-The pack's combat rules differ from the original data in these ways:
+## Ids and tables the engine counts on
 
-- Every row of `rules/types/weapons.ini` has `damagevalue` columns past the armour materials: column 8
-  is what a wild animal takes, column 9 what a monster with a hide (`monsterHideFlag`, the weresnake and
-  the werewolf) takes. A row without column 8 hits an animal with its leather column; one without column 9 hits such a
-  monster with the column of the material it wears. The dragon has no hide and takes the column of the
-  material it wears, as a person does. Column 9 holds each row's bare column 0, so such a monster takes
-  what an unarmoured person takes.
-- What armour takes off a blow is all in those columns: the engine does not read the `blockingValue` of
-  `Data/logic/armortypes.ini`.
-- A `rules/types/weapons.ini` row whose bearer can block an arrow carries `arrowblockchance <percent>`
-  (a whole percent, 1 to 100) and `soundtype_ArrowBlock <logic sound type>`, the sound group the block
-  plays, an id like those of `soundtype_Hit`. A row without them blocks nothing. The engine blocks an
-  arrow from the front or a side, never from behind and never a siege shot.
-- A row whose bearer carries a shield carries `damagetakenpct <percent>` (1 to 100): its bearer takes
-  that share of a blow from the front or a side, never of one from behind or of a siege shot.
-- A row may carry `attackpacepct <percent>`, the pace its swing plays at: 110 swings a tenth faster
-  than the clip.
-- A row that shoots (`munitiontype`) may carry `reloadaftershot 1`: its bearer carries it loaded, so its
-  attack clip looses the shot early and loads the weapon in the rest. An order to march or attack waits for
-  the end of it, and a loading that something else broke is played from its start before the next shot. It
-  may also carry `aimbonuspct <points>` (1 to 100), the percentage points its bearer's chance of a true
-  shot gains. The crossbow's rows carry 1 and 15.
-- The long sword reaches 1 map point (`maximumrange 1`) where the original's reaches 2, and deals 110% in
-  every column but chain, animal, vehicle and building. Only the spears reach 2.
+- The pipeline adds the frost, fire and thunder amulets as goods 66, 90 and 91 with landscape types 103, 110
+  and 111 (`stages/ir/engine-amulets.ts`), so the pack keeps these ids free. Landscape types 88 to 90 are
+  the stone wall.
+- The Byzantine catapult takes the next vehicle, good and house id after the pack's highest
+  (`stages/ir/engine-vehicles.ts`), so a good added at the end moves its good.
+- House type 22 is the pottery's third level in every nation, as in the original; the wall is type 56, which
+  the mod had at 22.
+- Tribe 42 is the dragon. A map placement or script spawn of a Byzantine `soldier_spear_wooden` (tribe 3, job
+  32) joins as it; a trade opcode naming job 32 still means the spearman.
+- The sabre and axe soldiers (jobs 36 to 39) and the axe hero (46) are absent. A map naming them gets the sword
+  soldiers and Bjarni (`packages/data/src/catalog/legacy-unit-names.ts`). The crossbowman is job 60.
+- No house stock or vehicle cargo lists good 67 `provisions`, which lives only in a soldier's bag.
+- `landscapes.cif` has `playerNN soldier 06` to `10`, a tower's flags for many archers, and `playerNN sign 06`,
+  the sign of a gatherer posted to a house, beside the original's `01` to `05`
+  (`packages/content/src/building-gfx/signs.ts`).
+- The engine does not read the `blockingValue` of `Data/logic/armortypes.ini`: what armour takes off a blow is
+  in the weapons' damage columns.
 - An attack clip wounds on the tick that draws the weapon at the target and looses on the tick that draws the
-  string let go, and every nation strikes and shoots a weapon at the same ticks. An event of tick N comes with
-  the picture of tick N + 1. The mod's hits differ by nation and stray from the pictures by up to nine ticks.
-  The catapult is the exception: its stone leaves at tick 1, and the renderer raises the arm with it.
-- The short sword weighs 1 and the crossbow 2, in every nation's row; the original's short sword weighs 0.
-- The basic weapons of every nation carry the same values, except:
-  - the short sword: the Viking, Frankish, Byzantine and Egyptian rows carry a shield, deal 80% in
-    every column, block 35% of arrows and take 85% of a blow; the Saracen row keeps the full values and
-    blocks nothing;
-  - the Viking fists, of the man (type 1), of the woman (type 2) and of the unarmed hero (type 3), deal
-    150% in every column a person, an animal or a monster takes;
-  - the Byzantine long sword deals 110% against the tunic and chain and 120% against plate;
-  - the Saracen short bow deals 110% in every column a person, an animal or a monster takes;
-  - the Egyptian wooden and iron spears swing at 110%.
+  string let go, the same ticks in every nation. An event of tick N comes with the picture of tick N + 1. The
+  catapult's stone leaves at tick 1, and the renderer raises the arm with it.
+- The original Saracen tower stays for the maps that place it: the Saracen `[tribetype]` has no `allowhouse`
+  line for types 40 and 41 but keeps their technology rows, by which a standing one still rises and the new
+  tower answers for them in map rules ([progression](formats/PROGRESSION.md#rules-and-data)).
 
-  The other hero rows keep their own values.
-- Metal guards at least as well as the tunic and the tunic as leather, a nation's `soldierDamageTakenPct`
-  counted in. The wooden spear does 360 against chain
-  and plate, the long bow 700 against no armour and 200 against a building, the short bow 100 against
-  chain and plate and 80 against a building. The house bow (type 20), a building's arrow in defence mode,
-  deals three quarters of the original's damage, and 190 instead of 300 against leather.
-- `rules/tribes/tribetypes.ini` has tribe 42 `dragon`, a monster like the weresnake (5) and the
-  werewolf (6): fighter job 31, natural weapon at weapon type 1, no trade it can be trained into.
-  A map placement or script spawn of a Byzantine `soldier_spear_wooden` (tribe 3, job 32) joins as
-  the dragon; a trade opcode naming job 32 still means the trainable Byzantine wooden spearman.
-  Its rules and looks are the keys of [Monster tribes](#monster-tribes).
-- The sabre and axe soldier trades (jobs 36 to 39) and the axe hero (46) are absent. A map naming
-  them gets the short or long sword soldier and Bjarni (`packages/data/src/catalog/legacy-unit-names.ts`).
+## Keys of the pack's own
 
-The pack's goods differ from the original's too:
+The original's files have none of these keys, and without one the standard rule applies. The values are in
+the pack and in the generated `content/ir.json`. A malformed line fails the content build, except one
+without its numbers of the `weapons.ini` keys, `tribeProductionInputGoods`, `logicmaxperplayer`,
+`fullspeedlosspct`, `gfxplayerrange` or `GfxChimneyPoint`, which is read past.
 
-- `Data/logic/goodtypes.ini` has good 67 `provisions`, good 68 `amulet_wanderer`, good 69
-  `potion_berserker`, good 70 `potion_agility`, good 71 `javelin`, good 72 `poison`, good 74 `beer`,
-  good 75 `greek_fire`, good 76 `balm_heal`, good 77 `parchment`, good 78 `spice`, good 79 `throwing_axe`,
-  good 83 `crossbow` and good 92 `desert_cloak`, with pile landscape types 91 to 102, 104 and 112 and
-  their piles appended to `ls_goods.bmd` (from bob 155 on). Goods 66, 90 and 91 and landscape types 103, 110
-  and 111 stay free: the engine adds its frost, fire and thunder amulets there. Landscape types 88 to 90
-  belong to the stone wall. The bob a piece's record names for its
-  lowest state is its building site, not a damaged look, and the pieces' second byte is a build time as a
-  house's is. No house stock or vehicle cargo holds good 67, which lives only in a soldier's bag.
-- The crossbow (weapon type 22) makes a class of its own, job 60 `soldier_crossbow`, for every nation; its
-  number lies past the other soldiers' (31 to 41), the dryer's (56) and the caravan's own (57 and 58). Only
-  the Frankish armourer has the rows to make it, at the bigger armoury (house type 28) from two wood and one
-  iron. A tower's archer posts (`logicworker 41`) take every bow class, counted against the same number.
-- `landscapes.cif` has `playerNN soldier 06` to `10` beside the original's `01` to `05`, the flag of a tower that
-  many archers hold: a big star counts five men, a small one each man more. Their waves are bobs 87 to 126 of
-  `ls_temp.bmd`.
-- `landscapes.cif` has `playerNN sign 06` beside the original's `sign 01` to `05`, the sign of a gatherer posted to a
-  house: a pointed shield with the tools of the craftsman's round one, bob 127 of `ls_temp.bmd`.
-- Every druid hut makes holy oil, the big healing potion and the blur potion. The rest has rows in
-  one nation only: the Viking druid brews the berserker's brew, the Egyptian one poison (one water, one
-  mushroom, one herb and one crockery) and the healing balm (one water and one herb), and the Byzantine
-  one Greek fire (one mushroom, one crockery and one wood, which every druid hut stores). The balm is made
-  with the holy oil's action 71 (100 ticks) and the poison with action 101 (`egypt_druid_produce_poison`,
-  200 ticks), the other brews with the big healing potion's 77 (400 ticks). The Frank
-  brewer brews beer from one water and one wheat, and every brewery stores wheat. Both smithies make the
-  javelin from one wood and one iron, and only the Saracen smith has the rows to forge it; the throwing
-  axe is made the same way, and only the Viking smith forges it. Both tailor's workshops (house types 18
-  and 19) make the parchment from one leather, with no requirement, as the shoes, with action
-  95 (`<nation>_sewer_produce_parchment`): the tunic's clip without its Religion event and its leave and
-  enter house events, which no in-house program draws, so the tailor works unseen. The mint no
-  longer strikes the food and stamina amulets; their goods stay defined. The amulets are struck with
-  action 92 (`<nation>_coiner_produce_amulet`).
-- Every work clip's rest and food events drain at one rate per tick of the clip, whatever the trade, and
-  every attack clip that drains does so at one rate, whatever the weapon and whoever strikes. Every Viking attack clip but the hunter's shot (`viking_hunter_attack`) drains what a
-  walk in shoes does (1% of food a minute, no rest), and the Byzantine coin drill (`byzantine_soldier_train`) gives 35 fight points instead of 25.
-- `Data/logic/humanjobexperiencetypes.ini` keeps every track's factor, and a trade learns on its general
-  record whatever it makes: only the collector (job 8) keeps one record per material (wood, mud, stone,
-  iron, gold, mushroom). The farmer's general record repeats the 2 reaping strokes of the dropped
-  `farmer wheat`. The engine reads a good without a record of its own from the trade's general record.
-- The pottery has the original's three levels in every nation (house types 20 to 22): level 2 makes bricks
-  and tiles, level 3 crockery too, all at the original viking pottery's cost and with its requirements. The
-  mod had put its wall at type 22, which is type 56 `defence wall` here. The nations without a picture of the
-  third level repeat the second. The Frankish level 1 stands in a smaller house than the mod's and has 26000
-  hit points in place of 30000, the original's ratio of the two houses.
-- Leather armour (good 34) has a school course of five lessons beside the tunic's; the original teaches it
-  by work alone.
-- Four records the original left unfinished are gone from `landscapes.cif`, each drawn as another good: the
-  honey mine and the ground piles of fish, fruit and sausage. So are their landscape types 31, 41, 45 and 46;
-  the three goods stay. The stamina amulet's pile takes the palette `flower01`, not the food amulet's.
-- `rules/buildings/houses.ini` names pictures that exist where the mod named others: the building stages of
-  the Frankish stonemason's hut (its own bobs 4, 2 and 0, at 0, 35 and 100 percent, thresholds set by eye),
-  the Frankish druid's hut and pottery, the Egyptian and Byzantine catapult yards, the shadow of every ship
-  yard, and the water of the slanted Hanging Gardens. The Byzantine library's building stage has no shadow,
-  whose offset in the file is wrong.
-- Mead is brewed from water, honey and herbs, and the brewery (house type 16) stores herbs as it stores
-  its other inputs. The brewer comes from the herbalist (job 29) after 10 works of his trade, not from the
-  baker (`jobEnablesJob 29 21`, `needforjob 21 10 54`), and `houseEnablesHouse 16 11` opens the hive with
-  the brewery.
-- The Saracens (tribe 4) and Egyptians (7) build no brewery, and a brewer a map places stays theirs with
-  no house to work in. Their dryer (job 56 `dryer`), whom the herbalist leads to, makes spice from honey
-  and a herb in the drying house (house type 57 `work drying house`), a copy of their brewery's record drawn
-  with art of its own. `houseEnablesHouse 57 11` opens the hive with it, as the brewery does, beside the
-  hive's own `toBuildHouseNeed*` rows, which wait for the baker's cookies.
-- Every nation has a priest (job 59 `priest`), whose trade its druid opens after 5 works of alchemy
-  (`needforjob 59 5 57`) and who blesses in the temple. In Egypt up to three also work in the pyramid (house
-  type 60 `work pyramid`, the record `egypt pyramid`), each batch a holy oil and a coin turned into one
-  `wrath_of_set` (good 82) by action 99, a clip of 1500 ticks. That good never lies on a shelf: it charges the house. The
-  house waits for the good's discovery, by a druid with 40 works (`needforgood 82 40 57`, `jobEnablesGood 30
-  82`). A charge asks nothing more of its makers, so any priest works there and the school has no course in it.
-- A house record may carry `GfxEternalFirePoint <level> <x> <y> <flame>` lines, a key of the pack's own. A
-  fire burns there on any house, as long as it stands: the temples' blue one (flame 0) in the bowls at the
-  door of the pyramid and beside the Egyptian druid's third hut, a plain yellow one (1) on the pyramid's
-  altar until its blue fire is lit.
-- Five workshop levels belong to one nation each: the Saracen tailor's third (house type 63), the Egyptian
-  druid's hut's third (64), the Frankish smithy's third (65) and brewery's second (66), and the Byzantine
-  mint's second (67). Each has three craftsmen and two carriers where the level below has two and one, and makes no
-  more from a cycle than any other level. The pictures and numbers are this project's own.
-- The Byzantines alone raise a tower to a third level, house type 69 `tower 02`, with ten archers and five
-  carriers. The other nations' towers stop at types 40 and 41 with four and eight archers, the Vikings' with
-  three and six ([looks](#building-sets) with posts of their own).
-- The Saracens build one tower without levels, house type 68 `tower`, with four carriers and five archers,
-  between towers 1 and 2. The original Saracen tower stays for
-  the maps that place it: the Saracen `[tribetype]` has no `allowhouse` line for types 40 and 41 but keeps
-  their technology rows, by which a standing one still rises and the new tower answers for them in map rules
-  ([progression](formats/PROGRESSION.md#rules-and-data)). The numbers are this project's own.
-- A `[logichousetype]` record may carry two more keys of ours. `logicmaxperplayer <n>` is the most houses of the
-  type a seat owns at once, sites included. `logicsandstorm <charge good> <full charge> <radius> <core
-  radius> <call radius> <gather seconds> <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin
-  attack pct> <wander radius> <wander pace>` lets the seat call a sandstorm once the house
-  has made a full charge of the good, within the call radius of one of its fighters. The storm gathers
-  strength, then blows in full for its seconds while its centre wanders at random, no further than the wander
-  radius off the chosen spot and as many map points a minute as the pace says. Within the core radius of the
-  centre, in map points, every seat's fighters walk and strike at those shares of their pace and that share of
-  the arrows misses, and from there to the radius the storm takes less and less. The kin numbers are the
-  paces of the fighters of the house's own nation, whoever they fight for.
-- A `[goodtype]` record may carry `tribeProductionInputGoods <tribe> <goods...>` after its
-  `productionInputGoods`: the input goods a house of that nation makes it from in place of the shared
-  ones, each good named once per unit. The wanderer's amulet has one for the Saracens and one for the
-  Egyptians, with spice in place of mead, and the mint stores spice.
-- The goat (animal tribe 14) and the camel (21) are `catchable`, and goods 73 `goats` and 80 `camels` are
-  the animal farm's third and fourth species: the slug joins each good to its animal, the farm (house type
-  17) holds and breeds them beside sheep and cattle, and the breeder (job 16) breeds them with actions 93
-  and 97 and slaughters them with 94 and 98, which copy the cattle clips.
-  Only the Saracen record (tribe 4) allows the two goods, so only a Saracen scout claims them. The Saracen
-  record also carries `mixedHerdAlongPct 100 40 15`, the chance its breeder's one feeding also breeds the
-  second, the third and the fourth species that holds a pair, and `mixedHerdLimit 22`, the animals its farm
-  holds over all species, each of them still ending at its own row's room; other farms hold one row's room
-  in all. Both numbers are this project's balance choice, so that each further species adds less output.
-- An ox gives one leather and two meat at the slaughter, not two of each, by every nation's `breeder_slay_cattle`
-  clip. This too is this project's balance choice.
-- The caravan is the Saracens' second drawn cart: vehicle type 8 `caravan`, a camel under an ox cart's tubs,
-  and type 9 `caravan_no_camel`, which waits for the camel and becomes 8. Good 81 and its yard, house type
-  58, cost what the ox cart does and share the name `caravan`, which pairs them; only the Saracen record
-  allows them. It holds 40 units to the ox cart's 30, and its `fullspeedlosspct 5` takes the place of the
-  15% a full ox cart loses; the step time still rounds to whole ticks, so on a road and on plain ground a full
-  caravan loses nothing and a full ox cart one tick a step. The numbers are this project's balance choice.
-- The bazaar (house type 62 `work bazaar`) is the Saracens' alone and none of the original's, one to a
-  player by its `logicmaxperplayer 1`. Four traders (job 25) and three carriers work in it; it needs the trader,
-  the collector, the potter and the mason, and the goods it is built from, roof tiles and ornaments among
-  them. Two keys of a `[logichousetype]` record make a house a market: `logicmarket <purse> <purse a person>
-  <buy %> <sell floor %> <buy ceiling %> <recovery seconds> <talk value> <deal seconds>`, here
-  `1000 10 125 40 250 600 15 4`, and a `logicmarketgood <good> <value> <depth> <sellable>` for each good it
-  trades, which also needs a `logicstock` line; a good with 0 for `sellable`, here iron, gold, mushrooms and
-  the desert cloak, may only be bought. The house holds the purse and the purse a person for each of its owner's people. A third key,
-  `logicmarketspoils <soldier> <civilian> <building> <depth>`, here `60 30 35 600`, pays it trade value for
-  each enemy person killed and standing building razed, the building by each 10000 of its hit points: `depth` points of spoils at the full rate halve the
-  rate of the next ones, and the recovery seconds give it back as they do the prices. Its
-  traders stand on the house's `LogicConstructionWorkArea` in front of the door, along its walls and behind its
-  stalls. A stall is a part of the walk block at most three rows deep with open ground above and below it; the
-  customer talks across it. A `[GfxHouse]` line `GfxFrontBob <level> <bob> <y>`, a key of our own for any house,
-  names a bob that repeats a part of the body standing apart in front: it is drawn once more as if it stood
-  `y` pixels below the anchor, so it hides whoever is behind it. Cookies are traded as good 17, the form
-  they have outside the bakery. A sale earns the good's trade value and every talk with a settler the talk
-  value, and a purchase spends them; the trader nearest to the door works the deal seconds inside over each sale
-  and purchase the talks agree on; `depth` units sold past the balance halve the price. The numbers and the
-  picture are this project's own.
-- The hunter's hut is the Franks' own workshop (house type 61 `work hunter hut`, two hunters and a carrier),
-  drawn with art of its own. By its `logicgame 84 <signs> <skill %>` line each of its hunters walks out past
-  the town and leaves signs on the ground, snares and tracks, until so many of them lead him to a wild
-  animal; `skill` is how much more a sign is worth to a hunter of full experience. A `logicgamesign
-  <landscape type> <action> <times> <heading>...` line names one kind of sign, the action he plays for it,
-  how often, and the headings he turns to for them, 0 east and on clockwise to 5 north-east; a sign with
-  headings then lies a little way off along the last one, any other at his feet. The animal is of
-  a tribe on `logicgametribe` (stags and deer), or on the `logicgameground <climate> <tribe>...` line of the
-  country it stands in (goats in the desert). `logicgamesharepct` gives what each further hunter of the
-  player adds, in percent of the first, over all his huts. Its hunters bring a kill home whole as good 84
-  `game` and dress it there by the recipe its `logicrecipeinput` and `logicrecipeoutput` lines write out. No
-  other house stores the good, and only the Frankish record allows the house. The numbers are this project's
-  balance choice; the original has no such house.
-- Every workshop (`logicmaintype 3`) holds half the original's output on each `logicstock <good> <cap> 0`
-  line, to the nearest 5 with a tie going down: 30 becomes 15, 25 and 20 become 10, 15 becomes 5. No store
-  drops below 5 or rises above the original's, so a one-unit store stays 1. Input stores, storage and
-  military houses keep theirs.
+`rules/types/weapons.ini`, per row:
 
-The pack's nations differ by what their trained soldiers have by nature. A `[tribetype]` record in
-`rules/tribes/tribetypes.ini` may carry these keys after its `name`, read for a trained soldier only:
+| Key | Holds |
+| --- | --- |
+| `damagevalue 8 <damage>` | the damage to a wild animal; absent, the leather column |
+| `damagevalue 9 <damage>` | the damage to a monster with a hide (`monsterHideFlag`); absent, the column of what it wears |
+| `arrowblockchance <percent>`, `soundtype_ArrowBlock <sound>` | the arrows from the front or a side its bearer blocks, never a siege shot, and the sound of a block; they come together |
+| `damagetakenpct <percent>` | the share of a blow from the front or a side its bearer takes, for a shield; never of a siege shot |
+| `attackpacepct <percent>` | the pace of its swing against the clip |
+| `reloadaftershot 1` | carried loaded: the clip looses early and loads in the rest, which an order to march or attack waits for |
+| `aimbonuspct <points>` | percentage points added to its bearer's chance of a true shot |
 
-- `soldierDamageTakenPct <armour material> <percent>`: the share of a blow he takes in that armour
-  (material 0 is none), above 100 where it guards him worse;
-- `soldierArrowBlockChance <percent>` with `soldierArrowBlockSound <logic sound type>`: the share of
-  arrows from the front or a side he blocks himself, rolled after his weapon's own `arrowblockchance`, with
-  a shield or without one;
-- `soldierStepTicks <ticks>`: ticks every step costs him on top, or below zero the ticks it costs him less.
+`rules/tribes/tribetypes.ini`, per `[tribetype]`, for its trained soldiers:
 
-The Franks take 92% in every armour and none, block 10% of arrows and take one tick more per step. The
-Saracens take one tick less, and 110% in chain and plate.
+| Key | Holds |
+| --- | --- |
+| `soldierDamageTakenPct <armour material> <percent>` | the share of a blow he takes in that armour, 0 for none; above 100 it guards him worse |
+| `soldierArrowBlockChance <percent>`, `soldierArrowBlockSound <sound>` | the arrows from the front or a side he blocks himself, rolled after his weapon's own chance; they come together |
+| `soldierStepTicks <ticks>` | ticks added to every step, or taken off when negative |
 
-The pack's vehicles differ from the original's too:
+and for its people and houses:
 
-- The Viking warship (`Data/logic/vehicletypes.ini` type 3) is the drakkar: its record ends with
-  `tribespeedpct 1 120`, `tribehitpointspct 1 125`, `tribepassengerslots 1 29` and `tribedeckarchers 1 20`,
-  so the ship the Viking yard builds sails a fifth faster (five ticks a water node in place of six, at an
-  even pace), holds a quarter more hit points, seats 29 and its commander and lets 20 bowmen shoot from
-  its deck ([VEHICLES.md](formats/VEHICLES.md#type-table-datalogicvehicletypesini)). Every other
-  tribe's warship keeps the type's values.
-- Every nation draws a warship and a trade ship of its own: the Vikings keep the drakkar's longship
-  frames as their warship, and the other nine have a library each,
-  `Data/engine2d/bin/bobs/ls_ship_<nation>_<war|trade>.bmd` with its shadow in `..._s.bmd`, bound by the
-  records of vehicles 3 and 4 in `rules/types/vehiclestype/jobgraphics.ini` and of jobs 52 and 53 in
-  `rules/map-animations/animations.ini`.
-- A catapult wears its owner's colour on the cover of its beam, which in the mod is wound with rope:
-  `gfxplayerrange 2` in the records of vehicle 5 names that range of the palette
-  ([VEHICLES.md](formats/VEHICLES.md#graphics)).
+| Key | Holds |
+| --- | --- |
+| `workPacePct <job> <percent> [<good> ...]` | the pace of the job's work atomics on the listed goods, or on all its work when none is listed; a craft batch keeps its pace |
+| `carryFreeGoods <job> <good> ...` | goods a settler of the job carries without the carrying step tick |
+| `carryPairs <job>` | a job whose settlers take two of one good on every trip, with no experience asked; the second comes off the same shelf or heap, or from a loose heap close by |
+| `experienceMaxPct <job> <percent>` | the experience percent the job reads at mastery, 100 or more, in place of 100; the whole curve scales to it, and the requirement rows stay as they are |
+| `fightExperiencePct <percent>` | the personal fight experience a blow, a shot or a blow taken gives; the coin drill keeps its points |
+| `huntCadaverPct <percent>` | the size of a cadaver its hunter kills, rounded down |
+| `slaughterYieldPct <percent>` | what a slaughter by its breeder gives, his experience and other bonuses included; each ware is rounded down to a tenth of a piece, and the tenths are banked |
+| `soldierDrillLimit <points>` | the personal fight points below which a soldier may still coin-drill |
+| `jobSightNodes <job> <nodes>` | the sight radius in half-cell nodes of a grown settler of the job, a scout's before his experience adds to it |
+| `houseAnyGround <house>` | a house type it may place on any buildable ground, not only on grass |
+| `templeGrace <good> <grace> <max>` | the good the priests of its temples burn, the grace a unit gives, and the most the owner's temples hold together |
+| `divineCareRite <seconds> <percent> <grace>` | how long each soldier may survive one deadly blow, the share of his hitpoints it leaves him, and what the rite costs up to ten people; the cost grows by the power of three quarters of the started tens |
+| `goldenAgeRite <seconds> <tenths> <grace>` | how long every workshop cycle adds tenths of a piece, of any good but the one the priests burn, and the cost, which grows the same way |
+| `homeTax <good> <seconds> ...` | the good the families of its homes pay: how long a home takes to bring a unit where one of them pays, where two do, and so on, the last time for any more; a couple pays while the husband holds a trade that is no soldier's or hero's |
+| `practiceHouse <house>` | a house where its people practise their own trade |
+| `mixedHerdAlongPct <percent> ...`, `mixedHerdLimit <n>` | the chance that one feeding also breeds the second, the third and each next species that holds a pair, and the animals a farm holds over all species; they come together |
+| `toBuildHouseNeedWorks <house> <amount> <expType> ...` | the building also waits until one person of the player has done that many works on the named tracks, whatever trade they hold by then; the match's learning slowdown multiplies the amount |
+| `houseEnablesHouse <opener> <house>` | the discovery of the first opens the second as well, whatever of its own `toBuildHouseNeed*` rows is missing |
+
+The three rite lines come together, and the temple needs an input shelf for their good after its oil. The
+`homeTax` times must fall at least as fast as the families grow, or spreading people over homes would raise
+what they pay.
+
+`[logichousetype]` in `rules/types/houses.ini`:
+
+| Key | Holds |
+| --- | --- |
+| `logicmaxperplayer <n>` | the most houses of the type a seat owns at once, sites included |
+| `logicmarket <purse> <purse a person> <buy %> <sell floor %> <buy ceiling %> <recovery seconds> <talk value> <deal seconds>` | makes the house a market. Its traders stand on the house's `LogicConstructionWorkArea`; a stall is a part of the walk block at most three rows deep with open ground above and below it |
+| `logicmarketgood <good> <value> <depth> <sellable>` | a good it trades, which also needs a `logicstock` line; `depth` units sold past the balance halve the price; with 0 for `sellable` it is only bought |
+| `logicmarketspoils <soldier> <civilian> <building> <depth>` | the trade value for an enemy killed or 10000 hit points of a building razed; `depth` points of spoils halve the rate of the next ones |
+| `logicgame <good> <signs> <skill %>` | its hunters lay signs until so many lead to an animal, brought home as the good; `skill` is how much more a sign is worth at full experience |
+| `logicgamesign <landscape type> <action> <times> <heading> ...` | one kind of sign, the action played for it and the headings he turns to, from 0 east clockwise to 5 north-east; with headings the sign lies off along the last one, else at his feet |
+| `logicgametribe <tribe> ...`, `logicgameground <climate> <tribe> ...` | the animals, and those of a climate |
+| `logicgamesharepct <percent> ...` | what the player's first, second and each next hunter gives, in percent of the first; those past the list give nothing |
+| `logicrecipeinput <good> <amount>`, `logicrecipeoutput <good> <amount>` | a recipe written out |
+| `logicsandstorm <charge good> <full charge> <radius> <core radius> <call radius> <gather seconds> <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin attack pct> <wander radius> <wander pace>` | the storm a charged house calls within the call radius of one of the seat's fighters; radii in map points, the pace in map points a minute, `kin` for fighters of the house's nation |
+
+Other files:
+
+| Key | Holds |
+| --- | --- |
+| `tribeProductionInputGoods <tribe> <good> ...` in `[goodtype]` | that nation's inputs in place of the shared ones, a good named once for each unit |
+| `GfxEternalFirePoint <level> <x> <y> <flame>` in `[GfxHouse]` | a fire that burns as long as the house stands: 0 blue, 1 yellow |
+| `GfxFrontBob <level> <bob> <y>` in `[GfxHouse]` | a bob drawn once more as if it stood `y` pixels below the anchor, so it hides who stands behind it |
+| `LogicWorker <level> <job> <count>` in `[GfxHouse]` | see [Building sets](#building-sets) |
+| `GfxChimneyPoint <bob> <x> <y> <smoke>` in `[GfxChimneys]`, whose `GfxBobLib` names the body | a chimney opening: 0 a hearth's smoke, 1 a workshop fire's |
+| `fullspeedlosspct <percent>` in `[vehicletype]` | the share of its speed a full cart loses, in place of its kind's |
+| `tribespeedpct`, `tribehitpointspct`, `tribepassengerslots`, `tribedeckarchers`, each `<tribe> <n>`, in `[vehicletype]` | how the type departs for a nation's vehicles: speed and hit points in percent of the type's, passenger slots, and the bowmen who shoot from its deck |
+| `gfxplayerrange <n>` in a vehicle's `[jobgraphics]` | the 16 colours of the body's palette, `16n` to `16n + 15`, that take the owner's colour |
 
 ## Monster tribes
 
@@ -309,7 +177,7 @@ pack's; the original keeps these rules in its engine.
 | Key | Holds |
 | --- | --- |
 | `monsterForm <job> "<species>"` | one per form, in species order: the job the tribe plays the form as, which an `allowjob` line permits, and the species name a map places it by ([MAP-FORMAT.md "Content names"](formats/MAP-FORMAT.md#content-names)). A species name is unique across all monster tribes, and a tribe plays each job as one form. The form named as the tribe is its own form, which the editor offers first and as the seat's people; the others are listed with their job |
-| `monsterHideFlag 1` | a blow takes the weapons' monster column (column 9 above) |
+| `monsterHideFlag 1` | a blow takes the weapons' monster column (`damagevalue 9`) |
 | `monsterAttackStanceFlag 1` | it starts in the ATTACK stance; without it, in DEFEND as a person |
 | `monsterHitpoints <n>` | its hitpoint pool; without it, a person's |
 
@@ -332,52 +200,13 @@ and dark red blood at 150 percent; the dragon (42) one form, 20000 hitpoints and
 percent. The forms, hides, stances, the dragon's hitpoint pool and the weresnake's missing footprints
 are the original's behavior; the dragon's tribe record, the blood and the skins are ours.
 
-## Nation traits
-
-A playable tribe's `[tribetype]` record may carry rule keys of ours that set one nation apart. The
-original has none of them; without a key the nation plays the standard rule.
-
-| Key | Holds |
-| --- | --- |
-| `workPacePct <job> <percent> [<good> ...]` | the pace of the job's work atomics on the listed goods, or on all its work when none is listed; a craft batch keeps its pace |
-| `carryFreeGoods <job> <good> ...` | goods a settler of the job carries without the carrying step tick |
-| `carryPairs <job>` | a job whose settlers take two of one good on every trip, with no experience asked; the second comes off the same shelf or heap, or from a loose heap close by |
-| `experienceMaxPct <job> <percent>` | the experience percent the job reads at mastery, 100 or more, in place of 100; the whole curve scales to it, and the requirement rows stay as they are |
-| `fightExperiencePct <percent>` | the personal fight experience a blow, a shot or a blow taken gives; the coin drill keeps its points |
-| `huntCadaverPct <percent>` | the size of a cadaver its hunter kills, rounded down |
-| `slaughterYieldPct <percent>` | what a slaughter by its breeder gives, his experience and other bonuses included; each ware is rounded down to a tenth of a piece, and the tenths are banked |
-| `soldierDrillLimit <points>` | the personal fight points below which a soldier may still coin-drill |
-| `jobSightNodes <job> <nodes>` | the sight radius in half-cell nodes of a grown settler of the job, a scout's before his experience adds to it |
-| `houseAnyGround <house>` | a house type it may place on any buildable ground, not only on grass |
-| `templeGrace <good> <grace> <max>` | the good the priests of its temples burn, the grace a unit gives, and the most the owner's temples hold together |
-| `divineCareRite <seconds> <percent> <grace>` | how long each soldier may survive one deadly blow, the share of his hitpoints it leaves him, and what the rite costs up to ten people; the cost grows by the power of three quarters of the started tens |
-| `goldenAgeRite <seconds> <tenths> <grace>` | how long every workshop cycle adds tenths of a piece, of any good but the one the priests burn, and the cost, which grows the same way |
-| `homeTax <good> <seconds> ...` | the good the families of its homes pay: how long a home takes to bring a unit where one of them pays, where two do, and so on, the last time for any more; a couple pays while the husband holds a trade that is no soldier's or hero's |
-
-A key of one value given twice, an id repeated in a keyed table (`experienceMaxPct`, `jobSightNodes`),
-a job's `workPacePct` given twice for one good or for all its work, or a line without its whole numbers
-fails the content build. The three rite lines come together, and the temple needs an input shelf for their
-good after its oil. The `homeTax` times must fall at least as fast as the families grow, or spreading people over
-homes would raise what they pay. The pack gives:
-
-- the Vikings (1) `workPacePct 22 125` (fisher), `workPacePct 8 125 5` (collector on wood),
-  `carryFreeGoods 22 16` (the catch), `carryFreeGoods 8 5` and `fightExperiencePct 150`;
-- the Franks (2) `huntCadaverPct 150`, `slaughterYieldPct 60` and `experienceMaxPct <job> 125` for every
-  workshop trade but the breeder's;
-- the Byzantines (3) `soldierDrillLimit 100`, `fightExperiencePct 50`, `templeGrace 8 25 2500`,
-  `divineCareRite 120 10 80`, `goldenAgeRite 240 5 50` and `homeTax 8 6300 2700 1620 1080 810 660 540`;
-- the Saracens (4) `jobSightNodes 27 31` (scout) and `houseAnyGround 10` (well);
-- the Egyptians (7) `workPacePct 7 125` and `carryPairs 7` (builder), `workPacePct 8 125 3 6 7` and
-  `carryFreeGoods 8 3 6 7` (collector on stone, iron and gold) and `houseAnyGround 10`.
-
 ## Map-facing names
 
 The names a map uses for pack records ([MAP-FORMAT.md](formats/MAP-FORMAT.md#content-names)) are
 public API from release 0.9.0, so a pack release keeps them:
 
-- A name is added, never renamed or removed. A rename adds the old name
-  to `CONTENT_NAME_ALIASES` (`packages/map-format/src/content/aliases.ts`) in the same commit; no
-  map format version changes for it.
+- A name is added, never renamed or removed. A rename adds the old name to `CONTENT_NAME_ALIASES`
+  (`packages/map-format/src/content/aliases.ts`) in the same commit; no map format version changes for it.
 - Within its kind a name joins one record under the content joins' folding. The real-content pin
   (`packages/app/test/real-content/catalog/map-content-names.test.ts`) fails, naming the kind, when a
   name disappears without an alias or an unpinned one appears; `UPDATE_NAME_PIN=1` re-pins an
@@ -551,10 +380,11 @@ the one before.
 name and in the document's header. `frame.png` beside them is the frame the game lays over a campaign's own
 picture: as large as the original campaigns' backgrounds, transparent where the picture shows.
 
-The missions are maps the pack ships apart, base maps or maps in the map format, so the zip carries none. The pipeline lists
-such a campaign after the original ones in `campaigns-index.json`, serves its pictures under
-`campaigns/<campaign-id>/presentation/`, and gives each mission the listing type `campaign` alone, which
-takes the map out of the free play lists. The campaign's languages are those every mission has a name in.
+The missions are maps the pack ships apart, base maps or maps in the map format, so the zip carries none.
+The pipeline lists such a campaign after the original ones in `campaigns-index.json`, serves its pictures
+under `campaigns/<campaign-id>/presentation/`, and gives each mission the listing type `campaign` alone,
+which takes the map out of the free play lists. The campaign's languages are those every mission has a name
+in.
 
 The run fails for any other file in the folder, a zip the reader refuses, a file named after another id, a
 UUID id, a zip that carries maps, a campaign without a mission, a mission the pack does not ship or joins
