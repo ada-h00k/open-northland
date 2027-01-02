@@ -68,6 +68,8 @@ export interface RankedSession {
    *  watches has either player's under `absence`. */
   readonly absence: RankedAbsence | null;
   readonly ownAbsence: RankedAbsence | null;
+  /** With both players away from a client that watches, the one told of before `absence`. */
+  readonly otherAbsence: RankedAbsence | null;
   /** This client's world differed and is being replaced: the match waits for a player who never left. */
   readonly resyncing: boolean;
   /** The last match: these three outlive its room, until the next match is revealed. */
@@ -84,6 +86,7 @@ export const NO_RANKED_SESSION: RankedSession = {
   countdownOwed: null,
   absence: null,
   ownAbsence: null,
+  otherAbsence: null,
   resyncing: false,
   reveal: null,
   decided: null,
@@ -95,7 +98,7 @@ export const isWatching = ({ room, self }: Pick<RankedSession, 'room' | 'self'>)
   room !== null && self === null;
 
 /** What the relay says again to a client that comes back, and takes back in no other way. */
-const NO_WAIT = { countdown: null, absence: null, ownAbsence: null } as const;
+const NO_WAIT = { countdown: null, absence: null, ownAbsence: null, otherAbsence: null } as const;
 
 /** `session` once the client `nick` has heard `message`; the same object when it changes nothing. */
 export function rankedAfter(
@@ -137,7 +140,10 @@ export function rankedAfter(
         claimable,
         autoClaimAt: autoClaimMs === null ? null : at + autoClaimMs,
       };
-      return { ...session, [message.nick === nick ? 'ownAbsence' : 'absence']: absence };
+      if (message.nick === nick) return { ...session, ownAbsence: absence };
+      const told = session.absence;
+      const otherAbsence = told !== null && told.nick !== absence.nick ? told : session.otherAbsence;
+      return { ...session, absence, otherAbsence };
     }
     case 'desync':
       return session.resyncing ? session : { ...session, resyncing: true };
@@ -146,12 +152,16 @@ export function rankedAfter(
       const resyncing = session.resyncing && !message.for.some((waited) => isAway(waited, nick));
       if (countdown === null && absence === null && ownAbsence === null && resyncing === session.resyncing)
         return session;
+      const isAwaited = (told: RankedAbsence | null): told is RankedAbsence =>
+        message.for.some((waited) => waited.nick === told?.nick);
+      const [awaited = null, otherAbsence = null] = [absence, session.otherAbsence].filter(isAwaited);
       return {
         ...session,
         resyncing,
         countdown: message.for.length === 0 ? countdown : null,
-        absence: message.for.some((waited) => waited.nick === absence?.nick) ? absence : null,
-        ownAbsence: message.for.some((waited) => waited.nick === nick) ? ownAbsence : null,
+        absence: awaited,
+        otherAbsence,
+        ownAbsence: isAwaited(ownAbsence) ? ownAbsence : null,
       };
     }
     case 'clock':

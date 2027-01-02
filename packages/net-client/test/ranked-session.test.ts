@@ -124,8 +124,9 @@ describe('the ranked session a client reads', () => {
     expect(isWatching(hear())).toBe(true);
     hear(waiting('Ania', 'Bjorn'), absence('Ania'), absence('Bjorn'));
     expect(hear()).toMatchObject({ absence: { nick: 'Bjorn' }, ownAbsence: null });
-    // Bjorn is back, and what was said of him says nothing of Ania.
-    expect(hear(waiting('Ania')).absence).toBeNull();
+    // Bjorn is back, and the match still waits out what was said of Ania.
+    expect(hear(waiting('Ania')).absence).toMatchObject({ nick: 'Ania', endsAt: 41_000 });
+    expect(hear(waiting()).absence).toBeNull();
     expect(isWatching(hear({ kind: 'left' }))).toBe(false);
     expect(isWatching(matchUnderWay().hear())).toBe(false);
   });
