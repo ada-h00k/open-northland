@@ -1,11 +1,18 @@
-import { diplomacyStance, type IntelBuilding, MAX_PLAYERS, Position } from '../../../../components/index.js';
-import { isPlayerDead } from '../../../../components/match.js';
-import type { DeepReadonly, Entity, World } from '../../../../ecs/world.js';
-import { nodeHxOfPosition, nodeHyOfPosition } from '../../../../nav/halfcell.js';
-import { everyBuildingOf } from '../../../ai-shared/home-roster.js';
-import type { SystemContext } from '../../../context.js';
-import { fogHides, playerSeesNode } from '../../../vision/gates.js';
-import { rememberedBuildings } from './read.js';
+import {
+  aiControlEntity,
+  ComputerIntel,
+  type ComputerIntelState,
+  diplomacyStance,
+  type IntelBuilding,
+  MAX_PLAYERS,
+  Position,
+} from '../../components/index.js';
+import { isPlayerDead } from '../../components/match.js';
+import type { DeepReadonly, Entity, World } from '../../ecs/world.js';
+import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
+import type { SystemContext } from '../context.js';
+import { fogHides, playerSeesNode } from '../vision/gates.js';
+import { everyBuildingOf } from './home-roster.js';
 
 /** The buildings a seat believes stand, split by what it may read of them. */
 export interface BelievedBuildings {
@@ -18,6 +25,17 @@ export interface BelievedBuildings {
 
 const NOTHING_REMEMBERED: readonly DeepReadonly<IntelBuilding>[] = [];
 const NO_BUILDINGS: readonly Entity[] = [];
+
+/** What `seat` remembers of the other seats; undefined for a seat that keeps no memory. */
+export function intelOf(world: World, seat: number): DeepReadonly<ComputerIntelState> | undefined {
+  const carrier = aiControlEntity(world, seat);
+  return carrier === null ? undefined : world.tryGet(carrier, ComputerIntel);
+}
+
+/** Every building `seat` remembers, of any owner, ascending entity id. */
+export function rememberedBuildings(world: World, seat: number): readonly DeepReadonly<IntelBuilding>[] {
+  return intelOf(world, seat)?.buildings ?? NOTHING_REMEMBERED;
+}
 
 /**
  * The buildings `seat` believes stand, of `owner`, or of every living owner it holds an `enemy` stance toward

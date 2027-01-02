@@ -1,6 +1,4 @@
 import {
-  aiControlEntity,
-  ComputerIntel,
   type ComputerIntelState,
   diplomacyStance,
   type IntelBuilding,
@@ -8,6 +6,7 @@ import {
 } from '../../../../components/index.js';
 import { isPlayerDead } from '../../../../components/match.js';
 import type { DeepReadonly, World } from '../../../../ecs/world.js';
+import { intelOf } from '../../../ai-shared/believed-buildings.js';
 import { everyFighterPoints } from '../../../ai-shared/military/points.js';
 import type { SystemContext } from '../../../context.js';
 import { decayedPeak, LAND_FORCES_HALF_LIFE_TICKS, lessFelled, standingForces } from './update.js';
@@ -16,16 +15,6 @@ type IntelView = DeepReadonly<ComputerIntelState>;
 type IntelBuildingView = DeepReadonly<IntelBuilding>;
 
 const NOTHING: readonly IntelBuildingView[] = [];
-
-function intelOf(world: World, seat: number): IntelView | undefined {
-  const carrier = aiControlEntity(world, seat);
-  return carrier === null ? undefined : world.tryGet(carrier, ComputerIntel);
-}
-
-/** Every building `seat` remembers, of any owner, ascending entity id. */
-export function rememberedBuildings(world: World, seat: number): readonly IntelBuildingView[] {
-  return intelOf(world, seat)?.buildings ?? NOTHING;
-}
 
 /** The buildings `seat` believes stand, of the owners it holds an `enemy` stance toward now (relations
  *  read live), ascending entity id. */

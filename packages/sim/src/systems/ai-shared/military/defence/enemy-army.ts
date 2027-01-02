@@ -1,9 +1,9 @@
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { TerrainGraph } from '../../../../nav/terrain/index.js';
-import { believedBuildings } from '../../../computer-player/knowledge/intel/index.js';
 import type { SystemContext } from '../../../context.js';
 import { interactionCell } from '../../../settlers/targets/index.js';
+import { believedBuildings } from '../../believed-buildings.js';
 import { anchorNodeOf } from '../../node-geometry.js';
 import { type Body, bodiesOf } from '../bodies.js';
 import { standing, strengthOf, sumOf } from '../strength.js';
