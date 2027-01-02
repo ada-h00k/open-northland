@@ -97,7 +97,6 @@ describe('seat front', () => {
     const mission = { successfullIf: SUCCESSFUL_IF.all, active: true, visible: false, goals: [], results };
     const ctx = { ...ctxOf(sim), missions: { missions: [mission] } };
     const line = seatFrontLine(sim.world, ctx, SEAT, ownedBuildings(sim.world, SEAT));
-    expect(line?.scripted).toBe(false);
-    expect(line?.slots(FRONT_LINE_DEPTH_NODES, 1)[0]?.hx).toBeGreaterThan(anchor.hx);
+    expect(line?.slots(FRONT_LINE_DEPTH_NODES)[0]?.hx).toBeGreaterThan(anchor.hx);
   });
 });

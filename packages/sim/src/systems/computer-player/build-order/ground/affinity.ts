@@ -4,7 +4,7 @@ import { type ContentIndex, contentIndex } from '../../../../core/content-index.
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexManhattanSpan } from '../../../../nav/halfcell.js';
 import { withinNodeRadius } from '../../../../nav/node-circle.js';
-import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../nav/terrain/index.js';
+import { NO_COMPONENT, type NodeId } from '../../../../nav/terrain/index.js';
 import type { SpotAcceptor } from '../../../ai-shared/building-spot.js';
 import { countedTiers, goodTypeByContentId, tiersAtOrAbove } from '../../../ai-shared/content-lookup.js';
 import { anchorNodeOf, firstRingNode } from '../../../ai-shared/node-geometry.js';
@@ -58,8 +58,6 @@ function affinityNode(
         ? stockedStoreNode(world, ctx, owned, good.typeId)
         : anchorNodeOf(world, resource);
     }
-    case 'mapCentre':
-      return mapCentreNode(terrain);
     case 'rallyFlag': {
       const barracks = seatBarracksOf(world, ctx, player);
       if (barracks === null) return null;
@@ -199,10 +197,6 @@ export function unservedAnchor(
     if (!served.some((s) => withinNodeRadius(node.hx, node.hy, s.hx, s.hy, near.radius))) return e;
   }
   return null;
-}
-
-function mapCentreNode(terrain: TerrainGraph): HalfCellNode {
-  return { hx: Math.floor(terrain.width / 2), hy: Math.floor(terrain.height / 2) };
 }
 
 /** Where an entry's ring search grows from and what it weighs. */

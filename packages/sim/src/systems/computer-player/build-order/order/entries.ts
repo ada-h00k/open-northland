@@ -7,7 +7,6 @@ export type PlacementAffinity =
   | { readonly kind: 'building'; readonly id: string }
   /** The good's nearest live deposit, or the seat's store holding the most of the good once none stands. */
   | { readonly kind: 'resource'; readonly good: string }
-  | { readonly kind: 'mapCentre' }
   /** The rally flag the seat planted for its barracks, the barracks itself while it has none. */
   | { readonly kind: 'rallyFlag' }
   /** The nearest water beside the seat's land a ship can sail, a body that also touches the enemy's

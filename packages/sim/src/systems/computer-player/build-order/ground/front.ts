@@ -89,14 +89,11 @@ export function towerUpgradeWaits(world: World, ctx: SystemContext, player: numb
 /** A seat's front: the straight line across the heading its attacks come from, a fixed depth ahead of its
  *  base. */
 export interface FrontLine {
-  /** Whether the heading comes from the map's forecast scripted attacks, not the nearest rival. */
-  readonly scripted: boolean;
   /** Whether node `(x, y)` lies beyond the line, toward the attacks. */
   beyond(x: number, y: number): boolean;
   /** The line's tower slots for towers `spacingNodes` world-metric nodes apart across the heading, the
-   *  one straight ahead first and then alternately left and right, over `rows` rows each half a spacing
-   *  further back and staggered, spanning the settlement's width. */
-  slots(spacingNodes: number, rows: number): HalfCellNode[];
+   *  one straight ahead first and then alternately left and right, spanning the settlement's width. */
+  slots(spacingNodes: number): HalfCellNode[];
 }
 
 /** {@link frontLine} toward where `player`'s forecast attacks come from ({@link scriptedFrontLine}),
@@ -114,7 +111,7 @@ export function seatFrontLine(
   if (scripted !== null) return scripted;
   if (enemiesSurround(world, player, base)) return null;
   const rival = nearestEnemyBuilding(world, ctx, player, base);
-  return rival === null ? null : frontLine(world, ctx, owned, base, rival.node, false);
+  return rival === null ? null : frontLine(world, ctx, owned, base, rival.node);
 }
 
 /** How far apart, as the cosine in percent, the bearings of two enemy groups from a seat's base lie for it
@@ -191,7 +188,7 @@ function scriptedLineFrom(
   const dy = (forecast.hy - base.hy) * HALF_ROW_PX;
   const depthPx = FRONT_LINE_DEPTH_NODES * NODE_STEP_PX;
   if (dx * dx + dy * dy <= depthPx * depthPx) return null;
-  return frontLine(world, ctx, owned, base, forecast, true, startBuildingNodes(world, ctx, player));
+  return frontLine(world, ctx, owned, base, forecast, startBuildingNodes(world, ctx, player));
 }
 
 /** The anchor nodes of `player`'s start buildings other than towers, from the map brief. */
@@ -226,7 +223,6 @@ function frontLine(
   owned: readonly Entity[],
   base: HalfCellNode,
   origin: HalfCellNode,
-  scripted: boolean,
   depthFrom?: readonly HalfCellNode[],
 ): FrontLine | null {
   const hx = (origin.hx - base.hx) * NODE_STEP_PX;
@@ -263,25 +259,20 @@ function frontLine(
       : stepPx * Math.max(1, Math.ceil(farthest / stepPx));
   const depthPx = Math.min(wantedPx, Math.trunc((length * LINE_MAX_SHARE_PCT) / 100));
   return {
-    scripted,
     beyond: (x, y) => ahead(x, y) > depthPx,
-    slots(spacingNodes, rows) {
+    slots(spacingNodes) {
       const spacingPx = spacingNodes * NODE_STEP_PX;
       if (spacingPx <= 0) return [];
       const reach = Math.max(1, Math.ceil(widest / spacingPx));
       const out: HalfCellNode[] = [];
-      for (let row = 0; row < rows; row++) {
-        const along = depthPx - Math.trunc((row * spacingPx) / 2);
-        const stagger = row % 2 === 0 ? 0 : Math.trunc(spacingPx / 2);
-        for (let k = 0; k <= 2 * reach; k++) {
-          // 0, -1, 1, -2, 2, ...: straight ahead first.
-          const side = k % 2 === 0 ? k / 2 : -(k + 1) / 2;
-          const lateral = side * spacingPx + stagger;
-          out.push({
-            hx: base.hx + nearestQuotient(along * hx - lateral * hy, length * NODE_STEP_PX),
-            hy: base.hy + nearestQuotient(along * hy + lateral * hx, length * HALF_ROW_PX),
-          });
-        }
+      for (let k = 0; k <= 2 * reach; k++) {
+        // 0, -1, 1, -2, 2, ...: straight ahead first.
+        const side = k % 2 === 0 ? k / 2 : -(k + 1) / 2;
+        const lateral = side * spacingPx;
+        out.push({
+          hx: base.hx + nearestQuotient(depthPx * hx - lateral * hy, length * NODE_STEP_PX),
+          hy: base.hy + nearestQuotient(depthPx * hy + lateral * hx, length * HALF_ROW_PX),
+        });
       }
       return out;
     },

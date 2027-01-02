@@ -387,7 +387,7 @@ function* defenceTargets(
   for (const { node } of oneFront ? fronts : (ways?.entries.slice(0, 1) ?? []))
     if (inReach(node)) yield target(node, oneFront);
   if (line !== null && spacing > 0)
-    for (const slot of line.slots(spacing, 1)) if (inReach(slot)) yield target(slot, true);
+    for (const slot of line.slots(spacing)) if (inReach(slot)) yield target(slot, true);
   const facing = new Set(facingBuildings(world, ctx, player, owned, anchor));
   for (const e of facing.size === 0 ? owned : [...facing, ...owned.filter((o) => !facing.has(o))]) {
     const node = anchorNodeOf(world, e);
