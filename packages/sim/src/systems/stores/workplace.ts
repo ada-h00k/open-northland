@@ -36,6 +36,17 @@ export function mergedRecipeOf(world: World, ctx: ContentContext, building: Enti
   return own ?? tables.mergedRecipeByBuilding.get(b.buildingType) ?? marketRecipeOf(world, ctx, building);
 }
 
+/** {@link mergedRecipeOf} of a building type as `nation` builds it, by the content's own amounts. */
+export function nationMergedRecipe(
+  content: ContentSet,
+  typeId: number,
+  nation: number | undefined,
+): Recipe | undefined {
+  const index = contentIndex(content);
+  const own = nation === undefined ? undefined : index.nationMergedRecipeByBuilding.get(typeId)?.get(nation);
+  return own ?? index.mergedRecipeByBuilding.get(typeId);
+}
+
 /** The entry of `house`'s nation in a per-nation table, or undefined when its nation has none. */
 function nationEntryOf<T>(
   content: ContentSet,

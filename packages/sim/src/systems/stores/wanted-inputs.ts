@@ -14,6 +14,7 @@ import type { ContentContext } from '../context.js';
 import { typeAllowed } from '../progression/availability.js';
 import { houseNationOf, type StandingHouseFields } from '../readviews/house.js';
 import { assignedWorkers } from './assigned-workers.js';
+import { nationMergedRecipe } from './workplace.js';
 
 /**
  * Whether a house of `type` and `nation` takes `goodType` in as an input: true unless a recipe of it consumes
@@ -85,11 +86,12 @@ export function houseWantsInput(
   );
 }
 
-/** The inputs of `house`'s recipes it takes in ({@link houseWantsInput}). */
+/** The inputs of `house`'s recipes, its nation's own first, that it takes in ({@link houseWantsInput}). */
 export function wantedInputsOf(world: World, ctx: ContentContext, house: Entity): readonly GoodQuantity[] {
   const building = world.tryGet(house, Building);
   if (building === undefined) return [];
-  const inputs = contentIndex(ctx.content).mergedRecipeByBuilding.get(building.buildingType)?.inputs ?? [];
+  const nation = houseNationOf(ctx.content, building);
+  const inputs = nationMergedRecipe(ctx.content, building.buildingType, nation)?.inputs ?? [];
   const wanted = (input: GoodQuantity): boolean =>
     houseWantsInput(world, ctx, house, building, input.goodType);
   return inputs.every(wanted) ? inputs : inputs.filter(wanted);

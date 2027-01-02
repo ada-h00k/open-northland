@@ -65,6 +65,7 @@ export {
   keepsStorePriority,
   mayFetchGoodFrom,
   mergedRecipeOf,
+  nationMergedRecipe,
   recipeConsumes,
   recipesByProductOf,
   refillingGoodsOf,

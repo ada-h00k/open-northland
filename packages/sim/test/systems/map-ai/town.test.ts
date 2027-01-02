@@ -70,6 +70,7 @@ const BOWMAN = 40;
 const PRIEST = 59;
 const WOOD = 1;
 const FOOD_SIMPLE = 3;
+const STONE = 4;
 /** The baking test's slots: the wood its recipe burns and the food it makes. */
 const INPUT_SLOT = 10;
 const OUTPUT_SLOT = 20;
@@ -383,6 +384,27 @@ describe('ai program town - posts, homes and stores', () => {
     holdTownGoods(sim.world, ctxOf(sim), SEAT);
     const held = sim.world.get(bakery, Stockpile).amounts;
     expect([held.get(WOOD), held.get(FOOD_SIMPLE)]).toEqual([INPUT_SLOT, OUTPUT_SLOT / 2]);
+  });
+
+  it('fills the inputs of its own nation’s recipe, not those of the shared one it replaces', () => {
+    const content = bakingContent();
+    const base = content.buildings.find((type) => type.typeId === BAKERY_TYPE);
+    const [shared] = base?.recipes ?? [];
+    if (base === undefined || shared === undefined) throw new Error('setup: no baking recipe');
+    const recipe = { ...shared, inputs: [{ goodType: STONE, amount: 1 }] };
+    const bakery = {
+      ...base,
+      nationRecipes: [{ nations: [VIKING], recipe }],
+      stock: [...base.stock, { goodType: STONE, capacity: INPUT_SLOT, input: true, startAmount: 0 }],
+    };
+    const sim = townSim({}, [], {
+      ...content,
+      buildings: content.buildings.map((type) => (type === base ? bakery : type)),
+    });
+    const house = place(sim, BAKERY_TYPE, BAKERY);
+    holdTownGoods(sim.world, ctxOf(sim), SEAT);
+    const held = sim.world.get(house, Stockpile).amounts;
+    expect([held.get(STONE), held.get(WOOD)]).toEqual([INPUT_SLOT, undefined]);
   });
 });
 

@@ -1,5 +1,5 @@
 import type { ContentSet } from '@open-northland/data';
-import { Building, Stockpile } from '../../../components/index.js';
+import { Building, Stockpile, seatNation } from '../../../components/index.js';
 import type { BillsByType } from '../../../core/content-index/construction.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
@@ -7,7 +7,7 @@ import { isBuilt } from '../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../context.js';
 import { ownedRoadSites } from '../../roads/site-index.js';
 import { roadConstructionBill } from '../../roads/sites.js';
-import { openedUnitsHeld, type SeatStock, wantedInputsOf } from '../../stores/index.js';
+import { nationMergedRecipe, openedUnitsHeld, type SeatStock, wantedInputsOf } from '../../stores/index.js';
 import {
   BUILD_ORDER_LOOKAHEAD_ENTRIES,
   type BuildOrder,
@@ -60,13 +60,15 @@ const linesCache = new WeakMap<
  * covers {@link MAX_ACTIVE_CONSTRUCTION_SITES} sites of the unit, comfort adds the larger of the unit and a
  * consuming workshop's input shelf, and glut adds {@link HOARD_UNITS_BY_PHASE} units per
  * {@link BUILD_ORDER_LOOKAHEAD_ENTRIES} entry on top, a stocked product the opening's in every phase.
- * `bills` are the ones the match charges the seat's nation, by default what every nation's looks share.
+ * `bills` are the ones the match charges the seat's `nation`, by default what every nation's looks share; each
+ * nation's are an object of their own, so they key its recipes' shelves too.
  */
 export function supplyLines(
   content: ContentSet,
   order: BuildOrder,
   phase: GamePhase,
   bills: BillsByType = contentIndex(content).sharedBills,
+  nation?: number,
 ): ReadonlyMap<number, SupplyLines> {
   let byOrder = linesCache.get(bills);
   if (byOrder === undefined) {
@@ -80,7 +82,7 @@ export function supplyLines(
   }
   let lines = byPhase.get(phase);
   if (lines === undefined) {
-    lines = deriveLines(content, bills, order, phase);
+    lines = deriveLines(content, bills, nation, order, phase);
     byPhase.set(phase, lines);
   }
   return lines;
@@ -89,6 +91,7 @@ export function supplyLines(
 function deriveLines(
   content: ContentSet,
   bills: BillsByType,
+  nation: number | undefined,
   order: BuildOrder,
   phase: GamePhase,
 ): ReadonlyMap<number, SupplyLines> {
@@ -112,7 +115,7 @@ function deriveLines(
       managed.add(line.goodType);
     }
     const capacities = index.stockSlotCapacityByBuilding.get(typeId);
-    for (const input of index.mergedRecipeByBuilding.get(typeId)?.inputs ?? []) {
+    for (const input of nationMergedRecipe(content, typeId, nation)?.inputs ?? []) {
       raiseTo(shelf, input.goodType, capacities?.get(input.goodType) ?? 0);
     }
   }
@@ -227,7 +230,13 @@ export class SeatSupply {
       world,
       ctx,
       owned,
-      supplyLines(ctx.content, order, gamePhase(ctx.tick), seatBillsOf(world, ctx, player)),
+      supplyLines(
+        ctx.content,
+        order,
+        gamePhase(ctx.tick),
+        seatBillsOf(world, ctx, player),
+        seatNation(world, player),
+      ),
     );
     const owed = sitesShortfalls(world, ctx, owned);
     addRoadSiteShortfall(world, ctx, player, owed);
