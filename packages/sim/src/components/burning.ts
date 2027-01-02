@@ -6,7 +6,7 @@ import type { LingeringWound } from './lingering-wound.js';
 // Fire in a fight, our rule.
 
 /** Fire on a living body, a building or a vehicle, small or big, lit by a fiery blow (`EquipClass.fireOnHit`),
- *  a shot of Greek fire (`EquipClass.shotFire`) or a burning stone (`VehicleType.shotFire`). */
+ *  a shot of Greek fire (`EquipClass.burningShots`) or a burning stone (`VehicleType.burningShots`). */
 export const Ablaze = defineComponent<LingeringWound & { size: BlazeSize }>('Ablaze', 'combat', {
   simOnlyFields: ['by', 'player'],
 });

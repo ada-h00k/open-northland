@@ -34,7 +34,6 @@ export interface EngineVehicle {
   /** The nations that build it instead of `like`, by tribe slug. */
   readonly tribes: readonly string[];
   readonly extraCost: readonly { readonly good: string; readonly amount: number }[];
-  readonly burningShots?: true;
   /** Its drive pace in percent of `like`'s. */
   readonly drivePct?: number;
   /** Its shot's damage in percent of `like`'s. */
@@ -42,7 +41,7 @@ export interface EngineVehicle {
 }
 
 /** Our balance: the Byzantine catapult drives and strikes a little better than the shipped one, and its yard
- *  takes this much Greek fire more. */
+ *  takes this much Greek fire more. Its burning stones are the content overlay's. */
 const BYZANTINE_CATAPULT_DRIVE_PCT = 115;
 const BYZANTINE_CATAPULT_SHOT_DAMAGE_PCT = 115;
 const BYZANTINE_CATAPULT_GREEK_FIRE = 2;
@@ -56,7 +55,6 @@ const ENGINE_VEHICLES: readonly EngineVehicle[] = [
     like: 'catapult',
     tribes: ['byzantine'],
     extraCost: [{ good: 'greek_fire', amount: BYZANTINE_CATAPULT_GREEK_FIRE }],
-    burningShots: true,
     drivePct: BYZANTINE_CATAPULT_DRIVE_PCT,
     shotDamagePct: BYZANTINE_CATAPULT_SHOT_DAMAGE_PCT,
   },
@@ -145,7 +143,6 @@ function withEngineVehicle(tables: EngineVehicleLanes, added: EngineVehicle): En
     typeId: vehicleType,
     id: added.id,
     name: added.id,
-    ...(added.burningShots === true ? { burningShots: true } : {}),
     ...(added.drivePct !== undefined ? { drivePct: added.drivePct } : {}),
     ...(added.shotDamagePct !== undefined ? { shotDamagePct: added.shotDamagePct } : {}),
   };

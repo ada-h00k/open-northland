@@ -3,6 +3,7 @@ import {
   type BuildingType,
   type ContentSet,
   type EquipClass,
+  type EquipFire,
   type GoodType,
   hasFieldFarmAtomics,
   type JobType,
@@ -98,9 +99,14 @@ function withHeroArmor(job: JobType): JobType {
   return fixedArmorType === undefined ? job : { ...job, fixedArmorType };
 }
 
-/** Give a vehicle whose stones fly alight the fire they strike with, whose numbers are our balance. */
-function withShotFire(vehicle: VehicleType): VehicleType {
-  return vehicle.burningShots === true ? { ...vehicle, shotFire: BURNING_STONE_FIRE } : vehicle;
+/** The vehicles whose stones fly alight, by id, and the fire they strike with. Our balance. */
+const BURNING_SHOTS_BY_VEHICLE_ID: Readonly<Record<string, EquipFire>> = {
+  catapult_byzantine: BURNING_STONE_FIRE,
+};
+
+function withBurningShots(vehicle: VehicleType): VehicleType {
+  const burningShots = BURNING_SHOTS_BY_VEHICLE_ID[vehicle.id];
+  return burningShots === undefined ? vehicle : { ...vehicle, burningShots };
 }
 
 /** Overlay the garrison size: the flag decides who offers the mode, so an unflagged row is zeroed whatever
@@ -148,7 +154,7 @@ export function mergeRealContent(real: ContentSet): RealContentMerge {
     .map((g) => g.id);
   const buildings = real.buildings.map(withShelterCapacity);
   const jobs = real.jobs.map(withHeroArmor);
-  const vehicles = real.vehicles.map(withShotFire);
+  const vehicles = real.vehicles.map(withBurningShots);
   const cataloged = new Set(VIKING_BUILDINGS.map((b) => b.id));
   // A vehicle is commanded, never built from the menu, so the catalog does not list it.
   const uncatalogedBuildings = real.buildings

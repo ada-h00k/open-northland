@@ -44,7 +44,9 @@ describe("a carried good's effect line", () => {
   });
 
   it('gives the damage Greek Fire adds to a shot at a body and at a structure', () => {
-    const clauses = goodEffectClauses({ category: 'misc', wears: true, uses: 40, burningShots: true });
+    const jar = EQUIP_CLASS_BY_SLUG.get('greek_fire');
+    if (jar === undefined) throw new Error('the catalogue lost Greek fire');
+    const clauses = goodEffectClauses(jar);
     const added = [components.BURNING_ARROW_VS_BODY_PCT, components.BURNING_ARROW_VS_STRUCTURE_PCT];
     for (const pct of added) expect(clauses.join()).toContain(`+${pct - 100}%`);
   });

@@ -309,7 +309,7 @@ function poolsOf(content: ContentSet): ContentPools {
         soldierOnly: equip?.soldierOnly === true || lined,
         weapons: lined ? new Set(line.order) : null,
         offByDefault: line.off,
-        unarmed: !thrown && equip?.burningShots !== true,
+        unarmed: !thrown && equip?.burningShots === undefined,
         forCompany: equip?.companyHoldSeconds !== undefined,
         raisesExperience: equip?.experienceGainPct !== undefined,
       });

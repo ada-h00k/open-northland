@@ -41,6 +41,7 @@ import { resolveCombatHit } from '../../../../src/systems/settlers/atomics/effec
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { testContent } from '../../../fixtures/content.js';
+import { COLD_FIRE } from '../../../fixtures/fire.js';
 import { ctxOf, grassMap } from '../../../fixtures/needs.js';
 import { needsOf, setNeeds } from '../../../fixtures/settler.js';
 
@@ -112,7 +113,7 @@ function towerContent(body: TowerBody = ANCHOR_ONLY, posts = 1): ContentSet {
       ...base,
       goods: [
         ...base.goods,
-        { typeId: FIRE_GOOD, id: 'fire', equip: { category: 'misc', burningShots: true } },
+        { typeId: FIRE_GOOD, id: 'fire', equip: { category: 'misc', burningShots: COLD_FIRE } },
       ],
       tribes: base.tribes.map((tribe) =>
         tribe.typeId === VIKING

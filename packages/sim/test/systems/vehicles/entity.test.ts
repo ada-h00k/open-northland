@@ -43,6 +43,7 @@ import {
 } from '../../../src/systems/vehicles/index.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { COLD_FIRE } from '../../fixtures/fire.js';
 import { grassCellMap, shoreMap } from '../../fixtures/terrain.js';
 
 /**
@@ -170,7 +171,7 @@ describe('createVehicle', () => {
     const base = testContent();
     const content = parseContentSet({
       ...base,
-      vehicles: base.vehicles.map((v) => (v.typeId === CATAPULT ? { ...v, burningShots: true as const } : v)),
+      vehicles: base.vehicles.map((v) => (v.typeId === CATAPULT ? { ...v, burningShots: COLD_FIRE } : v)),
     });
     const s = new Simulation({ seed: 3, content, map: grassCellMap(MAP_CELLS, MAP_CELLS) });
     expect(s.world.has(spawn(s, CATAPULT, 6, 6), BurningShots)).toBe(true);

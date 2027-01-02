@@ -345,10 +345,9 @@ export const EquipClass = z
     thrown: EquipThrown.optional(),
     /** The poison a blow or shot of the bearer leaves; each poisoned blow is one rated use of a wearing good. */
     poisonOnHit: EquipPoison.optional(),
-    /** The bearer's shots fly alight, each one a use of the good. Our addition. */
-    burningShots: z.literal(true).optional(),
-    /** The fire every shot the good sets alight strikes with (Greek fire). Our rule. */
-    shotFire: EquipFire.optional(),
+    /** The bearer's shots fly alight, each one a use of the good, and strike with this fire (Greek fire). Our
+     *  addition. */
+    burningShots: EquipFire.optional(),
     /** Seconds one sip keeps the bearer's company bar from falling (beer). Our rule. */
     companyHoldSeconds: z.number().int().positive().optional(),
     /** What a meal the bearer eats gains from one use of it (spices). */
@@ -374,9 +373,6 @@ export const EquipClass = z
       Object.entries(e).every(([field, value]) => value === undefined || ANY_SLOT.has(field)),
     { message: 'only a misc good has the fields of carried goods' },
   )
-  .refine((e) => e.shotFire === undefined || e.burningShots === true, {
-    message: 'only a good that sets shots alight gives them fire',
-  })
   .refine((e) => (e.rage === undefined && e.agility === undefined) || e.wears, {
     message: 'a rage or agility draught must wear down',
   })
@@ -439,7 +435,6 @@ export const CARRIED_EFFECTS: Readonly<Record<CarriedField, CarriedEffect>> = {
   rage: { serves: 'fight', line: 'melee' },
   agility: { serves: 'fight', line: 'melee' },
   burningShots: { serves: 'fight', line: 'ranged' },
-  shotFire: { serves: null },
   poisonOnHit: { serves: 'fight', line: 'any' },
   thrown: { serves: 'fight', line: 'any' },
   hidesAfterSeconds: { serves: 'fight', line: 'any' },

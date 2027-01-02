@@ -160,7 +160,7 @@ export function createVehicle(
   world.add(e, VehicleStock, { lines: new Map() });
   stampOwner(world, e, spec.owner);
   stampMissionId(world, e, spec.missionId);
-  if (type.burningShots === true) setBurningShots(world, e, true);
+  if (type.burningShots !== undefined) setBurningShots(world, e, true);
   for (const entry of spec.goods ?? []) stockVehicleGoods(world, e, ctx.content, entry.good, entry.amount);
   ctx.events.emit({ kind: 'vehicleCreated', entity: e, vehicleType: type.typeId, at: anchor });
   return e;

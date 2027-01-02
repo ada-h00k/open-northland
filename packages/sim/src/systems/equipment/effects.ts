@@ -16,7 +16,6 @@ import {
   rageDamageTakenPct,
   Settler,
 } from '../../components/index.js';
-import { contentIndex } from '../../core/content-index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import {
@@ -175,19 +174,18 @@ export function spendPoisonUse(
   return vial.value;
 }
 
-/** A shot a carried good set alight, with the fire it strikes with. */
-interface LitShot {
-  readonly fire: EquipFire | undefined;
-}
-
-/** Spend one use of the good `shooter` carries that sets a shot alight and answer the shot, or undefined
- *  when he has none live; a dead shooter's sets none. */
-export function spendBurningShotUse(world: World, ctx: SystemContext, shooter: Entity): LitShot | undefined {
+/** Spend one use of the good `shooter` carries that sets a shot alight and answer the fire the shot strikes
+ *  with, or undefined when he has none live; a dead shooter's sets none. */
+export function spendBurningShotUse(
+  world: World,
+  ctx: SystemContext,
+  shooter: Entity,
+): EquipFire | undefined {
   if (isFallen(world, shooter)) return undefined;
   const jar = carriedGoodWith(world, ctx.content, shooter, 'burningShots');
   if (jar === null) return undefined;
   applyEquipWear(world, shooter, 'misc', jar.slot, wearStepOf(ctx, jar.goodType));
-  return { fire: contentIndex(ctx.content).goods.get(jar.goodType)?.equip?.shotFire };
+  return jar.value;
 }
 
 /** Ticks `e`'s carried items take off each walked step (the speed amulet's 2). `equipment` is `e`'s

@@ -131,8 +131,7 @@ function fireContent() {
       category: 'misc' as const,
       wears: true,
       uses: 100,
-      burningShots: true as const,
-      shotFire: JAR_FIRE,
+      burningShots: JAR_FIRE,
     },
   };
   return { ...base, goods: [...base.goods, amulet, guard, thunder, jar] };

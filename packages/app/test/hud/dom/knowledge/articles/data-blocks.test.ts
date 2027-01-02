@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { BURNING_STONE_FIRE } from '@open-northland/content/catalog/ids/economy/goods';
 import { ContentSet } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
@@ -26,7 +27,7 @@ const goodLinksOf = (host: Element): (string | undefined)[] =>
 it("lists in a hero's bag every good with an effect that works on him", () => {
   const content = knowledgeContent();
   const equip = new Map<number, object>([
-    [GOOD.candy, { category: 'misc', wears: false, burningShots: true }],
+    [GOOD.candy, { category: 'misc', wears: false, burningShots: BURNING_STONE_FIRE }],
     [GOOD.fruit, { category: 'misc', wears: false, restorePct: { hunger: 50 } }],
   ]);
   const goods = content.goods.map((good) => ({ ...good, equip: equip.get(good.typeId) ?? good.equip }));

@@ -8,6 +8,7 @@ import { HUMAN_HITPOINTS } from '../../../../src/systems/lifecycle/unit-health.j
 import { ARMOR_MATERIAL, WEAPON_MAIN_TYPE } from '../../../../src/systems/readviews/index.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { ctxOf } from '../../../fixtures/context.js';
+import { COLD_FIRE } from '../../../fixtures/fire.js';
 import { settlerAt } from '../../../fixtures/settler.js';
 
 const VIKING = 1;
@@ -96,10 +97,9 @@ function soldierContent(): ContentSet {
       goods: [
         ...WEAPONS.map((w) => ({ typeId: w.good, id: w.id })),
         misc(POISON, { poisonOnHit: { damagePct: 35, seconds: 4, healingPct: 50 } }),
-        misc(GREEK_FIRE, { burningShots: true }),
+        misc(GREEK_FIRE, { burningShots: COLD_FIRE }),
         misc(LIGHTING_JAR, {
-          burningShots: true,
-          shotFire: {
+          burningShots: {
             damage: 0,
             ignite: { bare: 45, metal: 15, structure: 30 },
             small: { burn: 150, seconds: 4 },

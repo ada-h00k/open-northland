@@ -257,7 +257,7 @@ function siegeDifferences(base: KnowledgeBase): readonly NationDifference[] {
     }),
   );
   const burns = (engine: KnowledgeVehicle): number =>
-    base.content.vehicles.find(({ id }) => id === engine.id)?.burningShots === true ? 1 : 0;
+    base.content.vehicles.find(({ id }) => id === engine.id)?.burningShots === undefined ? 0 : 1;
   const text = copy();
   return [
     ...stat(

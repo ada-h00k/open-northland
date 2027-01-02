@@ -4,6 +4,7 @@ import { defaultWeaponLine } from '../../../src/systems/equipment/weapon-line.js
 import { WEAPON_MAIN_TYPE } from '../../../src/systems/readviews/index.js';
 import { AXE_SOLDIER, armedContent } from '../../fixtures/content/armed.js';
 import { withLooks } from '../../fixtures/content/looks.js';
+import { COLD_FIRE } from '../../fixtures/fire.js';
 
 const VIKING = 1;
 /** A sword and a bow good this suite appends, with their weapon rows. */
@@ -61,7 +62,7 @@ function lineContent() {
           },
         }),
         misc(AGILITY, { agility: { seconds: 10, dodgeChancePct: 50, hasteSeconds: 5, walkPacePct: 130 } }),
-        misc(FIRE, { burningShots: true }),
+        misc(FIRE, { burningShots: COLD_FIRE }),
         misc(POISON, { poisonOnHit: { damagePct: 50, seconds: 5, healingPct: 50 } }),
         misc(JAVELIN, {
           thrown: {

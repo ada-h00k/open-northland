@@ -93,7 +93,6 @@ function carriedHelp(content: ContentSet): CarriedHelp {
     agility: meleeFighter,
     rage: meleeFighter,
     burningShots: shooter,
-    shotFire: shooter,
     // A hero may throw one too, but the assistant hands heroes nothing, so none counts as missing it.
     thrown: (person) => person.kind === 'soldier' && armedWith(person, throwing),
     // As with a throw, no hero counts as missing one; nor does a man past the seat's experience limit.

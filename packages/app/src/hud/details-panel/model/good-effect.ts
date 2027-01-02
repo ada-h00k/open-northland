@@ -164,8 +164,8 @@ const EFFECT_CLAUSES: {
       body: components.BURNING_ARROW_VS_BODY_PCT - WHOLE_PCT,
       structure: components.BURNING_ARROW_VS_STRUCTURE_PCT - WHOLE_PCT,
     }),
+    copyOf().ignites,
   ],
-  shotFire: () => [copyOf().ignites],
   thrown: ({ stunSeconds }) => [
     copyOf().thrown,
     ...(stunSeconds === undefined ? [] : [formatMessage(copyOf().stun, { seconds: stunSeconds })]),
@@ -217,7 +217,7 @@ export type UseUnit = 'sips' | 'portions' | 'throws' | 'blows' | 'shots' | 'pinc
 export function useUnitOf(equip: EquipClass): UseUnit {
   if (equip.thrown !== undefined) return 'throws';
   if (equip.poisonOnHit !== undefined) return 'blows';
-  if (equip.burningShots === true) return 'shots';
+  if (equip.burningShots !== undefined) return 'shots';
   if (equip.mealBonusPct !== undefined) return 'pinches';
   if (equip.mend?.kind === 'balm') return 'balms';
   return systems.isCarriedMeal(equip) ? 'portions' : 'sips';

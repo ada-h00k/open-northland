@@ -42,9 +42,9 @@ function purposeOf(vehicleClass: KnowledgeVehicleClass, passengers: number): str
     : text.purposeCart;
 }
 
-/** The row of `vehicle` if its shots fly alight. */
-const burningRow = ({ base }: KnowledgeContext, { id }: KnowledgeVehicle) =>
-  base.content.vehicles.find((row) => row.id === id && row.burningShots === true);
+/** The fire the shots of `vehicle` strike with, if they fly alight. */
+const burningShotsOf = ({ base }: KnowledgeContext, { id }: KnowledgeVehicle) =>
+  base.content.vehicles.find((row) => row.id === id)?.burningShots;
 
 function numbersBlock(context: KnowledgeContext, vehicle: KnowledgeVehicle): EntryBlock {
   const text = copy();
@@ -95,7 +95,7 @@ export function renderVehicle(context: KnowledgeContext, vehicle: KnowledgeVehic
   const good = context.base.goodById.get(vehicle.id);
   const yard = context.base.buildingById.get(vehicle.id);
   const help = good?.help ?? yard?.help ?? null;
-  const burning = burningRow(context, vehicle);
+  const burning = burningShotsOf(context, vehicle);
   const render = (block: VehicleBlock): EntryBlock | null => {
     switch (block) {
       case 'status':
@@ -106,7 +106,7 @@ export function renderVehicle(context: KnowledgeContext, vehicle: KnowledgeVehic
             text.vehicle.purpose,
             paragraph(purposeOf(vehicle.vehicleClass, vehicle.passengerSlots)),
             burning === undefined ? null : paragraph(filledFacts(context, text.vehicle.purposeFire)),
-            ...fireFacts(burning?.shotFire),
+            ...fireFacts(burning),
           ),
         };
       case 'numbers':

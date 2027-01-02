@@ -131,13 +131,13 @@ describe('mergeRealContent', () => {
         vehicles: [
           ...raw.vehicles,
           { ...row, typeId: OUT_OF_CATALOG_TYPE_ID, id: 'plain_stones' },
-          { ...row, typeId: OUT_OF_CATALOG_TYPE_ID + 1, id: 'burning_stones', burningShots: true },
+          { ...row, typeId: OUT_OF_CATALOG_TYPE_ID + 1, id: 'catapult_byzantine' },
         ],
       }),
     );
-    const fireOf = (id: string) => content.vehicles.find((vehicle) => vehicle.id === id)?.shotFire;
+    const fireOf = (id: string) => content.vehicles.find((vehicle) => vehicle.id === id)?.burningShots;
     expect(fireOf('plain_stones')).toBeUndefined();
-    expect(fireOf('burning_stones')).toEqual(BURNING_STONE_FIRE);
+    expect(fireOf('catapult_byzantine')).toEqual(BURNING_STONE_FIRE);
   });
 
   it('pins the clean-room felling/mining balance into the zeroed gathering blocks', () => {

@@ -25,6 +25,7 @@ import { hexNodeDistance } from '../../../../src/systems/spatial/metric.js';
 import { entityNode } from '../../../../src/systems/spatial/nodes.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { ctxOf } from '../../../fixtures/context.js';
+import { COLD_FIRE } from '../../../fixtures/fire.js';
 import { settlerAt } from '../../../fixtures/settler.js';
 import { grassCellMap, terrainOf } from '../../../fixtures/terrain.js';
 
@@ -119,7 +120,7 @@ function content(fallbackClip = false): ContentSet {
         {
           typeId: FIRE_POT,
           id: 'greek_fire',
-          equip: { category: 'misc', wears: true, uses: FIRE_POT_USES, burningShots: true },
+          equip: { category: 'misc', wears: true, uses: FIRE_POT_USES, burningShots: COLD_FIRE },
         },
         {
           typeId: VIAL,

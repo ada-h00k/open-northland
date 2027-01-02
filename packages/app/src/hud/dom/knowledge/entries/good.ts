@@ -275,7 +275,7 @@ function effectBlock(good: KnowledgeGood): EntryBlock | null {
       ...parts,
       rows.length === 0 ? null : factList(rows),
       equip?.thrown === undefined ? null : throwTable(equip.thrown.damage),
-      ...fireFacts(equip?.fireOnHit ?? equip?.shotFire),
+      ...fireFacts(equip?.fireOnHit ?? equip?.burningShots),
     ),
   };
 }

@@ -112,9 +112,9 @@ const agilityPotionOf = (base: KnowledgeBase) => equipOf(base, 'potion_agility')
 /** What a pace or damage percent adds to, or takes off, the whole. */
 const gainPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : pct - PERCENT);
 const fireOf = (base: KnowledgeBase) => equipOf(base, 'amulet_fire')?.fireOnHit;
-const jarFireOf = (base: KnowledgeBase) => equipOf(base, 'greek_fire')?.shotFire;
+const jarFireOf = (base: KnowledgeBase) => equipOf(base, 'greek_fire')?.burningShots;
 const stoneFireOf = (base: KnowledgeBase) =>
-  base.content.vehicles.find((row) => row.burningShots === true)?.shotFire;
+  base.content.vehicles.find((row) => row.burningShots !== undefined)?.burningShots;
 const lossPct = (pct: FactValue): FactValue => (pct === undefined ? undefined : PERCENT - pct);
 
 /** The hitpoints one use of a healing good gives back. */

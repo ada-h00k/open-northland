@@ -223,9 +223,9 @@ const BEER_COMPANY_HOLD_SECONDS = 720;
 
 /** The shots a jar of Greek fire lights, one use each. Our balance. */
 const GREEK_FIRE_SHOTS = 60;
-/** The fire of a jar's shots: the fire amulet's, without its damage at once and rarer, on buildings most of
- *  all. Our balance: a jar is easier to make than a healing potion, so in a battle it is worth a little less to
- *  a bowman, but no amulet or draught brings a house down as fast. */
+/** The fire of a jar's shots: the fire amulet's, without its damage at once, half as often on people and a
+ *  third as often on buildings and vehicles. Our balance: a jar is easier to make than a healing potion, so in a
+ *  battle it is worth a little less to a bowman. */
 const GREEK_FIRE_SHOT_FIRE = {
   ...AMULET_FIRE_ON_HIT,
   damage: 0,
@@ -585,8 +585,7 @@ export const EQUIP_GOODS: readonly EquipGoodSpec[] = [
     category: 'misc',
     wears: true,
     uses: GREEK_FIRE_SHOTS,
-    burningShots: true,
-    shotFire: GREEK_FIRE_SHOT_FIRE,
+    burningShots: GREEK_FIRE_SHOT_FIRE,
   },
   {
     typeId: GOOD_BEER,

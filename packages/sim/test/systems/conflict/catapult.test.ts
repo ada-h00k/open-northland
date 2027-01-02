@@ -1,6 +1,5 @@
 import {
   type ContentSet,
-  type EquipFire,
   HOUSE_BEHAVIOUR,
   hexDistanceBetween,
   MISSION_BEHAVIOUR,
@@ -28,7 +27,6 @@ import {
   SettlerProgress,
   Stance,
   seatPassenger,
-  setBurningShots,
   setDiplomacyStance,
   setHouseBehaviour,
   stampMissionBehaviour,
@@ -77,6 +75,7 @@ import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { TEST_MANIFEST } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { fireOf } from '../../fixtures/fire.js';
 import { routeAhead } from '../../fixtures/vehicle-route.js';
 
 // The catapult's fight (docs/formats/VEHICLES.md "Catapult"): the stance scans, the band's back-off
@@ -142,17 +141,8 @@ const TOUGH_HOUSE = 1_000_000;
 /** A strength amulet: a person's blow deals 3/2. */
 const AMULET_STRENGTH = 25;
 
-/** The fire of a burning stone, which lights whatever it strikes. */
-const STONE_FIRE: EquipFire = {
-  damage: 0,
-  ignite: { bare: 100, metal: 100, structure: 100 },
-  small: { burn: 40, seconds: 4 },
-  big: { burn: 400, seconds: 4 },
-  house: { small: { burn: 80, seconds: 4 }, big: { burn: 800, seconds: 4 } },
-  vehicle: { small: { burn: 20, seconds: 4 }, big: { burn: 200, seconds: 4 } },
-};
-
-function siegeContent(): ContentSet {
+/** The content, its catapult's stones alight if `burning`, with a fire that lights whatever they strike. */
+function siegeContent(burning = false): ContentSet {
   return parseContentSet(
     withLooks({
       manifest: TEST_MANIFEST,
@@ -205,7 +195,7 @@ function siegeContent(): ContentSet {
           logicSize: 1,
           passengerJobs: [SOLDIER],
           hitpoints: 3000,
-          shotFire: STONE_FIRE,
+          ...(burning ? { burningShots: fireOf(100) } : {}),
         },
       ],
       weapons: [
@@ -300,8 +290,8 @@ function strait(width: number, height: number, from: number, to: number): Terrai
   return halfCellMapFromCells({ width, height, typeIds });
 }
 
-function sim(map: TerrainMap, seed = 1): Simulation {
-  return new Simulation({ seed, content: siegeContent(), map });
+function sim(map: TerrainMap, seed = 1, burning = false): Simulation {
+  return new Simulation({ seed, content: siegeContent(burning), map });
 }
 
 /** A fighter standing on node (hx, hy), in the ATTACK stance like a fresh soldier. */
@@ -402,8 +392,8 @@ describe('catapult stances and scans', () => {
   });
 
   it('a burning stone lights a fire that burns who stands there each second, then goes out', () => {
-    const s = sim(grass(40, 10));
-    setBurningShots(s.world, catapultAt(s, 6, 8, P1), true);
+    const s = sim(grass(40, 10), 1, true);
+    catapultAt(s, 6, 8, P1);
     const house = houseAt(s, 22, 8, P2, TOUGH_HOUSE);
     let burst: SimEvent | undefined;
     for (let i = 0; i < SHOT_TICKS && burst === undefined; i++) {
@@ -441,8 +431,8 @@ describe('catapult stances and scans', () => {
   });
 
   it.each([true, false])('sets the house it strikes alight when its stones burn: %s', (burning) => {
-    const s = sim(grass(40, 10));
-    setBurningShots(s.world, catapultAt(s, 6, 8, P1), burning);
+    const s = sim(grass(40, 10), 1, burning);
+    catapultAt(s, 6, 8, P1);
     const house = houseAt(s, 22, 8, P2, TOUGH_HOUSE);
     while (s.world.get(house, Health).hitpoints === TOUGH_HOUSE && s.tick < SHOT_TICKS) s.step();
     expect(s.world.get(house, Health).hitpoints).toBeLessThan(TOUGH_HOUSE);

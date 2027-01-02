@@ -478,7 +478,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
         leavesPost:
           (equip.needDrainRelief !== undefined && equip.restorePct === undefined) ||
           equip.mealBonusPct !== undefined ||
-          equip.burningShots === true,
+          equip.burningShots !== undefined,
         soldierOnly: equip.soldierOnly === true,
         line: lineArmsOf(equip),
         thrown: equip.thrown !== undefined,

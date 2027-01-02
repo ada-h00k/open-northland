@@ -5,6 +5,7 @@ import type { Entity } from '../../../../src/ecs/world.js';
 import { fx } from '../../../../src/index.js';
 import { bagUseOf } from '../../../../src/systems/computer-player/workforce/bag-users.js';
 import { packBag } from '../../../../src/systems/equipment/index.js';
+import { COLD_FIRE } from '../../../fixtures/fire.js';
 import {
   aiSim,
   armedContent,
@@ -43,7 +44,7 @@ function bagContent(): ContentSet {
     goods: [
       ...base.goods,
       bagged(HEALING, { mend: { kind: 'potion', healthMaxPct: 50, seconds: 4, belowPct: 50 } }),
-      bagged(BURNING, { burningShots: true }),
+      bagged(BURNING, { burningShots: COLD_FIRE }),
       bagged(LESSON, { experienceGainPct: 150 }),
       bagged(COMPANY, { companyHoldSeconds: 600, stopsToDrink: true }),
       bagged(OTHER, { damageDealtPct: 10 }),

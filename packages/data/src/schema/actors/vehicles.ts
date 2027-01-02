@@ -75,11 +75,9 @@ export const VehicleType = z.strictObject({
   /** {@link VehicleTribeTraits} keyed by tribe type in string form; a tribe it does not name builds the
    *  type as it stands. */
   tribes: z.record(z.string(), VehicleTribeTraits).default({}),
-  /** Its shots fly alight. Not an `.ini` key: a vehicle Open Northland adds sets it. */
-  burningShots: z.literal(true).optional(),
-  /** The fire each of its burning shots strikes with, beside the one it leaves on the ground. Not an `.ini`
-   *  key. */
-  shotFire: EquipFire.optional(),
+  /** Its shots fly alight and strike with this fire, beside the one each leaves on the ground. Not an `.ini`
+   *  key: the content overlay sets it on a vehicle Open Northland adds. */
+  burningShots: EquipFire.optional(),
   /** Its drive pace in percent of the original's; absent drives at full. Not an `.ini` key. */
   drivePct: z.number().int().positive().optional(),
   /** `fullcrewspeedpct`: its speed in percent of its own while every seat is taken by someone aboard. The

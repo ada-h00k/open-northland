@@ -148,7 +148,7 @@ describe('an engine vehicle', () => {
   it('takes its pinned vehicle, house and good ids, on the job of the vehicle it is made like', () => {
     expect([vehicle?.typeId, yard?.typeId, good?.typeId]).toEqual([ADDED_VEHICLE, ADDED_YARD, ADDED_GOOD]);
     expect(vehicle).toMatchObject({ jobId: CATAPULT_JOB, hitpoints: CATAPULT_HP, logicSize: 1 });
-    expect(vehicle).toMatchObject({ burningShots: true, drivePct: FASTER_PCT });
+    expect(vehicle).toMatchObject({ drivePct: FASTER_PCT });
     expect(yard).toMatchObject({ kind: 'vehicle', vehicleType: vehicle?.typeId });
     expect(good?.vehicleHouse).toBe(yard?.typeId);
   });

@@ -147,11 +147,11 @@ export function looseSettlerShot(
   const poison = target === null ? undefined : spendPoisonUse(world, ctx, shooter, target);
   // A thrown good never flies alight, so it leaves the bearer's Greek fire unspent. Our rule.
   const thrown = weapon.thrown === true;
-  const lit = thrown || target === null ? undefined : spendBurningShotUse(world, ctx, shooter);
-  const fuelled = lit !== undefined || (!thrown && world.has(shooter, BurningShots));
+  const jarFire = thrown || target === null ? undefined : spendBurningShotUse(world, ctx, shooter);
+  const fuelled = jarFire !== undefined || (!thrown && world.has(shooter, BurningShots));
   const amuletLit = !fuelled && !thrown && amuletFire !== undefined;
   // The amulet's fire lights far more often, so it stands in for the jar's.
-  const fireOnHit = amuletFire ?? lit?.fire;
+  const fireOnHit = amuletFire ?? jarFire;
   const post = standsAtPost(world, shooter);
   const clipTicks = settler === undefined ? 0 : attackClipTiming(ctx.content, settler).length;
   looseProjectile(world, ctx, {

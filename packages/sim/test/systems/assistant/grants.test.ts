@@ -52,6 +52,7 @@ import { withLooks } from '../../fixtures/content/looks.js';
 import { PARCHMENT, withParchment } from '../../fixtures/content/parchment.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { COLD_FIRE } from '../../fixtures/fire.js';
 import { makeHeroOf } from '../../fixtures/settler.js';
 import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
 
@@ -341,7 +342,7 @@ function greekFireContent(soldiersShoot: boolean): ContentSet {
         typeId: GREEK_FIRE,
         id: 'test_greek_fire',
         atomics: {},
-        equip: { category: 'misc', wears: true, uses: GREEK_FIRE_SHOTS, burningShots: true },
+        equip: { category: 'misc', wears: true, uses: GREEK_FIRE_SHOTS, burningShots: COLD_FIRE },
       },
     ],
   };

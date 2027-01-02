@@ -553,7 +553,7 @@ function fire(
     weaponMainType: weapon.mainType ?? null,
     blowTicks: clipTicks,
     ...(burning ? { burning: true as const } : {}),
-    ...(burning && type?.shotFire !== undefined ? { fireOnHit: ownFire(type.shotFire) } : {}),
+    ...(burning && type?.burningShots !== undefined ? { fireOnHit: ownFire(type.burningShots) } : {}),
     missSounds: { ...weapon.missSounds },
     munitionType: weapon.munitionType,
     hitSelf: weapon.hitSelf,

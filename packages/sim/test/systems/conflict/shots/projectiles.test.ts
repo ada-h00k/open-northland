@@ -67,6 +67,7 @@ import {
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
 import { ctxOf } from '../../../fixtures/context.js';
+import { COLD_FIRE } from '../../../fixtures/fire.js';
 import { addSettlerOfTribe, makeHeroOf } from '../../../fixtures/settler.js';
 import { grassCellMap as grassMap, waterColumnMap } from '../../../fixtures/terrain.js';
 
@@ -144,7 +145,7 @@ function content(): ContentSet {
         {
           typeId: FIRE_POT,
           id: 'fire_pot',
-          equip: { category: 'misc', wears: true, uses: FIRE_POT_USES, burningShots: true },
+          equip: { category: 'misc', wears: true, uses: FIRE_POT_USES, burningShots: COLD_FIRE },
         },
         {
           typeId: FIRE_AMULET,

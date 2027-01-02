@@ -286,8 +286,7 @@ interface BattleGoods {
   shock?: EquipClass['shockOnHit'];
   poison?: EquipClass['poisonOnHit'];
   fire?: EquipClass['fireOnHit'];
-  burningShots?: boolean | undefined;
-  shotFire?: EquipClass['shotFire'];
+  burningShots?: EquipClass['burningShots'];
   rage?: EquipClass['rage'];
   agility?: EquipClass['agility'];
   thrown?: EquipClass['thrown'];
@@ -312,7 +311,6 @@ function battleGoodsOf(world: World, content: ContentSet, e: Entity): Readonly<B
     goods.poison ??= equip.poisonOnHit;
     goods.fire ??= equip.fireOnHit;
     goods.burningShots ??= equip.burningShots;
-    goods.shotFire ??= equip.shotFire;
     goods.rage ??= equip.rage;
     goods.agility ??= equip.agility;
     goods.thrown ??= equip.thrown;
@@ -409,11 +407,11 @@ function fighterBuffsOf(
   if (goods.fire !== undefined && weapon !== null) {
     dealtPct = pctOf(dealtPct, PERCENT + fireGainPct(goods.fire, weapon));
   }
-  if (goods.burningShots === true && !melee) {
+  if (goods.burningShots !== undefined && !melee) {
     dealtPct = pctOf(dealtPct, BURNING_ARROW_VS_BODY_PCT);
     // The fire amulet's own fire takes the place of the jar's.
-    if (goods.shotFire !== undefined && goods.fire === undefined && weapon !== null) {
-      dealtPct = pctOf(dealtPct, PERCENT + fireGainPct(goods.shotFire, weapon));
+    if (goods.fire === undefined && weapon !== null) {
+      dealtPct = pctOf(dealtPct, PERCENT + fireGainPct(goods.burningShots, weapon));
     }
   }
   if (rage !== undefined) {
