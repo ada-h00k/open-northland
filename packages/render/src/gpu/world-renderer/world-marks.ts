@@ -394,22 +394,22 @@ export class WorldMarks {
     });
     this.deflections.draw(frame);
     const detail = frame.detail;
-    this.dodgeBlurs.draw({ drawn, viewport, renderTime, shown: detail.overheadIcons });
+    this.dodgeBlurs.draw({ drawn, viewport, renderTime, shown: detail.personMarks });
     this.badges.draw(frame.doorBadges, elevation, viewport, renderTime, detail.buildingSigns);
     this.familyEffects.draw(frame);
     this.draughtGlows.draw({ drawn, viewport, renderTime });
-    this.blessings.draw({ drawn, viewport, renderTime, lights: detail.overheadIcons });
+    this.blessings.draw({ drawn, viewport, renderTime, lights: detail.personMarks });
     // The shafts of light fall in every detail tier: they are brief, and show a rite called and a death turned away.
     this.riteLights.draw({
       snapshot: frame.snapshot,
-      walkers: detail.overheadIcons ? frame.walkers : NO_WALKERS,
-      badges: detail.overheadIcons && detail.buildingSigns ? frame.doorBadges : NO_BADGES,
+      walkers: detail.personMarks ? frame.walkers : NO_WALKERS,
+      badges: detail.personMarks && detail.buildingSigns ? frame.doorBadges : NO_BADGES,
       elevation,
       drawn,
       viewport,
       renderTime,
     });
-    this.taxGlints.draw({ drawn, viewport, renderTime, shown: detail.overheadIcons });
+    this.taxGlints.draw({ drawn, viewport, renderTime, shown: detail.personMarks });
     this.amuletArcs.draw({
       snapshot: frame.snapshot,
       walkers: this.equipmentEffects && detail.amuletArcs ? frame.walkers : NO_WALKERS,
@@ -426,19 +426,19 @@ export class WorldMarks {
       elevation,
       viewport,
       fogVisible: frame.fogVisible,
-      arcs: detail.overheadIcons,
+      arcs: detail.personMarks,
       renderTime,
     });
     this.stunStars.draw({
       snapshot: frame.snapshot,
-      walkers: detail.overheadIcons ? frame.walkers : NO_WALKERS,
+      walkers: detail.personMarks ? frame.walkers : NO_WALKERS,
       drawn,
       viewport,
       renderTime,
     });
     this.mendingGlows.draw({
       snapshot: frame.snapshot,
-      walkers: detail.overheadIcons ? frame.walkers : NO_WALKERS,
+      walkers: detail.personMarks ? frame.walkers : NO_WALKERS,
       drawn,
       viewport,
       renderTime,
@@ -461,9 +461,9 @@ export class WorldMarks {
       elevation,
       viewport,
     );
-    const settlerBubbles = detail.overheadIcons ? frame.settlerBubbles : NO_BUBBLES;
-    const lifeHearts = detail.overheadIcons ? frame.lifeHearts : NO_HEARTS;
-    const experienceStars = detail.overheadIcons ? frame.experienceStars : NO_STARS;
+    const settlerBubbles = detail.personMarks ? frame.settlerBubbles : NO_BUBBLES;
+    const lifeHearts = detail.personMarks ? frame.lifeHearts : NO_HEARTS;
+    const experienceStars = detail.personMarks ? frame.experienceStars : NO_STARS;
     const column = this.column;
     column.clear();
     if (this.experienceStars.drawsStars) {

@@ -23,9 +23,8 @@ export interface ViewDetail {
    *  breeze on it, and smoothed fish. Without it shore waves step every {@link WAVE_STEP_TICKS} ticks.
    *  One-shot clips, flat decor's GPU-played loops and the wind in sails are not part of it. */
   readonly motion: boolean;
-  /** Thought bubbles, life hearts, experience stars and stun stars over settlers, a healing glow under
-   *  them, a rite's halo behind them, the small arcs of electricity on them and the blur of a dodge. */
-  readonly overheadIcons: boolean;
+  /** Marks and effects the size of one person, unreadable once he is about 20 px tall. */
+  readonly personMarks: boolean;
   /** The arcs of light round an amulet's carrier. */
   readonly amuletArcs: boolean;
   /** The cast shadows of trees, bushes, stumps, goods piles and flat decor. */
@@ -67,7 +66,7 @@ export const VIEW_DETAILS: Readonly<Record<DetailTier, ViewDetail>> = {
     footfalls: true,
     windTrails: true,
     motion: true,
-    overheadIcons: true,
+    personMarks: true,
     amuletArcs: true,
     landscapeShadows: true,
     buildingSigns: true,
@@ -80,7 +79,7 @@ export const VIEW_DETAILS: Readonly<Record<DetailTier, ViewDetail>> = {
     footfalls: false,
     windTrails: true,
     motion: false,
-    overheadIcons: true,
+    personMarks: true,
     amuletArcs: true,
     landscapeShadows: true,
     buildingSigns: true,
@@ -93,7 +92,7 @@ export const VIEW_DETAILS: Readonly<Record<DetailTier, ViewDetail>> = {
     footfalls: false,
     windTrails: false,
     motion: false,
-    overheadIcons: false,
+    personMarks: false,
     amuletArcs: false,
     landscapeShadows: false,
     buildingSigns: true,
@@ -106,7 +105,7 @@ export const VIEW_DETAILS: Readonly<Record<DetailTier, ViewDetail>> = {
     footfalls: false,
     windTrails: false,
     motion: false,
-    overheadIcons: false,
+    personMarks: false,
     amuletArcs: false,
     landscapeShadows: false,
     buildingSigns: false,
