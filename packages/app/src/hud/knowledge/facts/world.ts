@@ -211,10 +211,6 @@ export const WORLD_FACTS: Readonly<Record<string, Fact>> = {
     const shares = hunterHutOf(base)?.game?.hunterSharePct.length;
     return shares === undefined ? undefined : shares + 1;
   }),
-  'hut.countOne': whole(1),
-  'hut.countTwo': whole(2),
-  'hut.countFour': whole(4),
-  'hut.countEight': whole(8),
   'hut.togetherOne': whole(hutTogether(1)),
   'hut.togetherTwo': whole(hutTogether(2)),
   'hut.togetherFour': whole(hutTogether(4)),

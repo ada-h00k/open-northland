@@ -116,12 +116,12 @@ const combatDrain =
       : own + systems.NEED_DRAIN_PCT_PER_MINUTE.hunger;
   };
 
-/** The house of `id` placed by the nation may stand off grass: read as the house's type, never shown. */
+/** 1 where the nation's house of `id` may stand off grass. Only a block's `when` reads it, no text. */
 const houseAnyGround =
   (tribe: number, id: string): FactReader =>
   (base) => {
     const house = base.content.buildings.find((row) => row.id === id)?.typeId;
-    return house !== undefined && systems.houseOnAnyGround(base.content, tribe, house) ? house : undefined;
+    return house !== undefined && systems.houseOnAnyGround(base.content, tribe, house) ? 1 : undefined;
   };
 
 /** The numbers of the nations' bonuses, each read for one nation. */

@@ -54,10 +54,10 @@ export const NATIONS: ArticleGroup = {
           table: {
             head: ['Hunters in all huts', 'Each of them tracks', 'Together'],
             rows: [
-              ['{{hut.countOne}}', '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
-              ['{{hut.countTwo}}', '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
-              ['{{hut.countFour}}', '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
-              ['{{hut.countEight}}', '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
+              [1, '{{hut.eachOne}}%', '{{hut.togetherOne}}%'],
+              [2, '{{hut.eachTwo}}%', '{{hut.togetherTwo}}%'],
+              [4, '{{hut.eachFour}}%', '{{hut.togetherFour}}%'],
+              [8, '{{hut.eachEight}}%', '{{hut.togetherEight}}%'],
             ],
             num: [0, 1, 2],
           },
