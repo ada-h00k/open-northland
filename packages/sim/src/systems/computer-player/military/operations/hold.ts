@@ -509,8 +509,8 @@ function standGround(env: OperationEnv, op: HoldOperation): PlayerCommand[] {
 
 /** Whether `e` walks to a place in `area` already, on the hold's order or back to the place he guards. */
 function headsInside({ world, terrain }: OperationEnv, area: IntentArea, e: Entity): boolean {
-  const march = world.tryGet(e, PlayerOrder)?.attackMove;
-  if (march !== undefined) return insideArea(area, nodeOf(terrain, march.goal));
+  const attackMove = world.tryGet(e, PlayerOrder)?.attackMove;
+  if (attackMove !== undefined) return insideArea(area, nodeOf(terrain, attackMove.goal));
   const stance = world.tryGet(e, Stance);
   return isTravelling(world, e) && stance?.mode === MILITARY_MODE.DEFEND;
 }

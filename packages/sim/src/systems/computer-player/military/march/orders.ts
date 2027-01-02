@@ -66,10 +66,10 @@ export function ringOrders(
 ): PlayerCommand[] {
   const heading = men.filter((e) => {
     if (!orderable(world, e)) return false;
-    const march = world.tryGet(e, PlayerOrder)?.attackMove;
+    const attackMove = world.tryGet(e, PlayerOrder)?.attackMove;
     return (
-      march === undefined ||
-      nodeManhattan(nodeOf(terrain, march.goal), nodeOf(terrain, centre)) > ASSAULT_RING_RADIUS_NODES
+      attackMove === undefined ||
+      nodeManhattan(nodeOf(terrain, attackMove.goal), nodeOf(terrain, centre)) > ASSAULT_RING_RADIUS_NODES
     );
   });
   return marchOrders(world, terrain, heading, centre);

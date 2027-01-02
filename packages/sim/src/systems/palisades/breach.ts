@@ -132,8 +132,8 @@ export function releaseWallBreaches(world: World, ctx: SystemContext, fallen: En
  *  be what sealed its enemy off. A human's march keeps its own short rest. */
 function endMachineMarchRests(world: World, tick: number): void {
   for (const e of world.query(PlayerOrder)) {
-    const march = world.get(e, PlayerOrder).attackMove;
-    if (march === undefined || march.blockedUntil <= tick) continue;
+    const attackMove = world.get(e, PlayerOrder).attackMove;
+    if (attackMove === undefined || attackMove.blockedUntil <= tick) continue;
     const player = world.tryGet(e, Owner)?.player;
     if (player === undefined || !isMachinePlayer(world, player)) continue;
     const resting = world.mut(e, PlayerOrder).attackMove;

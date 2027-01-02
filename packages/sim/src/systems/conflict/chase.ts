@@ -331,8 +331,8 @@ export function chase(
     // A player-driven walk walled off by a palisade breaks through it: toward the ordered target, else toward
     // the march's goal.
     if (commanded) {
-      const march = world.tryGet(e, PlayerOrder)?.attackMove;
-      const goal = stance.ordered ? request.goal : march?.goal;
+      const attackMove = world.tryGet(e, PlayerOrder)?.attackMove;
+      const goal = stance.ordered ? request.goal : attackMove?.goal;
       const resume = stance.ordered ? (breach === undefined ? enemy : breach.resume) : null;
       if (
         goal !== undefined &&

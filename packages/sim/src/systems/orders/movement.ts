@@ -301,7 +301,7 @@ export const playerOrderSystem: System = (world, ctx) => {
   const front = new BattleFront(world, ctx); // for a walker forbidden to regenerate that stops for mead
   for (const e of world.query(Settler, PlayerOrder)) {
     const order = world.get(e, PlayerOrder);
-    const march = order.attackMove;
+    const attackMove = order.attackMove;
     if (order.pendingGoal !== undefined) {
       if (world.has(e, CurrentAtomic)) continue; // still setting the load down - the walk waits
       // Without its pendingGoal this becomes an ordinary en-route order.
@@ -310,10 +310,10 @@ export const playerOrderSystem: System = (world, ctx) => {
       world.add(e, PlayerOrder, enRoute);
       continue;
     }
-    if (march !== undefined && world.has(e, Engagement)) {
+    if (attackMove !== undefined && world.has(e, Engagement)) {
       // The fight has the unit; the march waits it out and resumes below when combat lets go. Marked once,
       // so a long fight does not rewrite the order every tick.
-      if (!march.resume) {
+      if (!attackMove.resume) {
         const o = world.mut(e, PlayerOrder);
         if (o.attackMove !== undefined) o.attackMove.resume = true;
       }
@@ -321,8 +321,8 @@ export const playerOrderSystem: System = (world, ctx) => {
     }
     const request = world.tryGet(e, PathRequest);
     if (request?.failed) {
-      if (march !== undefined) {
-        const route = { start: request.start, goal: march.goal };
+      if (attackMove !== undefined) {
+        const route = { start: request.start, goal: attackMove.goal };
         if (breakThroughWall(world, ctx, ctx.terrain, e, route, { kind: 'order', resume: null })) continue;
       }
       // A failed request is never retried, so the order must be dropped or the unit freezes on it forever.
@@ -349,10 +349,10 @@ export const playerOrderSystem: System = (world, ctx) => {
       if (!isHeldFast(world, e)) world.remove(e, PlayerOrder);
       continue;
     }
-    if (march?.resume === true && !world.has(e, MoveGoal)) {
+    if (attackMove?.resume === true && !world.has(e, MoveGoal)) {
       const o = world.mut(e, PlayerOrder);
       if (o.attackMove !== undefined) o.attackMove.resume = false;
-      world.add(e, MoveGoal, { cell: march.goal }); // the fight is over - walk on to the ordered spot
+      world.add(e, MoveGoal, { cell: attackMove.goal }); // the fight is over - walk on to the ordered spot
       continue;
     }
     if (isTravelling(world, e)) {

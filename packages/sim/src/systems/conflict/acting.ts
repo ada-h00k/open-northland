@@ -78,8 +78,8 @@ export function mayEngage(
   if (atomicHoldsSettler(world, e)) return false;
   // A plain move order benches the unit, and so does an attack-move resting after a refused chase.
   const order = world.tryGet(e, PlayerOrder);
-  const march = order?.attackMove;
-  if (order !== undefined && (march === undefined || ctx.tick < march.blockedUntil)) return false;
+  const attackMove = order?.attackMove;
+  if (order !== undefined && (attackMove === undefined || ctx.tick < attackMove.blockedUntil)) return false;
   const marching = order !== undefined;
   const settler = settlerIdentity(world, ctx.content, e);
   // A hunter's prey search is never presence-gated, and it keeps its own rest and lock.
