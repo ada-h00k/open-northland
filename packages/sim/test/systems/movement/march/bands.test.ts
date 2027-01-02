@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  type BandPlace,
   Carrying,
   FROST_FULL,
   Frost,
-  type March,
   MoveGoal,
   SettlerNeeds,
 } from '../../../../src/components/index.js';
@@ -64,7 +64,7 @@ describe('the bands of one order', () => {
     sim.world.mut(tired, SettlerNeeds).fatigue = ONE;
 
     const bands = marchBands(sim.world, ctxOf(sim), [barefoot, shod, swift, tired]);
-    const asked = (e: Entity, roughness: number) => bandStepTicks(bands.get(e) as March, roughness);
+    const asked = (e: Entity, roughness: number) => bandStepTicks(bands.get(e) as BandPlace, roughness);
     for (const ground of [ROAD, PLAIN, SNOW]) {
       for (const e of [barefoot, shod, swift])
         expect(asked(e, ground)).toBe(walkStepTicks(ground, walkStepModifiersOf(sim.world, e, sim.content)));
@@ -80,7 +80,7 @@ describe('the bands of one order', () => {
     const men = blockOf(sim, 4, 2, 10, 10);
     makeSwift(sim, men);
     const e = men[0] as Entity;
-    const pace = marchBands(sim.world, ctxOf(sim), men).get(e) as March;
+    const pace = marchBands(sim.world, ctxOf(sim), men).get(e) as BandPlace;
     const steps = [ROAD, PLAIN, SNOW].map((ground) => bandStepTicks(pace, ground));
     expect(steps).toEqual([3, 3, 5]); // on snow 2 + 2 - 2 - 1 + ceil(8 / 2)
   });

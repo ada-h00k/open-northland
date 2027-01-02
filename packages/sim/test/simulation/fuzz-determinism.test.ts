@@ -2112,7 +2112,7 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
     }
     if (!bandMarched) {
       const bands = [...sim.world.query(PlayerOrder)].flatMap(
-        (e) => sim.world.get(e, PlayerOrder).march?.band ?? [],
+        (e) => sim.world.get(e, PlayerOrder).band?.band ?? [],
       );
       bandMarched = new Set(bands).size < bands.length;
     }

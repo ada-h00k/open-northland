@@ -3,6 +3,7 @@ import type { AiOrderOrigin } from '../../components/ai/order.js';
 import {
   Age,
   AttackOrder,
+  type BandPlace,
   Building,
   ClaimAnimalOrder,
   CurrentAtomic,
@@ -16,7 +17,6 @@ import {
   isAnimalForm,
   isHeldFast,
   isReloading,
-  type March,
   NeedOrder,
   Owner,
   ownerOf,
@@ -134,7 +134,7 @@ export function attackUnit(
   ctx: SystemContext,
   command: Extract<Command, { kind: 'attackUnit' }>,
   origin?: AiOrderOrigin,
-  march?: March,
+  band?: BandPlace,
 ): void {
   if (ctx.terrain === undefined) return; // mapless sim: no cells to fight over
   const e = command.entity;
@@ -183,8 +183,8 @@ export function attackUnit(
   const current = world.tryGet(e, AttackOrder);
   if (current?.breach?.resume !== target) {
     // A unit runs from its hunters, who then go after it each at his own pace.
-    const together = march === undefined || world.has(target, Settler) ? undefined : { ...march };
-    world.add(e, AttackOrder, { target, assault, march: together });
+    const together = band === undefined || world.has(target, Settler) ? undefined : { ...band };
+    world.add(e, AttackOrder, { target, assault, band: together });
   } else if (current.assault !== assault) world.mut(e, AttackOrder).assault = assault;
   // Original behavior: a fighter ordered onto a unit takes the node it stood on as its anchor. A building
   // or vehicle target leaves the anchor alone, its body standing on nodes nobody walks to.

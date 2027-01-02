@@ -22,7 +22,7 @@ const EAT_TICKS = 5;
 const MEAD = 13;
 
 const bandsOf = (sim: Simulation, men: readonly Entity[]) =>
-  men.map((e) => sim.world.tryGet(e, PlayerOrder)?.march?.band);
+  men.map((e) => sim.world.tryGet(e, PlayerOrder)?.band?.band);
 
 function squad(): { sim: Simulation; men: Entity[] } {
   const sim = field(140, 40);

@@ -1,7 +1,7 @@
 import {
   AttackOrder,
+  type BandPlace,
   Engagement,
-  type March,
   PathFollow,
   PathRoute,
   PlayerOrder,
@@ -26,6 +26,6 @@ export function stepsAhead(world: World, e: Entity): number {
 }
 
 /** The band `e` was ordered off with, whose pace he keeps while he marches. */
-export function bandOf(world: World, e: Entity): March | undefined {
-  return (world.tryGet(e, PlayerOrder) ?? world.tryGet(e, AttackOrder))?.march;
+export function bandOf(world: World, e: Entity): BandPlace | undefined {
+  return (world.tryGet(e, PlayerOrder) ?? world.tryGet(e, AttackOrder))?.band;
 }

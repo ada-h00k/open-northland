@@ -2,6 +2,7 @@ import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import type { AiOrderOrigin } from '../../components/ai/order.js';
 import {
   AttackOrder,
+  type BandPlace,
   BuildMode,
   ClaimAnimalOrder,
   CoinDrillOrder,
@@ -12,7 +13,6 @@ import {
   ExploreOrder,
   hasMissionBehaviour,
   isIndestructible,
-  type March,
   MealBreak,
   NeedOrder,
   OpenChestOrder,
@@ -110,11 +110,11 @@ export function queueBehindCurrentOrder(
   world: World,
   command: QueueableOrderCommand,
   origin?: AiOrderOrigin,
-  march?: March,
+  band?: BandPlace,
 ): boolean {
   const e = command.entity;
   if (!isOrderableSettler(world, e) || world.has(e, Rider)) return false;
-  const order = unqueued(command, origin, siteQueuedBehind(world, e), march);
+  const order = unqueued(command, origin, siteQueuedBehind(world, e), band);
   return pushQueuedOrder(world, OrderQueue, e, order, (next) => holdsFor(world, e, next));
 }
 
@@ -128,7 +128,7 @@ export function orderAfterMeal(
   ctx: SystemContext,
   command: Command,
   origin: AiOrderOrigin | undefined,
-  march?: March,
+  band?: BandPlace,
 ): boolean {
   if (origin === undefined || !isQueueableOrder(command)) return false;
   const e = command.entity;
@@ -137,7 +137,7 @@ export function orderAfterMeal(
   world.remove(e, AttackOrder);
   world.remove(e, EquipOrder);
   startMealBreak(world, e);
-  return queueBehindCurrentOrder(world, command, origin, march);
+  return queueBehindCurrentOrder(world, command, origin, band);
 }
 
 /** The pinned site an order queued now waits behind: the one the queue's last order pins, or with no queue
@@ -156,14 +156,14 @@ function unqueued(
   command: QueueableOrderCommand,
   origin?: AiOrderOrigin,
   afterSite?: Entity,
-  march?: March,
+  band?: BandPlace,
 ): QueuedUnitOrder {
   const { queued: _queued, ...order } = command;
   return {
     ...order,
     ...(origin === undefined ? {} : { aiOrder: { ...origin } }),
     ...(afterSite === undefined ? {} : { afterSite }),
-    ...(march === undefined ? {} : { march: { ...march } }),
+    ...(band === undefined ? {} : { band: { ...band } }),
   };
 }
 
@@ -206,19 +206,19 @@ export const orderQueueSystem: System = (world, ctx) => {
 /** A started order wakes an idle settler the way an order applied by the command pass does, so a need
  *  order is planned this tick rather than on the settler's next re-plan beat. */
 function startQueuedOrder(world: World, ctx: SystemContext, queued: QueuedUnitOrder, owner: number): void {
-  const { aiOrder: origin, afterSite: _afterSite, march, resumed: _resumed, ...command } = queued;
+  const { aiOrder: origin, afterSite: _afterSite, band, resumed: _resumed, ...command } = queued;
   if (!queuedOrderAuthorized(world, ctx, command, origin, owner)) return;
   wakeIdle(world, command.entity);
   if (releasesHaulingCart(command)) releaseHaulingCart(world, ctx, command.entity);
   switch (command.kind) {
     case 'moveUnit':
-      moveUnit(world, ctx, command, origin, march);
+      moveUnit(world, ctx, command, origin, band);
       return;
     case 'attackMoveUnit':
-      if (!joinPatrol(world, ctx, command)) orderAttackMove(world, ctx, command, origin, march);
+      if (!joinPatrol(world, ctx, command)) orderAttackMove(world, ctx, command, origin, band);
       return;
     case 'attackUnit':
-      attackUnit(world, ctx, command, origin, march);
+      attackUnit(world, ctx, command, origin, band);
       return;
     case 'placeSignpost':
       placeSignpost(world, ctx, command, origin);

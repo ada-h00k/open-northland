@@ -2,6 +2,7 @@ import type { AiOrderOrigin } from '../../components/ai/order.js';
 import {
   type AttackMoveMarch,
   AttackOrder,
+  type BandPlace,
   Carrying,
   Chat,
   ClaimAnimalOrder,
@@ -15,7 +16,6 @@ import {
   GraduateWait,
   HuntFocus,
   isHeldFast,
-  type March,
   MoveGoal,
   NeedOrder,
   Owner,
@@ -140,9 +140,9 @@ export function moveUnit(
   ctx: SystemContext,
   command: Extract<Command, { kind: 'moveUnit' }>,
   origin?: AiOrderOrigin,
-  march?: March,
+  band?: BandPlace,
 ): boolean {
-  const accepted = startPlayerWalk(world, ctx, command, { march });
+  const accepted = startPlayerWalk(world, ctx, command, { band });
   if (accepted) recordAiOrder(world, command.entity, origin);
   return accepted;
 }
@@ -156,10 +156,10 @@ export function sendUnit(
   e: Entity,
   x: number,
   y: number,
-  { attackMove = false, march }: { readonly attackMove?: boolean; readonly march?: March | undefined } = {},
+  { attackMove = false, band }: { readonly attackMove?: boolean; readonly band?: BandPlace | undefined } = {},
 ): boolean {
   const kind = attackMove ? 'attackMoveUnit' : 'moveUnit';
-  const accepted = startPlayerWalk(world, ctx, { kind, entity: e, x, y }, { confined: false, march });
+  const accepted = startPlayerWalk(world, ctx, { kind, entity: e, x, y }, { confined: false, band });
   if (accepted) recordAiOrder(world, e);
   return accepted;
 }
@@ -170,20 +170,20 @@ export function attackMoveUnit(
   ctx: SystemContext,
   command: Extract<Command, { kind: 'attackMoveUnit' }>,
   origin?: AiOrderOrigin,
-  march?: March,
+  band?: BandPlace,
 ): boolean {
-  const accepted = startPlayerWalk(world, ctx, command, { march });
+  const accepted = startPlayerWalk(world, ctx, command, { band });
   if (accepted) recordAiOrder(world, command.entity, origin);
   return accepted;
 }
 
-/** Issue either flavour of the player's walk order; the command's `kind` decides which. `march` is the band
+/** Issue either flavour of the player's walk order; the command's `kind` decides which. `band` is the one
  *  the order was given to. */
 function startPlayerWalk(
   world: World,
   ctx: SystemContext,
   command: Extract<Command, { kind: 'moveUnit' | 'attackMoveUnit' }>,
-  { confined = true, march }: { readonly confined?: boolean; readonly march?: March | undefined } = {},
+  { confined = true, band }: { readonly confined?: boolean; readonly band?: BandPlace | undefined } = {},
 ): boolean {
   const terrain = ctx.terrain;
   if (terrain === undefined) return false; // mapless sim: no cells to navigate over
@@ -232,12 +232,12 @@ function startPlayerWalk(
     const scripted = confined ? undefined : true;
     if (existingOrder.scripted !== scripted) world.mut(e, PlayerOrder).scripted = scripted;
     // Those sent together now walk together, whomever he set out with.
-    if (existingOrder.march?.band !== march?.band)
-      world.mutUnseen(e, PlayerOrder).march = march === undefined ? undefined : { ...march };
+    if (existingOrder.band?.band !== band?.band)
+      world.mutUnseen(e, PlayerOrder).band = band === undefined ? undefined : { ...band };
     return true;
   }
   // Gated after the refusals above, so a refused click neither parks an order nor displaces a parked one.
-  if (deferOrderDuringAtomic(world, ctx, e, command, { scripted: !confined, march })) return true;
+  if (deferOrderDuringAtomic(world, ctx, e, command, { scripted: !confined, band })) return true;
   supersedeStandingOrders(world, ctx, e);
   // A live PathFollow is deliberately kept: the planner re-routes the same tick, and the routing splice
   // carries the walker's momentum through the turn.
@@ -269,9 +269,9 @@ function startPlayerWalk(
 
   // An attack-move walk carries its destination on the order itself: a fight overwrites the MoveGoal with
   // chase destinations, so the march would otherwise have nothing left to resume toward.
-  const order: { attackMove?: AttackMoveMarch; march?: March; scripted?: true } = {
+  const order: { attackMove?: AttackMoveMarch; band?: BandPlace; scripted?: true } = {
     ...(command.kind === 'attackMoveUnit' ? { attackMove: { goal, resume: false, blockedUntil: 0 } } : {}),
-    ...(march === undefined ? {} : { march: { ...march } }),
+    ...(band === undefined ? {} : { band: { ...band } }),
     ...(confined ? {} : { scripted: true }),
   };
 

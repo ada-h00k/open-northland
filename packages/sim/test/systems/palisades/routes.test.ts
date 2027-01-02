@@ -1397,7 +1397,7 @@ describe('a wall falling', () => {
       const e = fighter(sim, { hx, hy: WALL_ROW - 1 }, P0);
       const goal = mapped(sim).nodeAt(hx, SOUTH.hy);
       const attackMove = { goal, resume: true, blockedUntil: 0 };
-      sim.world.add(e, PlayerOrder, { attackMove, march: { band, stepTicks: 0, roughPct: 0 } });
+      sim.world.add(e, PlayerOrder, { attackMove, band: { band, stepTicks: 0, roughPct: 0 } });
       sim.world.add(e, AttackOrder, { target: wallAt(hx), breach: { resume: null, stand: null } });
       return e;
     };
@@ -1418,12 +1418,12 @@ describe('a wall falling', () => {
 
 describe('a breach the player ordered', () => {
   it('keeps the man in the band he was ordered off with', () => {
-    const march = { band: 7, stepTicks: 8, roughPct: 100 };
+    const band = { band: 7, stepTicks: 8, roughPct: 100 };
     const { sim, enemy, soldier } = orderedAtWalledInEnemy();
-    sim.world.add(soldier, AttackOrder, { target: enemy, march });
+    sim.world.add(soldier, AttackOrder, { target: enemy, band });
     const order = breachOf(sim, soldier);
     expect(order?.breach).toBeDefined();
-    expect(order?.march).toEqual(march);
+    expect(order?.band).toEqual(band);
   });
 
   function orderedAtWalledInEnemy(content = wallBreakingContent()) {

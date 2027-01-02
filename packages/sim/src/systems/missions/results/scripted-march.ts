@@ -98,7 +98,7 @@ export function sendScriptedHumans(
   for (const e of movers) {
     const place = places.get(e) ?? point;
     held.add(terrain.nodeAt(place.hx, place.hy));
-    sendUnit(world, ctx, e, place.hx, place.hy, { attackMove: attacks(e), march: bands.get(e) });
+    sendUnit(world, ctx, e, place.hx, place.hy, { attackMove: attacks(e), band: bands.get(e) });
   }
 }
 

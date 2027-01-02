@@ -1,4 +1,4 @@
-import { FULL_PACE_PCT, type March, Position } from '../../../components/index.js';
+import { type BandPlace, FULL_PACE_PCT, Position } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { nodeOfPosition } from '../../../nav/halfcell.js';
 import { DEFAULT_NODE_ROUGHNESS, type NodeId, type TerrainGraph } from '../../../nav/terrain/index.js';
@@ -46,8 +46,8 @@ export function marchBands(
   world: World,
   ctx: SystemContext,
   members: readonly Entity[],
-): ReadonlyMap<Entity, March> {
-  const bands = new Map<Entity, March>();
+): ReadonlyMap<Entity, BandPlace> {
+  const bands = new Map<Entity, BandPlace>();
   const { terrain } = ctx;
   if (terrain === undefined || members.length < 2) return bands;
   const men: Entity[] = [];
@@ -70,7 +70,7 @@ export function marchBands(
 
 /** What a band keeps pace by: the longest step of its men over plain ground, and the largest share any of them
  *  pays of what rougher ground adds. */
-export type BandPace = Pick<March, 'stepTicks' | 'roughPct'>;
+export type BandPace = Pick<BandPlace, 'stepTicks' | 'roughPct'>;
 
 const NO_PACE: BandPace = { stepTicks: 0, roughPct: 0 };
 

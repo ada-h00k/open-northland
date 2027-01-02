@@ -239,11 +239,11 @@ function suspendWalk(world: World, terrain: TerrainGraph, e: Entity): void {
   const resume = resumableOrder(world, terrain, e);
   if (resume !== null) {
     const origin = world.tryGet(e, AiOrder);
-    const march = world.tryGet(e, PlayerOrder)?.march;
+    const band = world.tryGet(e, PlayerOrder)?.band;
     const pending: QueuedUnitOrder = {
       ...resume,
       ...(origin === undefined ? {} : { aiOrder: { ...origin } }),
-      ...(march === undefined ? {} : { march: { ...march } }),
+      ...(band === undefined ? {} : { band: { ...band } }),
       resumed: true,
     };
     const queue = world.tryMut(e, OrderQueue);
@@ -272,12 +272,12 @@ function resumableOrder(world: World, terrain: TerrainGraph, e: Entity): Queueab
     const at = terrain.coordsOf(signpost.goal);
     return { kind: 'placeSignpost', entity: e, x: at.x, y: at.y };
   }
-  const march = world.tryGet(e, PlayerOrder)?.attackMove;
+  const attackMove = world.tryGet(e, PlayerOrder)?.attackMove;
   // Routing may have re-aimed the walk beside a unit standing on the ordered node.
-  const goal = march?.goal ?? world.tryGet(e, StandIn)?.goal ?? world.tryGet(e, MoveGoal)?.cell;
+  const goal = attackMove?.goal ?? world.tryGet(e, StandIn)?.goal ?? world.tryGet(e, MoveGoal)?.cell;
   if (goal === undefined) return null;
   const at = terrain.coordsOf(goal);
-  return { kind: march === undefined ? 'moveUnit' : 'attackMoveUnit', entity: e, x: at.x, y: at.y };
+  return { kind: attackMove === undefined ? 'moveUnit' : 'attackMoveUnit', entity: e, x: at.x, y: at.y };
 }
 
 /**

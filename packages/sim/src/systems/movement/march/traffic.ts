@@ -1,8 +1,8 @@
 import {
   AttackOrder,
+  type BandPlace,
   Engagement,
   isHeldFast,
-  type March,
   Owner,
   PathFollow,
   PathRoute,
@@ -105,8 +105,8 @@ export class MarchTraffic {
 
   private takeIn(world: World, ctx: SystemContext, e: Entity, about: Entity[]): void {
     if (!isMarching(world, e) || !hasBodyCollision(world, ctx.content, e)) return;
-    const march = bandOf(world, e);
-    if (march !== undefined) this.countIn(march, stepsAhead(world, e));
+    const band = bandOf(world, e);
+    if (band !== undefined) this.countIn(band, stepsAhead(world, e));
     const follow = world.get(e, PathFollow);
     if (follow.legCost === 0) {
       about.push(e);
@@ -114,7 +114,7 @@ export class MarchTraffic {
     }
     if (isHeldFast(world, e)) return;
     const { nodes } = world.get(e, PathRoute);
-    const passage = this.passageOf(world, e, nodes[follow.index - 1], nodes[follow.index], march);
+    const passage = this.passageOf(world, e, nodes[follow.index - 1], nodes[follow.index], band);
     if (passage === undefined) return;
     const now = ctx.tick - 1;
     this.pass(passage, now - pathLegTicks(follow, now), follow.legCost, 0);
@@ -134,12 +134,12 @@ export class MarchTraffic {
     own: number,
     turning: number,
   ): number {
-    const march = bandOf(world, e);
-    const passage = this.passageOf(world, e, from, to, march);
+    const band = bandOf(world, e);
+    const passage = this.passageOf(world, e, from, to, band);
     if (passage === undefined) return own;
     let ticks = own;
     let pace = own;
-    const census = march === undefined ? undefined : this.bands.get(march.band);
+    const census = band === undefined ? undefined : this.bands.get(band.band);
     if (census !== undefined && !hurries(world, front, e)) {
       pace = Math.max(own, bandStepTicks(census, this.terrain.resistanceAt(from)));
       ticks = abreast(census, stepsAhead(world, e), own, pace);
@@ -157,7 +157,7 @@ export class MarchTraffic {
     e: Entity,
     from: NodeId | undefined,
     to: NodeId | undefined,
-    march: March | undefined,
+    band: BandPlace | undefined,
   ): Passage | undefined {
     const player = world.tryGet(e, Owner)?.player;
     if (from === undefined || to === undefined || player === undefined) return undefined;
@@ -171,14 +171,14 @@ export class MarchTraffic {
       headingX: pixelX(terrain.xOf(to), toY) - pixelX(terrain.xOf(from), fromY),
       headingY: pixelY(toY) - pixelY(fromY),
       player,
-      band: march?.band ?? NONE,
+      band: band?.band ?? NONE,
     };
   }
 
-  private countIn(march: March, steps: number): void {
-    const census = this.bands.get(march.band);
-    const { stepTicks, roughPct } = march;
-    if (census === undefined) this.bands.set(march.band, { men: 1, steps, stepTicks, roughPct });
+  private countIn(band: BandPlace, steps: number): void {
+    const census = this.bands.get(band.band);
+    const { stepTicks, roughPct } = band;
+    if (census === undefined) this.bands.set(band.band, { men: 1, steps, stepTicks, roughPct });
     else {
       census.men += 1;
       census.steps += steps;

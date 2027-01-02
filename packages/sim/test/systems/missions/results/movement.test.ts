@@ -151,7 +151,7 @@ describe('SendHuman', () => {
     const sim = firingSim([{ opcode: 'SendHuman', humanId: GROUP, point: FAR }]);
     for (let i = 0; i < 2; i++) spawn(sim, { player: OWNER, missionId: GROUP, job: SOLDIER });
     sim.run(LOAD_PASS);
-    const [first, second] = humansOf(sim, OWNER).map((e) => sim.world.get(e, PlayerOrder).march?.band);
+    const [first, second] = humansOf(sim, OWNER).map((e) => sim.world.get(e, PlayerOrder).band?.band);
     expect(first).toBeDefined();
     expect(second).toBe(first);
   });

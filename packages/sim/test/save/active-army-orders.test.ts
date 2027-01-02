@@ -88,7 +88,7 @@ describe('save an army with already executing orders', () => {
     original.enqueue(playerCommand(P0, { kind: 'moveUnitGroup', members }));
     original.run(60);
     const copy = restored(original, WIDTH, HEIGHT);
-    for (const { entity } of members) expect(copy.world.get(entity, PlayerOrder).march).toBeDefined();
+    for (const { entity } of members) expect(copy.world.get(entity, PlayerOrder).band).toBeDefined();
     continueTogether(original, copy, 150);
   });
 

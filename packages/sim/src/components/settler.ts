@@ -512,7 +512,7 @@ export const Age = defineComponent<{ ticks: number; asOf: number | null; stage: 
  * of the slowest still on the march. His own rested pace is a step of `stepTicks` over plain ground and
  * `roughPct` percent of what rougher ground adds, both 0 for a man set out tired, whom nobody waits for.
  */
-export interface March {
+export interface BandPlace {
   readonly band: number;
   readonly stepTicks: number;
   readonly roughPct: number;
@@ -526,10 +526,10 @@ export interface March {
 export const PlayerOrder = defineComponent<{
   pendingGoal?: NodeId;
   attackMove?: AttackMoveMarch;
-  march?: March | undefined;
+  band?: BandPlace | undefined;
   /** A map script's walk, which hunger never breaks: the script may be waiting for the arrival. */
   scripted?: true | undefined;
-}>('PlayerOrder', 'settlers', { simOnlyFields: ['march'] });
+}>('PlayerOrder', 'settlers', { simOnlyFields: ['band'] });
 
 /**
  * An adult whose drive ladder last found it nothing to do, so it re-plans only on its staggered due ticks
@@ -607,7 +607,7 @@ export type QueuedUnitOrder = QueueableOrderCommand & {
   readonly aiOrder?: AiOrderOrigin;
   readonly afterSite?: Entity;
   /** The band the order was given to with the rest of its group. */
-  readonly march?: March;
+  readonly band?: BandPlace;
   /** The settler broke this order off itself for a meal or a drink and takes it up again after: nobody
    *  queued it. */
   readonly resumed?: true;
@@ -646,5 +646,5 @@ export const DeferredOrder = defineComponent<{
   /** A map script's walk, replayed unconfined and as the script's own (`PlayerOrder.scripted`). */
   scripted?: true | undefined;
   /** The band the order was given to with the rest of its group. */
-  march?: March | undefined;
+  band?: BandPlace | undefined;
 }>('DeferredOrder', 'settlers');

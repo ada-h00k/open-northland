@@ -1,9 +1,9 @@
 import {
   AttackOrder,
+  type BandPlace,
   Engagement,
   engagementRecord,
   isMachinePlayer,
-  type March,
   Owner,
   PalisadeBlocking,
   PlayerOrder,
@@ -71,7 +71,7 @@ export function breakThroughWall(
       breach: { resume: opener.resume, stand: breach.stand },
       // An assault breaking through to its target stays an assault, and a band a band.
       assault: order?.assault,
-      march: order?.march,
+      band: order?.band,
     });
   }
   world.add(e, Engagement, engagementRecord(ctx.tick));
@@ -84,8 +84,8 @@ interface Breaker {
   readonly wall: Entity;
   readonly resume: Entity | null;
   readonly assault: true | undefined;
-  readonly march: March | undefined;
-  readonly band: number | undefined;
+  readonly band: BandPlace | undefined;
+  readonly bandName: number | undefined;
 }
 
 /**
@@ -106,9 +106,9 @@ export function releaseWallBreaches(world: World, ctx: SystemContext, fallen: En
   endMachineMarchRests(world, ctx.tick);
   const breaches: Breaker[] = [];
   for (const e of world.query(AttackOrder)) {
-    const { target: wall, breach, assault, march } = world.get(e, AttackOrder);
+    const { target: wall, breach, assault, band } = world.get(e, AttackOrder);
     if (breach === undefined) continue;
-    breaches.push({ e, wall, resume: breach.resume, assault, march, band: bandOf(world, e)?.band });
+    breaches.push({ e, wall, resume: breach.resume, assault, band, bandName: bandOf(world, e)?.band });
   }
   if (breaches.length === 0) return;
   // Marching breakers treat open gates as part of the wall. Their passage must join the run
@@ -116,11 +116,12 @@ export function releaseWallBreaches(world: World, ctx: SystemContext, fallen: En
   const wallAt = standingWallAt(world, ctx, terrain, () => true, { includeGatePassages: true });
   const line = joinedWalls({ terrain, wallAt, cellsOf: wallCellsOf(wallAt) }, fallen);
   const atTheGap = new Set<number>();
-  for (const { wall, band } of breaches) if (band !== undefined && line.has(wall)) atTheGap.add(band);
-  for (const { e, wall, resume, assault, march, band } of breaches) {
-    if (!line.has(wall) && (band === undefined || !atTheGap.has(band))) continue;
+  for (const { wall, bandName } of breaches)
+    if (bandName !== undefined && line.has(wall)) atTheGap.add(bandName);
+  for (const { e, wall, resume, assault, band, bandName } of breaches) {
+    if (!line.has(wall) && (bandName === undefined || !atTheGap.has(bandName))) continue;
     if (resume !== null && world.isAlive(resume)) {
-      world.add(e, AttackOrder, { target: resume, assault, march });
+      world.add(e, AttackOrder, { target: resume, assault, band });
       world.add(e, Engagement, engagementRecord(ctx.tick));
     } else {
       world.remove(e, AttackOrder);
@@ -163,12 +164,12 @@ export function palisadeBarring(
   if (arms === null || weaponDamageVsMaterial(arms.weapon, ARMOR_MATERIAL.HOUSE) <= 0) {
     return null;
   }
-  const march =
+  const attackMove =
     world.tryGet(e, PlayerOrder)?.attackMove === undefined
       ? undefined
       : attackMoveBlocks(world, ctx, terrain, player);
-  const blocked = march?.blocked ?? routeStructureBlocks(world, ctx, terrain, e);
-  const breakable = breachWalls(world, ctx, terrain, player, walls, blocked, march?.gates);
+  const blocked = attackMove?.blocked ?? routeStructureBlocks(world, ctx, terrain, e);
+  const breakable = breachWalls(world, ctx, terrain, player, walls, blocked, attackMove?.gates);
   const { wallAt } = breakable;
   const { start, goal } = route;
   if (wallAt.size === 0) return null;

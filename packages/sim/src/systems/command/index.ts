@@ -3,9 +3,9 @@ import type { AiOrderOrigin } from '../../components/ai/order.js';
 import {
   AttackOrder,
   addPaper,
+  type BandPlace,
   continueMatch,
   endMatchContinuation,
-  type March,
   Rider,
   setAlliedVision,
   setBioGroundWaived,
@@ -201,7 +201,7 @@ interface CommandPass {
 }
 
 /** `seatIssued`: the command came from a seat, a person's or a computer player's, whose placements keep
- *  to its site reach; map setup and the admin tools place anywhere. `march`: the band a group's order goes
+ *  to its site reach; map setup and the admin tools place anywhere. `band`: the one a group's order goes
  *  to, of which this command is one man's part. */
 function applyCommand(
   world: World,
@@ -210,7 +210,7 @@ function applyCommand(
   pass: CommandPass,
   seatIssued: boolean,
   origin?: AiOrderOrigin,
-  march?: March,
+  band?: BandPlace,
 ): void {
   // Original behavior (not yet confirmed in a running game): a food amulet makes an eat order a no-op,
   // including keeping its bearer's vehicle seat.
@@ -235,8 +235,8 @@ function applyCommand(
   }
   // A Shift-clicked order waits behind the settler's or vehicle's current one; an order that takes it at
   // once drops every order still waiting in its handler.
-  if (isQueuedOrder(command) && queueBehindCurrentOrder(world, command, origin, march)) return;
-  if (orderAfterMeal(world, ctx, command, origin, march)) return;
+  if (isQueuedOrder(command) && queueBehindCurrentOrder(world, command, origin, band)) return;
+  if (orderAfterMeal(world, ctx, command, origin, band)) return;
   if (isQueuedVehicleOrder(command) && queueVehicleOrder(world, command, origin)) return;
   // A vehicle's commander hands a walk order to the vehicle. Any other settler crewing a vehicle is
   // taken off it before an order sends it elsewhere; one that may not leave (aboard a ship at sea)
@@ -333,7 +333,7 @@ function applyCommand(
       return;
     case 'moveUnit':
       obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () =>
-        moveUnit(world, ctx, command, origin, march),
+        moveUnit(world, ctx, command, origin, band),
       );
       return;
     case 'moveVehicle':
@@ -379,7 +379,7 @@ function applyCommand(
       // Ahead of the hunger rule: a point added to the round leaves the meal it is broken off for alone.
       if (command.queued === true && joinPatrol(world, ctx, command)) return;
       obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () =>
-        orderAttackMove(world, ctx, command, origin, march),
+        orderAttackMove(world, ctx, command, origin, band),
       );
       return;
     case 'setJob':
@@ -387,7 +387,7 @@ function applyCommand(
       return;
     case 'attackUnit':
       obeyDespiteHunger(world, ctx, command.entity, origin !== undefined, () => {
-        attackUnit(world, ctx, command, origin, march);
+        attackUnit(world, ctx, command, origin, band);
         return world.tryGet(command.entity, AttackOrder)?.target === command.target;
       });
       return;

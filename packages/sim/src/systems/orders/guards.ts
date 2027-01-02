@@ -2,6 +2,7 @@ import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   Age,
   AiOrder,
+  type BandPlace,
   BuildMode,
   CurrentAtomic,
   type DeferrableOrderCommand,
@@ -10,7 +11,6 @@ import {
   ExploreOrder,
   Female,
   hasMissionBehaviour,
-  type March,
   MealBreak,
   OpenChestOrder,
   OrderQueue,
@@ -128,7 +128,7 @@ export function deferOrderDuringAtomic(
   ctx: SystemContext,
   e: Entity,
   command: DeferrableOrderCommand,
-  { scripted = false, march }: { readonly scripted?: boolean; readonly march?: March | undefined } = {},
+  { scripted = false, band }: { readonly scripted?: boolean; readonly band?: BandPlace | undefined } = {},
 ): boolean {
   if (!atomicBlocksOrder(world, ctx, e)) return false;
   // Copied, not aliased: the caller's command object also sits in the replay log, and a shared reference
@@ -138,7 +138,7 @@ export function deferOrderDuringAtomic(
   world.add(e, DeferredOrder, {
     command: { ...command },
     ...(scripted ? { scripted: true } : {}),
-    ...(march === undefined ? {} : { march: { ...march } }),
+    ...(band === undefined ? {} : { band: { ...band } }),
   });
   return true;
 }

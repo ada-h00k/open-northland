@@ -1,8 +1,8 @@
 import type { MapNode } from '@open-northland/data';
 import type { AiOrderOrigin } from '../../components/ai/order.js';
 import {
+  type BandPlace,
   DeferredOrder,
-  type March,
   OrderQueue,
   Owner,
   Position,
@@ -25,7 +25,7 @@ type AttackMoveCommand = Extract<Command, { kind: 'attackMoveUnit' }>;
  * Carry out an attack-move order: the march to its point, or the patrol it asks for, which marches one
  * owned fighter back and forth between where it stands and the point, each leg an attack-move walked out
  * to its end. A civilian, who would walk the round without defending it, takes no patrol (authored); a
- * patrol to the fighter's own spot is no round and only marches there. A patrol leaves its band, `march`:
+ * patrol to the fighter's own spot is no round and only marches there. A patrol leaves its `band`:
  * a band trades places on arrival, and a round leads each man to his own. Returns whether the order now
  * stands.
  */
@@ -34,18 +34,18 @@ export function orderAttackMove(
   ctx: SystemContext,
   command: AttackMoveCommand,
   origin?: AiOrderOrigin,
-  march?: March,
+  band?: BandPlace,
 ): boolean {
   const terrain = ctx.terrain;
   if (command.patrol !== true || terrain === undefined) {
-    return attackMoveUnit(world, ctx, command, origin, march);
+    return attackMoveUnit(world, ctx, command, origin, band);
   }
   const e = command.entity;
   if (!world.has(e, Position) || !world.has(e, Owner) || !isBattleFighter(world, ctx.content, e))
     return false;
   const here = entityNode(world, terrain, e);
   const goal = patrolGoal(world, ctx, terrain, command);
-  if (goal === here) return attackMoveUnit(world, ctx, command, origin, march);
+  if (goal === here) return attackMoveUnit(world, ctx, command, origin, band);
   if (deferOrderDuringAtomic(world, ctx, e, command)) return true;
   orderLeg(world, ctx, e, patrolLegs(pointOf(terrain, here), pointOf(terrain, goal)), here);
   return world.has(e, RouteMarch);
