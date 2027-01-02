@@ -143,8 +143,6 @@ export type SpawnCommand =
       readonly scalePct?: number;
       /** His blows and shots chill what they hit (stamps a `FrostBlows`); omit for none. */
       readonly frostBlows?: boolean;
-      /** His shots fly alight (stamps a `BurningShots`); omit for none. */
-      readonly burningShots?: boolean;
     }
   | {
       /**
