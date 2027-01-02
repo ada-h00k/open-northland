@@ -67,8 +67,15 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1, 2],
-            foot: 'Das ist der ganze Verlust, das Sinken mit der Zeit inbegriffen. Eine Last kostet nichts zusätzlich, solange der Siedler [[good:shoes|Schuhe]] trägt. Barfuß verliert er pro Minute mehr Energie: {{barefoot.roadPct}}% auf der Straße, {{barefoot.landPct}}% auf normalem Boden und {{barefoot.roughPct}}% auf Sand, im Gebirge und auf Schnee, mit Last {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% und {{barefoot.roughLadenPct}}%. Frauen tragen keine Schuhe und verlieren beim Gehen so viel wie im Stehen: {{need.energyMinutePct}}%.',
+            foot: 'Das Sinken mit der Zeit ist schon eingerechnet.',
           },
+        },
+        {
+          list: [
+            'In [[good:shoes|Schuhen]] kostet eine Last den Siedler nichts zusätzlich.',
+            'Barfuß verliert er pro Minute mehr Energie: {{barefoot.roadPct}}% auf der Straße, {{barefoot.landPct}}% auf normalem Boden und {{barefoot.roughPct}}% auf Sand, im Gebirge und auf Schnee. Mit Last sind es {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% und {{barefoot.roughLadenPct}}%.',
+            'Frauen tragen keine Schuhe, verlieren beim Gehen aber nur so viel Energie wie im Stehen: {{need.energyMinutePct}}% pro Minute.',
+          ],
         },
         {
           p: '[[tribe:1|Wikinger]] verlieren im Kampf weniger als andere: {{nation.viking.combatPct}}% Energie und {{nation.viking.combatStaminaPct}}% Kondition pro Minute. Der Schuss des Jägers kostet sie so viel wie alle anderen.',
@@ -184,10 +191,10 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Ein einsamer Siedler wählt den Gesprächspartner, der die Siedlung am wenigsten Arbeit kostet: am liebsten jemanden in der Nähe, der untätig steht oder selbst ein Gespräch braucht. Je niedriger seine Soziale Motivation, desto weiter geht er und desto eher holt er jemanden von der Arbeit, der kein Gespräch braucht. Schon vorher, sobald die Soziale Motivation unter {{need.passingChatPct}}% fällt, spricht er zwischen zwei Aufgaben einen Nachbarn an, der untätig steht oder selbst reden möchte: ein kurzer Wortwechsel, höchstens ein paar Schritte von der Arbeit entfernt.',
-        },
-        {
-          p: 'Ein Soldat mit Nahrung im Gepäck, auch im Proviant, isst sie an Ort und Stelle, bevor er irgendwohin zum Essen geht. Die Ausnahme ist ein [[good:candy|Kuchen]] in der Nähe: [[article:draughts|Getränke und Amulette]].',
+          list: [
+            'Ein Siedler sucht das Gespräch mit jemandem in der Nähe, der untätig steht oder auch reden möchte. Je niedriger seine Soziale Motivation, desto weiter geht er und desto eher holt er jemanden von der Arbeit.',
+            'Fällt die Soziale Motivation unter {{need.passingChatPct}}%, spricht er so einen Nachbarn auch zwischen zwei Aufgaben kurz an, höchstens ein paar Schritte von der Arbeit entfernt.',
+          ],
         },
       ],
       see: [

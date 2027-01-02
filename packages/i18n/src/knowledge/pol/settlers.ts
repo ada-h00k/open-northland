@@ -6,10 +6,10 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'needs',
       name: 'Potrzeby',
-      lead: 'Przy {{need.drivePct}}% paska osadnik rzuca pracę i idzie uzupełnić potrzebę.',
+      lead: 'Gdy pasek spadnie do {{need.drivePct}}%, osadnik rzuca pracę i idzie go uzupełnić.',
       blocks: [
         {
-          p: 'Ustawienie lobby "Potrzeby: Wyłączone" zatrzymuje paski i znosi głód.',
+          p: 'Przy ustawieniu "Potrzeby: Wyłączone" w lobby paski stoją w miejscu i nikt nie głoduje.',
         },
         {
           h: 'Paski',
@@ -61,8 +61,15 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1, 2],
-            foot: 'To cały spadek, razem z tym z upływu czasu. Ładunek w ręku nic nie dodaje, gdy osadnik ma [[good:shoes|Buty]]. Boso traci co minutę więcej Energii: {{barefoot.roadPct}}% na drodze, {{barefoot.landPct}}% na zwykłym terenie i {{barefoot.roughPct}}% na piasku, w górach i na śniegu, a z ładunkiem {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% i {{barefoot.roughLadenPct}}%. Kobiety nie noszą butów i w marszu tracą tyle, co stojąc: {{need.energyMinutePct}}%.',
+            foot: 'Te liczby zawierają już zwykły spadek z czasem.',
           },
+        },
+        {
+          list: [
+            'W [[good:shoes|Butach]] osadnik nie męczy się bardziej od niesienia ładunku.',
+            'Boso traci co minutę więcej Energii: {{barefoot.roadPct}}% na drodze, {{barefoot.landPct}}% na zwykłym terenie i {{barefoot.roughPct}}% na piasku, w górach i na śniegu. Z ładunkiem jest to {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% i {{barefoot.roughLadenPct}}%.',
+            'Kobiety nie noszą butów, ale w marszu tracą tyle samo Energii, co stojąc: {{need.energyMinutePct}}% na minutę.',
+          ],
         },
         {
           p: '[[tribe:1|Wikingowie]] tracą w walce mniej niż inni: {{nation.viking.combatPct}}% Energii i {{nation.viking.combatStaminaPct}}% Wytrzymałości na minutę. Strzał Myśliwego kosztuje ich tyle co innych.',
@@ -166,10 +173,10 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Samotny osadnik wybiera rozmówcę tak, żeby osada straciła jak najmniej pracy: najchętniej kogoś blisko, kto stoi bezczynnie albo sam potrzebuje rozmowy. Im niższe Towarzystwo, tym dalej pójdzie i tym chętniej oderwie od pracy kogoś, komu rozmowa nie jest potrzebna. Wcześniej, gdy Towarzystwo spadnie poniżej {{need.passingChatPct}}%, zagaduje między zadaniami sąsiada, który stoi bezczynnie albo sam chce pogadać: to jedna krótka wymiana, najwyżej parę kroków od pracy.',
-        },
-        {
-          p: 'Żołnierz z żywnością w ekwipunku, także w Prowiancie, zjada ją na miejscu, zanim pójdzie gdziekolwiek na posiłek. Wyjątkiem jest [[good:candy|Ciastko]] w pobliżu: [[article:draughts|Napoje i amulety]].',
+          list: [
+            'Osadnik szuka rozmowy u kogoś blisko, kto stoi bezczynnie albo też chce pogadać. Im niższe ma Towarzystwo, tym dalej pójdzie i tym łatwiej oderwie kogoś od pracy.',
+            'Gdy Towarzystwo spadnie poniżej {{need.passingChatPct}}%, między zadaniami zagaduje też takiego sąsiada na krótko, najwyżej parę kroków od pracy.',
+          ],
         },
       ],
       see: [

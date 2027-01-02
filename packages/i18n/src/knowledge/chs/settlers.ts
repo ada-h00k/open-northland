@@ -51,8 +51,15 @@ export const SETTLERS: ArticleGroup = {
               ['战斗：每一次攻击和射击，猎人的射击也算', '{{combat.energyPct}}%', '{{combat.staminaPct}}%'],
             ],
             num: [1, 2],
-            foot: '这是全部消耗，已包括随时间的下降。穿着[[good:shoes|鞋子]]时，负重不会增加消耗。赤脚走路每分钟多掉体力：道路上{{barefoot.roadPct}}%，普通地面{{barefoot.landPct}}%，沙地、山地和雪地{{barefoot.roughPct}}%；负重时为{{barefoot.roadLadenPct}}%、{{barefoot.landLadenPct}}%和{{barefoot.roughLadenPct}}%。女性不穿鞋，走路和站着消耗一样：{{need.energyMinutePct}}%。',
+            foot: '这些数字已包括随时间的下降。',
           },
+        },
+        {
+          list: [
+            '穿着[[good:shoes|鞋子]]的居民不会因为负重多消耗。',
+            '赤脚走路每分钟多掉体力：道路上{{barefoot.roadPct}}%，普通地面{{barefoot.landPct}}%，沙地、山地和雪地{{barefoot.roughPct}}%。负重时为{{barefoot.roadLadenPct}}%、{{barefoot.landLadenPct}}%和{{barefoot.roughLadenPct}}%。',
+            '女性不穿鞋，但走路和站着消耗的体力一样：每分钟{{need.energyMinutePct}}%。',
+          ],
         },
         {
           p: '[[tribe:1|维京人]]战斗时的消耗比别人少：每分钟{{nation.viking.combatPct}}%体力和{{nation.viking.combatStaminaPct}}%耐力。猎人的射击对他们的消耗和别人一样。',
@@ -145,10 +152,10 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '孤单的居民会挑让村子少耽误工作的人聊天：最好是附近闲着的人，或同样想聊天的人。社交越低，他走得越远，也越会把不需要聊天的人从工作中叫走。在那之前，社交一旦低于{{need.passingChatPct}}%，他会在两件活之间和身边闲着或同样想聊天的人聊上一小段，最多走开几步。',
-        },
-        {
-          p: '行囊里有食物（包括干粮里的）的士兵会先就地吃掉，然后才会走去别处用餐。附近有[[good:candy|蛋糕]]时例外：[[article:draughts|饮品与护符]]。',
+          list: [
+            '居民会找附近闲着或同样想聊天的人聊天。社交越低，他走得越远，也越容易把别人从工作中叫走。',
+            '社交低于{{need.passingChatPct}}%时，他在两件活之间也会和这样的邻居聊上几句，最多走开几步。',
+          ],
         },
       ],
       see: [
@@ -174,7 +181,7 @@ export const SETTLERS: ArticleGroup = {
             rows: [
               ['[[good:bread|食物]]', '+{{meal.plainPct}}%', '+{{meal.plainHomePct}}%', '-'],
               [
-                '[[good:candy|饼干]]',
+                '[[good:candy|蛋糕]]',
                 '+{{meal.candyPct}}%',
                 '+{{meal.candyHomePct}}%',
                 '+{{meal.candyCompanyPct}}%',
@@ -182,14 +189,14 @@ export const SETTLERS: ArticleGroup = {
               ['成熟的灌木', '+{{meal.plainPct}}%', '-', '-'],
             ],
             num: [1, 2, 3],
-            foot: '一餐{{meal.seconds}}秒，吃掉1份。士兵不在家吃饭，饼干对他和普通食物一样：+{{meal.plainPct}}%。',
+            foot: '一餐{{meal.seconds}}秒，吃掉1份。士兵不在家吃饭，蛋糕对他和普通食物一样：+{{meal.plainPct}}%。',
           },
         },
         {
           p: '行囊里带着[[good:spice|香料]]的居民，每吃一顿饭，无论在家还是在外，包括吃灌木果子，都会用掉一撮香料，并额外获得体力+{{spice.energyPct}}%、耐力+{{spice.staminaPct}}%。如果体力条已经放不下全部加成，他就把这一撮留到下一顿：一条最多到{{need.overfillPct}}%。',
         },
         {
-          p: '居民也吃工坊库存里的食物。同一处（仓库、自家或工坊）既有饼干又有食物时，他先拿饼干，因为食物用途更多。去哪里吃由距离决定。',
+          p: '居民也吃工坊库存里的食物。同一处（仓库、自家或工坊）既有蛋糕又有食物时，他先拿蛋糕，因为食物用途更多。去哪里吃由距离决定。',
         },
         {
           h: '在哪里吃',
@@ -524,7 +531,7 @@ export const SETTLERS: ArticleGroup = {
           data: 'homes',
         },
         {
-          p: '存粮的食物和饼干分开计算：一级民居可存{{home.larder}} + {{home.candyLarder}}份。居民可以住在同一玩家其他民族的住所里。',
+          p: '存粮的食物和蛋糕分开计算：一级民居可存{{home.larder}} + {{home.candyLarder}}份。居民可以住在同一玩家其他民族的住所里。',
         },
         {
           h: '家中用品',

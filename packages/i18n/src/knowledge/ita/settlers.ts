@@ -67,8 +67,15 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1, 2],
-            foot: 'È la perdita intera, compreso il calo col tempo. Un carico non aggiunge nulla finché il colono porta le [[good:shoes|Scarpe]]. Scalzo perde più energia al minuto: il {{barefoot.roadPct}}% su strada, il {{barefoot.landPct}}% su terreno normale e il {{barefoot.roughPct}}% su sabbia, montagne e neve, e sotto carico il {{barefoot.roadLadenPct}}%, il {{barefoot.landLadenPct}}% e il {{barefoot.roughLadenPct}}%. Le donne non portano scarpe e camminando perdono quanto da ferme: il {{need.energyMinutePct}}%.',
+            foot: 'Questi numeri comprendono già il calo col tempo.',
           },
+        },
+        {
+          list: [
+            'Con le [[good:shoes|Scarpe]] il colono non perde nulla in più per il carico.',
+            'Scalzo perde più energia al minuto: il {{barefoot.roadPct}}% su strada, il {{barefoot.landPct}}% su terreno normale e il {{barefoot.roughPct}}% su sabbia, montagne e neve. Sotto carico sono il {{barefoot.roadLadenPct}}%, il {{barefoot.landLadenPct}}% e il {{barefoot.roughLadenPct}}%.',
+            'Le donne non portano scarpe, ma camminando perdono quanta energia perdono da ferme: il {{need.energyMinutePct}}% al minuto.',
+          ],
         },
         {
           p: 'I [[tribe:1|Vichinghi]] in combattimento perdono meno degli altri: il {{nation.viking.combatPct}}% di energia e il {{nation.viking.combatStaminaPct}}% di resistenza al minuto. Il tiro del cacciatore costa loro quanto agli altri.',
@@ -176,10 +183,10 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Un colono solo sceglie il compagno che costa meno lavoro al villaggio: di preferenza qualcuno vicino che sta in ozio o che ha bisogno di parlare a sua volta. Più bassa è la sua socialità, più lontano va e più facilmente distoglie dal lavoro chi non ha bisogno di parlare. Già prima, quando la socialità scende sotto il {{need.passingChatPct}}%, tra un compito e il successivo scambia due parole con un vicino che sta in ozio o che vuole parlare a sua volta: uno scambio breve, al massimo a pochi passi dal lavoro.',
-        },
-        {
-          p: 'Un soldato con cibo nella bisaccia, anche nelle provviste, lo mangia sul posto prima di andare da qualche parte a mangiare. Fa eccezione una [[good:candy|Torta]] vicina: [[article:draughts|Pozioni e amuleti]].',
+          list: [
+            'Un colono cerca di parlare con qualcuno vicino che sta in ozio o che ne ha voglia anche lui. Più bassa è la sua socialità, più lontano va e più facilmente distoglie qualcuno dal lavoro.',
+            'Quando la socialità scende sotto il {{need.passingChatPct}}%, scambia due parole con un vicino del genere anche tra un compito e il successivo, al massimo a pochi passi dal lavoro.',
+          ],
         },
       ],
       see: [

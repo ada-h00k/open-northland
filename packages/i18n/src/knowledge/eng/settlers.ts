@@ -61,8 +61,15 @@ export const SETTLERS: ArticleGroup = {
               ],
             ],
             num: [1, 2],
-            foot: 'This is the whole loss, the drain over time included. A load adds nothing while a settler wears [[good:shoes|Shoes]]. Barefoot he loses more Energy a minute: {{barefoot.roadPct}}% on a road, {{barefoot.landPct}}% on plain ground and {{barefoot.roughPct}}% on sand, mountains and snow, and under load {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% and {{barefoot.roughLadenPct}}%. Women wear no shoes and lose as much walking as standing: {{need.energyMinutePct}}%.',
+            foot: 'These numbers already include the drain over time.',
           },
+        },
+        {
+          list: [
+            'In [[good:shoes|Shoes]] a settler loses nothing extra for carrying a load.',
+            'Barefoot he loses more Energy a minute: {{barefoot.roadPct}}% on a road, {{barefoot.landPct}}% on plain ground and {{barefoot.roughPct}}% on sand, mountains and snow. Under load it is {{barefoot.roadLadenPct}}%, {{barefoot.landLadenPct}}% and {{barefoot.roughLadenPct}}%.',
+            'Women wear no shoes, but lose as much Energy walking as standing: {{need.energyMinutePct}}% a minute.',
+          ],
         },
         {
           p: "In a fight [[tribe:1|Vikings]] lose less than others: {{nation.viking.combatPct}}% Energy and {{nation.viking.combatStaminaPct}}% Stamina a minute. The Hunter's shot costs them as much as anyone else.",
@@ -171,10 +178,10 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'A lonely settler picks the partner that costs the settlement the least work: best someone close who stands idle or needs a talk too. The lower his Social Motivation, the further he walks and the more readily he pulls someone who needs no talk away from work. Before that, once Social Motivation drops below {{need.passingChatPct}}%, he chats between tasks with a neighbour who stands idle or wants a talk too: one short exchange, a few steps from his work at most.',
-        },
-        {
-          p: 'A soldier with Food in his bag, in Provisions too, eats it where he stands before he walks anywhere for a meal. The exception is a [[good:candy|Cake]] close by: [[article:draughts|Potions and Amulets]].',
+          list: [
+            'A settler looks for a talk with someone close who stands idle or wants one too. The lower his Social Motivation, the further he walks and the more readily he pulls someone away from work.',
+            'Once Social Motivation drops below {{need.passingChatPct}}%, he also has a short chat with such a neighbour between tasks, a few steps from his work at most.',
+          ],
         },
       ],
       see: [

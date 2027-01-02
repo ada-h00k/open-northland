@@ -51,8 +51,15 @@ export const SETTLERS: ArticleGroup = {
               ['戰鬥：每一次攻擊和射擊，獵人的射擊也算', '{{combat.energyPct}}%', '{{combat.staminaPct}}%'],
             ],
             num: [1, 2],
-            foot: '這是全部消耗，已包括隨時間的下降。穿著[[good:shoes|鞋子]]時，負重不會增加消耗。赤腳走路每分鐘多掉體力：道路上{{barefoot.roadPct}}%，普通地面{{barefoot.landPct}}%，沙地、山地和雪地{{barefoot.roughPct}}%；負重時為{{barefoot.roadLadenPct}}%、{{barefoot.landLadenPct}}%和{{barefoot.roughLadenPct}}%。女性不穿鞋，走路和站著消耗一樣：{{need.energyMinutePct}}%。',
+            foot: '這些數字已包括隨時間的下降。',
           },
+        },
+        {
+          list: [
+            '穿著[[good:shoes|鞋子]]的居民不會因為負重多消耗。',
+            '赤腳走路每分鐘多掉體力：道路上{{barefoot.roadPct}}%，普通地面{{barefoot.landPct}}%，沙地、山地和雪地{{barefoot.roughPct}}%。負重時為{{barefoot.roadLadenPct}}%、{{barefoot.landLadenPct}}%和{{barefoot.roughLadenPct}}%。',
+            '女性不穿鞋，但走路和站著消耗的體力一樣：每分鐘{{need.energyMinutePct}}%。',
+          ],
         },
         {
           p: '[[tribe:1|維京人]]戰鬥時的消耗比別人少：每分鐘{{nation.viking.combatPct}}%體力和{{nation.viking.combatStaminaPct}}%耐力。獵人的射擊對他們的消耗和別人一樣。',
@@ -145,10 +152,10 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '孤單的居民會挑讓村子少耽誤工作的人交談：最好是附近閒著的人，或同樣想交談的人。社交越低，他走得越遠，也越會把不需要交談的人從工作中叫走。在那之前，社交一旦低於{{need.passingChatPct}}%，他會在兩件工作之間和身邊閒著或同樣想交談的人聊上一小段，最多走開幾步。',
-        },
-        {
-          p: '行囊裡有食物（包括乾糧裡的）的士兵會先就地吃掉，然後才會走去別處用餐。附近有[[good:candy|蛋糕]]時例外：[[article:draughts|飲品與護符]]。',
+          list: [
+            '居民會找附近閒著或同樣想交談的人交談。社交越低，他走得越遠，也越容易把別人從工作中叫走。',
+            '社交低於{{need.passingChatPct}}%時，他在兩件工作之間也會和這樣的鄰居聊上幾句，最多走開幾步。',
+          ],
         },
       ],
       see: [
