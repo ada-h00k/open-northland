@@ -10,6 +10,7 @@ import {
   createMissionState,
   EquipOrder,
   Fleeing,
+  FOG_MODE,
   MapAiState,
   type MilitaryPlan,
   type MilitaryPosture,
@@ -19,6 +20,7 @@ import {
   Position,
   Settler,
   Stance,
+  Stockpile,
   setDiplomacyStance,
   setMatchParticipants,
   setPlayerPlacementTribes,
@@ -66,6 +68,8 @@ import { type MissionScript, SUCCESSFUL_IF } from '../../../../../src/systems/mi
 import { MILITARY_MODE } from '../../../../../src/systems/readviews/index.js';
 import { interactionCell } from '../../../../../src/systems/settlers/targets/index.js';
 import { assignedWorkers } from '../../../../../src/systems/stores/assigned-workers.js';
+import { cellOfNode } from '../../../../../src/systems/vision/gates.js';
+import type { FogState } from '../../../../../src/systems/vision/state.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import {
@@ -88,6 +92,9 @@ const BARRACKS_TYPE = 12;
 const STOCK_TYPE = 13;
 const TOWER_TYPE = 15;
 const SPEARMAN = 32;
+const WOOD = 1;
+/** The wood the fixture's tower is built of. */
+const TOWER_WOOD = 2;
 const BOWMAN = 40;
 const SEED = 7;
 
@@ -103,7 +110,7 @@ function aiSim(): Simulation {
   return sim;
 }
 
-function ctxOf(sim: Simulation, tick: number): SystemContext {
+function ctxOf(sim: Simulation, tick: number, fog?: FogState): SystemContext {
   return {
     content: aiContent(),
     rng: new Rng(SEED),
@@ -113,6 +120,7 @@ function ctxOf(sim: Simulation, tick: number): SystemContext {
     commands: new CommandQueue(),
     missions: HOLD_SCRIPT,
     ...(sim.terrain !== undefined ? { terrain: sim.terrain } : {}),
+    ...(fog !== undefined ? { fog } : {}),
   };
 }
 
@@ -224,8 +232,8 @@ function lookFrom(from: number): number {
 /** The first look past the military deadline of a seat with no lobby peace. */
 const LOOK = lookFrom(ASSUMED_PEACE_TICKS);
 
-function decide(sim: Simulation, tick: number) {
-  return militaryModule.run(sim.world, ctxOf(sim, tick), SEAT);
+function decide(sim: Simulation, tick: number, fog?: FogState) {
+  return militaryModule.run(sim.world, ctxOf(sim, tick, fog), SEAT);
 }
 
 function holds(sim: Simulation): OperationView[] {
@@ -249,6 +257,13 @@ function campedHold(sim: Simulation, arrivals: () => void = () => {}) {
   decide(sim, LOOK + DECISION);
   arrivals();
   return decide(sim, AT_CAMP);
+}
+
+/** Set the band down on a tight grid around `at`. */
+function standAt(sim: Simulation, at: { x: number; y: number }): void {
+  onlyHold(sim).members.forEach((e, i) => {
+    sim.world.add(e, Position, positionOfNode(at.x - 4 + 2 * (i % 5), at.y + 2 * Math.floor(i / 5)));
+  });
 }
 
 /** The rival was paid `diamonds` times, as the seat's reinforcements told it. */
@@ -400,13 +415,7 @@ describe('hold operations', () => {
     addPaper(sim.world, SEAT, { kind: 'placeAny', param: 0 });
     expect(papersKeptForHold(sim.world, ctxOf(sim, LOOK), SEAT)).toBe(2);
     campedHold(sim);
-    onlyHold(sim).members.forEach((e, i) => {
-      sim.world.add(
-        e,
-        Position,
-        positionOfNode(CENTRE.hx - 4 + 2 * (i % 5), CENTRE.hy + 2 * Math.floor(i / 5)),
-      );
-    });
+    standAt(sim, AT_CENTRE);
     let tower: PlayerCommand | undefined;
     for (let i = 1; tower === undefined && i <= 6; i++)
       tower = decide(sim, AT_CAMP + i * DECISION).find((c) => c.kind === 'placeBuilding');
@@ -424,6 +433,58 @@ describe('hold operations', () => {
     for (const e of onlyHold(sim).members.slice(-slots)) setSettlerJob(sim.world, e, BOWMAN);
     const posted = decide(sim, AT_CAMP + 7 * DECISION).filter((c) => c.kind === 'assignWorker');
     expect(posted.map((c) => c.building)).toEqual(Array.from({ length: slots }, () => fort));
+  });
+
+  it('raises a tower without a paper only once its stores hold the whole bill', () => {
+    const { sim } = holdWorld();
+    setPlayerPlacementTribes(sim.world, sim.content, SEAT, [VIKING]);
+    const store = place(sim, HQ_TYPE, { x: 14, y: 30 }, SEAT);
+    campedHold(sim);
+    standAt(sim, AT_CENTRE);
+    let tick = AT_CAMP;
+    const towersWith = (wood: number): number => {
+      sim.world.mut(store, Stockpile).amounts.set(WOOD, wood);
+      let towers = 0;
+      for (let i = 0; i < 6; i++) {
+        tick += DECISION;
+        towers += decide(sim, tick).filter((c) => c.kind === 'placeBuilding').length;
+      }
+      return towers;
+    };
+    expect(towersWith(TOWER_WOOD - 1)).toBe(0);
+    expect(towersWith(TOWER_WOOD)).toBe(1);
+  });
+
+  it('leaves the men already walking into the area to their walk', () => {
+    const { sim } = holdWorld();
+    campedHold(sim);
+    standAt(sim, { x: CENTRE.hx - 3 * RANGE, y: CENTRE.hy });
+    const walks = (commands: readonly PlayerCommand[]) =>
+      commands.filter((c) => c.kind === 'attackMoveUnit' || c.kind === 'attackMoveUnitGroup');
+    const orders = decide(sim, AT_CAMP + DECISION);
+    expect(walks(orders)).not.toEqual([]);
+    for (const order of orders) sim.enqueueSetup(order);
+    sim.step();
+    expect(walks(decide(sim, AT_CAMP + 2 * DECISION))).toEqual([]);
+  });
+
+  it('asks for more men against a guard of the area it knows of but has never seen', () => {
+    const openedAgainst = (guarded: boolean): number => {
+      const { sim } = holdWorld((at) => {
+        mapAiSeat(at, FOE);
+        if (guarded) place(at, HQ_TYPE, { x: CENTRE.hx, y: CENTRE.hy + RANGE }, FOE);
+      });
+      const { fog } = sim;
+      if (fog === undefined) throw new Error('setup: a mapped sim has fog');
+      fog.activeMode = FOG_MODE.CLASSIC_FOG_OF_WAR;
+      const home = cellOfNode(BARRACKS.x, BARRACKS.y);
+      fog.stampSight(SEAT, home.cx, home.cy, 6);
+      decide(sim, LOOK, fog);
+      return holds(sim).length;
+    };
+    expect(openedAgainst(false)).toBe(1);
+    // The men it can spare are enough for open ground, too few for a guard of unknown strength.
+    expect(openedAgainst(true)).toBe(0);
   });
 
   it('keeps any other house on that ground in its settlement', () => {

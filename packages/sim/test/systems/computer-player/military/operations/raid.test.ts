@@ -486,6 +486,19 @@ describe('raid operations', () => {
     expect(onlyRaid(sim).target.entity).toBe(prey[0]);
   });
 
+  it('keeps running near an enemy town though nobody it sees is after it, and strikes once clear of it', () => {
+    const { sim, door, prey } = onItsWay();
+    const answer = band(sim, RAID_BAND_MEN, door, SPEARMAN, FOE);
+    decide(sim, LOOK + 2 * DECISION);
+    for (const e of answer) sim.world.mut(e, Health).hitpoints = 0;
+    for (const e of onlyRaid(sim).members) teleport(sim, e, { hx: FOE_HQ.x - 25, hy: FOE_HQ.y - 10 });
+    decide(sim, LOOK + 3 * DECISION);
+    expect(onlyRaid(sim)).toMatchObject({ state: 'acting', target: { entity: null, owner: null } });
+    for (const e of onlyRaid(sim).members) teleport(sim, e, { hx: door.x + 40, hy: door.y });
+    decide(sim, LOOK + 4 * DECISION);
+    expect(onlyRaid(sim).target.entity).toBe(prey[0]);
+  });
+
   it('sends a man hurt badly home alone, and goes home itself once one falls', () => {
     const { sim } = onItsWay();
     const [hurt, fallen] = onlyRaid(sim).members;

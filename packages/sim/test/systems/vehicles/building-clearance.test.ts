@@ -22,6 +22,7 @@ import {
 } from '../../../src/systems/footprint/index.js';
 import { placementBlockerGrid } from '../../../src/systems/footprint/placement/blocker-grid.js';
 import { canPlacePalisadeAnchor } from '../../../src/systems/footprint/placement/building.js';
+import { evictVehiclesFromBuildings } from '../../../src/systems/vehicles/evict.js';
 import { createVehicle } from '../../../src/systems/vehicles/index.js';
 import { placing } from '../../fixtures/buildings.js';
 import { ctxOf } from '../../fixtures/context.js';
@@ -247,6 +248,16 @@ describe('buildings displace vehicles', () => {
     place(sim);
     expect([...sim.world.query(Building)]).toHaveLength(1);
     expect(anchor(sim, e)).not.toEqual(before);
+    expectClear(sim, [e]);
+  });
+
+  it('moves a vehicle a map stood on a house out of it at the start', () => {
+    const sim = mappedSim();
+    place(sim);
+    const e = cart(sim);
+    expect(anchor(sim, e)).toEqual(PLOT);
+    evictVehiclesFromBuildings(sim.world, ctxOf(sim));
+    expect(anchor(sim, e)).not.toEqual(PLOT);
     expectClear(sim, [e]);
   });
 });
