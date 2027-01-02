@@ -29,6 +29,7 @@ import {
   workplaceOf,
 } from '@open-northland/world/game/snapshot/index';
 import { ACTION_COMMANDS, type ActionCommandId, type PanelOrderId } from '../../../hud/action-ring/index.js';
+import { STANCE_OF_COMMAND } from '../stance-commands.js';
 
 /**
  * Which orders a selection may issue: the ones at least one selected settler allows, and a selection of
@@ -190,13 +191,10 @@ function allows(
       case 'attackPosition':
         return true;
       case 'attackMode':
-        return several || stanceModeOf(e) !== systems.MILITARY_MODE.ATTACK;
       case 'defenceMode':
-        return several || stanceModeOf(e) !== systems.MILITARY_MODE.DEFEND;
       case 'ignorantMode':
-        return several || stanceModeOf(e) !== systems.MILITARY_MODE.IGNORE;
       case 'holdFireMode':
-        return several || stanceModeOf(e) !== systems.MILITARY_MODE.HOLD_FIRE;
+        return several || stanceModeOf(e) !== STANCE_OF_COMMAND[id];
       default:
         return false;
     }
@@ -287,13 +285,10 @@ function allows(
     case 'attackPosition':
       return isAdult(e) && strikesAnyTarget(content, e, job) && systems.isFighterJob(content, job);
     case 'attackMode':
-      return offersMode(content, e, job, systems.MILITARY_MODE.ATTACK, several);
     case 'defenceMode':
-      return offersMode(content, e, job, systems.MILITARY_MODE.DEFEND, several);
     case 'ignorantMode':
-      return offersMode(content, e, job, systems.MILITARY_MODE.IGNORE, several);
     case 'holdFireMode':
-      return offersMode(content, e, job, systems.MILITARY_MODE.HOLD_FIRE, several);
+      return offersMode(content, e, job, STANCE_OF_COMMAND[id], several);
     // The original's group ring lists both regeneration toggles; a lone soldier sees only the one that
     // flips the state it is in.
     case 'allowRegeneration':

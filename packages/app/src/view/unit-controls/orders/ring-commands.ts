@@ -3,11 +3,11 @@ import {
   MAX_UNIT_ORDER_MEMBERS,
   type NeedKind,
   type PlayerCommand,
-  systems,
   type UnitSelfAction,
 } from '@open-northland/sim';
 import type { ActionOrderId } from '../../../hud/action-ring/index.js';
 import type { PickModeController } from '../pick-mode.js';
+import { STANCE_OF_COMMAND } from '../stance-commands.js';
 import { enqueueArmyOrder } from './group.js';
 
 export interface RingCommandDeps {
@@ -130,14 +130,7 @@ export function issueRingCommand(
         {
           kind: 'setStanceGroup',
           members: targets.map((entity) => ({ entity: entity as Entity })),
-          mode:
-            id === 'attackMode'
-              ? systems.MILITARY_MODE.ATTACK
-              : id === 'defenceMode'
-                ? systems.MILITARY_MODE.DEFEND
-                : id === 'holdFireMode'
-                  ? systems.MILITARY_MODE.HOLD_FIRE
-                  : systems.MILITARY_MODE.IGNORE,
+          mode: STANCE_OF_COMMAND[id],
         },
         deps.enqueue,
         deps.onOrderLimit,
