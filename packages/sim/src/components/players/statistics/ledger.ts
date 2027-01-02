@@ -37,9 +37,11 @@ export interface PlayerLedger extends PlayerTally {
   goodsConsumed: Map<number, number>;
   /** Of {@link goodsConsumed}, the units used up or thrown away out of an equipment slot. */
   gearSpent: Map<number, number>;
-  /** Units a trade agreement or a player's posted offer paid this player at another player's house. */
+  /** Units this player got at another player's house by a trade agreement or a posted offer, and what its
+   *  bazaars bought. */
   goodsTradedIn: Map<number, number>;
-  /** Units this player's traders handed over to such an agreement, or its house gave in a posted offer. */
+  /** Units this player's traders handed over to such an agreement, its houses gave in a posted offer, or its
+   *  bazaars sold. */
   goodsTradedOut: Map<number, number>;
   /** Units this player's people took out of another player's store, one its owner shares with them:
    *  fetched, loaded, eaten or put on there. */

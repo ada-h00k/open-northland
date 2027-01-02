@@ -49,7 +49,7 @@ export function stockCapacity(world: World, ctx: ContentContext, store: Entity, 
       return billedAmount(constructionBillOf(world, ctx, store), goodType);
     }
     const slot = contentIndex(ctx.content).stockSlotCapacityByBuilding.get(type.typeId)?.get(goodType) ?? 0;
-    // An input slot only products the owner may not have consume holds nothing.
+    // No room for an input when the owner may make none of the products that use it.
     if (slot > 0 && !houseWantsInput(world, ctx, store, building, goodType)) return 0;
     // A shelf that refills itself never runs out, so no limit to lift: filling it whole would only be counted.
     if (slot > 0 && type.refillsOwnStock !== true && world.has(store, UnlimitedStock)) {
@@ -106,8 +106,8 @@ function positiveSlotGoods(slots: ReadonlyMap<number, number>): readonly number[
   return goods;
 }
 
-/** The goods {@link stockCapacity} gives `store` a nonzero ceiling for, branch for branch: every content
- *  good where it caps none out (an empty ground heap, a position-less fixture store). */
+/** Every good `store` has a slot for, a refused input included, since {@link stockCapacity} decides what it
+ *  takes; every content good where there are no slots (an empty ground heap, a position-less fixture store). */
 export function slottedGoods(world: World, ctx: ContentContext, store: Entity): Iterable<number> {
   const index = contentIndex(ctx.content);
   const building = world.tryGet(store, Building);
