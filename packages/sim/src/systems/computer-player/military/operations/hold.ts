@@ -19,6 +19,7 @@ import { joinsBand, onErrand } from '../../../ai-shared/military/errand.js';
 import { isLiveFighter } from '../../../ai-shared/military/points.js';
 import { seatPlaysForGround } from '../../../ai-shared/military/settlement-defence.js';
 import { stanceOrder } from '../../../ai-shared/military/stance.js';
+import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { towerPostFor } from '../../../conflict/tower-post.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
 import { isTravelling } from '../../../movement/nav-state.js';
@@ -26,6 +27,7 @@ import { MILITARY_MODE } from '../../../readviews/index.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import { playerSeesNode } from '../../../vision/gates.js';
 import { computerProfileOf, type Share, shareOf, shareTimes } from '../../difficulty.js';
+import { minutesToTicks } from '../../game-phase.js';
 import { seatNationLean } from '../../strategy/nation-lean.js';
 import { militaryDeadlineTick } from '../deadline.js';
 import { nodeOf } from '../march/geometry.js';
@@ -63,7 +65,7 @@ import { fortCrew, fortMen, fortPoints, fortTower } from './hold-fort.js';
 import { holdRaceOf } from './hold-race.js';
 import { enter, type OperationEnv, type OperationHandler } from './lifecycle.js';
 import { endPassiveStance } from './raid-band.js';
-import { nodeOfEntity, visibleEnemyFighters } from './raid-target.js';
+import { visibleEnemyFighters } from './raid-target.js';
 
 // The hold: on a map won by standing in an area a band sets out for it once the seat's military deadline has passed,
 // camps short of it until it is strong enough for the men who guard it, goes in together, keeps its men inside,
@@ -71,8 +73,6 @@ import { nodeOfEntity, visibleEnemyFighters } from './raid-target.js';
 // again once it is strong enough.
 // Owner rulings: such a map is about taking the middle and keeping it, not about razing a rival; nobody may
 // stand there for free; a rival close to winning is worth the whole army. Every figure below is authored.
-
-const SECONDS_PER_MINUTE = 60;
 
 /** The fewest men a hold sets out with, and the fewest while it knows nothing of the men who guard the area,
  *  or of the rival who was paid for it: such a band is a few dozen men, and one this strong can break off
@@ -88,10 +88,10 @@ const SURE_EDGE: Share = { num: 2, den: 1 };
 const REINFORCE_MEN = 6;
 /** How long after a hold ends before the next one may form: the men are home by then, and how strong the
  *  next one must be is weighed against the enemy as remembered. */
-const HOLD_RETRY_TICKS = 1 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+const HOLD_RETRY_TICKS = minutesToTicks(1);
 /** How long before its peace ends the seat may set out: about the walk to the gathering point, so the band
  *  goes in as the peace ends. */
-const HOLD_LEAD_TICKS = 3 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+const HOLD_LEAD_TICKS = minutesToTicks(3);
 /** How long a band that goes in has to reach the area from its camp before it counts as driven out. */
 const HOLD_GO_IN_TICKS = 90 * TICKS_PER_SECOND;
 /** How near its camp, in map points, a band counts the enemies it faces while it waits: past a soldier's sight
@@ -184,7 +184,7 @@ const LAST_CALL: HoldStage = {
 /** {@link LAST_CALL} once the next reward may be his last: whoever is at hand goes. */
 const LAST_REWARD: HoldStage = { ...LAST_CALL, body: { goesInPct: 0, followsPct: 0 } };
 /** Time for two such attacks: the men gather, walk and fight, and the next body after them. */
-const LAST_CALL_TICKS = 20 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+const LAST_CALL_TICKS = minutesToTicks(20);
 
 /** Whether a rival has been paid for the area already: whoever the map set to guard it no longer keeps
  *  people out. */
@@ -398,7 +398,7 @@ function byTown(env: OperationEnv, op: HoldOperation, men: readonly Entity[]) {
   const open: Entity[] = [];
   let houses: readonly HalfCellNode[] | undefined;
   for (const e of men) {
-    const at = nodeOfEntity(world, e);
+    const at = anchorNodeOf(world, e);
     let near = at !== null && hexDistance(at, op.target) > HOLD_MARCH_POINTS;
     if (near && at !== null && hexDistance(at, home) > HOLD_TOWN_POINTS) {
       houses ??= enemyHouseNodes(world, ctx, seat);
@@ -426,7 +426,7 @@ function drivenOut(env: OperationEnv, op: HoldOperation): boolean {
   const near = op.range + HOLD_WATCH_MARGIN_POINTS;
   let there = 0;
   for (const e of op.members) {
-    const at = nodeOfEntity(env.world, e);
+    const at = anchorNodeOf(env.world, e);
     if (at !== null && hexDistance(at, op.target) <= near) there++;
   }
   return there < HOLD_CORE_MEN && 2 * there < op.members.length;
@@ -436,7 +436,7 @@ function drivenOut(env: OperationEnv, op: HoldOperation): boolean {
 function staged(world: World, op: HoldOperation): boolean {
   let there = 0;
   for (const e of op.members) {
-    const at = nodeOfEntity(world, e);
+    const at = anchorNodeOf(world, e);
     if (at !== null && hexDistance(at, op.post) <= HOLD_STAGED_POINTS) there++;
   }
   return there * PERCENT >= op.members.length * HOLD_QUORUM_PCT;
@@ -479,7 +479,7 @@ function standGround(env: OperationEnv, op: HoldOperation): PlayerCommand[] {
   const outside: Entity[] = [];
   const guards: PlayerCommand[] = [];
   for (const e of op.members) {
-    const at = nodeOfEntity(world, e);
+    const at = anchorNodeOf(world, e);
     if (at === null) continue;
     const inside = insideArea(area, at);
     const fights = world.has(e, Engagement);

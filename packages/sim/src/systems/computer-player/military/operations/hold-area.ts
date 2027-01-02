@@ -7,7 +7,6 @@ import {
   mapBriefOf,
 } from '../../../../components/index.js';
 import { isPlayerDead } from '../../../../components/match.js';
-import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import { NO_COMPONENT, type TerrainGraph } from '../../../../nav/terrain/index.js';
@@ -16,6 +15,7 @@ import type { IntentArea } from '../../../ai-shared/map-intent/index.js';
 import { TOWER_POST_STRENGTH } from '../../../ai-shared/military/census.js';
 import type { SystemContext } from '../../../context.js';
 import { fogHides } from '../../../vision/gates.js';
+import { minutesToTicks } from '../../game-phase.js';
 import {
   believedFighterPoints,
   believedTowerPosts,
@@ -34,8 +34,6 @@ const HOLD_GUARD_MARGIN_POINTS = 10;
 /** How far past an area's range an enemy fighter the seat sees counts as contesting it (authored: about a
  *  soldier's sight, so a band inside notices an army walking in). */
 export const HOLD_WATCH_MARGIN_POINTS = 12;
-
-const SECONDS_PER_MINUTE = 60;
 
 /** The node within `area` on `land` nearest its centre, ties to the lower row then column; null when no
  *  node of the area lies on that land. Scans the area's square once. */
@@ -65,7 +63,7 @@ export function insideArea(area: IntentArea, at: HalfCellNode): boolean {
 /** How long the seat still reckons with an enemy it last saw at the area and sees no more (authored): two
  *  walks across a large map, by when he has gone on, grown or fallen. His points age meanwhile as the intel
  *  ages them. */
-const HOLD_MEMORY_TICKS = 10 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+const HOLD_MEMORY_TICKS = minutesToTicks(10);
 
 /**
  * The points of the strongest side `seat` believes at `area`, allies counted together: sides that war on each

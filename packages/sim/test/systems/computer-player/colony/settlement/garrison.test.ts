@@ -11,9 +11,9 @@ import {
 import { everySettlerOf } from '../../../../../src/systems/ai-shared/home-roster.js';
 import { takeCensus } from '../../../../../src/systems/ai-shared/military/census.js';
 import { planSettlementDefence } from '../../../../../src/systems/ai-shared/military/settlement-defence.js';
+import { anchorNodeOf } from '../../../../../src/systems/ai-shared/node-geometry.js';
 import { garrisonWant } from '../../../../../src/systems/computer-player/colony/settlement/garrison.js';
 import { minutesToTicks } from '../../../../../src/systems/computer-player/game-phase.js';
-import { nodeOfEntity } from '../../../../../src/systems/computer-player/military/operations/raid-target.js';
 import {
   blankColony,
   colonyIslands,
@@ -80,7 +80,7 @@ function ashore(sim: Simulation): Entity[] {
   const terrain = ctxOf(sim).terrain;
   if (colony === undefined || terrain === undefined) return [];
   return colony.garrison.filter((e) => {
-    const at = sim.world.isAlive(e) ? nodeOfEntity(sim.world, e) : null;
+    const at = sim.world.isAlive(e) ? anchorNodeOf(sim.world, e) : null;
     return at !== null && terrain.componentOf(terrain.nodeAtClamped(at.hx, at.hy)) === colony.land;
   });
 }

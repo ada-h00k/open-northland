@@ -4,10 +4,10 @@ import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
 import { spokenFor } from '../../../ai-shared/military/errand.js';
 import { unitPoints } from '../../../ai-shared/military/points.js';
+import { anchorCentroid, anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { isTravelling } from '../../../movement/nav-state.js';
 import { entityNode } from '../../../spatial/nodes.js';
 import type { OperationEnv } from './lifecycle.js';
-import { nodeOfEntity } from './raid-target.js';
 
 // What every band an operation sends out shares: where it stands, whether it has gathered, and the walk
 // orders that bring its stragglers along.
@@ -24,29 +24,14 @@ export function readyAtHome({ world, terrain, home }: OperationEnv, free: readon
   );
 }
 
-/** The integer-mean node of the band. */
-export function bandCentre(world: World, members: readonly Entity[]): HalfCellNode | null {
-  let hx = 0;
-  let hy = 0;
-  let count = 0;
-  for (const e of members) {
-    const at = nodeOfEntity(world, e);
-    if (at === null) continue;
-    hx += at.hx;
-    hy += at.hy;
-    count++;
-  }
-  return count === 0 ? null : { hx: Math.floor(hx / count), hy: Math.floor(hy / count) };
-}
-
 /** Where the band's middle man stands: ground he can walk from, which the mean of the band may not be. */
 export function leadNode(world: World, members: readonly Entity[]): HalfCellNode | null {
-  const centre = bandCentre(world, members);
+  const centre = anchorCentroid(world, members);
   if (centre === null) return null;
   let lead: HalfCellNode | null = null;
   let nearest = Number.POSITIVE_INFINITY;
   for (const e of members) {
-    const at = nodeOfEntity(world, e);
+    const at = anchorNodeOf(world, e);
     if (at === null) continue;
     const distance = nodeManhattan(at, centre);
     if (distance >= nearest) continue;
@@ -64,7 +49,7 @@ export function gatheredAt(
   radius: number,
 ): boolean {
   return members.every((e) => {
-    const node = nodeOfEntity(world, e);
+    const node = anchorNodeOf(world, e);
     return node !== null && nodeManhattan(node, at) <= radius;
   });
 }
@@ -82,7 +67,7 @@ export function walkTo(
   const commands: PlayerCommand[] = [];
   for (const e of members) {
     if (!everyone) {
-      const node = nodeOfEntity(world, e);
+      const node = anchorNodeOf(world, e);
       if (isTravelling(world, e) || (node !== null && nodeManhattan(node, at) <= radius)) continue;
     }
     commands.push({ kind, entity: e, x: at.hx, y: at.hy });

@@ -1,23 +1,21 @@
 import type { HoldOperation } from '../../../../components/index.js';
-import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { Entity } from '../../../../ecs/world.js';
 import type { IntentArea } from '../../../ai-shared/map-intent/index.js';
 import { unitPoints } from '../../../ai-shared/military/points.js';
 import type { Share } from '../../difficulty.js';
+import { minutesToTicks } from '../../game-phase.js';
 import type { HoldTuning } from '../../strategy/military.js';
 import { WAVE_MIN_SOLDIERS } from '../muster.js';
 import type { OperationEnv } from './lifecycle.js';
 
 // Who goes with a hold (`hold.ts`), and the bounds of its way there and back. Every figure is authored.
 
-const SECONDS_PER_MINUTE = 60;
-
 /** The free men a hold leaves at the barracks door while no rival is near winning: the smallest wave. */
 export const HOLD_HOME_FLOOR_MEN = WAVE_MIN_SOLDIERS;
 /** How near the door a band that came home counts as there. */
 export const HOLD_GATHER_RADIUS_NODES = 10;
 /** The most a band walks to where it is sent, or home, before it counts as there: a large map's crossing. */
-export const HOLD_MARCH_TIMEOUT_TICKS = 6 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+export const HOLD_MARCH_TIMEOUT_TICKS = minutesToTicks(6);
 /** Every how many of the seat's decisions it looks for a hold to open: the read counts the enemies'
  *  fighters. */
 export const HOLD_LOOK_EVERY_DECISIONS = 3;

@@ -40,6 +40,7 @@ import {
 } from '../../../../../../src/nav/halfcell.js';
 import type { TerrainGraph } from '../../../../../../src/nav/terrain/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../../../src/systems/ai-shared/cadence.js';
+import { anchorNodeOf } from '../../../../../../src/systems/ai-shared/node-geometry.js';
 import { computerProfileOf } from '../../../../../../src/systems/computer-player/difficulty.js';
 import {
   COLONY_RAID_LEAST_MEN,
@@ -50,10 +51,7 @@ import {
   LANDING_FORM_TIMEOUT_TICKS,
   LANDING_SHORE_STAY_TICKS,
 } from '../../../../../../src/systems/computer-player/military/operations/landing/landing.js';
-import {
-  nodeOfEntity,
-  RAID_TOWER_CLEARANCE_NODES,
-} from '../../../../../../src/systems/computer-player/military/operations/raid-target.js';
+import { RAID_TOWER_CLEARANCE_NODES } from '../../../../../../src/systems/computer-player/military/operations/raid-target.js';
 import { SHIP_SAIL_TIMEOUT_TICKS } from '../../../../../../src/systems/computer-player/sea-ships.js';
 import { militaryOrdersOf } from '../../../../../../src/systems/computer-player/strategy/military.js';
 import {
@@ -370,7 +368,7 @@ function menOf(sim: Simulation, owner: number, land: number): Entity[] {
   const terrain = terrainOf(sim);
   return [...sim.world.query(Settler, Owner, Position)].filter((e) => {
     if (sim.world.get(e, Owner).player !== owner) return false;
-    const node = nodeOfEntity(sim.world, e);
+    const node = anchorNodeOf(sim.world, e);
     return node !== null && terrain.componentOf(terrain.nodeAtClamped(node.hx, node.hy)) === land;
   });
 }
@@ -430,7 +428,7 @@ function foeBuildingAt(sim: Simulation, at: { x: number; y: number }): Entity | 
   let best: { readonly e: Entity; readonly distance: number } | null = null;
   for (const e of sim.world.query(Building, Owner)) {
     if (sim.world.get(e, Owner).player !== FOE) continue;
-    const node = nodeOfEntity(sim.world, e);
+    const node = anchorNodeOf(sim.world, e);
     if (node === null) continue;
     const distance = Math.abs(node.hx - at.x) + Math.abs(node.hy - at.y);
     if (distance <= PLACED_SLACK_NODES && (best === null || distance < best.distance)) best = { e, distance };
@@ -753,14 +751,14 @@ describe('landing operations', () => {
   it('sails and moors out of the reach of the tower it believes guards the coast', () => {
     const { sim } = landingWorld({ foe: [{ buildingType: TOWER_TYPE, at: COAST_TOWER }] });
     const tower = foeBuildingAt(sim, COAST_TOWER);
-    const at = tower === null ? null : nodeOfEntity(sim.world, tower);
+    const at = tower === null ? null : anchorNodeOf(sim.world, tower);
     if (at === null) throw new Error('setup: no coast tower');
     let seen: OperationView | undefined;
     let nearest = Number.POSITIVE_INFINITY;
     runUntil(sim, LANDING_LIMIT_TICKS, () => {
       seen = landings(sim)[0] ?? seen;
       for (const ship of seen?.landing?.ships ?? []) {
-        const node = nodeOfEntity(sim.world, ship.vehicle);
+        const node = anchorNodeOf(sim.world, ship.vehicle);
         if (node !== null) nearest = Math.min(nearest, nodeManhattan(node, at));
       }
       return (seen?.landing?.landed ?? 0) > 0;

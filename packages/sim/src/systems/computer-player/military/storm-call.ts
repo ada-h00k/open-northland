@@ -4,12 +4,12 @@ import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { HalfCellNode } from '../../../nav/halfcell.js';
 import { isLiveFighter } from '../../ai-shared/military/points.js';
+import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import { readySandstorm } from '../../conflict/sandstorm.js';
 import { stormCentreAt } from '../../conflict/storm-hold.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFighters } from '../../movement/collision/owned-fighters.js';
 import { playerSeesEntity } from '../../vision/gates.js';
-import { nodeOfEntity } from './operations/raid-target.js';
 
 /** The enemy fighters in sight under the storm's full force that make a fight worth the whole charge
  *  (authored): twice the smallest wave, so a raid or a stray patrol never draws it. */
@@ -57,7 +57,7 @@ function bestCentre(world: World, ctx: SystemContext, player: number, reach: num
   const foes: HalfCellNode[] = [];
   for (const e of ownedFighters(world, ctx.content)) {
     if (!isLiveFighter(world, e)) continue;
-    const at = nodeOfEntity(world, e);
+    const at = anchorNodeOf(world, e);
     if (at === null) continue;
     const owner = ownerOf(world, e);
     if (owner === player) {

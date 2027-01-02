@@ -8,13 +8,13 @@ import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
 import { DEFAULT_NODE_ROUGHNESS } from '../../../../nav/terrain/index.js';
 import { isRangedFighter } from '../../../ai-shared/military/census.js';
 import { stanceOrder } from '../../../ai-shared/military/stance.js';
+import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { walkStepModifiersOf, walkStepTicks } from '../../../movement/walk-cost.js';
 import { MILITARY_MODE } from '../../../readviews/index.js';
 import { computerProfileOf } from '../../difficulty.js';
 import { walkTo } from './band.js';
 import type { OperationEnv } from './lifecycle.js';
-import { nodeOfEntity } from './raid-target.js';
 
 // Who goes raiding, how he stands, and who is sent home from it. Every figure is authored.
 
@@ -64,7 +64,7 @@ export function chooseRaiders(
     .map((e) => ({
       e,
       slowness: raiderSlowness(world, ctx, e),
-      distance: nodeManhattan(nodeOfEntity(world, e) ?? near, near),
+      distance: nodeManhattan(anchorNodeOf(world, e) ?? near, near),
     }))
     .sort((a, b) => a.slowness - b.slowness || a.distance - b.distance || a.e - b.e)
     .map(({ e }) => e);

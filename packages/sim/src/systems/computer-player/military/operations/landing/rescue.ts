@@ -16,6 +16,7 @@ import {
   threatWatchNodes,
 } from '../../../../ai-shared/military/defence/threat.js';
 import { isLiveFighter, unitPoints } from '../../../../ai-shared/military/points.js';
+import { anchorNodeOf } from '../../../../ai-shared/node-geometry.js';
 import { ownedFightersOf } from '../../../../movement/collision/owned-fighters.js';
 import { recentThreat } from '../../../colony/settlement/garrison.js';
 import { visibleEnemyMooredShips } from '../../../knowledge/intel/index.js';
@@ -23,7 +24,7 @@ import { landOfPoint } from '../../../sea-route.js';
 import { SOLDIERS_PER_SHIP } from '../../../workforce/craft-fleet.js';
 import { launchRatioReached } from '../../plan.js';
 import type { OperationEnv } from '../lifecycle.js';
-import { nodeOfEntity, visibleEnemyFighters } from '../raid-target.js';
+import { visibleEnemyFighters } from '../raid-target.js';
 import {
   LANDING_EDGE,
   type LandingAim,
@@ -256,7 +257,7 @@ function ownPointsOn(
   const byLand = new Map<number, number>();
   for (const e of ownedFightersOf(world, ctx.content, seat)) {
     if (except.has(e) || !isLiveFighter(world, e)) continue;
-    const at = nodeOfEntity(world, e);
+    const at = anchorNodeOf(world, e);
     if (at === null) continue;
     const land = landOfPoint(env.terrain, at);
     if (lands.has(land)) byLand.set(land, (byLand.get(land) ?? 0) + unitPoints(world, ctx, e));

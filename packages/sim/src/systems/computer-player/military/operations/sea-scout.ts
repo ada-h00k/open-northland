@@ -11,37 +11,36 @@ import {
   vehiclePassengers,
 } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
-import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type HalfCellNode, nodeManhattan } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { onErrand } from '../../../ai-shared/military/errand.js';
 import { unitPoints } from '../../../ai-shared/military/points.js';
+import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { NEED_DRIVE_THRESHOLD } from '../../../lifecycle/needs/index.js';
 import { mooringSpotsOf } from '../../../vehicles/dock.js';
 import { vehicleIndex } from '../../../vehicles/registry.js';
 import { computerProfileOf } from '../../difficulty.js';
+import { minutesToTicks } from '../../game-phase.js';
 import { LANDING_SHORE_SPACING_NODES, type SeaRoute, seaRouteOf } from '../../sea-route.js';
 import { fedForSea, freeShips, hungerOf } from '../../sea-ships.js';
 import { landingFewestShips, landingFleetShips } from '../../workforce/craft-fleet.js';
 import { LANDING_FORM_TIMEOUT_TICKS } from './landing/landing.js';
 import { enter, type Opened, type OperationEnv, type OperationHandler } from './lifecycle.js';
-import { believedTowers, nodeOfEntity, towerInReach } from './raid-target.js';
+import { believedTowers, towerInReach } from './raid-target.js';
 
 // Sea scouting (owner ruling): a seat whose rival lies over the sea cannot see him from home, so once its
 // peace is over it takes one free moored ship, puts one soldier aboard and sails it round the rival's
 // island outside his believed towers' reach, then home. The seat learns only what that ship sees, and its
 // posture and landings read that belief. Every figure below is authored.
 
-const SECONDS_PER_MINUTE = 60;
-
 /** How long after one scouting trip ends before the next sets out (authored): a remembered army's peak
  *  halves every two game minutes (`knowledge/intel`), so after eight it reads a sixteenth and the seat
  *  looks again. */
-const SEA_SCOUT_INTERVAL_TICKS = 8 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+const SEA_SCOUT_INTERVAL_TICKS = minutesToTicks(8);
 /** The most a trip sails before it turns home, and sails home before it lets the ship go (authored): a
  *  loop round a large island of the island maps with room to spare. */
-export const SEA_SCOUT_TRIP_TIMEOUT_TICKS = 20 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+export const SEA_SCOUT_TRIP_TIMEOUT_TICKS = minutesToTicks(20);
 /** How long past {@link SEA_SCOUT_TRIP_TIMEOUT_TICKS} a ship still at sea on its way home keeps its trip
  *  open before the trip lets it go with its soldier aboard (authored). */
 const SEA_SCOUT_STRANDED_GRACE_TICKS = SEA_SCOUT_TRIP_TIMEOUT_TICKS;
@@ -152,7 +151,7 @@ function dockAt(op: SeaScoutOperation, at: HalfCellNode): PlayerCommand {
  */
 function homeShore(env: OperationEnv, op: SeaScoutOperation): HalfCellNode | null {
   const { world, ctx, terrain, seat } = env;
-  const from = nodeOfEntity(world, op.ship);
+  const from = anchorNodeOf(world, op.ship);
   const spots = mooringSpotsOf(world, ctx, terrain, op.ship);
   if (from === null || spots === null) return null;
   const land = terrain.componentOf(terrain.nodeAtClamped(op.home.hx, op.home.hy));
@@ -332,7 +331,7 @@ function open(env: OperationEnv, free: readonly Entity[], id: number): Opened<Se
   const mooring = ship === undefined ? null : world.get(ship, Vehicle).mooring;
   if (ship === undefined || mooring === null) return null;
   const men = free.filter((e) => {
-    const at = nodeOfEntity(world, e);
+    const at = anchorNodeOf(world, e);
     return (
       !onErrand(world, e) &&
       fedForSea(world, ctx, e) &&

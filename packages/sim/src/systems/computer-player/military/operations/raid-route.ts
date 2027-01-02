@@ -1,6 +1,7 @@
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { hexDistance, nodeManhattan } from '../../../../nav/halfcell.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../nav/terrain/index.js';
+import { nodeOf } from '../march/geometry.js';
 import { type AlarmHouse, inFire } from './raid-houses.js';
 
 // The way a raid walks: a cheapest route over coarse squares of its land, off the straight road on one side,
@@ -169,7 +170,7 @@ function landSquares(terrain: TerrainGraph, land: number): LandSquares {
       for (const [dx, dy] of probes) {
         const node = terrain.nodeAtClamped(box.minX + column * side + dx, box.minY + row * side + dy);
         if (!terrain.isWalkable(node) || terrain.componentOf(node) !== land) continue;
-        nodes[row * columns + column] = nodeOfId(terrain, node);
+        nodes[row * columns + column] = nodeOf(terrain, node);
         break;
       }
     }
@@ -333,9 +334,4 @@ function cheapestSquares(
     }
   }
   return null;
-}
-
-function nodeOfId(terrain: TerrainGraph, node: NodeId): HalfCellNode {
-  const { x, y } = terrain.coordsOf(node);
-  return { hx: x, hy: y };
 }

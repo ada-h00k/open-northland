@@ -13,13 +13,12 @@ import {
   type OperationTarget,
   Owner,
   Person,
-  Position,
   Resting,
 } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import { TICKS_PER_SECOND } from '../../../../core/loop.js';
 import type { Entity, World } from '../../../../ecs/world.js';
-import { type HalfCellNode, hexDistance, nodeManhattan, nodeOfPosition } from '../../../../nav/halfcell.js';
+import { type HalfCellNode, hexDistance, nodeManhattan } from '../../../../nav/halfcell.js';
 import { NO_COMPONENT, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import { everySettlerOf } from '../../../ai-shared/home-roster.js';
 import { TOWER_POST_STRENGTH } from '../../../ai-shared/military/census.js';
@@ -245,7 +244,7 @@ function eachSeenFighter(
   visit: (e: Entity, owner: number, at: HalfCellNode) => boolean,
 ): boolean {
   const sight = (e: Entity, owner: number): boolean => {
-    const at = nodeOfEntity(world, e);
+    const at = anchorNodeOf(world, e);
     return at !== null && playerSeesEntity(world, ctx.fog, seat, e) && visit(e, owner, at);
   };
   for (let i = 0; i < owners.length; i++) {
@@ -327,7 +326,7 @@ function preyOfOwner(
   const prey: Prey[] = [];
   for (const entity of everySettlerOf(world, owner)) {
     if (!isOpenWorker(world, ctx, entity)) continue;
-    const at = nodeOfEntity(world, entity);
+    const at = anchorNodeOf(world, entity);
     if (at !== null && playerSeesEntity(world, ctx.fog, seat, entity)) prey.push({ entity, owner, at });
   }
   for (const f of fighters) if (f.owner === owner) prey.push({ entity: f.entity, owner, at: f.at });
@@ -351,7 +350,7 @@ export function preyNear(
     if (isScriptedEconomySeat(world, owner)) continue;
     for (const entity of peopleNear(world, terrain, owner, centre, nodes)) {
       if (!isOpenWorker(world, ctx, entity)) continue;
-      const node = nodeOfEntity(world, entity);
+      const node = anchorNodeOf(world, entity);
       if (node !== null && playerSeesEntity(world, ctx.fog, seat, entity))
         prey.push({ entity, owner, at: node });
     }
@@ -561,9 +560,4 @@ export function baseOf(world: World, owner: number | null): HalfCellNode | null 
   if (owner === null) return null;
   const start = mapBriefOf(world)?.seats.find((s) => s.player === owner);
   return start === undefined ? null : { hx: start.hx, hy: start.hy };
-}
-
-export function nodeOfEntity(world: World, e: Entity): HalfCellNode | null {
-  const pos = world.tryGet(e, Position);
-  return pos === undefined ? null : nodeOfPosition(pos.x, pos.y);
 }

@@ -24,6 +24,7 @@ import { type HalfCellNode, nodeManhattan } from '../../../../../nav/halfcell.js
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../../nav/terrain/index.js';
 import { onErrand, spokenFor } from '../../../../ai-shared/military/errand.js';
 import { unitPoints } from '../../../../ai-shared/military/points.js';
+import { anchorNodeOf } from '../../../../ai-shared/node-geometry.js';
 import { crewInside } from '../../../../vehicles/movement.js';
 import { computerProfileOf } from '../../../difficulty.js';
 import { minutesToTicks } from '../../../game-phase.js';
@@ -42,7 +43,7 @@ import { ownArmyPoints } from '../../enemy-strength.js';
 import { marchOrders } from '../../muster.js';
 import { homeOf } from '../band.js';
 import { enter, type Opened, type OperationEnv, type OperationHandler } from '../lifecycle.js';
-import { nodeOfEntity, RAID_DEFENCE_RADIUS_NODES, visibleEnemyFighters } from '../raid-target.js';
+import { RAID_DEFENCE_RADIUS_NODES, visibleEnemyFighters } from '../raid-target.js';
 import { type LandingAim, type LandingRoom, landingAim, type RankedMan, stormObjective } from './aim.js';
 import { type CourseJudge, crewShores, noWayTo } from './course.js';
 import { isRescue, ownPointsOnLand, rescueAim, rescueObjective, threatenedColonies } from './rescue.js';
@@ -89,7 +90,7 @@ const PERCENT = 100;
 
 /** The node `e` stands on as a terrain node, or null for a man aboard. */
 function standingNode(world: World, terrain: TerrainGraph, e: Entity): NodeId | null {
-  const at = nodeOfEntity(world, e);
+  const at = anchorNodeOf(world, e);
   return at === null || !terrain.inBounds(at.hx, at.hy) ? null : terrain.nodeAt(at.hx, at.hy);
 }
 
@@ -328,7 +329,7 @@ function redockClear(
   ship: LandingShip,
   fire: readonly FireSource[],
 ): (at: HalfCellNode) => boolean {
-  const from = nodeOfEntity(env.world, ship.vehicle);
+  const from = anchorNodeOf(env.world, ship.vehicle);
   return (to) => {
     if (underFire(fire, to)) return false;
     if (from === null) return true;
@@ -391,7 +392,7 @@ function landedOrders(env: OperationEnv, op: SeaLanding): LandedOrders {
   const { world, ctx, terrain } = env;
   const landed = landedMen(env, op);
   const first = landed[0];
-  const from = first === undefined ? null : nodeOfEntity(world, first);
+  const from = first === undefined ? null : anchorNodeOf(world, first);
   if (from === null) return { landed, striking: false, fire: [], commands: [] };
   const land = op.land;
   const free = landed.filter(
@@ -432,7 +433,7 @@ function losing(
   fire: readonly FireSource[],
 ): boolean {
   const { world, ctx, seat } = env;
-  const spots = landed.flatMap((e) => nodeOfEntity(world, e) ?? []);
+  const spots = landed.flatMap((e) => anchorNodeOf(world, e) ?? []);
   let own = besideAshore(env, op);
   for (const e of landed) own += unitPoints(world, ctx, e);
   // A fighter outside the band's box grown by the radius stands farther than the radius from every man.
@@ -479,7 +480,7 @@ function reembark(
   });
   const commands: PlayerCommand[] = [];
   for (const e of [...landed].sort((a, b) => a - b)) {
-    const at = nodeOfEntity(world, e);
+    const at = anchorNodeOf(world, e);
     if (at === null) continue;
     let best: (typeof berths)[number] | null = null;
     for (const berth of berths) {

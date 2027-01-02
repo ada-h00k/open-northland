@@ -28,6 +28,7 @@ import { houseNationOf, shelterCapacityOf } from '../../../readviews/index.js';
 import { playerSeesEntity, playerSeesNode } from '../../../vision/gates.js';
 import { seatBarracksOf } from '../../base.js';
 import { computerProfileOf } from '../../difficulty.js';
+import { minutesToTicks } from '../../game-phase.js';
 import { believedBuildings } from '../../knowledge/intel/index.js';
 import type { RaidCadence } from '../../strategy/military.js';
 import { seatNationLean } from '../../strategy/nation-lean.js';
@@ -56,7 +57,6 @@ import { underFire } from './raid-houses.js';
 import { covered, type FlankSide, raidRoute } from './raid-route.js';
 import {
   fairGround,
-  nodeOfEntity,
   type Prey,
   pickRaidTarget,
   preyNear,
@@ -71,8 +71,6 @@ import {
 // swings out to the side of the base clear of its bows, shows itself where the alarm stops the most people or
 // falls on one worker or lone soldier together, and runs before the answer reaches it, towards the seat's own
 // men. A band that is still whole comes back at the town from elsewhere. Every figure below is authored.
-
-const SECONDS_PER_MINUTE = 60;
 
 /** The fewest that stay out once the hurt went home. */
 const RAID_STAY_MEN = 2;
@@ -91,8 +89,8 @@ const RAID_PASS_SHARE = { num: 2, den: 3 } as const;
 /** The most a raid walks one leg out, stays out on the enemy's ground (time for two or three visits to a town
  *  that comes out at it each time), or walks home. */
 const RAID_LEG_TIMEOUT_TICKS = 45 * TICKS_PER_SECOND;
-const RAID_OUT_TIMEOUT_TICKS = 6 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
-const RAID_WITHDRAW_TIMEOUT_TICKS = 4 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+const RAID_OUT_TIMEOUT_TICKS = minutesToTicks(6);
+const RAID_WITHDRAW_TIMEOUT_TICKS = minutesToTicks(4);
 /** How far around itself, in map points, a raid looks for someone to strike, how near one on his feet has to
  *  be to be caught (he walks as fast as the band), and how near one it struck at is finished off before it
  *  runs. */
@@ -130,7 +128,7 @@ function legEnd(env: OperationEnv, op: RaidOperation): HalfCellNode {
 function arrived(world: World, members: readonly Entity[], at: HalfCellNode): boolean {
   let there = 0;
   for (const e of members) {
-    const node = nodeOfEntity(world, e);
+    const node = anchorNodeOf(world, e);
     if (node !== null && nodeManhattan(node, at) <= RAID_PASS_RADIUS_NODES) there++;
   }
   return there * RAID_PASS_SHARE.den >= members.length * RAID_PASS_SHARE.num;
@@ -409,7 +407,7 @@ function showsItself({ world, ctx, seat }: OperationEnv, op: RaidOperation): boo
 function standsOn(env: OperationEnv, op: RaidOperation): boolean {
   const spot = targetNode(op);
   const up = op.members.some((e) => {
-    const at = nodeOfEntity(env.world, e);
+    const at = anchorNodeOf(env.world, e);
     return at !== null && nodeManhattan(at, spot) <= RAID_SHOW_RADIUS_NODES;
   });
   if (!up) return !standsStill(env, op);
@@ -429,7 +427,7 @@ function show(env: OperationEnv, op: RaidOperation): PlayerCommand[] {
 function followTarget({ world, ctx, seat }: OperationEnv, op: RaidOperation): boolean {
   const { entity, hx, hy } = op.target;
   if (entity === null || !isAlive(world, entity)) return false;
-  const at = nodeOfEntity(world, entity);
+  const at = anchorNodeOf(world, entity);
   if (at === null || !playerSeesEntity(world, ctx.fog, seat, entity)) return false;
   op.target.hx = at.hx;
   op.target.hy = at.hy;
@@ -452,7 +450,7 @@ function sendHurtHome(env: OperationEnv, op: RaidOperation): PlayerCommand[] {
   op.members = op.members.filter((e) => !hurt.includes(e));
   op.startMen -= hurt.length;
   return hurt.flatMap((e): PlayerCommand[] => {
-    const at = nodeOfEntity(world, e);
+    const at = anchorNodeOf(world, e);
     if (at === null) return [];
     const way = [...wayHome(env, at, [e]), homeOf(env)];
     return [
