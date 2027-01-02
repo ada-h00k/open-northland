@@ -57,17 +57,9 @@ function advanceOrder(world: World, settler: Entity, stage: 'stow' | 'return'): 
   if (order !== undefined) order.stage = stage;
 }
 
-/**
- * Resolve one completed `equip`: move one unit of `goodType` out of `from`'s accessible inventory straight
- * into the settler's equipment slot, or into the bundle it is packed in, which may be another place; the
- * source's opened unit goes once no whole one is left, and fills up the opened one of its good the settler
- * has ({@link topUpWorn}) before it takes a place of its own. A dish is worn as the edible it becomes
- * ({@link exportedGoodForm}). A swapped-out good lands on the back for the errand's stow step, a nearly spent
- * one is destroyed by the take-off rule and the units of a bundle of several are set down
- * ({@link displacedFrom} says what a bag good swaps out). A source gone or emptied since the
- * planner chose it wears nothing and the errand re-searches. The settler reached here empty-handed, so
- * {@link addCarry} cannot throw on a foreign load. Its pickup claim on the store ends here either way.
- */
+/** Resolve one completed `equip`: one unit of `goodType` from `from` into the settler's slot or the bundle it
+ *  packs in, what it displaces going to his back, his feet or nowhere ({@link displacedFrom}). A source gone or
+ *  emptied since wears nothing, and the errand searches again. The settler's hands are empty by now. */
 export function equipFromStore(
   world: World,
   ctx: SystemContext,

@@ -224,8 +224,8 @@ function settleLesson(plan: PlannerContext, school: Entity, lesson: TradeLesson)
   });
 }
 
-/** Keep a graduate whose owner's assistant sends people to practise in his seat for the practice course of the
- *  trade he just learned, unless orders wait for him. The workplace he was posted to waits for him, or his place by the school does. */
+/** Keep a graduate in his seat for the practice course of the trade he just learned, if his player's assistant
+ *  sends people to practise and no orders wait for him. His workplace, or his place by the school, waits. */
 function stayToPractise(
   world: World,
   ctx: SystemContext,

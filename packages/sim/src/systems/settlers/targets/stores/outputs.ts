@@ -47,10 +47,10 @@ export function hasHaulableOutput(world: World, ctx: SystemContext, buildings: r
 /**
  * The nearest workplace with a finished output good a carrier should haul away, with the good to haul,
  * or null when nothing needs hauling. A candidate is a building whose type carries a recipe or fills
- * itself, or a home that pays a tax, so a stocked good is finished output rather than a passive store's reserve. The `deliverable` check keeps
- * the carrier from picking up a good it could never deliver and would shuttle back and forth. Units other
- * settlers already walk to are not offered again. Only a building carries a recipe, so the search skips
- * the loose piles.
+ * itself, or a home that pays a tax, so a stocked good is finished output rather than a passive store's
+ * reserve. The `deliverable` check keeps the carrier from picking up a good it could never deliver and would
+ * shuttle back and forth. Units other settlers already walk to are not offered again. Only a building carries
+ * a recipe, so the search skips the loose piles.
  */
 export function nearestWorkplaceOutput(
   index: InteractionCellIndex,

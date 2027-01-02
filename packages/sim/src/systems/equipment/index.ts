@@ -1,5 +1,5 @@
-// Worn-equipment effects and wear - a leaf module (imports only components/core/stores/readviews) so movement,
-// production, and the settler drives can all read worn bonuses and spend items without an import cycle.
+// Worn-equipment effects and wear, for movement, production and the settler drives alike. What needs the combat
+// layer stays out of this index (`fighter-arms.ts`).
 
 export {
   displacedFrom,

@@ -46,13 +46,9 @@ export function ownTemple(plan: PlannerContext): Entity | null {
   return isFinishedPrayerSite(world, ctx, post, PRAYER_SITE.temple) ? post : null;
 }
 
-/**
- * The priest's work (owner ruling, not the original's): take oil inside the temple, walk to the soldiers round it
- * and kneel among them a group at a time until they are whole or the oil is spent; with nobody to bless, or no
- * oil, bring the temple a unit of oil its store still takes, burn what his nation's rites ask for grace, or
- * fetch a unit of that; else wait inside. He leaves out the task his owner took off him.
- * Returns false for a settler that is no priest of a finished temple.
- */
+/** The priest's work, our rule: bless the soldiers round the temple while it has oil, else bring it oil, burn
+ *  what his nation's rites ask for grace or fetch that, else wait inside, less any task switched off for him.
+ *  False for a settler that is no priest of a finished temple. */
 export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?: IdleStands): boolean {
   const { world, ctx, terrain, entity: e, here } = plan;
   if (!isPriestJob(ctx.content, plan.jobType)) return false;

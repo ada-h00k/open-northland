@@ -28,7 +28,8 @@ const taxedHomes = houseRoster('taxedHomes', (world, ctx, e) => {
   return homeTaxOf(ctx.content, home) !== undefined;
 });
 
-/** Fill the bar of every taxed home with no unit in it for this second, and lay a unit where the bar is full. Moving in or out changes the pace from now on and leaves what the bar holds. */
+/** Once a second, fill the bar of every taxed home with no unit in it, and lay a unit where the bar is full.
+ *  Moving in or out changes the pace from now on and leaves what the bar holds. */
 export const homeTaxSystem: System = (world, ctx) => {
   // Caught up every tick, so a busy tick's building writes never pile past the feed's limit.
   const homes = taxedHomes(world, ctx);

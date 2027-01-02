@@ -35,7 +35,7 @@ export interface CartPickup {
 }
 
 /** The source of the input `workplace`'s carrier restocks next, a flagged carrier's own pickup area
- *  searched before the stores elsewhere (owner ruling). */
+ *  searched before the stores elsewhere. */
 export function carrierInputSource(
   plan: PlannerContext,
   workplace: Entity,
@@ -146,15 +146,9 @@ function lengthTo(plan: PlannerContext, cell: NodeId): number {
   return rankLength(rankWalk(planRank(plan)), cell, manhattan(plan.terrain, plan.here, cell));
 }
 
-/**
- * The finished output a carrier with its cart in hand, about to fetch an input from `source`, loads first, or
- * null to go straight for the input (named addition): the trip out then carries the products and the trip back
- * the inputs, where the two errands apart each run one way empty. While the shelf funds no cycle of some
- * product the crew makes, the inputs go first, so the operators never wait on the detour, unless a full shelf
- * is to be cleared ({@link shelvesToClear}). Only from no farther off the workshop's door than the source, so a
- * carrier standing at the store fetches first. A market's carrier needs no cart and no funded cycle: its
- * shelves on sale are never full, so what it bought would wait for good.
- */
+/** The finished output a carrier with its cart in hand loads before it fetches an input from `source`, so no way
+ *  runs empty, or null while the crew waits on the inputs. Only from no farther off the door than the source.
+ *  A market's carrier needs no cart and no funded cycle: its shelves on sale are never full. Our addition. */
 export function outputBeforeFetch(
   plan: PlannerContext,
   workplace: Entity,

@@ -100,9 +100,9 @@ function atWorkIndoors(world: World, cand: Entity): boolean {
   );
 }
 
-/** Whether `cand` may leave what it does for a visit now. Our rule: whoever strikes a tree, a stone or a site, carries a load
- *  or drives a cart goes on with it, somebody on his way to work turns round, a craftsman leaves his bench and
- *  idle chatter gives way. One a script or a note keeps where it stands is no customer: it would not walk back. */
+/** Whether `cand` may leave what it does for a visit now. Our rule: whoever strikes, carries a load or drives a
+ *  cart goes on with it, while a walk to work, a bench and idle chatter give way. One a script or a note keeps
+ *  where it stands would not walk back. */
 function mayVisit(world: World, ctx: SystemContext, cand: Entity): boolean {
   const { tick } = ctx;
   if ((world.tryGet(cand, VisitRest)?.until ?? 0) > tick || chatCooldownActive(world, tick, cand))
@@ -134,10 +134,9 @@ function findsBack(world: World, cand: Entity, hx: number, hy: number): boolean 
 }
 
 /**
- * Find the `merchant` with his spot at the stalls on `(hx, hy)` his next customer and send that one on its way
- * there: the nearest settler of his side near his house's `door` with nothing to do, or sooner one at work close
- * by, first of all one short of company. His `colleagues` are left to their own customers. False when nobody is there to come. Our own rule: people walk up
- * to the stalls of themselves, and the merchants never leave them for a talk.
+ * Send the next customer to the `merchant` at the stalls on `(hx, hy)`: one of his side near his house's `door`,
+ * the nearest idler, or sooner one at work close by, one short of company first, never one of his `colleagues`.
+ * False when nobody can come. Our rule: people walk up to the stalls, and the merchants never leave them.
  */
 export function callCustomer(
   world: World,

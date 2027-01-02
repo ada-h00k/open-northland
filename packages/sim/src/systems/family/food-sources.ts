@@ -173,16 +173,9 @@ function isFoodSource(world: World, ctx: ContentContext, e: Entity): boolean {
   return stockedMealGood(world, ctx, e) !== null;
 }
 
-/**
- * The stocked good a settler eats off `store`, or null when it holds no food: a candy meal
- * ({@link isCandyMeal}) before plain food, the lowest good type within each. Our rule: plain food has more
- * uses (a soldier's bag, provisions, recipes, children), so where both lie at one place the eater takes the
- * candy. Tested on the good's edible form, since the lift performs that conversion; the returned type is
- * the raw one to lift. Recipe inputs remain reserved for production, even when edible. `accepts`, when
- * given, further restricts the raw good. A raw scan over `keys()` plus `get`: the pick is order-free, and
- * both the canonical sorted view and destructured entries would allocate per store on the capture path and
- * in every settler's larder search.
- */
+/** The raw good a settler eats off `store`, among those `accepts` takes, or null: a candy meal before plain food,
+ *  which has more uses (our rule), then the lowest good type. Recipe inputs stay reserved for production. Scans
+ *  `keys()` plus `get`, as entries would allocate per store on the capture path. */
 export function stockedMealGood(
   world: World,
   ctx: ContentContext,

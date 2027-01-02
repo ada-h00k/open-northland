@@ -42,16 +42,9 @@ import { nearestMissingInputSource } from './supply.js';
 const CALL_BACK_NODES = 30;
 const AT_STALLS_NODES = 6;
 
-/**
- * MERCHANT - an operator of a market. He strolls along his house's stalls, people of the neighbourhood walk up
- * to him one at a time, and each short talk agrees on a deal. The one nearest to the door goes inside for them, a few
- * at a time or sooner with nobody to talk to, and works a moment over each while the others talk on. With nothing left
- * to sell on the shelves he sees to them first, as any craftsman does: he clears a full one or fetches a good on
- * sale the house is out of. With nothing to fetch either he gossips on, for the little trade value a talk earns,
- * until the house holds all it may. Only after a long wait does he agree on a deal without a talk, so a market
- * nobody passes still trades, but slowly. With nothing to earn he keeps the neighbours company and calls nobody
- * off his work. Owner's design: life goes on all along the stalls, and it holds nobody long.
- */
+/** MERCHANT - an operator of a market. Our rule: short talks with people called to the stalls agree on the deals,
+ *  and the merchant nearest to the door takes them inside. A market nobody passes still trades, but slowly,
+ *  since a deal without a talk waits long. */
 export function planMerchant(
   plan: PlannerContext,
   house: Entity,

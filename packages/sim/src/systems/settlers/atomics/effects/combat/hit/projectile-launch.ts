@@ -121,7 +121,8 @@ function shotMark(
 
 /**
  * Loose settler `shooter`'s shot at `mark` from `body`: the shooter himself, or the ship a deck bowman
- * rides. A shot at a fallen target spends no poison and no Greek fire. `extraSpread` nodes widen its scatter; `share` is the shot's share of the shooter's attack clip.
+ * rides. A shot at a fallen target spends no poison and no Greek fire. `extraSpread` nodes widen its scatter;
+ * `share` is the shot's share of the shooter's attack clip.
  */
 export function looseSettlerShot(
   world: World,
