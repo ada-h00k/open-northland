@@ -17,6 +17,7 @@ import { roadSitesByNode } from '../../../../src/systems/roads/site-index.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { colonyWorld } from '../../../fixtures/colony-islands.js';
+import { terrainOf } from '../../../fixtures/terrain.js';
 import {
   BUILDER,
   collectModule,
@@ -40,7 +41,6 @@ import {
   roadSim,
   sitesOf,
   spawnBabies,
-  terrainOf,
 } from './road-support.js';
 
 /** Nodes between two hand-placed sites in a row, so no site's finish paves another. */

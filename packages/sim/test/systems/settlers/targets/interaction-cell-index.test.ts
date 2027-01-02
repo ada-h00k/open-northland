@@ -13,6 +13,7 @@ import {
 import { interactionCell } from '../../../../src/systems/settlers/targets/index.js';
 import type { RankFrom } from '../../../../src/systems/spatial/walk-rank.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
+import { terrainOf } from '../../../fixtures/terrain.js';
 import { STONE, STONE_ATOMIC, TEST_HUT, VIKING } from '../../footprint/resource-footprint/content.js';
 import {
   ctxOf,
@@ -20,7 +21,6 @@ import {
   mappedSim,
   placeGroundDrop,
   placeResource,
-  terrainOf,
 } from '../../footprint/resource-footprint/support.js';
 
 // The ring index against the linear scan it accelerates: door-bucketed huts and loose piles (some lying

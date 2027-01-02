@@ -16,7 +16,6 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { cellAnchorNode, fx, ONE, positionOfNode, Simulation } from '../../../src/index.js';
-import type { TerrainGraph } from '../../../src/nav/terrain/index.js';
 import { CombatIndex } from '../../../src/systems/conflict/combat-index.js';
 import { engageCandidates } from '../../../src/systems/conflict/engage-candidates.js';
 import { isManningPost, TOWER_RANGE_BONUS_NODES } from '../../../src/systems/conflict/tower-post.js';
@@ -25,6 +24,7 @@ import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import {
   FAR_BOW_RANGE,
   type FarAnswers,
@@ -223,8 +223,3 @@ describe('combat pass - who may engage', () => {
     },
   );
 });
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('the scene has a map');
-  return sim.terrain;
-}

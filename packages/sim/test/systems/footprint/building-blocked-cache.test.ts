@@ -23,8 +23,8 @@ import { retypeHouse, standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { TEST_MANIFEST } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { grassNodeMap } from '../../fixtures/terrain.js';
-import { HUT, mappedSim, terrainOf, VIKING } from './building-placement/support.js';
+import { grassNodeMap, terrainOf } from '../../fixtures/terrain.js';
+import { HUT, mappedSim, VIKING } from './building-placement/support.js';
 
 describe('building blocked layer - walls and doors', () => {
   it('follows walls, gate swaps and doors without adding corner blocks', () => {

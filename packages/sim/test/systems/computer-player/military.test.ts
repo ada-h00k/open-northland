@@ -46,7 +46,7 @@ import {
   type TerrainMap,
 } from '../../../src/index.js';
 import { cellAnchorNode, cellOfNode } from '../../../src/nav/halfcell.js';
-import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
+import type { NodeId } from '../../../src/nav/terrain/index.js';
 import {
   AI_PROFILES,
   ARMY_CAP_SOLDIERS,
@@ -80,7 +80,7 @@ import type { FogState } from '../../../src/systems/vision/state.js';
 import { aiContent } from '../../fixtures/ai-content.js';
 import { placing } from '../../fixtures/buildings.js';
 import { HOLD_SCRIPT } from '../../fixtures/hold-map.js';
-import { grassNodeMap } from '../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../fixtures/terrain.js';
 
 /**
  * The strategic AI's military module: the muster it keeps at its barracks door, the pseudo-random size a
@@ -134,12 +134,6 @@ function ctxOf(sim: Simulation, seed = EAGER_SEED, tick = 0): SystemContext {
     commands: new CommandQueue(),
     ...(sim.terrain !== undefined ? { terrain: sim.terrain } : {}),
   };
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  const terrain = sim.terrain;
-  if (terrain === undefined) throw new Error('setup: the fixture map builds no terrain graph');
-  return terrain;
 }
 
 function place(sim: Simulation, buildingType: number, at: { x: number; y: number }, owner = SEAT): void {

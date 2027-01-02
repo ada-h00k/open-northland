@@ -13,7 +13,6 @@ import {
   type Simulation,
   serializeSaveGame,
 } from '../../../../../src/index.js';
-import type { TerrainGraph } from '../../../../../src/nav/terrain/index.js';
 import { plottedNodes } from '../../../../../src/systems/computer-player/build-order/ground/plots.js';
 import type { BuildOrderEntry } from '../../../../../src/systems/computer-player/index.js';
 import { placedType, placing } from '../../../../fixtures/buildings.js';
@@ -30,6 +29,7 @@ import {
   MILL_ZONE,
   settle,
 } from '../../../../fixtures/island-strip.js';
+import { terrainOf } from '../../../../fixtures/terrain.js';
 import { BARRACKS_TYPE, placeResources, RESOURCE_SPOTS, SEAT, STOCK_TYPE, VIKING } from '../../support.js';
 
 function planOf(sim: Simulation): DeepReadonly<GroundPlanState> {
@@ -51,11 +51,6 @@ const HELD_MILL: BuildOrderEntry = {
 };
 /** A step whose zone a home-sized gap takes: it needs no plot. */
 const HELD_WELL: BuildOrderEntry = { ...HELD_MILL, building: 'work_well_00' };
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('setup: a map');
-  return sim.terrain;
-}
 
 /** A plot's anchor, by building. */
 function plotAt(sim: Simulation, building: string): GroundPlot {

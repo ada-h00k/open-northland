@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeId } from '../../../../src/nav/terrain/index.js';
 import { type Marcher, marchFiles } from '../../../../src/systems/movement/march/files.js';
-import { field, terrainOf } from './support.js';
+import { terrainOf } from '../../../fixtures/terrain.js';
+import { field } from './support.js';
 
 /** A march due east along row 20, from column 10 to column 90. */
 const terrain = terrainOf(field(120, 40));

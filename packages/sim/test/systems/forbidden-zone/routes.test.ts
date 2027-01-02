@@ -11,6 +11,7 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { playerCommand, positionOfNode, type Simulation } from '../../../src/index.js';
 import { stampResourceFootprintData } from '../../../src/systems/footprint/index.js';
 import { type ForbiddenZoneView, forbiddenZoneOf } from '../../../src/systems/forbidden-zone/index.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import { bindToFlag, makeWoodcutter, placeFellableTree } from '../settlers/drives/gatherer-flag/support.js';
 import {
   CARRIER,
@@ -24,7 +25,6 @@ import {
   PLAYER,
   paint,
   person,
-  terrainOf,
   WEST,
   ZONE_TILE,
 } from './support.js';

@@ -9,7 +9,6 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { cellAnchorNode, fx, ONE, positionOfNode, Simulation } from '../../../src/index.js';
-import type { TerrainGraph } from '../../../src/nav/terrain/index.js';
 import { mayEngage, PRESENCE_RADIUS } from '../../../src/systems/conflict/acting.js';
 import { CombatIndex } from '../../../src/systems/conflict/combat-index.js';
 import { engageCandidates } from '../../../src/systems/conflict/engage-candidates.js';
@@ -18,6 +17,7 @@ import { hexNodeDistance } from '../../../src/systems/spatial/metric.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import {
   FAR_BOW_RANGE,
   IN_REACH_MARGIN,
@@ -136,8 +136,3 @@ describe('combat pass - who may engage', () => {
     expect(skippedLeaveNoTrace(sim)).toBeGreaterThanOrEqual(0);
   });
 });
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('the scene has a map');
-  return sim.terrain;
-}

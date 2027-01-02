@@ -24,6 +24,7 @@ import {
   workFlagPlacementTest,
 } from '../../../src/systems/index.js';
 import { placing, typeHouse } from '../../fixtures/buildings.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import {
   CHEST_GFX,
   CLAY,
@@ -45,7 +46,6 @@ import {
   placeResource,
   placeSettler,
   placeWoodcutter,
-  terrainOf,
 } from './resource-footprint/support.js';
 
 function cellsForGood(goodType: number) {

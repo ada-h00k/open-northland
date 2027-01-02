@@ -18,8 +18,9 @@ import { SUCCESSFUL_IF } from '../../../src/systems/missions/index.js';
 import { aiContent } from '../../fixtures/ai-content.js';
 import { typeHouse } from '../../fixtures/buildings.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import { HUT, houseContent, LOAD_PASS, missionSim } from '../missions/support.js';
-import { fresh, map, POINT, terrainOf, WALL } from './support.js';
+import { fresh, map, POINT, WALL } from './support.js';
 
 /** The 16x16 node fixture's cells per side. */
 const CELLS = 8;

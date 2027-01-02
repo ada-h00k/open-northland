@@ -10,12 +10,7 @@ import {
   rankSweepRadius,
 } from '../../../src/systems/spatial/walk-rank.js';
 import { testContent } from '../../fixtures/content.js';
-import { grassNodeMap } from '../../fixtures/terrain.js';
-
-function terrainOf(sim: Simulation) {
-  if (sim.terrain === undefined) throw new Error('fixture map missing');
-  return sim.terrain;
-}
+import { grassNodeMap, terrainOf } from '../../fixtures/terrain.js';
 
 describe('ranking cells by the walk to them', () => {
   const terrain = terrainOf(new Simulation({ seed: 1, content: testContent(), map: grassNodeMap(40, 8) }));

@@ -22,7 +22,8 @@ import type { NodeId } from '../../../../src/nav/terrain/index.js';
 import { drainPathRequests } from '../../../../src/systems/index.js';
 import { ctxOf } from '../../../fixtures/context.js';
 import { settlerAt } from '../../../fixtures/settler.js';
-import { blockOf, field, nodeOf, orderShift, P0, P1, soldierAt, terrainOf } from './support.js';
+import { terrainOf } from '../../../fixtures/terrain.js';
+import { blockOf, field, nodeOf, orderShift, P0, P1, soldierAt } from './support.js';
 
 const WIDTH = 140;
 const HEIGHT = 48;

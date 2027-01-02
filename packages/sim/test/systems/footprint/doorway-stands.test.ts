@@ -23,7 +23,7 @@ import { placing, standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { TEST_MANIFEST } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { grassNodeMap } from '../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../fixtures/terrain.js';
 
 // Two homes whose door sits in a pocket of their own walls. The sealed one blocks every lattice edge out
 // of the door, so the walk block carves a passage through a wall cell: ground under the house's art a
@@ -136,11 +136,6 @@ function fixture(buildingType: number): Fixture {
   sim.world.add(woman, Residence, { home: house, since: 0 });
   const spacing = PlannerSpacing.forTick(sim.world, ctx, terrain);
   return { sim, woman, door, spacing, doorways: buildingDoorwayNodes(sim.world, ctx, terrain) };
-}
-
-function terrainOf(sim: Simulation) {
-  if (sim.terrain === undefined) throw new Error('setup: terrain missing');
-  return sim.terrain;
 }
 
 describe('doorway stands', () => {

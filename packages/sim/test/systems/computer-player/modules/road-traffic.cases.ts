@@ -23,9 +23,9 @@ import {
 import { layRoad } from '../../../../src/systems/roads/index.js';
 import { roadSitesByNode } from '../../../../src/systems/roads/site-index.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
-import { grassNodeMap } from '../../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../../fixtures/terrain.js';
 import { CIVILIST, ctxOf, makeAiSeat, SEAT, VIKING } from '../support.js';
-import { apply, HQ_DOOR, paved, paveSites, roadSim, terrainOf } from './road-support.js';
+import { apply, HQ_DOOR, paved, paveSites, roadSim } from './road-support.js';
 
 /** A second computer seat that runs without roads, and a human seat. */
 const QUIET_SEAT = SEAT + 1;

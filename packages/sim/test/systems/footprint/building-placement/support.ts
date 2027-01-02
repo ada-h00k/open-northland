@@ -112,12 +112,6 @@ export function mappedSim(map: TerrainMap = grassMap(16, 16)): Simulation {
   return new Simulation({ seed: 1, content: placementContent(), map });
 }
 
-/** The sim's terrain graph - every test here builds a mapped sim, so absence is a fixture bug. */
-export function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('mapped sim expected');
-  return sim.terrain;
-}
-
 /** The `index`-th placed building entity in ascending-id order - throws when absent (a fixture bug). */
 export function placedBuilding(sim: Simulation, index = 0): Entity {
   const e = [...sim.world.query(Building)].sort((a, b) => a - b)[index];

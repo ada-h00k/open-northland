@@ -6,8 +6,9 @@ import { placeCarcass } from '../../../src/systems/economy/carcasses.js';
 import { canPlaceBuilding } from '../../../src/systems/index.js';
 import { resourcesAtNode } from '../../../src/systems/spatial/resources.js';
 import { lookBuiltBy, placing } from '../../fixtures/buildings.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import { CADAVER_ATOMIC, MEAT, TEST_HUT, VIKING } from './resource-footprint/content.js';
-import { ctxOf, mappedSim, placeResource, placeSettler, terrainOf } from './resource-footprint/support.js';
+import { ctxOf, mappedSim, placeResource, placeSettler } from './resource-footprint/support.js';
 
 const IDLE = 0;
 const AT = { hx: 4, hy: 2 };

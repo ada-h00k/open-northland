@@ -5,7 +5,8 @@ import { Simulation } from '../../../../src/index.js';
 import { buildingBlockedCells, canPlaceBuilding } from '../../../../src/systems/index.js';
 import { namedHouse, placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
-import { ctxOf, grassMap, HUT, placedBuilding, placementContent, terrainOf, VIKING } from './support.js';
+import { terrainOf } from '../../../fixtures/terrain.js';
+import { ctxOf, grassMap, HUT, placedBuilding, placementContent, VIKING } from './support.js';
 
 /** One typeId, two civilizations: a saracen hut stands on a longer body three nodes further east and
  *  carries its own life pool, the way a saracen palace and a viking longhouse share a `typeId`. */

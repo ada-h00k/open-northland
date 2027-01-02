@@ -7,7 +7,6 @@ import { PersonalNames } from '../../../../src/core/personal-names.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { EventBuffer, Rng, Simulation, type TerrainMap } from '../../../../src/index.js';
 import type { HalfCellNode } from '../../../../src/nav/halfcell.js';
-import type { TerrainGraph } from '../../../../src/nav/terrain/index.js';
 import { NO_ENEMY_GROUND } from '../../../../src/systems/ai-shared/military/defence/index.js';
 import { militaryModule, RALLY_HOLD_RADIUS_NODES } from '../../../../src/systems/computer-player/index.js';
 import {
@@ -24,7 +23,7 @@ import { manhattan } from '../../../../src/systems/spatial/metric.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
-import { grassNodeMap } from '../../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../../fixtures/terrain.js';
 
 /** Where a seat with a temple stations its waiting army: inside the temple's aura, nearest its door. */
 
@@ -53,12 +52,6 @@ function templeContent(): ContentSet {
       ],
     }),
   );
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  const terrain = sim.terrain;
-  if (terrain === undefined) throw new Error('setup: the fixture map builds no terrain graph');
-  return terrain;
 }
 
 function ctxOf(sim: Simulation, content: ContentSet): SystemContext {

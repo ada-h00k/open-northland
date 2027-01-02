@@ -15,8 +15,9 @@ import {
 } from '../../../src/systems/footprint/resources.js';
 import { RouteRegions } from '../../../src/systems/footprint/route-regions.js';
 import { nearestCell } from '../../../src/systems/spatial/metric.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import { STONE, STONE_ATOMIC } from './resource-footprint/content.js';
-import { ctxOf, mappedSim, placeResource, terrainOf } from './resource-footprint/support.js';
+import { ctxOf, mappedSim, placeResource } from './resource-footprint/support.js';
 
 describe('interaction stance pools', () => {
   it('lists a resource stance pool inside its static stance bound under any overlay', () => {

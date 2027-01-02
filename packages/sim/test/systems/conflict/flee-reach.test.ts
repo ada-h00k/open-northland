@@ -13,7 +13,7 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { ONE, positionOfNode, Simulation } from '../../../src/index.js';
-import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
+import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { fleeDestination } from '../../../src/systems/conflict/flee.js';
 import { firingBuildings, isFleeThreat } from '../../../src/systems/conflict/targeting.js';
 import { MILITARY_MODE, settlerIdentity } from '../../../src/systems/readviews/index.js';
@@ -23,7 +23,7 @@ import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { LayeredBlocks } from '../../fixtures/layered-blocks.js';
-import { grassNodeMap, waterColumnMap } from '../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf, waterColumnMap } from '../../fixtures/terrain.js';
 import { combatantAtNode, P0, P1 } from './stances/support.js';
 
 /**
@@ -93,11 +93,6 @@ function content(): ContentSet {
 
 function sim(map = grassNodeMap(64, 64)): Simulation {
   return new Simulation({ seed: 1, content: content(), map });
-}
-
-function terrainOf(s: Simulation): TerrainGraph {
-  if (s.terrain === undefined) throw new Error('mapped sim expected');
-  return s.terrain;
 }
 
 function buildingAtNode(s: Simulation, type: number, hx: number, hy: number, owner: number): Entity {

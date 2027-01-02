@@ -13,14 +13,14 @@ import {
   WildHabitat,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { type NodeId, positionOfNode, Simulation, type TerrainGraph } from '../../../src/index.js';
+import { type NodeId, positionOfNode, Simulation } from '../../../src/index.js';
 import { type SystemContext, wildlifeSystem } from '../../../src/systems/index.js';
 import { LEADER_UPKEEP_PERIOD_TICKS } from '../../../src/systems/movement/herd-roster.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { hexNodeDistance } from '../../../src/systems/spatial/metric.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { settlerAt } from '../../fixtures/settler.js';
-import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
+import { grassCellMap as grassMap, terrainOf } from '../../fixtures/terrain.js';
 import { STAG, wildAt, wildContent } from '../../fixtures/wildlife.js';
 
 /**
@@ -44,12 +44,6 @@ function sim(): Simulation {
 
 function at(s: Simulation, tick: number): SystemContext {
   return { ...ctxOf(s), tick };
-}
-
-function terrainOf(s: Simulation): TerrainGraph {
-  const terrain = s.terrain;
-  if (terrain === undefined) throw new Error('the fixture needs a map');
-  return terrain;
 }
 
 function leading(s: Simulation, x: number, y: number, bits = 0): Entity {

@@ -13,8 +13,8 @@ import { dropPath } from '../../../../src/systems/movement/nav-state.js';
 import { retribeHouse } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
 import { setTrackXp } from '../../../fixtures/skill.js';
-import { waterColumnMap } from '../../../fixtures/terrain.js';
-import { paint, standingNode, terrainOf } from '../../forbidden-zone/support.js';
+import { terrainOf, waterColumnMap } from '../../../fixtures/terrain.js';
+import { paint, standingNode } from '../../forbidden-zone/support.js';
 import {
   Carrying,
   Crop,

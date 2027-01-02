@@ -26,8 +26,8 @@ import { createVehicle } from '../../../src/systems/vehicles/index.js';
 import { placing } from '../../fixtures/buildings.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { settlerAt } from '../../fixtures/settler.js';
-import { shoreMap } from '../../fixtures/terrain.js';
-import { HUT, mappedSim, terrainOf, VIKING } from '../footprint/building-placement/support.js';
+import { shoreMap, terrainOf } from '../../fixtures/terrain.js';
+import { HUT, mappedSim, VIKING } from '../footprint/building-placement/support.js';
 
 const OWNER = 0;
 const HANDCART = 1;

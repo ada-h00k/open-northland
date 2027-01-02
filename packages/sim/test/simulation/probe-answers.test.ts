@@ -13,14 +13,8 @@ import { CONTESTED_GROUND_RADIUS_NODES } from '../../src/systems/conflict/contes
 import { createSignpost } from '../../src/systems/index.js';
 import { aiContent, aiContentWithPlots } from '../fixtures/ai-content.js';
 import { lookBuiltBy, placing } from '../fixtures/buildings.js';
-import { grassNodeMap } from '../fixtures/terrain.js';
-import {
-  grassMap,
-  HUT,
-  mappedSim,
-  terrainOf,
-  VIKING,
-} from '../systems/footprint/building-placement/support.js';
+import { grassNodeMap, terrainOf } from '../fixtures/terrain.js';
+import { grassMap, HUT, mappedSim, VIKING } from '../systems/footprint/building-placement/support.js';
 
 /** Each probe's plain-data answer must match its live probe on every node it covers. */
 

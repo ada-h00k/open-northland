@@ -18,6 +18,7 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { cellAnchorNode, nodeOfPosition, playerCommand } from '../../../src/index.js';
 import { forbiddenZoneOf } from '../../../src/systems/forbidden-zone/index.js';
 import { navigationLimitFor } from '../../../src/systems/signposts/index.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import { BUILDER, constructionContent, HEADQUARTERS, HOUSE } from '../economy/construction/system/support.js';
 import {
   bindToFlag,
@@ -40,7 +41,6 @@ import {
   person,
   soldierJob,
   standingNode,
-  terrainOf,
   trunkAt,
   WEST,
   wall,

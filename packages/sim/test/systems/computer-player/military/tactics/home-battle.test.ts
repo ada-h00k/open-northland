@@ -12,7 +12,6 @@ import type { PlayerCommand } from '../../../../../src/core/commands/index.js';
 import { PersonalNames } from '../../../../../src/core/personal-names.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { EventBuffer, playerCommand, Rng, Simulation } from '../../../../../src/index.js';
-import type { TerrainGraph } from '../../../../../src/nav/terrain/index.js';
 import { NO_ENEMY_GROUND } from '../../../../../src/systems/ai-shared/military/defence/index.js';
 import { planSettlementDefence } from '../../../../../src/systems/ai-shared/military/settlement-defence.js';
 import {
@@ -24,7 +23,7 @@ import type { SystemContext } from '../../../../../src/systems/context.js';
 import { interactionCell } from '../../../../../src/systems/settlers/targets/index.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
-import { grassNodeMap } from '../../../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../../../fixtures/terrain.js';
 
 /** How a hard seat's men meet an enemy army they cannot beat: called in together, and out only at a part they can. */
 
@@ -45,11 +44,6 @@ function seatSim(): Simulation {
   place(sim, HQ_TYPE, HQ);
   place(sim, BARRACKS_TYPE, BARRACKS);
   return sim;
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('setup: the fixture map builds no terrain graph');
-  return sim.terrain;
 }
 
 function place(sim: Simulation, buildingType: number, at: { x: number; y: number }): void {

@@ -6,7 +6,7 @@ import { Simulation } from '../../../src/index.js';
 import { calmZonesByPlayer } from '../../../src/systems/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
-import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
+import { grassCellMap as grassMap, terrainOf } from '../../fixtures/terrain.js';
 
 /**
  * The calm zones follow buildings and their owners, not the tick: a stretch with no building or
@@ -24,12 +24,6 @@ function ownedBuildingAt(sim: Simulation, x: number, y: number): Entity {
   sim.world.add(b, Position, { x: fx.fromInt(x), y: fx.fromInt(y) });
   sim.world.add(b, Owner, { player: P0 });
   return b;
-}
-
-function terrainOf(sim: Simulation) {
-  const terrain = sim.terrain;
-  if (terrain === undefined) throw new Error('fixture map missing');
-  return terrain;
 }
 
 function zonedSim(): Simulation {

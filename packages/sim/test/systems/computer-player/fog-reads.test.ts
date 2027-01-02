@@ -9,7 +9,7 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { Simulation } from '../../../src/index.js';
-import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
+import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { seatRaiders } from '../../../src/systems/ai-shared/military/defence/index.js';
 import { unitPoints } from '../../../src/systems/ai-shared/military/points.js';
 import { ownedBuildings } from '../../../src/systems/ai-shared/seat-roster.js';
@@ -30,7 +30,7 @@ import type { FogState } from '../../../src/systems/vision/state.js';
 import { aiContent } from '../../fixtures/ai-content.js';
 import { placing } from '../../fixtures/buildings.js';
 import { hide } from '../../fixtures/hiding.js';
-import { grassNodeMap } from '../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../fixtures/terrain.js';
 import {
   ctxOf,
   HQ_TYPE,
@@ -126,11 +126,6 @@ function lookAt(fog: FogState, at: { x: number; y: number }, radius = SIGHT_RADI
 
 function fogCtx(sim: Simulation, fog?: FogState): SystemContext {
   return { ...ctxOf(sim, sim.tick), content: sim.content, ...(fog ? { fog } : {}) };
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('setup: a mapped sim has terrain');
-  return sim.terrain;
 }
 
 function rallyOf(sim: Simulation): NodeId {

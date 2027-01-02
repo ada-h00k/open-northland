@@ -28,6 +28,7 @@ import {
 } from '../../../../src/systems/index.js';
 import { lookBuiltBy, placing } from '../../../fixtures/buildings.js';
 import { withNationTraits } from '../../../fixtures/content/nation.js';
+import { terrainOf } from '../../../fixtures/terrain.js';
 import {
   BIO_HUT,
   buildingsPlaced,
@@ -39,7 +40,6 @@ import {
   mappedSim,
   placementContent,
   referenceCanPlace,
-  terrainOf,
   VIKING,
   WATER,
 } from './support.js';

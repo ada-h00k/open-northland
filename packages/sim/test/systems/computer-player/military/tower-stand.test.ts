@@ -5,7 +5,6 @@ import { PersonalNames } from '../../../../src/core/personal-names.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { EventBuffer, Rng, Simulation } from '../../../../src/index.js';
 import type { HalfCellNode } from '../../../../src/nav/halfcell.js';
-import type { TerrainGraph } from '../../../../src/nav/terrain/index.js';
 import { NO_ENEMY_GROUND } from '../../../../src/systems/ai-shared/military/defence/index.js';
 import type { StandGround } from '../../../../src/systems/computer-player/military/temple-station.js';
 import {
@@ -17,7 +16,7 @@ import { dynamicBlockOverlay } from '../../../../src/systems/footprint/index.js'
 import { entityNode } from '../../../../src/systems/spatial/nodes.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
-import { grassNodeMap } from '../../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../../fixtures/terrain.js';
 
 /** Where a seat awaiting a scripted attack stands its army: behind its towers facing the attacks. */
 
@@ -35,12 +34,6 @@ const BASE: HalfCellNode = { hx: STAND_BASE.x, hy: STAND_BASE.y };
 
 function aiSim(): Simulation {
   return new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(128, 96) });
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  const terrain = sim.terrain;
-  if (terrain === undefined) throw new Error('setup: the fixture map builds no terrain graph');
-  return terrain;
 }
 
 function ctxOf(sim: Simulation): SystemContext {

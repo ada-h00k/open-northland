@@ -27,7 +27,8 @@ import {
 import { setWorkFlag, workFlagPlacementBlocks } from '../../../src/systems/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { HUT, mappedSim, terrainOf, VIKING } from './building-placement/support.js';
+import { terrainOf } from '../../fixtures/terrain.js';
+import { HUT, mappedSim, VIKING } from './building-placement/support.js';
 
 /**
  * The work-flag blocked set feeds command gates and the auto-flag plant, so the incremental state

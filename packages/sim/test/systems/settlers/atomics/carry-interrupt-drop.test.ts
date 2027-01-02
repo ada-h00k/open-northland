@@ -28,9 +28,9 @@ import { MAX_GROUND_STACK } from '../../../../src/systems/stores/index.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
-import { grassCellMap as grassMap } from '../../../fixtures/terrain.js';
+import { grassCellMap as grassMap, terrainOf } from '../../../fixtures/terrain.js';
 import { combatant } from '../../conflict/stances/support.js';
-import { HUT, mappedSim, placedBuilding, terrainOf } from '../../footprint/building-placement/support.js';
+import { HUT, mappedSim, placedBuilding } from '../../footprint/building-placement/support.js';
 
 /**
  * When a settler's carrying is interrupted - a profession change, an enemy scaring it, a move order - it sets

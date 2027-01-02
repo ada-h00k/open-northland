@@ -11,7 +11,7 @@ import type { Entity } from '../../../../../src/ecs/world.js';
 import { ONE, positionOfNode, Simulation } from '../../../../../src/index.js';
 import { plannerSystem } from '../../../../../src/systems/index.js';
 import { standingHouse } from '../../../../fixtures/buildings.js';
-import { grassCellMap } from '../../../../fixtures/terrain.js';
+import { grassCellMap, terrainOf } from '../../../../fixtures/terrain.js';
 import {
   content,
   TEST_HUT,
@@ -24,7 +24,6 @@ import {
   placeGroundDrop,
   placeResource,
   placeWoodcutter,
-  terrainOf,
 } from '../../../footprint/resource-footprint/support.js';
 
 describe('flag-bound gatherer - a drop on a blocked cell is left for later, not stranded on', () => {

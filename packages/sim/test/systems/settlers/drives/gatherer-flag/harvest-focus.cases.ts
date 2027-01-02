@@ -17,7 +17,7 @@ import { plannerSystem, resourceStanceCells } from '../../../../../src/systems/i
 import { setGatherGood, setWorkFlag } from '../../../../../src/systems/orders/work/selection.js';
 import { dropGroundPile } from '../../../../../src/systems/settlers/atomics/effects/goods/piles.js';
 import { standingHouse } from '../../../../fixtures/buildings.js';
-import { grassCellMap } from '../../../../fixtures/terrain.js';
+import { grassCellMap, terrainOf } from '../../../../fixtures/terrain.js';
 import {
   content,
   TEST_HUT,
@@ -25,12 +25,7 @@ import {
   WOOD,
   WOOD_ATOMIC,
 } from '../../../footprint/resource-footprint/content.js';
-import {
-  ctxOf,
-  placeResource,
-  placeWoodcutter,
-  terrainOf,
-} from '../../../footprint/resource-footprint/support.js';
+import { ctxOf, placeResource, placeWoodcutter } from '../../../footprint/resource-footprint/support.js';
 
 describe('flag-bound gatherer - returning to the node its stroke cadence left part-worked', () => {
   function flagBoundCutter(sim: Simulation): Entity {

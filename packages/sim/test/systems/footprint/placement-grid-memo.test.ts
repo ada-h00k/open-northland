@@ -5,15 +5,8 @@ import { positionOfNode, type Simulation } from '../../../src/index.js';
 import { placementGridRebuilds } from '../../../src/systems/footprint/placement/blocker-grid.js';
 import { canPlaceBuilding } from '../../../src/systems/index.js';
 import { placing, retypeHouse, standingHouse, typeHouse } from '../../fixtures/buildings.js';
-import {
-  ctxOf,
-  HQ,
-  HUT,
-  mappedSim,
-  referenceCanPlace,
-  terrainOf,
-  VIKING,
-} from './building-placement/support.js';
+import { terrainOf } from '../../fixtures/terrain.js';
+import { ctxOf, HQ, HUT, mappedSim, referenceCanPlace, VIKING } from './building-placement/support.js';
 
 /**
  * The placement grid is maintained incrementally against the blocker stores' membership journals, so a

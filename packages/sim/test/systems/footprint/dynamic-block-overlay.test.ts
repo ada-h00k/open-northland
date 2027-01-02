@@ -4,8 +4,9 @@ import { ONE, positionOfNode } from '../../../src/index.js';
 import { buildingBlockedLayer } from '../../../src/systems/footprint/building-blocked-cache.js';
 import { dynamicBlockOverlay, unstampResourceFootprint } from '../../../src/systems/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import { TEST_HUT, VIKING, WOOD, WOOD_ATOMIC } from './resource-footprint/content.js';
-import { ctxOf, mappedSim, placeResource, terrainOf } from './resource-footprint/support.js';
+import { ctxOf, mappedSim, placeResource } from './resource-footprint/support.js';
 
 /** The hut's anchor, its one blocked cell, with the door one row below. */
 const HUT_AT = { x: 6, y: 2 };

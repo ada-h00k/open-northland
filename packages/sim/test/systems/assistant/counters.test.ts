@@ -35,7 +35,7 @@ import {
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, ONE, Simulation } from '../../../src/index.js';
 import { nodeOfPosition } from '../../../src/nav/halfcell.js';
-import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
+import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { ASSISTANT_DECISION_PERIOD_TICKS } from '../../../src/systems/assistant/index.js';
 import { armedWith } from '../../../src/systems/conflict/weapons.js';
 import { playedJobOf, WEAPON_MAIN_TYPE } from '../../../src/systems/readviews/index.js';
@@ -48,7 +48,7 @@ import { placing, standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { TEST_MANIFEST, testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
+import { grassCellMap as grassMap, terrainOf } from '../../fixtures/terrain.js';
 import { stampPost } from '../signposts/support.js';
 
 /**
@@ -258,11 +258,6 @@ function drilledRecruitAt(
   const e = settlerAt(sim, SOLDIER, x, y);
   sim.world.add(e, AssistantRecruit, { intent, armed: false, barracks });
   return e;
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('setup: terrain missing');
-  return sim.terrain;
 }
 
 function nodeOf(sim: Simulation, e: Entity): NodeId {

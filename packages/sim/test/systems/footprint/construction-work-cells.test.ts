@@ -5,7 +5,8 @@ import { fx, positionOfNode } from '../../../src/index.js';
 import type { NodeId, TerrainGraph } from '../../../src/nav/terrain/index.js';
 import { translatedCells } from '../../../src/systems/footprint/geometry.js';
 import { constructionWorkCells } from '../../../src/systems/footprint/interaction.js';
-import { ctxOf, grassMap, mappedSim, terrainOf } from './resource-footprint/support.js';
+import { terrainOf } from '../../fixtures/terrain.js';
+import { ctxOf, grassMap, mappedSim } from './resource-footprint/support.js';
 
 const CASES = 300;
 const BODY_REACH = 4;

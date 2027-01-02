@@ -38,7 +38,6 @@ import {
   nodeManhattan,
   positionOfNode,
 } from '../../../../../../src/nav/halfcell.js';
-import type { TerrainGraph } from '../../../../../../src/nav/terrain/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../../../src/systems/ai-shared/cadence.js';
 import { anchorNodeOf } from '../../../../../../src/systems/ai-shared/node-geometry.js';
 import { computerProfileOf } from '../../../../../../src/systems/computer-player/difficulty.js';
@@ -67,6 +66,7 @@ import { placing } from '../../../../../fixtures/buildings.js';
 import { blankColony } from '../../../../../fixtures/colony-islands.js';
 import { withLooks } from '../../../../../fixtures/content/looks.js';
 import { ctxOf } from '../../../../../fixtures/context.js';
+import { terrainOf } from '../../../../../fixtures/terrain.js';
 import { type OperationView, seatOperationsOf } from '../view.js';
 
 const VIKING = 1;
@@ -213,11 +213,6 @@ function militaryOnly(): Partial<ComputerModuleEnables> {
   const modules: Partial<ComputerModuleEnables> = {};
   for (const id of COMPUTER_MODULE_IDS) modules[id] = id === 'military';
   return modules;
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('setup: the fixture map builds no terrain graph');
-  return sim.terrain;
 }
 
 interface LandingWorld {

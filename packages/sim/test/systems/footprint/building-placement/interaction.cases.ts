@@ -16,6 +16,7 @@ import {
 } from '../../../../src/systems/index.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
+import { terrainOf } from '../../../fixtures/terrain.js';
 import {
   ctxOf,
   grassMap,
@@ -23,7 +24,6 @@ import {
   mappedSim,
   placedBuilding,
   placementContent,
-  terrainOf,
   VIKING,
   WOODCUTTER,
 } from './support.js';

@@ -29,7 +29,3 @@ export function map(): TerrainMap {
 export function fresh() {
   return new Simulation({ seed: 1, content: houseContent(), map: map() });
 }
-export function terrainOf(sim: Simulation) {
-  if (sim.terrain === undefined) throw new Error('mapped fixture');
-  return sim.terrain;
-}

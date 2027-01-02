@@ -4,15 +4,8 @@ import { Position, Resource, type ResourceFootprintData } from '../../../src/com
 import { positionOfNode, type ScriptLandscapeType, type Simulation } from '../../../src/index.js';
 import { canPlaceBuilding, stampResourceFootprintData } from '../../../src/systems/index.js';
 import { placing, typeHouse } from '../../fixtures/buildings.js';
-import {
-  ctxOf,
-  grassMap,
-  HUT,
-  HUT_FOOTPRINT,
-  mappedSim,
-  terrainOf,
-  VIKING,
-} from './building-placement/support.js';
+import { terrainOf } from '../../fixtures/terrain.js';
+import { ctxOf, grassMap, HUT, HUT_FOOTPRINT, mappedSim, VIKING } from './building-placement/support.js';
 
 /** A single-post wall with the source's hexagon build margin, which placement no longer reads. */
 const WALL: ScriptLandscapeType = {

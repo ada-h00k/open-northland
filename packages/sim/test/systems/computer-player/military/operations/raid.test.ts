@@ -41,7 +41,6 @@ import {
   nodeOfPosition,
   positionOfNode,
 } from '../../../../../src/nav/halfcell.js';
-import type { TerrainGraph } from '../../../../../src/nav/terrain/index.js';
 import {
   COMPUTER_DECISION_INTERVAL_TICKS,
   moduleBeatDue,
@@ -77,7 +76,7 @@ import { cellOfNode } from '../../../../../src/systems/vision/gates.js';
 import type { FogState } from '../../../../../src/systems/vision/state.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
-import { grassNodeMap, waterColumnMap } from '../../../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf, waterColumnMap } from '../../../../fixtures/terrain.js';
 import { distanceFromWalls } from '../../../../fixtures/walls.js';
 import { type OperationView, seatOperationsOf } from './view.js';
 
@@ -133,11 +132,6 @@ function ctxOf(sim: Simulation, tick: number, fog?: FogState, seed = SEED): Syst
     ...(sim.terrain !== undefined ? { terrain: sim.terrain } : {}),
     ...(fog !== undefined ? { fog } : {}),
   };
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('setup: the fixture map builds no terrain graph');
-  return sim.terrain;
 }
 
 function place(sim: Simulation, buildingType: number, at: { x: number; y: number }, owner: number): Entity {

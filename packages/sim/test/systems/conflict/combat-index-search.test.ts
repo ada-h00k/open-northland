@@ -28,7 +28,7 @@ import { retypeHouse, standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { grassCellMap } from '../../fixtures/terrain.js';
+import { grassCellMap, terrainOf } from '../../fixtures/terrain.js';
 import { midColumnStep } from '../../fixtures/waypoints.js';
 import { combatantAtNode, P0, P1, VIKING, WOODCUTTER } from './stances/support.js';
 
@@ -169,12 +169,6 @@ function firstTierContent(): ContentSet {
 
 function mappedSim(seed: number): Simulation {
   return new Simulation({ seed, content: indexContent(), map: grassCellMap(MAP_CELLS, MAP_CELLS) });
-}
-
-function terrainOf(sim: Simulation) {
-  const terrain = sim.terrain;
-  if (terrain === undefined) throw new Error('mapped sim expected');
-  return terrain;
 }
 
 function crowd(sim: Simulation, draw: () => number): Entity[] {

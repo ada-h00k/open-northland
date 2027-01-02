@@ -6,6 +6,7 @@ import { halfCellMapFromCells, type Simulation } from '../../../src/index.js';
 import { nodeOfPosition } from '../../../src/nav/halfcell.js';
 import { canPlaceBuilding, createSignpost, signpostNetwork } from '../../../src/systems/index.js';
 import { lookBuiltBy, placing, typeHouse } from '../../fixtures/buildings.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import {
   buildingsPlaced,
   ctxOf,
@@ -14,7 +15,6 @@ import {
   HUT,
   HUT_FOOTPRINT,
   mappedSim,
-  terrainOf,
   VIKING,
   WATER,
 } from '../footprint/building-placement/support.js';

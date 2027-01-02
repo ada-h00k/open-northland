@@ -114,9 +114,3 @@ export function orderShift(sim: Simulation, army: readonly Entity[], dx: number,
   sim.enqueue(playerCommand(P0, { kind: 'moveUnitGroup', members }));
   return members;
 }
-
-export function terrainOf(sim: Simulation) {
-  const { terrain } = sim;
-  if (terrain === undefined) throw new Error('mapped sim expected');
-  return terrain;
-}

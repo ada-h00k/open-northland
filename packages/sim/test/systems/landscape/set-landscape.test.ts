@@ -4,8 +4,9 @@ import { LandscapePlacements } from '../../../src/nav/terrain/landscapes.js';
 import { removeScriptedLandscapes, setScriptedLandscape } from '../../../src/systems/landscape/edits.js';
 import { landscapesWithin } from '../../../src/systems/landscape/view.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import { houseContent } from '../missions/support.js';
-import { map, POINT, terrainOf } from './support.js';
+import { map, POINT } from './support.js';
 
 const WALL = 1;
 const SMOKE = 2;

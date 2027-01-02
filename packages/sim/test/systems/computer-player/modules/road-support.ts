@@ -1,7 +1,7 @@
 import { Position, RoadSite } from '../../../../src/components/index.js';
 import { aiCommand, type PlayerCommand } from '../../../../src/core/commands/index.js';
 import { hexNeighboursOf, nodeOfPosition, Simulation } from '../../../../src/index.js';
-import type { NodeId, TerrainGraph } from '../../../../src/nav/terrain/index.js';
+import type { NodeId } from '../../../../src/nav/terrain/index.js';
 import { BUILDING_GOODS_GROW_FROM_TICKS } from '../../../../src/systems/computer-player/game-phase.js';
 import { ROADS_PAST_SETTLERS } from '../../../../src/systems/computer-player/road-build.js';
 import { dynamicBlockOverlay } from '../../../../src/systems/footprint/blocked.js';
@@ -10,7 +10,7 @@ import { ownedRoadSites, roadSitesByNode } from '../../../../src/systems/roads/s
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
 import { BABY_BOY_FIELDS } from '../../../fixtures/settler.js';
-import { grassNodeMap } from '../../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../../fixtures/terrain.js';
 import { BUILDER, ctxOf, HOME_TYPE, HQ_TYPE, HQ_X, HQ_Y, SEAT, spawnMen, VIKING } from '../support.js';
 
 /** A home far enough west of the HQ that its road runs a good stretch of open grass. */
@@ -81,11 +81,6 @@ export function apply(sim: Simulation, commands: readonly PlayerCommand[]): void
 
 export const sitesOf = (sim: Simulation): number =>
   sim.terrain === undefined ? 0 : ownedRoadSites(sim.world, sim.terrain, SEAT).size;
-
-export function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('mapped sim');
-  return sim.terrain;
-}
 
 /** Whether roads and road sites join the building at `from` to the one at `to` node by node over the
  *  ring a road paints across, from beside the one to beside the other: an entrance on a building's

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { Building, Damaged, Settler } from '../../../../../src/components/index.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import { Simulation } from '../../../../../src/index.js';
-import type { TerrainGraph } from '../../../../../src/nav/terrain/index.js';
 import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.js';
 import {
   answerableRaid,
@@ -11,7 +10,7 @@ import {
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import { ctxOf } from '../../../../fixtures/context.js';
-import { grassNodeMap } from '../../../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../../../fixtures/terrain.js';
 
 const VIKING = 1;
 const SEAT = 2;
@@ -40,11 +39,6 @@ function twoTowns(): Simulation {
   place(sim, HQ_TYPE, HOME, SEAT);
   place(sim, HQ_TYPE, FOE_HOME, FOE);
   return sim;
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('setup: no terrain');
-  return sim.terrain;
 }
 
 function spawnFoe(sim: Simulation, at: { x: number; y: number }): Entity {

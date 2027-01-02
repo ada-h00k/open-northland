@@ -4,10 +4,10 @@ import { type Fixed, fx, ONE } from '../../../src/core/fixed.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import type { Simulation } from '../../../src/index.js';
 import { nodeOfPosition, nodeWorldX, positionOfNode, positionXOfWorld } from '../../../src/nav/halfcell.js';
-import type { TerrainGraph } from '../../../src/nav/terrain/index.js';
 import { settlersByNode } from '../../../src/systems/movement/evict.js';
 import { dropPath } from '../../../src/systems/movement/nav-state.js';
 import { moverNode } from '../../../src/systems/spatial/mover-node.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import { P0, SOLDIER, settlerAt, sim } from '../movement/separation/support.js';
 
 // A column step from (6, 2) to (6, 4), passing between (5, 3) and (6, 3) on the row it skips.
@@ -23,11 +23,6 @@ const SAMPLES = 64;
 interface Point {
   x: Fixed;
   y: Fixed;
-}
-
-function terrainOf(s: Simulation): TerrainGraph {
-  if (s.terrain === undefined) throw new Error('mapped sim expected');
-  return s.terrain;
 }
 
 function columnStepper(s: Simulation): Entity {

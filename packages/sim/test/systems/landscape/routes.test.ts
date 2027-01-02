@@ -27,9 +27,10 @@ import { createVehicle } from '../../../src/systems/vehicles/index.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { missionPassOf } from '../../fixtures/mission-pass.js';
 import { settlerAt } from '../../fixtures/settler.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import { routeOf, stopAt } from '../../fixtures/waypoints.js';
 import { houseContent } from '../missions/support.js';
-import { fresh, map, POINT, terrainOf, WALL } from './support.js';
+import { fresh, map, POINT, WALL } from './support.js';
 
 const WOODEN_CHEST = 85;
 const CATAPULT = 5;

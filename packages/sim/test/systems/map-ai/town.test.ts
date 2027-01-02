@@ -18,7 +18,6 @@ import type { Command } from '../../../src/core/commands/index.js';
 import { PersonalNames } from '../../../src/core/personal-names.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { EventBuffer, Rng, type ScriptLandscapeType, Simulation } from '../../../src/index.js';
-import type { TerrainGraph } from '../../../src/nav/terrain/index.js';
 import { AI_HANDLER_ROUND_TICKS } from '../../../src/systems/ai-shared/cadence.js';
 import { seatRaiders } from '../../../src/systems/ai-shared/military/defence/threat.js';
 import { planSettlementDefence } from '../../../src/systems/ai-shared/military/settlement-defence.js';
@@ -46,7 +45,7 @@ import { aiContent } from '../../fixtures/ai-content.js';
 import { placing, typedPlacement } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { personFields, type SpawnedPerson, WOMAN_FIELDS } from '../../fixtures/settler.js';
-import { grassNodeMap } from '../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../fixtures/terrain.js';
 
 /**
  * The scripted handler's town for a seat the map gave no strategic AI: its towers, the posts and homes it
@@ -195,11 +194,6 @@ function ctxOf(sim: Simulation): SystemContext {
     commands: new CommandQueue(),
     ...(sim.terrain !== undefined ? { terrain: sim.terrain } : {}),
   };
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('setup: the fixture map builds no terrain graph');
-  return sim.terrain;
 }
 
 function place(sim: Simulation, buildingType: number, at: { x: number; y: number }, owner = SEAT): Entity {

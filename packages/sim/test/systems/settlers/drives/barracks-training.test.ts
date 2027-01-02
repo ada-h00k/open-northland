@@ -39,7 +39,6 @@ import {
 import type { Entity } from '../../../../src/ecs/world.js';
 import { fx, ONE, type SimEvent, Simulation } from '../../../../src/index.js';
 import { nodeOfPosition } from '../../../../src/nav/halfcell.js';
-import type { TerrainGraph } from '../../../../src/nav/terrain/index.js';
 import { plannerSystem } from '../../../../src/systems/index.js';
 import { WORK_FLAG_SNAP_MAX_RADIUS } from '../../../../src/systems/orders/work/selection.js';
 import { MILITARY_MODE } from '../../../../src/systems/readviews/index.js';
@@ -52,7 +51,7 @@ import { withLooks } from '../../../fixtures/content/looks.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf, grassMap } from '../../../fixtures/needs.js';
 import { setNeeds } from '../../../fixtures/settler.js';
-import { waterColumnMap } from '../../../fixtures/terrain.js';
+import { terrainOf, waterColumnMap } from '../../../fixtures/terrain.js';
 
 /**
  * The barracks drill: a colonist sent to a training house walks to its door, drills inside for
@@ -212,12 +211,6 @@ function run(sim: Simulation, ticks: number): SimEvent[] {
     events.push(...sim.events.current());
   }
   return events;
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  const terrain = sim.terrain;
-  if (terrain === undefined) throw new Error('mapped sim expected');
-  return terrain;
 }
 
 describe('trainSoldier - the barracks drill', () => {

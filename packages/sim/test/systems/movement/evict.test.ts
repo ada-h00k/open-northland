@@ -38,12 +38,11 @@ import { withLooks } from '../../fixtures/content/looks.js';
 import { TEST_MANIFEST, testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { addSettlerOfTribe } from '../../fixtures/settler.js';
-import { grassNodeMap } from '../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../fixtures/terrain.js';
 import {
   HUT,
   HUT_FOOTPRINT,
   mappedSim,
-  terrainOf,
   VIKING,
   WOODCUTTER,
 } from '../footprint/building-placement/support.js';

@@ -15,7 +15,6 @@ import {
 import { contentIndex } from '../../../src/core/content-index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
-import type { TerrainGraph } from '../../../src/nav/terrain/index.js';
 import {
   mayTakeThrow,
   pullsUpToThrow,
@@ -27,7 +26,7 @@ import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { addSettlerOfTribe } from '../../fixtures/settler.js';
-import { grassCellMap } from '../../fixtures/terrain.js';
+import { grassCellMap, terrainOf } from '../../fixtures/terrain.js';
 
 // A player's swordsman with a javelin in his bag and an unowned enemy of another tribe who stands still.
 
@@ -232,11 +231,6 @@ function walkerAt(sim: Simulation, from: number, to: number): Entity {
   const e = fighterAt(sim, from, FRANK, IDLE);
   if (to !== from) sim.world.add(e, MoveGoal, { cell: terrainOf(sim).nodeAt(2 * to, 0) });
   return e;
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('the sim has no terrain');
-  return sim.terrain;
 }
 
 function shots(sim: Simulation): number {

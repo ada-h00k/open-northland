@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { CurrentAtomic, MoveGoal, Owner } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { cellAnchorNode, type Fixed, type NodeId, Simulation } from '../../../../src/index.js';
-import type { TerrainGraph } from '../../../../src/nav/terrain/index.js';
 import { BattleFront } from '../../../../src/systems/conflict/battle-alert.js';
 import { settlerIdentity } from '../../../../src/systems/readviews/index.js';
 import { planNeeds } from '../../../../src/systems/settlers/drives/needs.js';
@@ -13,6 +12,7 @@ import { NodeBuckets } from '../../../../src/systems/spatial/nodes.js';
 import { collectSupplyTally } from '../../../../src/systems/stores/index.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf, grassMap, justAbove, NEED_DRIVE_THRESHOLD, needsSettlerAt } from '../../../fixtures/needs.js';
+import { terrainOf } from '../../../fixtures/terrain.js';
 
 /**
  * The REST SPOT rule - where a tired settler beds down. The original's settlers step off the workplace
@@ -26,12 +26,6 @@ import { ctxOf, grassMap, justAbove, NEED_DRIVE_THRESHOLD, needsSettlerAt } from
 const TIRED: Fixed = justAbove(NEED_DRIVE_THRESHOLD);
 const MAP_W = 8;
 const MAP_H = 6;
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  const terrain = sim.terrain;
-  if (terrain === undefined) throw new Error('rest-spot test: no terrain');
-  return terrain;
-}
 
 function nodeAt(sim: Simulation, cx: number, cy: number): NodeId {
   const anchor = cellAnchorNode(cx, cy);

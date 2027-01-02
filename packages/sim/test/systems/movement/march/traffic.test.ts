@@ -6,7 +6,8 @@ import { playerCommand, type Simulation } from '../../../../src/index.js';
 import type { NodeId } from '../../../../src/nav/terrain/index.js';
 import { applyPendingHitReactions } from '../../../../src/systems/settlers/atomics/effects/combat/hit/reaction.js';
 import { ctxOf } from '../../../fixtures/context.js';
-import { blockOf, field, nodeOf, orderShift, P0, P1, soldierAt, terrainOf } from './support.js';
+import { terrainOf } from '../../../fixtures/terrain.js';
+import { blockOf, field, nodeOf, orderShift, P0, P1, soldierAt } from './support.js';
 
 const WIDTH = 80;
 const HEIGHT = 40;

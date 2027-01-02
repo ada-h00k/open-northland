@@ -16,11 +16,6 @@ export function mappedSim(map: TerrainMap = grassMap(10, 5)): Simulation {
   return new Simulation({ seed: 1, content: content(), map });
 }
 
-export function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('mapped sim expected');
-  return sim.terrain;
-}
-
 /** A stamped resource node anchored at half-cell NODE (x,y). */
 export function placeResource(
   sim: Simulation,

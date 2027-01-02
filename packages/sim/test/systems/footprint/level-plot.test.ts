@@ -29,7 +29,8 @@ import { stampResourceFootprintData } from '../../../src/systems/footprint/index
 import { fieldZones } from '../../../src/systems/settlers/targets/field-zones.js';
 import { placing } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
-import { ctxOf, grassMap, placementContent, terrainOf, VIKING } from './building-placement/support.js';
+import { terrainOf } from '../../fixtures/terrain.js';
+import { ctxOf, grassMap, placementContent, VIKING } from './building-placement/support.js';
 
 /** A house placed for its own level alone stands where a chain would not fit, and rises only while the
  *  ground of its next level is free. */

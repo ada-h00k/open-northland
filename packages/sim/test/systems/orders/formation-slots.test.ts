@@ -13,14 +13,8 @@ import {
 } from '../../../src/index.js';
 import { placing } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
-import { grassNodeMap, waterColumnMap } from '../../fixtures/terrain.js';
-import {
-  HUT,
-  mappedSim,
-  placedBuilding,
-  terrainOf,
-  VIKING,
-} from '../footprint/building-placement/support.js';
+import { grassNodeMap, terrainOf, waterColumnMap } from '../../fixtures/terrain.js';
+import { HUT, mappedSim, placedBuilding, VIKING } from '../footprint/building-placement/support.js';
 
 function person(sim: Simulation, hx: number, hy: number) {
   const id = sim.world.create();

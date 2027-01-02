@@ -17,7 +17,8 @@ import {
 import { walkStepModifiersOf, walkStepTicks } from '../../../../src/systems/movement/walk-cost.js';
 import { testContent } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
-import { blockOf, field, giveBoots, makeSwift, orderShift, soldierAt, terrainOf } from './support.js';
+import { terrainOf } from '../../../fixtures/terrain.js';
+import { blockOf, field, giveBoots, makeSwift, orderShift, soldierAt } from './support.js';
 
 const ROAD = 1;
 const PLAIN = 2;

@@ -32,13 +32,13 @@ import {
 import { hexNodeDistance } from '../../../src/systems/spatial/metric.js';
 import { MAX_GROUND_STACK } from '../../../src/systems/stores/index.js';
 import { placing } from '../../fixtures/buildings.js';
+import { terrainOf } from '../../fixtures/terrain.js';
 import {
   grassMap,
   HUT,
   HUT_FOOTPRINT,
   mappedSim,
   placementContent,
-  terrainOf,
   VIKING,
 } from '../footprint/building-placement/support.js';
 

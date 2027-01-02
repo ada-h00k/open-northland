@@ -38,7 +38,6 @@ import {
   serializeSaveGame,
 } from '../../../../../src/index.js';
 import { hexDistance, positionOfNode } from '../../../../../src/nav/halfcell.js';
-import type { TerrainGraph } from '../../../../../src/nav/terrain/index.js';
 import {
   COMPUTER_DECISION_INTERVAL_TICKS,
   moduleBeatDue,
@@ -77,7 +76,7 @@ import {
   REINFORCEMENT,
   SEAT_WIN,
 } from '../../../../fixtures/hold-map.js';
-import { grassNodeMap } from '../../../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../../../fixtures/terrain.js';
 import { type OperationView, seatOperationsOf } from './view.js';
 
 const VIKING = 1;
@@ -115,11 +114,6 @@ function ctxOf(sim: Simulation, tick: number): SystemContext {
     missions: HOLD_SCRIPT,
     ...(sim.terrain !== undefined ? { terrain: sim.terrain } : {}),
   };
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  if (sim.terrain === undefined) throw new Error('setup: the fixture map builds no terrain graph');
-  return sim.terrain;
 }
 
 function place(sim: Simulation, buildingType: number, at: { x: number; y: number }, owner: number): Entity {

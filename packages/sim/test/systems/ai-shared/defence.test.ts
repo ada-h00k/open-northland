@@ -35,7 +35,6 @@ import {
   serializeSaveGame,
   type TerrainMap,
 } from '../../../src/index.js';
-import type { TerrainGraph } from '../../../src/nav/terrain/index.js';
 import {
   ALARM_MARGIN_NODES,
   ALARM_STAND_DOWN_MARGIN_NODES,
@@ -64,7 +63,7 @@ import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import { aiContent } from '../../fixtures/ai-content.js';
 import { placing } from '../../fixtures/buildings.js';
-import { grassNodeMap } from '../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../fixtures/terrain.js';
 import { distanceFromWalls } from '../../fixtures/walls.js';
 
 /**
@@ -130,12 +129,6 @@ function ctxOf(sim: Simulation, seed = EAGER_SEED): SystemContext {
     commands: new CommandQueue(),
     ...(sim.terrain !== undefined ? { terrain: sim.terrain } : {}),
   };
-}
-
-function terrainOf(sim: Simulation): TerrainGraph {
-  const terrain = sim.terrain;
-  if (terrain === undefined) throw new Error('setup: the fixture map builds no terrain graph');
-  return terrain;
 }
 
 function place(sim: Simulation, buildingType: number, at: { x: number; y: number }, owner = SEAT): Entity {

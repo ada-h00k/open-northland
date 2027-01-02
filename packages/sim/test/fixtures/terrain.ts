@@ -1,4 +1,5 @@
-import { halfCellMapFromCells, type TerrainMap } from '../../src/index.js';
+import { halfCellMapFromCells, type Simulation, type TerrainMap } from '../../src/index.js';
+import type { TerrainGraph } from '../../src/nav/terrain/index.js';
 
 /** Ground type id 0 in the synthetic fixtures - plain walkable grass. */
 const GRASS = 0;
@@ -61,4 +62,10 @@ export function roughNodeMap(
     for (let hx = 0; hx < width; hx++) roughness[hy * width + hx] = roughnessAt(hx, hy);
   }
   return { ...grassNodeMap(width, height), roughness };
+}
+
+/** The terrain graph of a sim built with a map. */
+export function terrainOf(sim: Simulation): TerrainGraph {
+  if (sim.terrain === undefined) throw new Error('fixture: the sim has no map');
+  return sim.terrain;
 }

@@ -21,7 +21,7 @@ import { stampResourceFootprintData } from '../../../src/systems/footprint/index
 import { forbiddenZoneOf } from '../../../src/systems/forbidden-zone/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
-import { grassCellMap } from '../../fixtures/terrain.js';
+import { grassCellMap, terrainOf } from '../../fixtures/terrain.js';
 import { VIKING } from '../settlers/drives/gatherer-flag/support.js';
 
 export const PLAYER = 0;
@@ -42,11 +42,6 @@ export const CROSSING_TICKS = 1200;
 
 export function newSim(content = testContent()): Simulation {
   return new Simulation({ seed: 3, content, map: grassCellMap(WIDTH, HEIGHT) });
-}
-
-export function terrainOf(sim: Simulation) {
-  if (sim.terrain === undefined) throw new Error('the zone tests need a map');
-  return sim.terrain;
 }
 
 export function nodeAtTile(sim: Simulation, x: number, y: number): NodeId {

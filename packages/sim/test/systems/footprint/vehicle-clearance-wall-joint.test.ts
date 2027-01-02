@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { ScriptLandscapeType, TerrainMap } from '../../../src/index.js';
 import { vehicleClearance } from '../../../src/systems/footprint/vehicle-clearance.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { grassNodeMap } from '../../fixtures/terrain.js';
-import { mappedSim, terrainOf, VIKING } from './building-placement/support.js';
+import { grassNodeMap, terrainOf } from '../../fixtures/terrain.js';
+import { mappedSim, VIKING } from './building-placement/support.js';
 
 // A wall placement or a nearby building passage must refresh the local clearance classes.
 

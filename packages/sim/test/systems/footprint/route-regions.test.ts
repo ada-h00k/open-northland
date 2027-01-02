@@ -20,7 +20,8 @@ import { withLooks } from '../../fixtures/content/looks.js';
 import { TEST_MANIFEST } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { LayeredBlocks } from '../../fixtures/layered-blocks.js';
-import { grassMap, mappedSim, terrainOf } from './resource-footprint/support.js';
+import { terrainOf } from '../../fixtures/terrain.js';
+import { grassMap, mappedSim } from './resource-footprint/support.js';
 
 /**
  * The route-region memo: a clear node sealed inside blocker walls is provably unroutable from

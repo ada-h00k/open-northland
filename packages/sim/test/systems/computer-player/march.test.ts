@@ -48,7 +48,7 @@ import { aiContent } from '../../fixtures/ai-content.js';
 import { placing } from '../../fixtures/buildings.js';
 import { CATAPULT, withCatapult } from '../../fixtures/content/catapult.js';
 import { setNeeds } from '../../fixtures/settler.js';
-import { grassNodeMap } from '../../fixtures/terrain.js';
+import { grassNodeMap, terrainOf } from '../../fixtures/terrain.js';
 
 // A launched wave gathers short of the enemy base, goes in as one group attack-move once most of it has
 // arrived or a timeout runs out, and its catapults break the towers by the objective first.
@@ -172,12 +172,6 @@ const TRAIN_OFFSETS = [
 function siegeTrain(sim: Simulation, count = SIEGE_MARCH_MIN_CATAPULTS): Entity[] {
   const rally = rallyOf(sim);
   return TRAIN_OFFSETS.slice(0, count).map(({ x, y }) => catapultAt(sim, { x: rally.x + x, y: rally.y + y }));
-}
-
-function terrainOf(sim: Simulation) {
-  const terrain = sim.terrain;
-  if (terrain === undefined) throw new Error('setup: no terrain');
-  return terrain;
 }
 
 function barracksOf(sim: Simulation): Entity {

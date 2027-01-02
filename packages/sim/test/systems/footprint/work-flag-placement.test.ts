@@ -4,7 +4,8 @@ import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { nearestWorkFlagPlacement, workFlagPlacementBlocks } from '../../../src/systems/index.js';
 import { placing } from '../../fixtures/buildings.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { HUT, mappedSim, terrainOf, VIKING } from './building-placement/support.js';
+import { terrainOf } from '../../fixtures/terrain.js';
+import { HUT, mappedSim, VIKING } from './building-placement/support.js';
 
 /** The HUT's anchor in every placement fixture - body (5,5)+(6,5), door (4,5). */
 const ANCHOR = { x: 5, y: 5 };

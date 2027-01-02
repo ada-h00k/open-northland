@@ -20,7 +20,6 @@ import {
   restoreSimulation,
   Simulation,
   serializeSaveGame,
-  type TerrainGraph,
 } from '../../../src/index.js';
 import { type SystemContext, wildlifeSystem } from '../../../src/systems/index.js';
 import { tearDownLoser } from '../../../src/systems/match/teardown.js';
@@ -28,7 +27,7 @@ import { LEADER_UPKEEP_PERIOD_TICKS } from '../../../src/systems/movement/herd-r
 import { hexNodeDistance } from '../../../src/systems/spatial/metric.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
+import { grassCellMap as grassMap, terrainOf } from '../../fixtures/terrain.js';
 import { STAG, WILD_HITPOINTS, wildAt, wildContent } from '../../fixtures/wildlife.js';
 
 /**
@@ -55,12 +54,6 @@ function sim(seed = 1): Simulation {
 
 function at(s: Simulation, tick: number): SystemContext {
   return { ...ctxOf(s), tick };
-}
-
-function terrainOf(s: Simulation): TerrainGraph {
-  const terrain = s.terrain;
-  if (terrain === undefined) throw new Error('the fixture needs a map');
-  return terrain;
 }
 
 function nodeOf(s: Simulation, x: number, y: number): NodeId {

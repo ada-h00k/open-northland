@@ -10,11 +10,11 @@ import {
   WildHabitat,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { type NodeId, positionOfNode, Simulation, type TerrainGraph } from '../../../src/index.js';
+import { type NodeId, positionOfNode, Simulation } from '../../../src/index.js';
 import { type SystemContext, wildlifeSystem } from '../../../src/systems/index.js';
 import { holdGroupPlaces, leashGroup } from '../../../src/systems/wildlife/scripted-range.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { grassCellMap as grassMap } from '../../fixtures/terrain.js';
+import { grassCellMap as grassMap, terrainOf } from '../../fixtures/terrain.js';
 import { TREE_MAX_LEVEL, treeAt, treeContent } from '../../fixtures/trees.js';
 import { STAG, wildAt, wildContent } from '../../fixtures/wildlife.js';
 
@@ -34,12 +34,6 @@ function sim(): Simulation {
 
 function at(s: Simulation, tick: number): SystemContext {
   return { ...ctxOf(s), tick };
-}
-
-function terrainOf(s: Simulation): TerrainGraph {
-  const terrain = s.terrain;
-  if (terrain === undefined) throw new Error('the fixture needs a map');
-  return terrain;
 }
 
 function leading(s: Simulation, x: number, y: number): Entity {
