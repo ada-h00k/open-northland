@@ -28,7 +28,7 @@ export const VEHICLE_SHOT_CLIP_TICK = 2;
  * the clip. Deviation: the original spreads the whole list evenly, so its arm still lies loaded for the
  * stone's first ticks in the air.
  */
-function shotFrame(attack: FrameListAnim, facing: number, phase: number, period: number): number {
+function catapultArmFrame(attack: FrameListAnim, facing: number, phase: number, period: number): number {
   const loosed = Math.min(systems.VEHICLE_SHOT_SETTLE_TICKS + VEHICLE_SHOT_CLIP_TICK, period - 1);
   if (phase < loosed) return frameOf(attack, facing, 0);
   const thrown = clipLength(attack, facing) - 1;
@@ -174,7 +174,7 @@ function vehicleBob(look: VehicleLook, item: DrawItem, tick: number, gaitClock: 
   if (item.task === 'attacks' && look.attack !== undefined) {
     const period = look.attack.ticks ?? VEHICLE_ATTACK_TICKS;
     const phase = attackPhase(tick, item.attackClipStart, period);
-    return shotFrame(look.attack, facing, phase, period);
+    return catapultArmFrame(look.attack, facing, phase, period);
   }
   if (item.state === 'moving') return frameOf(vehicleMovingRef(look, item), facing, gaitClock);
   const idle = item.moored === true ? (look.mooredIdle ?? look.idle) : look.idle;
