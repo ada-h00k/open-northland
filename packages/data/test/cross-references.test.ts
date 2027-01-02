@@ -940,6 +940,61 @@ it.each([
   ).toThrow(error);
 });
 
+it.each([
+  { key: 'allowjob', tribe: { permissions: { job: [UNKNOWN], good: [], house: [] } }, id: 'jobType 99' },
+  { key: 'allowgood', tribe: { permissions: { job: [], good: [UNKNOWN], house: [] } }, id: 'goodType 99' },
+  {
+    key: 'allowhouse',
+    tribe: { permissions: { job: [], good: [], house: [UNKNOWN] } },
+    id: 'buildingType 99',
+  },
+  { key: 'practiceHouse', tribe: { practiceHouses: [UNKNOWN] }, id: 'buildingType 99' },
+  {
+    key: 'workPacePct',
+    tribe: { nation: { workPacePct: [{ jobType: UNKNOWN, pct: 120 }] } },
+    id: 'jobType 99',
+  },
+  {
+    key: 'workPacePct',
+    tribe: { nation: { workPacePct: [{ jobType: 1, pct: 120, goodTypes: [UNKNOWN] }] } },
+    id: 'goodType 99',
+  },
+  { key: 'carryFreeGoods', tribe: { nation: { carryFreeGoods: { nonsense: [1] } } }, id: 'jobType nonsense' },
+  { key: 'carryFreeGoods', tribe: { nation: { carryFreeGoods: { 1: [UNKNOWN] } } }, id: 'goodType 99' },
+  { key: 'carryPairs', tribe: { nation: { carryPairs: [UNKNOWN] } }, id: 'jobType 99' },
+  { key: 'experienceMaxPct', tribe: { nation: { experienceMaxPct: { [UNKNOWN]: 150 } } }, id: 'jobType 99' },
+  { key: 'jobSightNodes', tribe: { nation: { jobSightNodes: { [UNKNOWN]: 20 } } }, id: 'jobType 99' },
+  { key: 'houseAnyGround', tribe: { nation: { houseAnyGround: [UNKNOWN] } }, id: 'buildingType 99' },
+])('rejects a tribe whose $key names an unknown $id', ({ key, tribe, id }) => {
+  expect(() => parseWith({ tribes: [{ typeId: 1, id: 'viking', kind: 'civilization', ...tribe }] })).toThrow(
+    `tribe "viking" ${key} names unknown ${id}`,
+  );
+});
+
+it('rejects a second technology row of a house and a nation recipe for a product the house does not make', () => {
+  const row = { house: 1, jobs: [], goods: [] };
+  const recipe = (goodType: number) => ({ inputs: [], outputs: [{ goodType, amount: 1 }] });
+  const mint = (own: number, rows: readonly unknown[]) => ({
+    buildings: [
+      {
+        typeId: 1,
+        id: 'mint',
+        kind: 'workplace',
+        recipes: [recipe(1)],
+        nationRecipes: [{ nations: [1], recipe: recipe(own) }],
+      },
+    ],
+    tribes: [{ typeId: 1, id: 'viking', kind: 'civilization', technology: { houses: rows } }],
+  });
+  expect(() => parseWith(mint(1, [row]))).not.toThrow();
+  expect(() => parseWith(mint(1, [row, row]))).toThrow(
+    'tribe "viking" has two toBuildHouseNeed rows for buildingType 1',
+  );
+  expect(() => parseWith(mint(0, [row]))).toThrow(
+    'building "mint" has a tribeProductionInputGoods recipe of tribe 1 for goodType 0, which it does not make',
+  );
+});
+
 describe('human palette references', () => {
   const RAMP = '0'.repeat(96);
   const BASE = '0'.repeat(1536);

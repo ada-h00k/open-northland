@@ -29,9 +29,9 @@ const WELL = 10;
 function nationContent(): ContentSet {
   return parseContentSet({
     manifest: TEST_MANIFEST,
-    goods: [],
-    jobs: [],
-    buildings: [],
+    goods: [STONE, WOOD, IRON, CROCKERY].map((typeId) => ({ typeId, id: `good_${typeId}` })),
+    jobs: [BUILDER, COLLECTOR, POTTER, SCOUT].map((typeId) => ({ typeId, id: `job_${typeId}` })),
+    buildings: [{ typeId: WELL, id: 'well', kind: 'workplace' }],
     tribes: [
       { typeId: VIKING, id: 'viking', kind: 'civilization' },
       {

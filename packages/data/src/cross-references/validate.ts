@@ -140,6 +140,12 @@ function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds, tribeIds
         if (!goodIds.has(io.goodType))
           errors.push(`building "${b.id}" nation recipe references unknown goodType ${io.goodType}`);
       }
+      // A nation recipe only takes the place of a shared one, so one for another product would never run.
+      const product = recipe.outputs[0]?.goodType;
+      if (product === undefined || !b.recipes.some((shared) => shared.outputs[0]?.goodType === product))
+        errors.push(
+          `building "${b.id}" has a tribeProductionInputGoods recipe of tribe ${nations.join(', ')} for goodType ${product}, which it does not make`,
+        );
     }
     const charge = b.sandstorm?.chargeGood;
     if (charge !== undefined && !b.recipes.some((r) => r.outputs.some((out) => out.goodType === charge)))
@@ -230,6 +236,35 @@ const JOB_REQUIREMENT_TARGET: Readonly<Record<JobRequirementTarget, ReferenceTar
   good: { idSet: 'goodIds', label: 'goodType' },
 };
 
+/** The pack keys of a tribe that name jobs, goods or houses by bare id. */
+function checkTribeRules(t: ContentSet['tribes'][number], ids: IdSets): string[] {
+  const errors: string[] = [];
+  const { job, good, house } = JOB_ENABLES_TARGET;
+  const check = (packKey: string, target: ReferenceTarget, named: readonly (number | string)[]): void => {
+    for (const id of named)
+      if (!ids[target.idSet].has(Number(id)))
+        errors.push(`tribe "${t.id}" ${packKey} names unknown ${target.label} ${id}`);
+  };
+  check('allowjob', job, t.permissions?.job ?? []);
+  check('allowgood', good, t.permissions?.good ?? []);
+  check('allowhouse', house, t.permissions?.house ?? []);
+  check('practiceHouse', house, t.practiceHouses);
+  if (t.nation === undefined) return errors;
+  for (const pace of t.nation.workPacePct) {
+    check('workPacePct', job, [pace.jobType]);
+    check('workPacePct', good, pace.goodTypes);
+  }
+  for (const [jobType, goods] of Object.entries(t.nation.carryFreeGoods)) {
+    check('carryFreeGoods', job, [jobType]);
+    check('carryFreeGoods', good, goods);
+  }
+  check('carryPairs', job, t.nation.carryPairs);
+  check('experienceMaxPct', job, Object.keys(t.nation.experienceMaxPct));
+  check('jobSightNodes', job, Object.keys(t.nation.jobSightNodes));
+  check('houseAnyGround', house, t.nation.houseAnyGround);
+  return errors;
+}
+
 function checkTribes(set: ContentSet, ids: IdSets): string[] {
   const { jobIds } = ids;
   const errors: string[] = [];
@@ -284,6 +319,7 @@ function checkTribes(set: ContentSet, ids: IdSets): string[] {
       if (!ids[target.idSet].has(e.targetId))
         errors.push(`tribe "${t.id}" job ${e.jobType} enables unknown ${target.label} ${e.targetId}`);
     }
+    errors.push(...checkTribeRules(t, ids));
     const taxGood = t.homeTax?.goodType;
     if (taxGood !== undefined && !ids.goodIds.has(taxGood))
       errors.push(`tribe "${t.id}" homes pay unknown goodType ${taxGood}`);
@@ -300,7 +336,11 @@ function checkTribes(set: ContentSet, ids: IdSets): string[] {
           );
       }
     }
+    const technologyHouses = new Set<number>();
     for (const row of t.technology?.houses ?? []) {
+      if (technologyHouses.has(row.house))
+        errors.push(`tribe "${t.id}" has two toBuildHouseNeed rows for buildingType ${row.house}`);
+      technologyHouses.add(row.house);
       if (!ids.buildingIds.has(row.house))
         errors.push(`tribe "${t.id}" technology references unknown buildingType ${row.house}`);
       for (const job of row.jobs)
