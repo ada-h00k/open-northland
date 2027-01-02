@@ -95,13 +95,14 @@ export function keelOf(
 }
 
 /** The sprites a settler's body shows this frame, back to front, written into `out`: its shadow, its glow
- *  and its empty slots are left out. `undefined` when it is not drawn. */
+ *  and its empty slots are left out. `undefined` when the map does not draw it, its portrait alone included. */
 export function bodyLayersOf(
   pe: PooledEntity | undefined,
   frameId: number,
   out: SelectionSprite[],
 ): readonly SelectionSprite[] | undefined {
   if (pe === undefined || pe.kind !== 'settler' || pe.lastSeen !== frameId) return undefined;
+  if (pe.bound.item?.portraitOnly === true) return undefined;
   out.length = 0;
   for (let i = 0; i < pe.sprites.length; i++) {
     const spr = pe.sprites[i];
