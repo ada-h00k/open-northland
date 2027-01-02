@@ -30,6 +30,7 @@ import { settleHarvestUnit } from '../../../src/systems/settlers/atomics/effects
 import { playerBuildings } from '../../../src/systems/statistics/buildings.js';
 import { computerSeat } from '../../fixtures/computer-seat.js';
 import { withNationTraits } from '../../fixtures/content/nation.js';
+import { PARCHMENT, withParchment } from '../../fixtures/content/parchment.js';
 import { testContent } from '../../fixtures/content.js';
 import { CARPENTER, CYCLE_TICKS, ctxOf, PLANK, sawmill } from '../economy/production/system/support.js';
 
@@ -38,25 +39,14 @@ const PLAYER = 1;
 const TRIBE = 1;
 const COMMON_MAX_PCT = 100;
 const RAISED_MAX_PCT = 125;
-/** An experience raise this suite appends: works count double. */
-const PARCHMENT = 64;
-const RAISE_PCT = 200;
+/** Raw points the parchment raises before it is spent. */
 const RAISE_USES = 1000;
 /** The fixture's wooden tool and the tenths it adds to a unit. */
 const TOOL_WOODEN = 11;
 const TOOL_TENTHS = 2;
 
 function content(): ContentSet {
-  const base = testContent();
-  const sample = base.goods[0];
-  if (sample === undefined) throw new Error('expected at least one good in testContent');
-  const parchment = {
-    ...sample,
-    typeId: PARCHMENT,
-    id: 'parchment',
-    equip: { category: 'misc' as const, wears: true, uses: RAISE_USES, experienceGainPct: RAISE_PCT },
-  };
-  return withNationTraits({ ...base, goods: [...base.goods, parchment] }, TRIBE, {
+  return withNationTraits(withParchment(testContent(), RAISE_USES), TRIBE, {
     experienceMaxPct: { [CARPENTER]: RAISED_MAX_PCT },
   });
 }

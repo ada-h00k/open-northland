@@ -27,6 +27,7 @@ import {
 } from '../../../src/systems/progression/fight-experience.js';
 import { WEAPON_MAIN_TYPE } from '../../../src/systems/readviews/combat.js';
 import { withNationTraits } from '../../fixtures/content/nation.js';
+import { carryParchment, withParchment } from '../../fixtures/content/parchment.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { settlerAt } from '../../fixtures/settler.js';
@@ -147,27 +148,16 @@ describe('defence experience', () => {
 });
 
 describe('a carried parchment in a fight', () => {
-  const PARCHMENT = 997;
   const CLIP_TICKS = 16;
   const TAKEN = CLIP_TICKS * fightUnitsPerClipTick(BLOW_TAKEN_POINTS_RATE);
   /** Two blows taken at twice the gain spend it. */
-  const RAISE = { pct: 200, uses: 2 * TAKEN * RAISE_USES_PER_FIGHT_UNIT } as const;
+  const USES = 2 * TAKEN * RAISE_USES_PER_FIGHT_UNIT;
 
   function bearer(): { sim: Simulation; e: Entity } {
-    const base = testContent();
-    const sample = base.goods[0];
-    if (sample === undefined) throw new Error('expected at least one good in testContent');
-    const parchment = {
-      ...sample,
-      typeId: PARCHMENT,
-      id: 'parchment',
-      equip: { category: 'misc' as const, wears: true, uses: RAISE.uses, experienceGainPct: RAISE.pct },
-    };
-    const content = { ...base, goods: [...base.goods, parchment] };
+    const content = withParchment(testContent(), USES);
     const sim = new Simulation({ seed: 1, content, map: grassCellMap(4, 4) });
     const e = settlerAt(sim, { jobType: SOLDIER_JOB });
-    const unused = { goodType: PARCHMENT, degreeOfUse: fx.fromInt(0) };
-    sim.world.add(e, Equipment, { tool: null, weapon: null, armor: null, boots: null, misc: [unused] });
+    carryParchment(sim, e);
     return { sim, e };
   }
   const unitsOf = (sim: Simulation, e: Entity, counter: number): number =>

@@ -49,6 +49,7 @@ import {
 import { defaultStance } from '../../../src/systems/readviews/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { withLooks } from '../../fixtures/content/looks.js';
+import { PARCHMENT, withParchment } from '../../fixtures/content/parchment.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { makeHeroOf } from '../../fixtures/settler.js';
@@ -84,8 +85,8 @@ const ARROW = 1;
 /** A burning-shots good this suite appends, and its shots. */
 const GREEK_FIRE = 62;
 const GREEK_FIRE_SHOTS = 3;
-/** An experience-raising good this suite appends. */
-const PARCHMENT = 64;
+/** Raw points the parchment raises before it is spent. */
+const PARCHMENT_USES = 100;
 /** The fixture woodcutter's wood track, and raw skill on it that reads 95 percent. */
 const WOODCUTTER_WOOD_TRACK = 1;
 const SKILL_XP_AT_95_PCT = 9_090;
@@ -284,19 +285,7 @@ function beerContent(): ContentSet {
   });
 }
 
-function parchmentContent(): ContentSet {
-  const base = testContent();
-  const sample = base.goods[0];
-  if (sample === undefined) throw new Error('expected a good');
-  const parchment = {
-    ...sample,
-    typeId: PARCHMENT,
-    id: 'parchment',
-    atomics: {},
-    equip: { category: 'misc' as const, wears: true, uses: 100, experienceGainPct: 200 },
-  };
-  return { ...base, goods: [...base.goods, parchment] };
-}
+const parchmentContent = (): ContentSet => withParchment(testContent(), PARCHMENT_USES);
 
 /** The shared fixture plus a rage draught; with `soldiersShoot`, the soldier trade fights with a bow. */
 function brewContent(soldiersShoot = false): ContentSet {
