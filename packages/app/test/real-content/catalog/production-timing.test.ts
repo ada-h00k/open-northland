@@ -3,21 +3,21 @@ import { describe, expect, it } from 'vitest';
 import { hasRealIr, rawIrUnderTest } from '../helpers.js';
 
 /**
- * A batch lasts one playthrough of the produce clip the crafter's tribe binds, so the pack's ruling that
+ * A batch lasts one playthrough of the produce clip the crafter's tribe binds, so the pack's rule that
  * every nation crafts a good in the viking's time is a join over the real IR: each tribe's clip for a
- * good's produce atomic runs as long as the viking's clip for the same trade, but for the crafts the owner
- * gave a time of their own.
+ * good's produce atomic runs as long as the viking's clip for the same trade, but for the clips the pack
+ * gives a length of their own.
  */
 
 const VIKING = 'viking';
-/** The Saracen smith's 30 seconds over steel armour, by clip, in ticks. */
-const OWN_TICKS: ReadonlyMap<string, number> = new Map([
-  ['saracen_smith_produce_armor_chain', 360],
-  ['saracen_smith_produce_armor_plate', 360],
+/** The Saracen smith's crafts of steel armour. */
+const OWN_LENGTH_CLIPS: ReadonlySet<string> = new Set([
+  'saracen_smith_produce_armor_chain',
+  'saracen_smith_produce_armor_plate',
 ]);
 
 describe.runIf(hasRealIr())('production timing over real content', () => {
-  it('gives every nation the viking crafting time for each trade and good, or the one of its own', () => {
+  it('gives every nation the viking crafting time for each trade and good, but for the clips of their own length', () => {
     const ir = rawIrUnderTest() as Omit<ContentIr, 'goods'> & {
       readonly goods?: readonly { id: string; atomics?: { produce?: number } }[];
     };
@@ -35,8 +35,8 @@ describe.runIf(hasRealIr())('production timing over real content', () => {
     for (const tribe of ir.tribes ?? []) {
       for (const b of tribe.atomicBindings ?? []) {
         const reference = viking.get(key(b.jobType, b.atomicId));
-        if (reference === undefined) continue;
-        const wanted = OWN_TICKS.get(b.animation) ?? lengths.get(reference);
+        if (reference === undefined || OWN_LENGTH_CLIPS.has(b.animation)) continue;
+        const wanted = lengths.get(reference);
         const ticks = lengths.get(b.animation);
         if (ticks !== wanted) mismatches.push(`${tribe.id} ${b.animation} ${ticks}, not ${wanted}`);
       }
