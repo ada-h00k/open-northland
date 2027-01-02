@@ -110,10 +110,14 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: 'In a workshop every ware teaches as much as one ordinary work, and each ingredient past the first adds {{exp.furtherInputPct}}% of a work. [[good:water|Water]] and [[good:honey|Honey]] add {{exp.selfFilledPct}}% each. A [[good:sword_long|Longsword]] of three ingredients therefore teaches twice as much as [[good:flour|Flour]] of one. The [[job:baker|Baker]] learns more slowly: a ware counts as {{exp.bakerPct}}% for him, and as {{exp.brewerPct}}% for the [[job:brewer|Brewer]]. The [[job:breeder|Stock Farmer]] learns more slowly too, at {{exp.breederPct}}%: a slaughtered animal counts as a ware of one ingredient, a bred one by what it took. A vehicle teaches with every hammer swing.',
-        },
-        {
-          p: 'Gathering wood, clay, quarrystone and ores, and fishing, teach by the time the work takes. Skill and a better tool make a piece faster, so it teaches less, but a minute of work teaches the same. A [[job:builder|Builder]] learns from every stroke, and a piece of a road or a stockade teaches him as much as equally long work on a building.',
+          list: [
+            'In a workshop every ware teaches as much as one ordinary work, and each ingredient past the first adds {{exp.furtherInputPct}}% of a work. [[good:water|Water]] and [[good:honey|Honey]] add {{exp.selfFilledPct}}% each. A [[good:sword_long|Longsword]] of three ingredients therefore teaches twice as much as [[good:flour|Flour]] of one.',
+            'Three trades learn more slowly. A ware counts as {{exp.bakerPct}}% for the [[job:baker|Baker]], {{exp.brewerPct}}% for the [[job:brewer|Brewer]] and {{exp.breederPct}}% for the [[job:breeder|Stock Farmer]].',
+            'For the Stock Farmer a slaughtered animal counts as a ware of one ingredient, and a bred one by what it took.',
+            'A vehicle teaches with every hammer swing.',
+            'In gathering wood, clay, quarrystone and ores, and in fishing, the time of the work counts. Someone skilled or with a better tool makes a piece faster, so one piece teaches him less, but a minute of work the same.',
+            'A [[job:builder|Builder]] learns from every hammer swing. A piece of a road or a stockade teaches as much as equally long work on a building.',
+          ],
         },
         {
           p: 'A new profession opens through experience in another one, or in gathering through one material: Agriculture opens the [[job:miller|Miller]], and Extraction - Wood the [[job:joiner|Carpenter]]. Every piece counts the same toward a requirement, however long its work takes. The requirements are in [[article:trades|Professions and School]]. Experience stays through a change of profession.',
@@ -123,9 +127,14 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            "A [[good:parchment|Parchment]] in the bag makes every work of its bearer's trade and every fight count ×{{parchment.factor}}. The coin drill and the [[building:school|School]] stay as they are. On vehicles it raises only the efficiency, and requirements count as usual.",
-            'It wears by what it has taught, not by time: it adds as much as {{parchment.works}} ordinary works give, which usually lasts for half an hour to more than an hour of work. In fights it adds about {{parchment.fight}} points. Once work can give a man no more experience, the Parchment serves him as a tool weaker than the Wooden one and adds to the one he holds: +{{parchment.pieces}} of a piece from every workshop cycle, one more piece of [[good:wheat|Wheat]] from {{parchment.fieldPct}}% of the fields, and strokes, casts and building faster by {{parchment.pacePct}}% of the pace of bare hands. It wears then as it does while teaching. Where a tool gives nothing, as with mushrooms or hauling, the Parchment gives nothing either and does not wear. A second Parchment in the same bag waits until the first is used up.',
-            "The [[job:sewer|Tailor]] makes it from {{parchment.leather}} [[good:leather|Leather]] in the [[building:work_tailor_00|Tailor's Workshop 1]] already, without any experience, just like [[good:shoes|Shoes]]. Every nation makes it. The Parchment switch of the Assistant hands it to civilians, soldiers and workers other than [[job:scout|Scouts]]. The experience limit under the switch is {{assistant.experienceLimit}}% at first, so everyone it still helps gets it. A lower one passes over the workers and soldiers who have reached it.",
+            'Whoever carries a [[good:parchment|Parchment]] in the bag gains ×{{parchment.factor}} experience from his work and from fighting. It does not speed up the coin drill or learning at the [[building:school|School]].',
+            'The Parchment wears by what it has taught, not by time. It lasts for {{parchment.works}} ordinary works, which is half an hour to more than an hour of work. Used up in fights, it adds about {{parchment.fight}} points.',
+            'A second Parchment in the same bag waits until the first is used up.',
+            'On vehicles it speeds up only the experience. Toward unlocks the work counts as usual.',
+            'Once a man has full experience, the Parchment serves him as a weak tool and works together with the one he holds. In a workshop it gives +{{parchment.pieces}} of a piece from every cycle, on {{parchment.fieldPct}}% of the fields one more piece of [[good:wheat|Wheat]], and it makes strokes, casts and building faster by {{parchment.pacePct}}% of the pace of bare hands.',
+            'It wears then as it does while teaching. Where a tool gives nothing, as with mushrooms or hauling, the Parchment gives nothing either and does not wear.',
+            "The [[job:sewer|Tailor]] of every nation makes it from {{parchment.leather}} [[good:leather|Leather]], in the [[building:work_tailor_00|Tailor's Workshop 1]] already and without any experience, just like [[good:shoes|Shoes]].",
+            'The Assistant hands it to civilians, soldiers and workers other than [[job:scout|Scouts]]. Under the switch is an experience limit for workers and soldiers: one who has reached it gets no Parchment. The limit is {{assistant.experienceLimit}}% at first, so everyone it still helps gets one.',
           ],
         },
         {

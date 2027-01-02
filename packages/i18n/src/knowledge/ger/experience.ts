@@ -111,10 +111,14 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: 'In der Werkstatt lehrt jede Ware so viel wie eine gewöhnliche Arbeit, und jede Zutat über die erste hinaus bringt {{exp.furtherInputPct}}% einer Arbeit dazu. [[good:water|Wasser]] und [[good:honey|Honig]] bringen je {{exp.selfFilledPct}}%. Ein [[good:sword_long|Langschwert]] aus drei Zutaten lehrt also doppelt so viel wie [[good:flour|Mehl]] aus einer. Der [[job:baker|Bäcker]] lernt langsamer: Eine Ware zählt für ihn zu {{exp.bakerPct}}%, für den [[job:brewer|Braumeister]] zu {{exp.brewerPct}}%. Auch der [[job:breeder|Viehzüchter]] lernt langsamer, zu {{exp.breederPct}}%: Ein geschlachtetes Tier zählt wie eine Ware aus einer Zutat, ein gezüchtetes nach dem, was es gekostet hat. Ein Fahrzeug lehrt mit jedem Hammerschlag.',
-        },
-        {
-          p: 'Beim Abbau von Holz, Lehm, Bruchstein und Erzen und beim Fischfang lehrt die Dauer der Arbeit. Können und besseres Werkzeug verkürzen die Arbeit an einem Stück, es lehrt also weniger, eine Arbeitsminute aber gleich viel. Den [[job:builder|Bauarbeiter]] lehrt jeder Schlag, und ein Stück Straße oder Palisade so viel wie gleich lange Arbeit an einem Gebäude.',
+          list: [
+            'In der Werkstatt lehrt jede Ware so viel wie eine gewöhnliche Arbeit, und jede Zutat über die erste hinaus bringt {{exp.furtherInputPct}}% einer Arbeit dazu. [[good:water|Wasser]] und [[good:honey|Honig]] bringen je {{exp.selfFilledPct}}%. Ein [[good:sword_long|Langschwert]] aus drei Zutaten lehrt also doppelt so viel wie [[good:flour|Mehl]] aus einer.',
+            'Der [[job:baker|Bäcker]] lernt langsamer: Eine Ware zählt für ihn zu {{exp.bakerPct}}%, für den [[job:brewer|Braumeister]] zu {{exp.brewerPct}}%.',
+            'Auch der [[job:breeder|Viehzüchter]] lernt langsamer, zu {{exp.breederPct}}%: Ein geschlachtetes Tier zählt wie eine Ware aus einer Zutat, ein gezüchtetes nach dem, was es gekostet hat.',
+            'Ein Fahrzeug lehrt mit jedem Hammerschlag.',
+            'Beim Abbau von Holz, Lehm, Bruchstein und Erzen und beim Fischfang lehrt die Dauer der Arbeit. Können und besseres Werkzeug verkürzen die Arbeit an einem Stück, es lehrt also weniger, eine Arbeitsminute aber gleich viel.',
+            'Den [[job:builder|Bauarbeiter]] lehrt jeder Schlag, und ein Stück Straße oder Palisade so viel wie gleich lange Arbeit an einem Gebäude.',
+          ],
         },
         {
           p: 'Einen neuen Beruf schaltet die Erfahrung in einem anderen Beruf frei, beim Sammeln die in einem einzelnen Material: Ackerbau schaltet den [[job:miller|Müller]] frei, Abbau - Holz den [[job:joiner|Schreiner]]. Für eine Voraussetzung zählt jedes Stück gleich, egal wie lange seine Arbeit dauert. Die Voraussetzungen stehen unter [[article:trades|Berufe und Schule]]. Erfahrung bleibt beim Berufswechsel erhalten.',
@@ -124,9 +128,14 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers und jeder Kampf ×{{parchment.factor}}. Münzdrill und [[building:school|Schule]] bleiben, wie sie sind. Beim Fahrzeugbau hebt es nur die Leistung, die Voraussetzungen zählen wie sonst.',
-            'Es nutzt sich nach dem ab, was es gelehrt hat, nicht nach der Zeit: Es bringt so viel wie {{parchment.works}} gewöhnliche Arbeiten und reicht meist für eine halbe bis gut eine Stunde Arbeit. Im Kampf fügt es etwa {{parchment.fight}} Punkte hinzu. Wem die Arbeit keine Erfahrung mehr bringen kann, dem dient das Pergament als Werkzeug, schwächer als das hölzerne und zusätzlich zu dem, das er hält: +{{parchment.pieces}} Stück aus jedem Durchlauf in der Werkstatt, ein weiteres Stück [[good:wheat|Weizen]] von {{parchment.fieldPct}}% der Felder, und Schläge, Würfe und Bauen gehen um {{parchment.pacePct}}% des Tempos bloßer Hände schneller. Es nutzt sich dann ab wie beim Lernen. Wo Werkzeug nichts bringt, wie bei Pilzen oder beim Tragen, bringt auch das Pergament nichts und nutzt sich nicht ab. Ein zweites Pergament in derselben Tasche wartet, bis das erste verbraucht ist.',
-            'Der [[job:sewer|Näher]] fertigt es aus {{parchment.leather}} [[good:leather|Leder]] schon in der [[building:work_tailor_00|Näherei (Stufe 1)]], ohne Erfahrung, genau wie [[good:shoes|Schuhe]]. Jedes Volk stellt es her. Der Schalter Pergament des Assistenten gibt es Zivilisten, Soldaten und Arbeitern außer [[job:scout|Kundschaftern]]. Die Erfahrungsgrenze unter dem Schalter liegt anfangs bei {{assistant.experienceLimit}}%, also bekommt es jeder, dem es noch etwas bringt. Eine niedrigere übergeht Arbeiter und Soldaten, die sie erreicht haben.',
+            'Mit einem [[good:parchment|Pergament]] in der Tasche zählt jede Arbeit im Beruf seines Trägers und jeder Kampf ×{{parchment.factor}}. Münzdrill und [[building:school|Schule]] bleiben, wie sie sind.',
+            'Es nutzt sich nach dem ab, was es gelehrt hat, nicht nach der Zeit: Es bringt so viel wie {{parchment.works}} gewöhnliche Arbeiten und reicht meist für eine halbe bis gut eine Stunde Arbeit. Im Kampf fügt es etwa {{parchment.fight}} Punkte hinzu.',
+            'Ein zweites Pergament in derselben Tasche wartet, bis das erste verbraucht ist.',
+            'Beim Fahrzeugbau hebt es nur die Leistung, die Voraussetzungen zählen wie sonst.',
+            'Wem die Arbeit keine Erfahrung mehr bringen kann, dem dient das Pergament als Werkzeug, schwächer als das hölzerne und zusätzlich zu dem, das er hält: +{{parchment.pieces}} Stück aus jedem Durchlauf in der Werkstatt, ein weiteres Stück [[good:wheat|Weizen]] von {{parchment.fieldPct}}% der Felder, und Schläge, Würfe und Bauen gehen um {{parchment.pacePct}}% des Tempos bloßer Hände schneller.',
+            'Es nutzt sich dann ab wie beim Lernen. Wo Werkzeug nichts bringt, wie bei Pilzen oder beim Tragen, bringt auch das Pergament nichts und nutzt sich nicht ab.',
+            'Der [[job:sewer|Näher]] fertigt es aus {{parchment.leather}} [[good:leather|Leder]] schon in der [[building:work_tailor_00|Näherei (Stufe 1)]], ohne Erfahrung, genau wie [[good:shoes|Schuhe]]. Jedes Volk stellt es her.',
+            'Der Schalter Pergament des Assistenten gibt es Zivilisten, Soldaten und Arbeitern außer [[job:scout|Kundschaftern]]. Die Erfahrungsgrenze unter dem Schalter liegt anfangs bei {{assistant.experienceLimit}}%, also bekommt es jeder, dem es noch etwas bringt. Eine niedrigere übergeht Arbeiter und Soldaten, die sie erreicht haben.',
           ],
         },
         {

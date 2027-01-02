@@ -116,10 +116,14 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: 'In bottega ogni prodotto insegna quanto un lavoro normale, e ogni ingrediente oltre il primo aggiunge il {{exp.furtherInputPct}}% di un lavoro. [[good:water|Acqua]] e [[good:honey|miele]] aggiungono il {{exp.selfFilledPct}}% ciascuno. Una [[good:sword_long|Spada lunga]] da tre ingredienti insegna quindi il doppio della [[good:flour|farina]] da uno. Il [[job:baker|Fornaio]] impara più lentamente: per lui un prodotto conta per il {{exp.bakerPct}}%, per il [[job:brewer|Birraio]] per il {{exp.brewerPct}}%. Anche l’[[job:breeder|Allevatore]] impara più lentamente, al {{exp.breederPct}}%: un animale macellato conta come un prodotto da un ingrediente, uno allevato secondo quello che è servito. Un veicolo insegna a ogni colpo di martello.',
-        },
-        {
-          p: "Nella raccolta di legno, argilla, pietra grezza e minerali e nella pesca insegna la durata del lavoro. L'abilità e un attrezzo migliore accorciano il lavoro su un pezzo, che quindi insegna meno, ma un minuto di lavoro insegna lo stesso. Al [[job:builder|costruttore]] insegna ogni colpo, e un pezzo di strada o di palizzata quanto un lavoro di pari durata su un edificio.",
+          list: [
+            'In bottega ogni prodotto insegna quanto un lavoro normale, e ogni ingrediente oltre il primo aggiunge il {{exp.furtherInputPct}}% di un lavoro. [[good:water|Acqua]] e [[good:honey|miele]] aggiungono il {{exp.selfFilledPct}}% ciascuno. Una [[good:sword_long|Spada lunga]] da tre ingredienti insegna quindi il doppio della [[good:flour|farina]] da uno.',
+            'Il [[job:baker|Fornaio]] impara più lentamente: per lui un prodotto conta per il {{exp.bakerPct}}%, per il [[job:brewer|Birraio]] per il {{exp.brewerPct}}%.',
+            'Anche l’[[job:breeder|Allevatore]] impara più lentamente, al {{exp.breederPct}}%: un animale macellato conta come un prodotto da un ingrediente, uno allevato secondo quello che è servito.',
+            'Un veicolo insegna a ogni colpo di martello.',
+            "Nella raccolta di legno, argilla, pietra grezza e minerali e nella pesca insegna la durata del lavoro. L'abilità e un attrezzo migliore accorciano il lavoro su un pezzo, che quindi insegna meno, ma un minuto di lavoro insegna lo stesso.",
+            'Al [[job:builder|costruttore]] insegna ogni colpo, e un pezzo di strada o di palizzata quanto un lavoro di pari durata su un edificio.',
+          ],
         },
         {
           p: "Una nuova professione si sblocca con l'esperienza in un'altra professione o, nella raccolta, in un singolo materiale: Agricoltura sblocca il [[job:miller|mugnaio]], Estrazione - Legno il [[job:joiner|carpentiere]]. Per un requisito ogni pezzo conta allo stesso modo, per quanto duri il suo lavoro. I requisiti sono in [[article:trades|Professioni e scuola]]. L'esperienza resta anche dopo un cambio di professione.",
@@ -129,9 +133,14 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            "Con una [[good:parchment|Pergamena]] nella borsa ogni lavoro del mestiere di chi la porta e ogni combattimento contano ×{{parchment.factor}}. L'addestramento a monete e la [[building:school|Scuola]] restano come sono. Sui veicoli aumenta solo l'efficienza, i requisiti contano come al solito.",
-            'Si consuma con quello che ha insegnato, non con il tempo: aggiunge quanto danno {{parchment.works}} lavori normali e di solito dura da mezz’ora a più di un’ora di lavoro. In combattimento aggiunge circa {{parchment.fight}} punti. A chi dal lavoro non può più avere esperienza la Pergamena serve da attrezzo, più debole di quello di legno e in aggiunta a quello che porta: +{{parchment.pieces}} pezzi da ogni ciclo in bottega, un pezzo di [[good:wheat|grano]] in più dal {{parchment.fieldPct}}% dei campi, e colpi, lanci e costruzione più veloci del {{parchment.pacePct}}% del ritmo a mani nude. Si consuma allora come quando insegna. Dove un attrezzo non dà nulla, come con i funghi o nel trasporto, non dà nulla neanche la Pergamena e non si consuma. Una seconda Pergamena nella stessa borsa aspetta che la prima si consumi.',
-            "Il [[job:sewer|Sarto]] la fa con {{parchment.leather}} [[good:leather|Cuoio]] già nella [[building:work_tailor_00|Bottega del sarto 1]], senza esperienza, proprio come le [[good:shoes|Scarpe]]. Ogni nazione la fa. Il comando Pergamena dell'Assistente la dà a civili, soldati e lavoratori, tranne gli [[job:scout|Esploratori]]. Il limite di esperienza sotto il comando è all'inizio {{assistant.experienceLimit}}%, quindi la riceve chiunque ne ricavi ancora qualcosa. Un limite più basso salta i lavoratori e i soldati che l'hanno raggiunto.",
+            "Con una [[good:parchment|Pergamena]] nella borsa ogni lavoro del mestiere di chi la porta e ogni combattimento contano ×{{parchment.factor}}. L'addestramento a monete e la [[building:school|Scuola]] restano come sono.",
+            'Si consuma con quello che ha insegnato, non con il tempo: aggiunge quanto danno {{parchment.works}} lavori normali e di solito dura da mezz’ora a più di un’ora di lavoro. In combattimento aggiunge circa {{parchment.fight}} punti.',
+            'Una seconda Pergamena nella stessa borsa aspetta che la prima si consumi.',
+            "Sui veicoli aumenta solo l'efficienza, i requisiti contano come al solito.",
+            'A chi dal lavoro non può più avere esperienza la Pergamena serve da attrezzo, più debole di quello di legno e in aggiunta a quello che porta: +{{parchment.pieces}} pezzi da ogni ciclo in bottega, un pezzo di [[good:wheat|grano]] in più dal {{parchment.fieldPct}}% dei campi, e colpi, lanci e costruzione più veloci del {{parchment.pacePct}}% del ritmo a mani nude.',
+            'Si consuma allora come quando insegna. Dove un attrezzo non dà nulla, come con i funghi o nel trasporto, non dà nulla neanche la Pergamena e non si consuma.',
+            'Il [[job:sewer|Sarto]] la fa con {{parchment.leather}} [[good:leather|Cuoio]] già nella [[building:work_tailor_00|Bottega del sarto 1]], senza esperienza, proprio come le [[good:shoes|Scarpe]]. Ogni nazione la fa.',
+            "Il comando Pergamena dell'Assistente la dà a civili, soldati e lavoratori, tranne gli [[job:scout|Esploratori]]. Il limite di esperienza sotto il comando è all'inizio {{assistant.experienceLimit}}%, quindi la riceve chiunque ne ricavi ancora qualcosa. Un limite più basso salta i lavoratori e i soldati che l'hanno raggiunto.",
           ],
         },
         {

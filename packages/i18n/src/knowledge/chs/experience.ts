@@ -97,10 +97,14 @@ export const EXPERIENCE: ArticleGroup = {
           },
         },
         {
-          p: '在工坊里，每件产品教的相当于一份普通工作，第一份以外的每份原料再加{{exp.furtherInputPct}}%。[[good:water|水]]和[[good:honey|蜂蜜]]各只加{{exp.selfFilledPct}}%。所以用三份原料做的[[good:sword_long|长剑]]教的是用一份原料做的[[good:flour|面粉]]的两倍。[[job:baker|面包师]]学得慢些：每件产品只算{{exp.bakerPct}}%，[[job:brewer|酿酒师]]算{{exp.brewerPct}}%。[[job:breeder|畜牧师]]也学得慢些，按{{exp.breederPct}}%计：屠宰一头牲畜相当于用一份原料做的产品，养出一头则按所耗原料计算。载具每敲一锤都教一点。',
-        },
-        {
-          p: '采集木材、黏土、毛石和矿石以及捕鱼时，经验按工作时间计算。技能和更好的工具让每份更快做完，所以每份学到的少一些，但每分钟学到的一样多。[[job:builder|建筑工人]]每敲一锤都学到东西，一段道路或栅栏教给他的，与在建筑上干同样久的活一样多。',
+          list: [
+            '在工坊里，每件产品教的相当于一份普通工作，第一份以外的每份原料再加{{exp.furtherInputPct}}%。[[good:water|水]]和[[good:honey|蜂蜜]]各只加{{exp.selfFilledPct}}%。所以用三份原料做的[[good:sword_long|长剑]]教的是用一份原料做的[[good:flour|面粉]]的两倍。',
+            '[[job:baker|面包师]]学得慢些：每件产品只算{{exp.bakerPct}}%，[[job:brewer|酿酒师]]算{{exp.brewerPct}}%。',
+            '[[job:breeder|畜牧师]]也学得慢些，按{{exp.breederPct}}%计：屠宰一头牲畜相当于用一份原料做的产品，养出一头则按所耗原料计算。',
+            '载具每敲一锤都教一点。',
+            '采集木材、黏土、毛石和矿石以及捕鱼时，经验按工作时间计算。技能和更好的工具让每份更快做完，所以每份学到的少一些，但每分钟学到的一样多。',
+            '[[job:builder|建筑工人]]每敲一锤都学到东西，一段道路或栅栏教给他的，与在建筑上干同样久的活一样多。',
+          ],
         },
         {
           p: '新职业由另一职业的经验解锁，采集则由某种材料的经验解锁：“农业”解锁[[job:miller|磨坊工]]，“采集 - 木材”解锁[[job:joiner|木匠]]。对解锁条件来说，每份都算一样，不管它的工作花多久。条件见[[article:trades|职业与学校]]。换职业后经验还在。',
@@ -110,9 +114,14 @@ export const EXPERIENCE: ArticleGroup = {
         },
         {
           list: [
-            '包里有[[good:parchment|羊皮纸]]时，携带者本职业的每项工作和每场战斗按×{{parchment.factor}}计算。金币操练和[[building:school|学校]]不受影响。造载具时只提高效率，解锁条件照常计算。',
-            '它按教会的多少消耗，而不是按时间：所加的经验相当于{{parchment.works}}份普通工作，通常够用半小时到一个多小时的工作。在战斗中它约增加{{parchment.fight}}点。对于工作已无法再增加经验的人，羊皮纸相当于一件比木制工具更弱的工具，并与手中的工具叠加：作坊每轮多得{{parchment.pieces}}份，{{parchment.fieldPct}}%的[[good:wheat|小麦]]田再多得一份，敲击、抛竿和建造加快徒手速度的{{parchment.pacePct}}%。此时它的消耗与学习时相同。工具不起作用的地方，如采蘑菇或搬运，羊皮纸也不起作用，也不会消耗。同一个包里的第二张羊皮纸要等第一张用完。',
-            '[[job:sewer|裁缝]]在[[building:work_tailor_00|一级裁缝铺]]即可用{{parchment.leather}}份[[good:leather|皮革]]制作，无需经验，与[[good:shoes|鞋子]]相同。每个民族都能制作。助手的羊皮纸开关把它发给平民、士兵和工人，但从不发给[[job:scout|侦察兵]]。开关下的经验上限默认为{{assistant.experienceLimit}}%，即凡是它仍有用处的人都会领取；调低后，经验已达上限的工人和士兵不再领取。',
+            '包里有[[good:parchment|羊皮纸]]时，携带者本职业的每项工作和每场战斗按×{{parchment.factor}}计算。金币操练和[[building:school|学校]]不受影响。',
+            '它按教会的多少消耗，而不是按时间：所加的经验相当于{{parchment.works}}份普通工作，通常够用半小时到一个多小时的工作。在战斗中它约增加{{parchment.fight}}点。',
+            '同一个包里的第二张羊皮纸要等第一张用完。',
+            '造载具时只提高效率，解锁条件照常计算。',
+            '对于工作已无法再增加经验的人，羊皮纸相当于一件比木制工具更弱的工具，并与手中的工具叠加：作坊每轮多得{{parchment.pieces}}份，{{parchment.fieldPct}}%的[[good:wheat|小麦]]田再多得一份，敲击、抛竿和建造加快徒手速度的{{parchment.pacePct}}%。',
+            '此时它的消耗与学习时相同。工具不起作用的地方，如采蘑菇或搬运，羊皮纸也不起作用，也不会消耗。',
+            '[[job:sewer|裁缝]]在[[building:work_tailor_00|一级裁缝铺]]即可用{{parchment.leather}}份[[good:leather|皮革]]制作，无需经验，与[[good:shoes|鞋子]]相同。每个民族都能制作。',
+            '助手的羊皮纸开关把它发给平民、士兵和工人，但从不发给[[job:scout|侦察兵]]。开关下的经验上限默认为{{assistant.experienceLimit}}%，即凡是它仍有用处的人都会领取；调低后，经验已达上限的工人和士兵不再领取。',
           ],
         },
         {

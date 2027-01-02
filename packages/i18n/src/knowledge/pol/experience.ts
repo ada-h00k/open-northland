@@ -21,7 +21,7 @@ export const EXPERIENCE: ArticleGroup = {
           data: 'experience',
         },
         {
-          p: 'Tabela liczy zwykłe prace, np. zżęte pola. Pierwsza praca uczy {{exp.firstWorkTimes}} razy więcej niż ostatnia. Ile zwykłych prac warta jest inna robota, pokazuje tabela niżej. Liczy się każdy procent: to, co zostaje z jednej sztuki, przechodzi na następną.',
+          p: 'Tabela podaje, ile trzeba zwykłych prac, na przykład zżętych pól. Pierwsza uczy {{exp.firstWorkTimes}} razy więcej niż ostatnia. Ile zwykłych prac warta jest inna robota, pokazuje tabela niżej. Premia nie przepada: czego nie starczyło na całą sztukę, to liczy się do następnej.',
         },
         {
           h: 'Co daje pełne doświadczenie',
@@ -106,26 +106,35 @@ export const EXPERIENCE: ArticleGroup = {
               ['Noszenie', 'dostawa', '{{exp.haul.repeatsQuoted}}', '{{exp.haul.repeatsFull}}'],
             ],
             num: [2, 3],
-            foot: 'Minuta pracy to uderzenia albo rzuty i {{exp.carrySeconds}} s za każdą sztukę odniesioną do domu. W panelu osadnika, na karcie Doświadczenie, każda umiejętność ma swój wiersz: jej procent, a w dymku to, co daje.',
+            foot: 'Minuta pracy to uderzenia albo rzuty i {{exp.carrySeconds}} s za każdą sztukę odniesioną do domu. W panelu osadnika, na karcie Doświadczenie, każda umiejętność ma swój wiersz z procentem. Najedź na niego, żeby zobaczyć, co daje.',
           },
         },
         {
-          p: 'W warsztacie każdy wyrób uczy tyle co jedna zwykła praca, a każdy składnik ponad pierwszy dokłada {{exp.furtherInputPct}}% pracy. [[good:water|Woda]] i [[good:honey|Miód]] dokładają po {{exp.selfFilledPct}}%. [[good:sword_long|Długi Miecz]] z trzech składników uczy więc dwa razy tyle co [[good:flour|Mąka]] z jednego. [[job:baker|Piekarz]] uczy się wolniej: wyrób liczy mu się za {{exp.bakerPct}}%, a [[job:brewer|Piwowarowi]] za {{exp.brewerPct}}%. [[job:breeder|Hodowca]] też uczy się wolniej, za {{exp.breederPct}}%: ubite zwierzę liczy się jak wyrób z jednego składnika, a wyhodowane według tego, co na nie zużył. Pojazd uczy z każdym uderzeniem młotka.',
+          list: [
+            'W warsztacie każdy wyrób uczy tyle, co jedna zwykła praca, a każdy składnik ponad pierwszy dokłada {{exp.furtherInputPct}}% pracy. [[good:water|Woda]] i [[good:honey|Miód]] dokładają po {{exp.selfFilledPct}}%. [[good:sword_long|Długi Miecz]] z trzech składników uczy więc dwa razy tyle, co [[good:flour|Mąka]] z jednego.',
+            'Trzy zawody uczą się wolniej. Wyrób [[job:baker|Piekarza]] liczy się za {{exp.bakerPct}}%, [[job:brewer|Piwowara]] za {{exp.brewerPct}}%, a [[job:breeder|Hodowcy]] za {{exp.breederPct}}%.',
+            'U Hodowcy ubite zwierzę liczy się jak wyrób z jednego składnika, a wyhodowane według tego, co na nie zużył.',
+            'Pojazd uczy z każdym uderzeniem młotka.',
+            'Przy zbieraniu drewna, gliny, kamienia i rud oraz przy połowie liczy się czas pracy. Doświadczony albo z lepszym narzędziem robi sztukę szybciej, więc jedna sztuka uczy go mniej, ale minuta pracy tyle samo.',
+            '[[job:builder|Budowniczego]] uczy każde uderzenie młotka. Kawałek drogi albo palisady uczy tyle, co równie długa praca przy budynku.',
+          ],
         },
         {
-          p: 'Przy zbieraniu drewna, gliny, kamienia i rud oraz przy połowie uczy czas pracy. Wprawa i lepsze narzędzie skracają pracę nad sztuką, więc sztuka uczy mniej, ale minuta pracy tyle samo. [[job:builder|Budowniczego]] uczy każde uderzenie, a kawałek drogi albo palisady tyle samo, co równie długa praca przy budynku.',
-        },
-        {
-          p: 'Nowy zawód otwiera doświadczenie w innym zawodzie, a przy zbieraniu w jednym surowcu: Rolnictwo otwiera [[job:miller|Młynarza]], a Zbieranie - Drewno [[job:joiner|Cieślę]]. Do wymogu liczy się każda sztuka tak samo, bez względu na czas jej pracy. Wymogi są w artykule [[article:trades|Zawody i szkoła]]. Doświadczenie zostaje przy zmianie zawodu.',
+          p: 'Doświadczenie otwiera też nowe zawody: Rolnictwo otwiera [[job:miller|Młynarza]], a Zbieranie - Drewno [[job:joiner|Cieślę]]. Tu każda sztuka liczy się tak samo, bez względu na czas pracy. Wymogi są w artykule [[article:trades|Zawody i szkoła]]. Przy zmianie zawodu doświadczenie zostaje.',
         },
         {
           h: 'Pergamin',
         },
         {
           list: [
-            'Z [[good:parchment|Pergaminem]] w torbie każda praca zawodu jego właściciela i każda walka liczy się ×{{parchment.factor}}. Musztra za monety i [[building:school|Szkoła]] zostają bez zmian. Przy budowie pojazdów podnosi tylko wydajność, a wymogi liczą się zwykle.',
-            'Zużywa się od tego, ile nauczył, a nie od czasu: dokłada tyle, ile daje {{parchment.works}} zwykłych prac, czyli starcza zwykle na pół godziny do ponad godziny pracy. W walce dodaje około {{parchment.fight}} pkt. Komu praca nie da już więcej doświadczenia, temu Pergamin służy jak narzędzie słabsze od Drewnianego i dodaje się do tego, które nosi: +{{parchment.pieces}} sztuki z każdego cyklu w warsztacie, jeszcze jedna sztuka [[good:wheat|Pszenicy]] z {{parchment.fieldPct}}% pól, a uderzenia, rzuty i budowa szybsze o {{parchment.pacePct}}% tempa gołych rąk. Zużywa się wtedy tak samo jak przy nauce. Gdzie narzędzie nic nie daje, jak przy grzybach czy noszeniu towarów, nic nie daje też Pergamin i się nie zużywa. Drugi Pergamin w tej samej torbie czeka, aż pierwszy się zużyje.',
-            '[[job:sewer|Krawiec]] robi go z {{parchment.leather}} [[good:leather|Skóry]] już w [[building:work_tailor_00|Zakładzie krawieckim (poziom 1)]], bez doświadczenia, tak jak [[good:shoes|Buty]]. Robi go każda nacja. Przełącznik Pergamin w Asystencie daje go cywilom, żołnierzom i pracownikom, oprócz [[job:scout|Zwiadowców]]. Limit doświadczenia pod przełącznikiem to na początku {{assistant.experienceLimit}}%, czyli dostaje go każdy, komu coś jeszcze daje. Niższy limit pomija pracowników i żołnierzy, którzy go osiągnęli.',
+            'Kto nosi w torbie [[good:parchment|Pergamin]], zdobywa ×{{parchment.factor}} doświadczenia ze swojej pracy i z walki. Musztry za monety i nauki w [[building:school|Szkole]] Pergamin nie przyspiesza.',
+            'Pergamin zużywa się od tego, ile nauczył, a nie od czasu. Starcza na {{parchment.works}} zwykłych prac, czyli od pół godziny do ponad godziny pracy. Jeśli zużyje się w walce, doda około {{parchment.fight}} pkt.',
+            'Drugi Pergamin w tej samej torbie czeka, aż pierwszy się zużyje.',
+            'Przy budowie pojazdów przyspiesza tylko doświadczenie. Do odkryć praca liczy się wtedy jak zwykle.',
+            'Kto ma już pełne doświadczenie, temu Pergamin służy jak słabe narzędzie i działa razem z tym, które nosi. W warsztacie daje +{{parchment.pieces}} sztuki z każdego cyklu, na {{parchment.fieldPct}}% pól jeszcze jedną sztukę [[good:wheat|Pszenicy]], a uderzenia, rzuty i budowę przyspiesza o {{parchment.pacePct}}% tempa gołych rąk.',
+            'Zużywa się wtedy tak samo jak przy nauce. Gdzie narzędzie nic nie daje, jak przy grzybach i noszeniu towarów, Pergamin też nic nie daje i się nie zużywa.',
+            'Robi go [[job:sewer|Krawiec]] każdej nacji z {{parchment.leather}} szt. [[good:leather|Skóry]], już w [[building:work_tailor_00|Zakładzie krawieckim 1]] i bez doświadczenia, tak jak [[good:shoes|Buty]].',
+            'Asystent daje go cywilom, żołnierzom i pracownikom oprócz [[job:scout|Zwiadowców]]. Pod przełącznikiem jest limit doświadczenia dla pracowników i żołnierzy: kto go osiągnął, nie dostaje Pergaminu. Na początku limit to {{assistant.experienceLimit}}%, więc dostaje go każdy, komu coś jeszcze daje.',
           ],
         },
         {
@@ -134,10 +143,10 @@ export const EXPERIENCE: ArticleGroup = {
         {
           list: [
             '[[job:carrier|Tragarza]] uczy każda dostawa, a {{exp.carrierTrader}} dostaw otwiera [[job:trader|Kupca]].',
-            'Zwiadowcę uczy marsz i postawiony drogowskaz, najwyżej jeden na minutę marszu. Kupca uczy droga na trasie, czymkolwiek na niej handluje, a na Bazarze każda transakcja.',
+            'Zwiadowcę uczy marsz i postawiony drogowskaz, najwyżej jeden na minutę marszu. Kupca uczy droga na trasie, czymkolwiek na niej handluje, i każda transakcja na Bazarze.',
             '[[job:priest|Kapłana]] uczy błogosławieństwo, Oliwa przyniesiona do jego Świątyni i ofiary. Doświadczony dostaje z ofiary więcej łaski, a w [[building:work_pyramid|Piramidzie Seta]] wydobywa z tej samej Oliwy więcej [[good:wrath_of_set|Gniewu Seta]].',
             '[[job:woman|Kobieta]] i dziecko nie zdobywają doświadczenia.',
-            'Sadzenie, podlewanie, [[building:school|Szkoła]] i szkolenie w [[building:barracks|Koszarach]] nie dają doświadczenia. Musztra za monety daje doświadczenie w walce: [[article:exp-combat|Doświadczenie w walce]]. Kurs mistrzowski w Szkole Bizantyjczyków przyspiesza naukę zawodu: [[article:trades|Zawody i szkoła]].',
+            'Sadzenie, podlewanie, [[building:school|Szkoła]] i szkolenie w [[building:barracks|Koszarach]] nie dają doświadczenia. Daje je za to musztra za monety: [[article:exp-combat|Doświadczenie w walce]]. Naukę zawodu przyspiesza Kurs mistrzowski w Szkole Bizantyjczyków: [[article:trades|Zawody i szkoła]].',
           ],
         },
       ],
