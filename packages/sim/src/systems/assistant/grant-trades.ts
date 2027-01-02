@@ -26,7 +26,7 @@ export function experienceRaiseHelpsJob(content: ContentSet, jobType: number): b
 }
 
 /** Whether the assistant spends experience raises on the worker `jobType`: any that trains a general track.
- *  Owner's ruling: every trade but the scout's. */
+ *  Our rule: every trade but the scout's. */
 export function learnsAtWork(content: ContentSet, jobType: number): boolean {
   return (
     !isFighterJob(content, jobType) &&
