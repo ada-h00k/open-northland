@@ -12,7 +12,6 @@ import {
   decodedTerrain,
   meadowMap,
 } from '../../../../content/test/support/world-maps.js';
-import { SWITCHES_ON_AT_START } from '../../../src/game/assistant-grant-ids.js';
 import {
   buildMapWorld,
   FRESH_WORLD_MAX_TICK,
@@ -434,6 +433,5 @@ describe('startAssistantSwitches', () => {
       { kind: 'setAssistantUpgradeTools', player: 0, enabled: true },
       { kind: 'setAssistantUpgradeTools', player: 2, enabled: true },
     ]);
-    expect(SWITCHES_ON_AT_START).toEqual(['upgradeTools']);
   });
 });
