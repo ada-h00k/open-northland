@@ -53,7 +53,6 @@ export {
   outputRoomForCycles,
   shelfBlockedOutputs,
   startableCycleCount,
-  unitsInWayOfCycle,
 } from './production/cycles.js';
 export {
   advanceRotation,

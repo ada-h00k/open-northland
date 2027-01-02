@@ -20,7 +20,6 @@ import {
   MoveGoal,
   PathFollow,
   Position,
-  Production,
   Resource,
   SettlerProgress,
   Stockpile,
@@ -74,6 +73,8 @@ import { grassCellMap } from '../../../fixtures/terrain.js';
 const P0 = 0;
 const HOUSE = { hx: 40, hy: 40 } as const;
 const PREY_WALK = 8;
+/** Long enough for a hunter with nothing in his way to bring in an animal and dress it. */
+const BLOCKED_TICKS = 600;
 /** A house near the map's west edge, with open ground past its hunters' reach to the east. */
 const FAR_HOUSE = { hx: 12, hy: 40 } as const;
 const DOUBLE_COST = 2;
@@ -197,35 +198,27 @@ describe('the hunter of a hunters’ house', () => {
     expect(stock(sim, house, LEATHER)).toBeGreaterThanOrEqual(WARE_CAPACITY - 1);
   });
 
-  it('throws the surplus of a ware no store takes away, and dresses on for the other', () => {
-    const sim = hunterHouseSim(NO_GAME);
+  it('waits over one body while a single ware has no room, and dresses it as soon as there is some', () => {
+    const sim = hunterHouseSim();
     const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
-    setStockAmount(sim.world, house, GAME, 1);
     setStockAmount(sim.world, house, LEATHER, WARE_CAPACITY);
-    hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    preyAt(sim, HOUSE.hx + PREY_WALK, HOUSE.hy);
+    runUntil(sim, 900, () => stock(sim, house, GAME) === 1);
 
-    runUntil(sim, 300, () => stock(sim, house, MEAT) > 0);
-    expect(stock(sim, house, MEAT)).toBe(DRESSED);
+    const next = preyAt(sim, HOUSE.hx + PREY_WALK, HOUSE.hy);
+    for (let i = 0; i < BLOCKED_TICKS; i++) sim.step();
+    expect(stock(sim, house, LEATHER)).toBe(WARE_CAPACITY);
+    expect(sim.world.get(next, Health).hitpoints).toBe(sim.world.get(next, Health).max);
+    expect(sim.world.has(hunter, GameTrail)).toBe(false);
+    expect(stock(sim, house, GAME)).toBe(1);
+    expect(stock(sim, house, MEAT)).toBe(0);
+    expect(sim.workStatus(hunter)).toMatchObject({ kind: 'outputFull' });
+
+    setStockAmount(sim.world, house, LEATHER, WARE_CAPACITY - DRESSED);
+    runUntil(sim, 100, () => stock(sim, house, MEAT) === DRESSED);
     expect(stock(sim, house, LEATHER)).toBe(WARE_CAPACITY);
     expect(stock(sim, house, GAME)).toBe(0);
-  });
-
-  it('throws no more away than lies there while a colleague’s batch is still to come', () => {
-    const sim = hunterHouseSim(NO_GAME);
-    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
-    setStockAmount(sim.world, house, GAME, 2);
-    // Room for the colleague's batch, but not for one more beside it.
-    const LEFT_OVER = WARE_CAPACITY - 2 * DRESSED + 1;
-    setStockAmount(sim.world, house, LEATHER, LEFT_OVER);
-    hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
-    runUntil(sim, 10, () => sim.world.has(house, Production));
-    hunterAt(sim, HOUSE.hx + 2, HOUSE.hy, house);
-
-    runUntil(sim, 10, () => stock(sim, house, LEATHER) !== LEFT_OVER);
-    expect(stock(sim, house, MEAT)).toBe(0);
-    expect(stock(sim, house, LEATHER)).toBe(LEFT_OVER - 1);
-    runUntil(sim, 300, () => stock(sim, house, MEAT) === 2 * DRESSED);
-    expect(stock(sim, house, LEATHER)).toBe(WARE_CAPACITY);
   });
 
   it('leaves an animal no way leads to alone, and hunts on past a body lying there', () => {

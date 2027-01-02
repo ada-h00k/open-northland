@@ -66,7 +66,7 @@ export const NATIONS: ArticleGroup = {
         { p: '大師的每次嘗試多算{{hut.skill}}%。經驗和工具還能讓每隻獵物產出更多。' },
         { h: '小屋已滿' },
         {
-          p: '放不下肉或皮革時，獵人會把它們搬到倉庫。如果倉庫也放不下其中一種，多出的部分會遺失。兩種都放不下時，狩獵停止。',
+          p: '放不下肉或皮革時，獵人會把它們搬到倉庫。只要有一種連倉庫也放不下，狩獵就會停止，直到小屋騰出空位。',
         },
       ],
       see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],

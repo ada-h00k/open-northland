@@ -68,7 +68,7 @@ export const NATIONS: ArticleGroup = {
         },
         { h: 'Full hut' },
         {
-          p: 'When there is no room for Meat or Leather, the Hunters carry it to a store. If there is none for one of them there either, the surplus is lost. If there is none for both, the hunt stops.',
+          p: 'When there is no room for Meat or Leather, the Hunters carry it to a store. If there is none there for even one of them, the hunt stops until the hut has room again.',
         },
       ],
       see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],

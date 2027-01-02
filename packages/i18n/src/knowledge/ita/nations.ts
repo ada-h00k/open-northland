@@ -68,7 +68,7 @@ export const NATIONS: ArticleGroup = {
         },
         { h: 'Capanna piena' },
         {
-          p: "Quando manca posto per la Carne o per il Cuoio, i cacciatori li portano in un magazzino. Se nemmeno lì ce n'è per uno dei due, l'eccedenza va persa. Se non ce n'è per nessuno, la caccia si ferma.",
+          p: "Quando manca posto per la Carne o per il Cuoio, i cacciatori li portano in un magazzino. Se non ce n'è nemmeno lì, anche solo per uno dei due, la caccia si ferma finché nella capanna non si libera posto.",
         },
       ],
       see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],

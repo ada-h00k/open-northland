@@ -8,7 +8,6 @@ import {
   ownerOf,
   Resting,
   Stockpile,
-  setStockAmount,
 } from '../../../../../components/index.js';
 import { mergeRecipes } from '../../../../../core/content-index/production.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
@@ -24,7 +23,6 @@ import {
   outputRoomForCycles,
   shelfBlockedOutputs,
   skipUnfundedRecipe,
-  unitsInWayOfCycle,
 } from '../../../../economy/production.js';
 import { operatorRecipeEnabled } from '../../../../progression/index.js';
 import { planGossipIdle } from '../../../../social/index.js';
@@ -344,8 +342,9 @@ export function planProducer(
 
 /**
  * The indoor half of a hunter's round at his hunters' house: dress a body on the shelf, carry out a ware
- * whose full shelf stops the dressing, or throw its surplus away with no store to take it, or fetch a body
- * lying dropped somewhere. False with none of it to do, which leaves him to his kill and the hunt.
+ * whose full shelf stops the dressing, or fetch a body lying dropped somewhere. False with none of it to do,
+ * which leaves him to his kill and the hunt, or to wait while a body on the shelf has no room to be dressed
+ * (`houseHoldsHunter`).
  */
 export function planHunterHouse(
   plan: PlannerContext,
@@ -373,33 +372,12 @@ export function planHunterHouse(
     walkPickupBatch(plan, house, blocked);
     return true;
   }
-  if (throwSurplusAway(world, ctx, house, recipe)) {
-    holdInsideWorkplace(plan, house, seats, idle);
-    return true;
-  }
   const dropped = nearestMissingInputSource(plan, house, recipe, {
     restockToCapacity: false,
     inbound: (good) => seatClaims.inboundOf(plan, house, good),
   });
   if (dropped === null || !liesInHuntingGround(plan, house, dropped.store)) return false;
   routeToInputSource(plan, house, dropped, seatClaims);
-  return true;
-}
-
-/** Make room for one more batch on each full shelf that stops `house`, as long as another ware of its `recipe`
- *  has room: a ware nobody has a place for costs him no hunt for the other (our rule). Whether he did. */
-function throwSurplusAway(world: World, ctx: SystemContext, house: Entity, recipe: Recipe): boolean {
-  const full = shelfBlockedOutputs(world, ctx, house);
-  if (full.length === 0 || full.length >= recipe.outputs.length) return false;
-  const { amounts } = world.get(house, Stockpile);
-  const left = recipe.outputs
-    .filter(({ goodType }) => full.includes(goodType))
-    .map((output) => ({
-      good: output.goodType,
-      units: (amounts.get(output.goodType) ?? 0) - unitsInWayOfCycle(world, ctx, house, recipe, output),
-    }));
-  if (left.some(({ units }) => units < 0)) return false;
-  for (const { good, units } of left) setStockAmount(world, house, good, units);
   return true;
 }
 

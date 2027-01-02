@@ -68,7 +68,7 @@ export const NATIONS: ArticleGroup = {
         },
         { h: 'Volle Hütte' },
         {
-          p: 'Fehlt der Platz für Fleisch oder Leder, tragen die Jäger es in ein Lager. Ist auch dort für eines davon kein Platz, geht der Überschuss verloren. Ist für beides keiner, ruht die Jagd.',
+          p: 'Fehlt der Platz für Fleisch oder Leder, tragen die Jäger es in ein Lager. Ist auch dort für eines davon kein Platz, ruht die Jagd, bis in der Hütte wieder Platz ist.',
         },
       ],
       see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],

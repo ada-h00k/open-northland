@@ -68,7 +68,7 @@ export const NATIONS: ArticleGroup = {
         },
         { h: 'Pełna chata' },
         {
-          p: 'Gdy brakuje miejsca na Mięso albo Skórę, Myśliwi noszą je do magazynu. Jeśli i tam nie ma miejsca na jedno z nich, nadmiar przepada. Jeśli nie ma na żadne, polowanie staje.',
+          p: 'Gdy brakuje miejsca na Mięso albo Skórę, Myśliwi noszą je do magazynu. Jeśli i tam nie ma miejsca choćby na jedno z nich, polowanie staje, aż w chacie zrobi się miejsce.',
         },
       ],
       see: ['building:work_hunter_hut', 'job:hunter', 'article:wildlife', 'article:work-flag'],
