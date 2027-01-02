@@ -80,11 +80,6 @@ export function shareToPct(share: number | undefined): number {
   return share === undefined ? 0 : clampPct(share * 100);
 }
 
-export function pctRatio(elapsed: number | undefined, duration: number | undefined): number {
-  if (elapsed === undefined || duration === undefined || duration <= 0) return 0;
-  return clampPct((elapsed / duration) * 100);
-}
-
 /** Remaining-life percent of a wearing item, rounded so a wear step a hair over a whole percent (a
  *  five-sip bottle's `divCeil(ONE, 5)`) reads 80 rather than 79. Any wear at all reads at most 99 and a
  *  live item at least 1. */
