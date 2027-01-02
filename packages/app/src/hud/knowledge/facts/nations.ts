@@ -30,6 +30,9 @@ import {
 } from './reader.js';
 import { CARRY_STEP_EXTRA_SECONDS } from './work.js';
 
+const DRAIN = systems.NEED_DRAIN_PCT_PER_MINUTE;
+const { HUNGER, REST } = systems.ATOMIC_EVENT_CHANNEL;
+
 /** What `tribe` adds to its soldier's step, in seconds, below zero where the step is shorter. */
 const soldierStepSeconds =
   (tribe: number): FactReader =>
@@ -104,16 +107,14 @@ const byzantineRites =
 const riteCostAt = (rite: components.Rite, people: number): FactReader =>
   byzantineRites((rites) => systems.riteCost(rites[rite].graceAtTen, rites.graceMax, people));
 
-/** What a minute of sword fighting takes the nation, the time's share included, where its clip is lighter
- *  than the common one. */
+/** What a minute of sword fighting takes the nation off the bar of `channel`, the time's `timePct` included,
+ *  where its clip is lighter than the common one. */
 const combatDrain =
-  (tribe: number): FactReader =>
+  (tribe: number, channel: number, timePct: number): FactReader =>
   (base) => {
-    const own = workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe);
-    const common = combatDrainPerMinutePct(base);
-    return own === undefined || common === undefined || own >= common
-      ? undefined
-      : own + systems.NEED_DRAIN_PCT_PER_MINUTE.hunger;
+    const own = workDrainPerMinutePct(base, ATTACK_ATOMIC, JOB_SOLDIER_SWORD, tribe, channel);
+    const common = combatDrainPerMinutePct(base, channel);
+    return own === undefined || common === undefined || own >= common ? undefined : own + timePct;
   };
 
 /** 1 where the nation's house of `id` may stand off grass. Only a block's `when` reads it, no text. */
@@ -130,7 +131,8 @@ const BONUS_FACTS: Readonly<Record<string, Fact>> = {
   'nation.viking.woodPacePct': whole(paceGain(VIKING, JOB_COLLECTOR, 'wood')),
   'nation.viking.woodCarrySaved': twoDecimals(carrySaved(VIKING, JOB_COLLECTOR, 'wood')),
   'nation.viking.fightXpFactor': oneDecimal(fightExperienceFactor(VIKING)),
-  'nation.viking.combatPct': whole(combatDrain(VIKING)),
+  'nation.viking.combatPct': whole(combatDrain(VIKING, HUNGER, DRAIN.hunger)),
+  'nation.viking.combatStaminaPct': whole(combatDrain(VIKING, REST, DRAIN.fatigue)),
   'nation.frank.cadaverPct': whole((base) => {
     const pct = bonus(systems.huntCadaverPctOf(base.content, FRANK), PERCENT);
     return pct === undefined ? undefined : pct - PERCENT;

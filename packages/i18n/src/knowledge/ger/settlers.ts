@@ -71,7 +71,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '[[tribe:1|Wikinger]] verlieren im Kampf so viel wie beim Gehen in Schuhen: {{nation.viking.combatPct}}% Energie und {{need.staminaMinutePct}}% Kondition pro Minute. Der Schuss des Jägers kostet sie so viel wie alle anderen.',
+          p: '[[tribe:1|Wikinger]] verlieren im Kampf weniger als andere: {{nation.viking.combatPct}}% Energie und {{nation.viking.combatStaminaPct}}% Kondition pro Minute. Der Schuss des Jägers kostet sie so viel wie alle anderen.',
           when: 'nation.viking.combatPct',
         },
         {

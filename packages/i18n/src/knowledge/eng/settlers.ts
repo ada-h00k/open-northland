@@ -65,7 +65,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: "In a fight [[tribe:1|Vikings]] lose as much as walking in shoes: {{nation.viking.combatPct}}% Energy and {{need.staminaMinutePct}}% Stamina a minute. The Hunter's shot costs them as much as anyone else.",
+          p: "In a fight [[tribe:1|Vikings]] lose less than others: {{nation.viking.combatPct}}% Energy and {{nation.viking.combatStaminaPct}}% Stamina a minute. The Hunter's shot costs them as much as anyone else.",
           when: 'nation.viking.combatPct',
         },
         {

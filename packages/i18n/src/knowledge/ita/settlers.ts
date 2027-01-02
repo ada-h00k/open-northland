@@ -71,7 +71,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'I [[tribe:1|Vichinghi]] in combattimento perdono quanto camminando con le scarpe: il {{nation.viking.combatPct}}% di energia e il {{need.staminaMinutePct}}% di resistenza al minuto. Il tiro del cacciatore costa loro quanto agli altri.',
+          p: 'I [[tribe:1|Vichinghi]] in combattimento perdono meno degli altri: il {{nation.viking.combatPct}}% di energia e il {{nation.viking.combatStaminaPct}}% di resistenza al minuto. Il tiro del cacciatore costa loro quanto agli altri.',
           when: 'nation.viking.combatPct',
         },
         {

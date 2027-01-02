@@ -376,7 +376,7 @@ export const plKnowledge = {
           lead: 'Wikingowie to wojownicy i żeglarze, którzy pływali po łupy daleko za morze. Najwięcej premii mają do walki i żeglugi, dlatego graj nimi agresywnie od początku.',
           lines: [
             'Mieszkali nad morzem i budowali z drewna. Ich Rybak i Zbieracz drewna pracują szybciej niż u innych nacji i nie zwalniają, gdy niosą towar.',
-            'Doświadczenie zbierali na wyprawach, dlatego w walce zyskują je szybciej niż inni. W walce tracą tylko tyle Energii i Wytrzymałości co w marszu, więc mogą walczyć dłużej.',
+            'Doświadczenie zbierali na wyprawach, dlatego w walce zyskują je szybciej niż inni. W walce tracą mniej Energii i Wytrzymałości niż inni, więc mogą walczyć dłużej.',
             'Mężczyźni i kobiety zadają większe obrażenia pięściami, więc nawet bez broni są groźniejsi niż inni.',
             'Przed starciem mogą rzucić Toporkiem, który na kilka sekund ogłusza trafionego. Po Wywarze Berserkera walczący wręcz wpada w szał: szybciej bije i chodzi, a wrogowie ranią go słabiej. Potem przez chwilę jest osłabiony.',
             'Budowali jedne z najlepszych okrętów swoich czasów. Ich Statek jest szybszy, wytrzymalszy i zabiera więcej ludzi, a z pokładu może strzelać więcej łuczników. Na mapach z wodą mają przewagę i w transporcie, i w walce.',

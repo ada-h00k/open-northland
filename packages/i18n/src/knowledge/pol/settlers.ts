@@ -65,7 +65,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '[[tribe:1|Wikingowie]] tracą w walce tyle samo co w marszu w butach: {{nation.viking.combatPct}}% Energii i {{need.staminaMinutePct}}% Wytrzymałości na minutę. Strzał Myśliwego kosztuje ich tyle co innych.',
+          p: '[[tribe:1|Wikingowie]] tracą w walce mniej niż inni: {{nation.viking.combatPct}}% Energii i {{nation.viking.combatStaminaPct}}% Wytrzymałości na minutę. Strzał Myśliwego kosztuje ich tyle co innych.',
           when: 'nation.viking.combatPct',
         },
         {

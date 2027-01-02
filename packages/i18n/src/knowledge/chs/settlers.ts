@@ -55,7 +55,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '[[tribe:1|维京人]]战斗时的消耗和穿鞋走路一样：每分钟{{nation.viking.combatPct}}%体力和{{need.staminaMinutePct}}%耐力。猎人的射击对他们的消耗和别人一样。',
+          p: '[[tribe:1|维京人]]战斗时的消耗比别人少：每分钟{{nation.viking.combatPct}}%体力和{{nation.viking.combatStaminaPct}}%耐力。猎人的射击对他们的消耗和别人一样。',
           when: 'nation.viking.combatPct',
         },
         {

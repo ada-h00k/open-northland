@@ -71,7 +71,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '[[tribe:1|Викинги]] теряют в бою столько же, сколько при ходьбе в обуви: {{nation.viking.combatPct}}% Энергии и {{need.staminaMinutePct}}% Стамины в минуту. Выстрел Охотника стоит им столько же, сколько остальным.',
+          p: '[[tribe:1|Викинги]] теряют в бою меньше других: {{nation.viking.combatPct}}% Энергии и {{nation.viking.combatStaminaPct}}% Стамины в минуту. Выстрел Охотника стоит им столько же, сколько остальным.',
           when: 'nation.viking.combatPct',
         },
         {
