@@ -141,12 +141,11 @@ export function workerOpening(
 }
 
 /**
- * Whether a garrison post admits the querying settler. A fighter's post - the towers' `logicworker 41 6`
- * bow posts, a soldier's with any bow - is manned, not trained into: it takes only a
- * settler who already fights as its class or as one that shares its posts ({@link takesPost}), since taking
- * up a weapon good is what sets a soldier's class. A soldier likewise takes no post but his own trade's: any other trade would
- * disarm him (`applyTradeChange`). Authored: the readable data says only that the posts exist, not who
- * may take one.
+ * Whether a garrison post admits the querying settler. A fighter's post - the towers' `logicworker 41 6` bow
+ * posts, a soldier's with any bow - is manned, not trained into: it takes only a settler who already fights as
+ * its class or as one that shares its posts ({@link takesPost}), since taking up a weapon good is what sets a
+ * soldier's class. A soldier likewise takes no post but his own trade's: any other trade would disarm him
+ * (`applyTradeChange`). Authored: the readable data says only that the posts exist, not who may take one.
  */
 function garrisonPostOpenTo(query: OpeningsQuery, post: WorkerPost): boolean {
   const { content } = query.ctx;

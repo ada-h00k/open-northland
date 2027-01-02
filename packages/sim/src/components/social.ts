@@ -64,14 +64,15 @@ export const ChatSearchRest = defineComponent<{ until: number }>('ChatSearchRest
   simOnly: true,
 });
 
-/** Set on a settler who visits a market merchant: until tick `until` it visits none again. `from` is the node one
- *  with nothing to do was called from, where it goes back once the talk is over. */
+/** Set on a settler who visits a market merchant: until tick `until` it visits none again. `from` is the node
+ *  one with nothing to do was called from, where it goes back once the talk is over. */
 export const VisitRest = defineComponent<{ until: number; from?: NodeId }>('VisitRest', 'settlers', {
   simOnly: true,
 });
 
-/** Set on a market merchant as he calls a customer or agrees on a deal without one: until tick `until` he waits for his
- *  next customer before he agrees on one without, and idle neighbours do not draw him into chatter. */
+/** Set on a market merchant as he calls a customer or agrees on a deal without one: until tick `until` he
+ *  waits for his next customer before he agrees on one without, and idle neighbours do not draw him into
+ *  chatter. */
 export const CustomerWait = defineComponent<{ until: number }>('CustomerWait', 'settlers', {
   simOnly: true,
 });

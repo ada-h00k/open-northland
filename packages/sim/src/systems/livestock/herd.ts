@@ -101,15 +101,10 @@ export function speciesHerdOf(
 }
 
 /**
- * How many more animals `farm` may take in while breeding or adopting `speciesGood`: its row cap less the
- * herd that row shares, and less the calves its running cycles will bear into it.
- *
- * The caps are per row (`housetypes.ini` gives the animal farm 20 sheep and 20 cattle), but the house is
- * described as holding "20 oxen and sheep" (manual p. 53), and a breeder set to tend both species would
- * otherwise keep twice the herd one tending a single species keeps. So every species shares one herd, and
- * the room a species has shrinks as the other one grows. A farm staffed by a nation with a mixed herd
- * ({@link mixedHerdOf}) holds that herd's limit over all its species instead, and no more of one species
- * than its row (our own rule).
+ * How many more animals `farm` may take in while breeding or adopting `speciesGood`. `housetypes.ini` caps each
+ * row (20 sheep, 20 cattle), but the manual gives the house "20 oxen and sheep" (p. 53), so every species shares
+ * one herd. A farm staffed by a nation with a mixed herd ({@link mixedHerdOf}) holds that herd's limit over all
+ * its species, and no more of one than its row (our rule).
  */
 export function herdRoom(world: World, ctx: SystemContext, farm: Entity, speciesGood: number): number {
   const rowRoom = stockCapacity(world, ctx, farm, speciesGood);

@@ -454,7 +454,7 @@ export const SiteAssignment = defineComponent<{ site: Entity; pinned: boolean }>
 /**
  * A builder the player put on a road site or a wall segment by hand: it builds its owner's sites of that
  * kind one after another, ahead of repairs and every other site, until none is left for it to claim.
- * Any other order to the builder ends it. Owner ruling.
+ * Any other order to the builder ends it. Our rule.
  */
 export const BuildMode = defineComponent<{ kind: 'roads' | 'walls' }>('BuildMode', 'settlers');
 

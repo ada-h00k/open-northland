@@ -80,7 +80,7 @@ export function spilledStockOf(
  * Original behavior: such a seat's warehouse or training house keeps its contents, a warehouse leaving
  * {@link SCRIPTED_WAREHOUSE_RATION} of plain food instead, and its other buildings spill at most
  * {@link SCRIPTED_SLOT_SPILL_CAP} of each good. The original applies this to every machine seat; here a
- * seat the computer player keeps spills like a human's (owner ruling).
+ * seat the computer player keeps spills like a human's (our rule).
  */
 export function razedStockOf(
   world: World,

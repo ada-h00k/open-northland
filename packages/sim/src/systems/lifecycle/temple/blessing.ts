@@ -39,25 +39,25 @@ import { applyNeedUnits, NEED_SATED_THRESHOLD } from '../needs/scale.js';
 import { finishedTemples } from './finished.js';
 import { doesPriestTask } from './rites.js';
 
-// The priests' blessing. Our own rule (owner ruling), not the original's: a priest of a player's or a
-// computer player's temple takes its oil, walks to the soldiers around and heals a group at a time, a little
-// every second he kneels among them. It never heals the starving, whom it would keep alive on oil without food
-// (owner ruling). A map-scripted seat keeps the original's aura instead (`aura.ts`).
+// The priests' blessing. Our rule, not the original's: a priest of a player's or a computer player's temple
+// takes its oil, walks to the soldiers around and heals a group at a time, a little every second he kneels
+// among them. It never heals the starving, whom it would keep alive on oil without food. A map-scripted seat
+// keeps the original's aura instead (`aura.ts`).
 
 /** Map points (hex distance) from the temple's anchor its priests look for soldiers: the aura's reach. */
 export const BLESSING_SEARCH_RANGE = 50;
-/** Map points round a priest new to his trade one blessing reaches, and round one of full experience. Owner's
- *  ruling. */
+/** Map points round a priest new to his trade one blessing reaches, and round one of full experience. Our
+ *  rule. */
 export const BLESSING_RADIUS = 10;
 export const BLESSING_RADIUS_AT_FULL = 13;
 /** Ticks from one share of a blessing to the next: a second, as the aura's. */
 export const BLESSING_BEAT_TICKS = TICKS_PER_SECOND;
-/** Hitpoints each share adds to everyone the priest reaches, past the max: the aura's (owner ruling), and what
- *  a priest of full experience gives. */
+/** Hitpoints each share adds to everyone the priest reaches, past the max: the aura's (our rule), and what a
+ *  priest of full experience gives. */
 export const BLESSING_HITPOINTS = 50;
 export const BLESSING_HITPOINTS_AT_FULL = 75;
 /** Hitpoints one unit of oil heals: five units, a full temple, raise about 150 healthy soldiers from their max
- *  to the ceiling, with some to spare for the priests and civilians among them (owner ruling). */
+ *  to the ceiling, with some to spare for the priests and civilians among them (our rule). */
 export const OIL_HITPOINTS = 80_000;
 /** Units of oil a priest takes at once at most, so the first of three leaves some to the others. Authored. */
 const OIL_UNITS_CARRIED = 2;
@@ -252,13 +252,9 @@ export interface BlessingGroup {
 }
 
 /**
- * The group `priest` standing on `here` serves next. A man beside him comes first, whoever else is on the way
- * there: were the groups ranked again on arrival, each of two could look better from the other's side and he
- * would pace between them. So he kneels on until the men beside him are whole. Otherwise it is the group
- * healed most for the time his walk and its neediest man take, of those no other priest walks to, ties to the
- * lower id. The soldiers are bucketed by his {@link blessingRadiusOf}, and only the men of the best bucket are tried
- * as the middle, so an army costs its size rather than its pairs.
- * `reaches` is asked of a man's node. Null when nobody in reach wants a blessing.
+ * The group `priest` standing on `here` serves next: the men beside him until they are whole, else the group
+ * healed most for the time his walk and its neediest man take, ties to the lower id. Null when nobody in reach
+ * wants a blessing. `reaches` is asked of a man's node.
  */
 export function nextBlessingGroup(
   world: World,
@@ -274,11 +270,13 @@ export function nextBlessingGroup(
   const wanting = soldiersWanting(world, ctx, terrain, priest, temple, player, reaches);
   const radius = blessingRadiusOf(world, ctx, priest);
   const beside = nearestBeside(wanting, here);
+  // Ranked with the rest, two groups could each look better from the other's side and have him pace between.
   if (beside !== null) return groupRound(beside, wanting, radius, true);
   const hitpoints = blessingHitpointsOf(world, ctx, priest);
+  // Only the men of the best bucket are tried as the middle, so an army costs its size rather than its pairs.
   const buckets = new Map<string, Wanting[]>();
   for (const w of wanting) {
-    if (w.expected) continue;
+    if (w.expected) continue; // another priest walks to him
     const key = bucketKey(bucketOf(w.at.hx, radius), bucketOf(w.at.hy, radius));
     const held = buckets.get(key);
     if (held === undefined) buckets.set(key, [w]);
@@ -400,10 +398,11 @@ function* peopleWithin(world: World, here: HalfCellNode, range: number): Generat
 }
 
 /**
- * One share of the blessing `priest` kneels at: every person of his player and its allies within
- * {@link blessingRadiusOf} him heals a little past the max and gains some religion, civilians among them (owner
- * ruling), the starving the religion alone, and his oil pays for the hitpoints. A share that costs more than he holds is still given whole; the
- * next unit makes it up. Two priests in reach of a man heal him twice. The first share of a clip `shows`.
+ * One share of the blessing `priest` kneels at: everyone of his player and its allies within
+ * {@link blessingRadiusOf} him, civilians too, heals a little past the max and gains some religion, the
+ * starving the religion alone. His oil pays for the hitpoints: a share that costs more than he holds is given
+ * whole, and the next unit makes it up. Two priests in reach of a man heal him twice. The first share of a
+ * clip `shows`.
  */
 export function shareBlessing(world: World, ctx: SystemContext, priest: Entity, shows: boolean): void {
   const player = ownerOf(world, priest);

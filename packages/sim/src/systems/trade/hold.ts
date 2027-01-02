@@ -43,7 +43,7 @@ import { sameFoodClass } from './goods.js';
 import { routeCrossesSea } from './ship.js';
 
 // Where a trader's route goods ride: the hold of the hauling cart it pulls as its tool, else its own
-// hands, a unit or an earned pair a trip (owner's choice; the original's trader commands a cart and idles
+// hands, a unit or an earned pair a trip (our rule; the original's trader commands a cart and idles
 // without one).
 // A trader whose cart stands by a house carries each unit between the cart and the door, so its hands
 // are part of the hold the decisions read.
@@ -122,7 +122,7 @@ export interface FerryHold extends TraderHold {
 }
 
 /** The units `trader`'s hands take at once: a pair when he has earned one, but on a route to another player's
- *  house a single one, so an agreement or an offer runs as its terms are written. Owner's ruling. */
+ *  house a single one, so an agreement or an offer runs as its terms are written. Our rule. */
 export function tradeHandsUnits(world: World, ctx: ContentContext, trader: Entity): number {
   const route = world.tryGet(trader, TradeRoute);
   if (route?.stops.some((stop) => isForeignHouse(world, trader, stop.house)) === true) return CARRY_CAPACITY;
@@ -518,7 +518,7 @@ function handOverToAgreement(
 /**
  * Resolve one completed `tradeUnload`: one unit of `goodType` leaves the trader's hold for `store`'s
  * shelf, on the slot the store banks it in. A store gone or filled since the decision refuses it, and the
- * unit stays aboard for the next one: a full store never sends goods onto the ground (owner ruling). At a
+ * unit stays aboard for the next one: a full store never sends goods onto the ground (our rule). At a
  * foreign stop the agreement takes the unit ({@link handOverToAgreement}). What it leaves in the hands
  * settles the trip ({@link settleHands}).
  * A house under upgrade takes it as a bill delivery into its build hold, the stock its capacity counts.

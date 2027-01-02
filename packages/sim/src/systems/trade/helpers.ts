@@ -45,15 +45,11 @@ interface HelperShift {
 }
 
 /**
- * SHIP HELPER - a carrier seated on a pinned ship helps its trader by hand. Our own addition (owner's
- * choice), not original behavior. It works only a crossing route between the player's own houses, on the
- * shore of the trader's current stop while the ship lies moored there, a handful of one good a trip
- * ({@link growRun}): `load` carries it from the house the land rule names to the ship's door, `unload`
- * lifts it at the door and carries it to the stop's house. A trip's `CargoRun` books its units as it sets
- * out, so the trader and the other helpers see it through `ferryHoldOf`, and a run is re-decided at every
- * plan. A unit in hand finishes its trip
- * whatever became of the route, so nothing rides aboard in the hands. Everyone else, and a helper with no
- * work, is left to the rungs below, which stand it by the door.
+ * A carrier seated on a pinned ship helps its trader by hand (our rule, not original behavior): on a crossing
+ * route between the player's own houses, while the ship lies moored at the trader's current stop, it carries a
+ * handful of one good a trip ({@link growRun}) between the ship's door and the stop's house. Its `CargoRun`
+ * books the units, so the trader and the other helpers count them (`ferryHoldOf`). Everyone else, and a helper
+ * with no work, is left to the rungs below, which stand it by the door.
  */
 export function planShipHelper(plan: PlannerContext, load: DeepReadonly<CarriedLoad> | undefined): boolean {
   const { world, ctx, entity: e } = plan;
@@ -61,6 +57,7 @@ export function planShipHelper(plan: PlannerContext, load: DeepReadonly<CarriedL
   if (ship === undefined) return false;
   const trader = pinnedTraderOf(world, ship);
   if (trader === null || trader === e || !isCarrierJob(ctx, plan.jobType)) return false;
+  // Whatever became of the route, so nothing rides aboard in the hands.
   if (load !== undefined && load.amount > 0) return finishTrip(plan, trader, ship, load);
   // A trader called to sail lets a load run already under way finish, and starts no new one.
   const mayLoad = world.tryGet(e, CargoRun)?.direction === 'load' || !isDeparting(world, trader);

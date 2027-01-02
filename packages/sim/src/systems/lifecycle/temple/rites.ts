@@ -35,11 +35,11 @@ import { assignedWorkers } from '../../stores/assigned-workers.js';
 import type { SupplyTally } from '../../stores/index.js';
 import { finishedTemples } from './finished.js';
 
-// The rites of a nation's temples (owner ruling, not the original's). The priests burn a good inside for their
+// The rites of a nation's temples (our rule, not the original's). The priests burn a good inside for their
 // owner's grace, one pool for all his temples, and he calls the rites down on his people all over the map for
 // what each costs out of it.
 
-/** People by whose number a rite's cost steps up (owner ruling). */
+/** People by whose number a rite's cost steps up (our rule). */
 export const RITE_PEOPLE_STEP = 10;
 /** Ticks a priest prays over one unit he burns. Authored: a craftsman's cycle, 15 seconds. */
 export const RITE_BURN_TICKS = 15 * TICKS_PER_SECOND;
@@ -49,7 +49,7 @@ const RITE_COST_STEP = 10;
 /**
  * The grace a rite of `graceAtTen` costs a seat of `people`, never more than the pool's `max`. The cost grows
  * with the steps of {@link RITE_PEOPLE_STEP} people by the power of three quarters: a larger seat pays more,
- * but less than its size would ask (owner ruling; the power is authored). Found in whole numbers, as the least
+ * but less than its size would ask (our rule; the power is authored). Found in whole numbers, as the least
  * multiple of {@link RITE_COST_STEP} with `cost^4 >= graceAtTen^4 * steps^3`.
  */
 export function riteCost(graceAtTen: number, max: number, people: number): number {
@@ -163,7 +163,7 @@ export function graceSupplyWanted(
   return units > 0 ? { goodType, units } : null;
 }
 
-/** What a priest of full experience adds to the grace of a unit he burns, in percent. Owner's ruling. */
+/** What a priest of full experience adds to the grace of a unit he burns, in percent. Our rule. */
 export const SKILLED_GRACE_PCT = 50;
 const PERCENT = 100;
 

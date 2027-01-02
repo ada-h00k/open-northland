@@ -18,7 +18,7 @@ import type { ContentContext, SystemContext } from '../context.js';
 import { HEADQUARTERS_BUILDING_ID } from '../readviews/buildings.js';
 
 /** Whether a building type is a storehouse its owner may open to allies: every level of the storehouse,
- *  never the headquarters. Owner ruling. */
+ *  never the headquarters. Our rule. */
 export function isShareableStoreType(ctx: ContentContext, buildingType: number): boolean {
   const row = contentIndex(ctx.content).buildings.get(buildingType);
   return row !== undefined && buildingRowIsShareableStore(row);

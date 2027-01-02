@@ -9,7 +9,7 @@ import { clearRoadsOn } from '../roads/sites.js';
 /**
  * Clear the body `building`'s `targetType` tier stands on: every wall, wall site, road and road site there
  * goes, and nothing they hold comes back. Runs as an upgrade starts, and again as it adopts its tier for
- * what was ordered over the reserve meanwhile. Owner ruling.
+ * what was ordered over the reserve meanwhile. Our rule.
  */
 export function clearUpgradeGround(
   world: World,

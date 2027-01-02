@@ -144,15 +144,10 @@ interface StopTakes {
 }
 
 /**
- * The draught `e`, standing at `at` (its own node unless given), would stop for, or null. One with a drain
- * relief (mead) is due while no relief runs, no carried good holds both bars still, and hunger or fatigue has
- * fallen to the level `stop` names; failing that, a meal (carried food) is due when hunger is at the drive
- * level, a relief running or not. While a player's need order is pending only a meal is due, for an order to
- * eat, whatever the bar reads: mead, which only slows the bars, waits for the order to be answered. Owner's
- * rule: a soldier whose regeneration the player prohibited stops only while
- * the battle alert does not hold it, with no fight and no enemy it sees near, so it never stands eating or
- * drinking in the line, unless the player ordered the need answered. A caller that will not stop for the
- * draught passes no `front`, and such a soldier is held without asking it.
+ * The draught `e`, standing at `at` (its own node unless given), would stop for, or null. Our rule: a soldier
+ * whose regeneration the player prohibited stops for none in a fight or with an enemy in sight, unless the
+ * player ordered the need answered. A caller that will not stop for the draught passes no `front`, and such a
+ * soldier is held without asking it.
  */
 function stoppingDraughtDue(
   world: World,
@@ -168,7 +163,8 @@ function stoppingDraughtDue(
   return front === null || battleHolds(world, front, e, at) ? null : draught;
 }
 
-/** {@link stoppingDraughtDue} before the battle alert is asked. */
+/** {@link stoppingDraughtDue} before the battle alert is asked: mead once hunger or fatigue has fallen to the
+ *  level `stop` names, failing that carried food once hunger is at the drive level. */
 function carriedStoppingDraughtDue(
   world: World,
   ctx: SystemContext,
@@ -177,6 +173,7 @@ function carriedStoppingDraughtDue(
 ): CarriedDraught | null {
   const needs = world.tryGet(e, SettlerNeeds);
   if (needs === undefined) return null;
+  // Mead only slows the bars, so it answers no order.
   const ordered = world.tryGet(e, NeedOrder)?.need;
   if (ordered !== undefined) return ordered === 'hunger' && !sparesMeal ? carriedMeal(world, ctx, e) : null;
   // Asked whenever a settler plans, so the bars answer first, then the misc row: few carry anything there.
@@ -228,7 +225,7 @@ export function stopToDrink(
  * The draught walker `e` stops for on the stop of its route it stands on, or null. Only on a stop at least
  * {@link DRINK_STOP_CLEARANCE_LEGS} legs from both ends of the route, never in flight or on the way to
  * cover, and as soon as the draught is due unless it carries a load or pulls its hauling cart, which the
- * eat clip would hide: such a walker stops `late`. Owner's rule: mead is drunk and carried food eaten on
+ * eat clip would hide: such a walker stops `late`. Our rule: mead is drunk and carried food eaten on
  * the way, not on arrival; on the way to a cake the food stays in the bag.
  * The caller drops or parks the walk before {@link beginDrink}.
  */

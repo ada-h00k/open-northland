@@ -13,7 +13,7 @@ import { jobUsesWorkFlag } from './work-flag.js';
  * Whether a `jobType` worker posted at `buildingType` may be given a flag of its own: a field trade
  * ({@link worksFieldFromPost}) at any post, the trade sowing a farm's fields, a carrier at a warehouse or
  * the headquarters, or at a recipe workshop or a market. A carrier at a farm, herb hut, well, hive, tower or the
- * barracks takes none (owner ruling: a flag there serves nothing).
+ * barracks takes none (our rule: a flag there serves nothing).
  */
 export function postTakesHaulFlag(content: ContentSet, jobType: number, buildingType: number): boolean {
   const index = contentIndex(content);
@@ -50,7 +50,7 @@ export function holdsHaulFlagPost(world: World, ctx: ContentContext, e: Entity):
 }
 
 /** How far (Manhattan half-cell nodes) from its workplace a porter without a flag lifts ground piles: the
- *  reach of a newly placed flag standing at the building's centre (owner's choice). Original behavior, for
+ *  reach of a newly placed flag standing at the building's centre (our rule). Original behavior, for
  *  comparison and unconfirmed against the running original: a store carrier searches 20 map points around
  *  its work point, a farm carrier 10. */
 export const WORKPLACE_COLLECT_RADIUS = DEFAULT_WORK_FLAG_RADIUS;

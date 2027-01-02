@@ -124,7 +124,7 @@ interface LoadScope {
  * foreign stop with no valid agreement, or a seat on a vehicle is left to the rungs below; so is a unit in
  * its hands that neither own stop takes, or a load with a part-used one, which the delivery rung banks. Original
  * behavior of the trader's job, except that the original's trader commands its cart and idles without
- * one (owner's choice). The trader carries every unit between the house and the cart, lifting
+ * one (our rule). The trader carries every unit between the house and the cart, lifting
  * it at the cart and handing it over inside the house (original behavior; the lift at the cart lasts
  * what the cart's kind sets, a named addition). A route across the sea with a pinned ship goes by that ship (`ferry.ts`), and a
  * pinned ship holding the player's order takes its trader off everything else.
@@ -493,7 +493,7 @@ function carryHomeWhileNoAgreement(
 /**
  * Whether the hold is too small for one whole exchange, the give goods out or the take goods back (the
  * hands; a small cart against a large agreement): the trader then shuttles the exchange over several
- * trips, the route's `given` and `received` carrying it from one to the next (owner's choice; the
+ * trips, the route's `given` and `received` carrying it from one to the next (our rule; the
  * original's trader waits for room it never gets).
  */
 function shuttles(hold: TraderHold, offer: TradeOffer): boolean {
@@ -506,7 +506,7 @@ function shuttles(hold: TraderHold, offer: TradeOffer): boolean {
  * settlement) has spare; leave once a batch is aboard. Original behavior (reading): the room test keeps
  * space for the take goods every aboard batch will bring back. A {@link shuttles} hold loads what the
  * exchange still lacks as far as it fits, and leaves empty while take goods are still owed. The player's
- * two limits are this build's own (owner's choice): the give goods load only above `giveKeep`, and no
+ * two limits are our rule: the give goods load only above `giveKeep`, and no
  * batch starts once the take goods at home plus what the batches aboard bring back reach `takeUpTo`.
  * What a full home cannot take waits aboard, and no batch starts while home has no room for the take good.
  */
@@ -687,14 +687,14 @@ function resetExchange(world: World, trader: Entity): void {
  *   it leaves `keep` units in the other stop, each counting what a pinned ship's helpers have under way.
  *   A balanced good is two such flows, each limited by the mark at the stop it flows into.
  *   Approximation: `keep` stands in for the original's per-house minimum stock setting, and the `upTo`
- *   ceiling is this build's own addition (owner's choice).
- * - A stop standing for its settlement (our own extension) loads out of the whole settlement, and its
- *   stock in every rule above is the settlement's, the goods lying loose on its ground included (owner
- *   ruling); what it takes in goes into its house, and once that is full into the settlement's
- *   nearest storehouse with room ({@link storeTaking}).
- * - A good no store of the stop takes stays aboard: a full store stops the flow into it (owner ruling).
+ *   ceiling is our rule.
+ * - A stop standing for its settlement (our rule) loads out of the whole settlement, and its stock in
+ *   every rule above is the settlement's, the goods lying loose on its ground included; what it takes in
+ *   goes into its house, and once that is full into the settlement's nearest storehouse with room
+ *   ({@link storeTaking}).
+ * - A good no store of the stop takes stays aboard: a full store stops the flow into it (our rule).
  * - With no mark on either stop nothing moves. The original then balances every good; this build waits
- *   for the player's marks instead (owner's choice).
+ *   for the player's marks instead (our rule).
  * Food is never taken out of a home. Approximations: the original ranks candidates by the houses'
  * request counters, which this build does not keep, so the emptiest mark loads first ({@link loadOrder});
  * and it keeps "home enhancer" goods out of a home, a good class the content does not flag.
@@ -894,7 +894,7 @@ function reachesCeiling(mark: DeepReadonly<TradeImportMark>, units: number): boo
  * `pending` units bound for it, else, at a stop standing for its settlement, the nearest to the house's
  * door of the player's own storehouses in the settlement with that room too, `exclude` (the other stop's
  * house) and those the trader failed to reach left out. Null with none: the unit stays aboard, as a full store never sends goods onto
- * the ground (owner ruling).
+ * the ground (our rule).
  */
 function storeTaking(
   scope: LoadScope,

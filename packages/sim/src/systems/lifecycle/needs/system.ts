@@ -154,7 +154,7 @@ function stopDrain(world: World, e: Entity, drainedThrough: number): void {
  * and vehicle commanders). A civilian of the seat is left to its own seeking.
  * A bar sits below the critical mark for at most the minute before its seat's turn. The original refills
  * every computer player; here one whose economy the computer player runs feeds its men as a human does
- * (owner ruling).
+ * (our rule).
  */
 export const AI_NEED_REFILL_TURNS = 12;
 

@@ -5,7 +5,7 @@ import type { SystemContext } from '../context.js';
 import { isBarracks } from '../readviews/buildings.js';
 import { markStorePriority } from './priority.js';
 
-// Owner ruling, our own rule: a barracks a player finishes marks the coin as priority, until that player
+// Our rule: a barracks a player finishes marks the coin as priority, until that player
 // unmarks the coin on one of their barracks; their later barracks then start without it for the match.
 
 const COIN_GOOD_ID = 'coin';

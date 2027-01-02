@@ -208,7 +208,7 @@ function builtProgress(world: World, ctx: SystemContext, e: Entity, labor: Fixed
 }
 
 /** Raise a wall site: it starts blocking and settles the ground it closes. A stone wall gate opens for
- *  its own side by itself from the start (owner ruling). */
+ *  its own side by itself from the start (our rule). */
 function finishWall(world: World, ctx: SystemContext, e: Entity): void {
   retireCompletedSiteErrands(world, ctx, e);
   const wall = world.mut(e, Palisade);
@@ -417,7 +417,7 @@ function fillHealth(world: World, e: Entity): void {
 }
 
 /** The part of a finished site's bill its structure takes: all of it, except a temple's fuel, which stays
- *  in its store as the first its fire burns (owner ruling). */
+ *  in its store as the first its fire burns (our rule). */
 function spentBill(
   ctx: SystemContext,
   buildingType: number,

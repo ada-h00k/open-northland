@@ -9,7 +9,7 @@ import { canTakeHaulingCart, orderAttachToVehicle } from '../vehicles/hauling-ca
 /**
  * A trader with a full route that commands a standing cart, seated by a script's captain or crew attach
  * or by an attach a hauling cart could not answer, steps out and takes that cart up as its hauling cart,
- * the tool its route runs on (owner's choice: the original's trader works the route from the cart). One
+ * the tool its route runs on (our rule: the original's trader works the route from the cart). One
  * with a shorter route keeps its seat, and a ship or a catapult keeps its trader. Before the planner, so
  * the trader is planned the tick it steps out.
  */

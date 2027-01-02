@@ -38,7 +38,7 @@ export function repairCrewLimit(world: World, site: Entity): number {
 }
 
 /** A building, or a wall or ship with an owner: an unowned one has no crew to mend it. Builders mending
- *  a ship is an owner rule; the original mends houses and walls only. */
+ *  a ship is our rule; the original mends houses and walls only. */
 function mendable(world: World, ctx: ContentContext, e: Entity): boolean {
   if (world.has(e, Building)) return true;
   if (ownerOf(world, e) === undefined) return false;

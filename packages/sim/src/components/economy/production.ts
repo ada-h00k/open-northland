@@ -36,7 +36,7 @@ export const Production = defineComponent<{
   cycles: ProductionCycle[];
 }>('Production', 'economy');
 
-/** The largest finite production counter: units still to make of one product. Owner rule: the
+/** The largest finite production counter: units still to make of one product. Our rule: the
  *  original's window stops at 10; a hundred lets a batch be ordered without babysitting the counter. */
 export const PRODUCTION_COUNT_MAX = 100;
 /** The counter value meaning "keep making this product": it never decrements. */

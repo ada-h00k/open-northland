@@ -145,8 +145,8 @@ function shelfRoomForCycles(
   return Math.floor((capacity - have) / output.amount) - inFlight;
 }
 
-/** How many units of `output` have to leave its shelf before one more batch of `recipe` fits on it, past the ones in
- *  flight. */
+/** How many units of `output` have to leave its shelf before one more batch of `recipe` fits on it, past the
+ *  ones in flight. */
 export function unitsInWayOfCycle(
   world: World,
   ctx: SystemContext,

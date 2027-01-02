@@ -32,7 +32,7 @@ export interface EmploymentOrigin {
  * Bind `e` to `workplace` and retire what the previous employment owned: a collector bound to a building
  * banks into its stock instead of a flag yard, and production counters set at another post would
  * mis-steer this one, which offers a different product and store set. A craft operator starts on the
- * workplace's first product, or on the `preferred` goods it makes ({@link startOnProducts}). Owner rule:
+ * workplace's first product, or on the `preferred` goods it makes ({@link startOnProducts}). Our rule:
  * a move straight `from` a workplace of the same upgrade chain keeps the counters, and a priest's tasks
  * ({@link carryProductionChoices}).
  */
@@ -102,7 +102,7 @@ function carryProductionChoices(
 }
 
 /** The product a fresh hire starts on in place of its workplace's first one, by stable content ids
- *  (authored). Owner rule: a breeder starts on cattle where the original starts it on sheep. */
+ *  (authored). Our rule: a breeder starts on cattle where the original starts it on sheep. */
 const FRESH_HIRE_PRODUCT_BY_BUILDING_ID: Readonly<Record<string, string>> = {
   work_animal_farm: 'cattle',
 };
@@ -112,7 +112,7 @@ const FRESH_HIRE_PRODUCT_BY_BUILDING_ID: Readonly<Record<string, string>> = {
  * stopped at `0`. The explicit stops keep a product the operator earns later stopped until the player
  * picks it; an upgrade stops the products it adds the same way. Authored: the `preferred` goods the
  * workplace makes, when there are any, take the first product's place, and otherwise the workplace's
- * {@link FRESH_HIRE_PRODUCT_BY_BUILDING_ID} row does. Owner ruling: a breeder whose nation keeps a mixed
+ * {@link FRESH_HIRE_PRODUCT_BY_BUILDING_ID} row does. Our rule: a breeder whose nation keeps a mixed
  * herd ({@link mixedHerdOf}) starts on every species instead, all unlimited, whatever species he was taught.
  */
 function startOnProducts(

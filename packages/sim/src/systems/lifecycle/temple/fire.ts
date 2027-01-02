@@ -15,7 +15,7 @@ import type { SupplyTally } from '../../stores/index.js';
 
 /**
  * The slot of the oil `temple`'s priests bless with, or undefined when it has none: its type stores
- * nothing, or a map-scripted seat owns it, whose temples keep the original's aura (owner ruling).
+ * nothing, or a map-scripted seat owns it, whose temples keep the original's aura (our rule).
  */
 function fuelBurnedBy(world: World, ctx: ContentContext, temple: Entity): StockSlot | undefined {
   const type = world.tryGet(temple, Building)?.buildingType;
@@ -65,7 +65,7 @@ export function tendTempleFire(world: World, ctx: ContentContext, temple: Entity
 }
 
 /**
- * A player's order to light `command.building`'s fire or put it out (owner ruling: a fire put out keeps
+ * A player's order to light `command.building`'s fire or put it out (our rule: a fire put out keeps
  * its oil, and the priests bless with what they already carry). Refused for a site, an unowned temple and
  * a house whose fire burns no fuel; the fire follows at the next game second.
  */
