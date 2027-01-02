@@ -1,10 +1,5 @@
 import {
   AiControl,
-  AssistantFoundsFamilies,
-  AssistantMovesFlags,
-  AssistantPostsGraduates,
-  AssistantPractisesTrades,
-  AssistantUpgradesTools,
   aiControlEntity,
   ComputerColony,
   type ComputerModuleEnables,
@@ -23,7 +18,10 @@ import type { Command, PlayerCommand } from '../../core/commands/index.js';
 import type { Entity, World } from '../../ecs/world.js';
 import { disbandMilitia } from '../ai-shared/military/defence/militia.js';
 import { mapAiSoldierClaims } from '../ai-shared/military/ownership.js';
-import { COMPUTER_PUBLISHED_COUNTERS } from '../computer-player/assistant-counters.js';
+import {
+  COMPUTER_PUBLISHED_COUNTERS,
+  COMPUTER_PUBLISHED_SWITCHES,
+} from '../computer-player/assistant-counters.js';
 import { releaseColonies } from '../computer-player/colony/index.js';
 import { soldierOutfitGoods } from '../computer-player/military/outfit.js';
 import { settlementGrantGoods } from '../computer-player/workforce/grants.js';
@@ -139,11 +137,8 @@ function applyAiControl(
     world.destroy(carrier);
     for (const { kinds } of COMPUTER_PUBLISHED_COUNTERS) resetAssistantCounters(world, command.player, kinds);
     withdrawMilitaryPublications(world, ctx, command.player);
-    setAssistantSwitch(world, AssistantMovesFlags, command.player, false);
-    setAssistantSwitch(world, AssistantUpgradesTools, command.player, false);
-    setAssistantSwitch(world, AssistantPostsGraduates, command.player, false);
-    setAssistantSwitch(world, AssistantFoundsFamilies, command.player, false);
-    setAssistantSwitch(world, AssistantPractisesTrades, command.player, false);
+    for (const { toggle } of COMPUTER_PUBLISHED_SWITCHES)
+      setAssistantSwitch(world, toggle, command.player, false);
     withdrawSettlementGrants(world, ctx, command.player);
     standDownAlarms(world, command.player);
     // Whoever takes the seat over inherits the colonies' routes as they stand.
@@ -204,15 +199,10 @@ function applyAiControl(
   }
   if (previous.military && !next.military) withdrawMilitaryPublications(world, ctx, command.player);
   if (previous.collectResources && !next.collectResources) {
-    setAssistantSwitch(world, AssistantMovesFlags, command.player, false);
-    setAssistantSwitch(world, AssistantUpgradesTools, command.player, false);
-    setAssistantSwitch(world, AssistantPostsGraduates, command.player, false);
-    setAssistantSwitch(world, AssistantPractisesTrades, command.player, false);
     withdrawSettlementGrants(world, ctx, command.player);
   }
-  if (foundsFamilies(previous) && !foundsFamilies(next)) {
-    setAssistantSwitch(world, AssistantFoundsFamilies, command.player, false);
-  }
+  for (const { toggle, keptBy } of COMPUTER_PUBLISHED_SWITCHES)
+    if (keptBy(previous) && !keptBy(next)) setAssistantSwitch(world, toggle, command.player, false);
   const seat = world.mut(carrier, AiControl);
   seat.modules = modules;
   seat.mapAiEnabled = mapAiEnabled;
@@ -249,12 +239,6 @@ function standDownAlarms(world: World, player: number): void {
     if (world.get(e, Owner).player === player) alarmed.push(e);
   }
   for (const e of alarmed) world.remove(e, DefenceMode);
-}
-
-/** Whether a controller that keeps the "found families" switch on runs: the home settlement's population
- *  module or the colonies. */
-function foundsFamilies(enables: ComputerModuleEnables): boolean {
-  return enables.homeExpansion || everyColonyModule(enables);
 }
 
 /** Whether every gate in `gates` is on - the conjunction that keeps an entry's counters published. */

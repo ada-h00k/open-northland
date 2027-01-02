@@ -3,8 +3,16 @@ import {
   ASSISTANT_COUNTER_MIN,
   type AssistantCounterKind,
   AssistantCounters,
+  AssistantFoundsFamilies,
+  AssistantMovesFlags,
+  AssistantPostsGraduates,
+  AssistantPractisesTrades,
+  type AssistantSwitch,
+  AssistantUpgradesTools,
   assistantCountersEntity,
+  type ComputerModuleEnables,
   type ComputerModuleId,
+  everyColonyModule,
 } from '../../components/index.js';
 import type { PlayerCommand } from '../../core/commands/index.js';
 import type { World } from '../../ecs/world.js';
@@ -22,6 +30,23 @@ export const COMPUTER_PUBLISHED_COUNTERS: ReadonlyArray<{
   {
     modules: ['collectResources', 'military'],
     kinds: ['trainSoldiers', 'trainSword', 'trainSpear', 'trainBow'],
+  },
+];
+
+const gathers = (enables: ComputerModuleEnables): boolean => enables.collectResources;
+
+/** The assistant switches the strategic modules turn on, each with whether a module that keeps it on runs. */
+export const COMPUTER_PUBLISHED_SWITCHES: ReadonlyArray<{
+  readonly toggle: AssistantSwitch;
+  readonly keptBy: (enables: ComputerModuleEnables) => boolean;
+}> = [
+  { toggle: AssistantMovesFlags, keptBy: gathers },
+  { toggle: AssistantUpgradesTools, keptBy: gathers },
+  { toggle: AssistantPostsGraduates, keptBy: gathers },
+  { toggle: AssistantPractisesTrades, keptBy: gathers },
+  {
+    toggle: AssistantFoundsFamilies,
+    keptBy: (enables) => enables.homeExpansion || everyColonyModule(enables),
   },
 ];
 
