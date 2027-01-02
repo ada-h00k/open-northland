@@ -29,7 +29,7 @@ import { withLooks } from '../../../fixtures/content/looks.js';
 import { TEST_MANIFEST } from '../../../fixtures/content.js';
 import { ctxOf } from '../../../fixtures/context.js';
 
-// Builders mend a damaged ship lying moored at the shore like a damaged building (owner rule).
+// Builders mend a damaged ship lying moored at the shore like a damaged building (our rule).
 
 const VIKING = 1;
 const P0 = 0;

@@ -39,7 +39,7 @@ import {
 } from './production/producer-supply/support.js';
 
 /**
- * A trunk a siege stone knocks down is ordinary loose wood for the settlement (owner ruling): a porter
+ * A trunk a siege stone knocks down is ordinary loose wood for the settlement (our rule): a porter
  * hauls it to a store, a builder fetches it for a site, and a woodcutter still carries it off. The trunk
  * keeps its `GroundDrop` shape, which none of those source scans rejects.
  */

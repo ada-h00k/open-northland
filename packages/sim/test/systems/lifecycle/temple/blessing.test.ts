@@ -615,7 +615,7 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
 
     const ticks = runUntil(sim, 300, () => army.every((e) => hp(sim, e) === CEILING));
     expect(ticks).not.toBeNull();
-    // Owner ruling: it may be slower than the aura, which heals them all at once.
+    // Our rule: it may be slower than the aura, which heals them all at once.
     expect((ticks ?? 0) / TICKS_PER_SECOND).toBeGreaterThan(HEALING_SECONDS);
     expect((ticks ?? 0) / TICKS_PER_SECOND).toBeLessThan(180);
     expect(oilIn(sim, temple)).toBe(0);
