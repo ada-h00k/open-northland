@@ -368,7 +368,7 @@ export const deContent = {
     javelin: {
       title: 'Wurfspeer',
       summary:
-        'Ein Soldat jeder Nation geht mit einem Wurfspeer in der Tasche auf einen Feind zu, bleibt ein paar Schritte vor ihm stehen und wirft, bevor er in den Nahkampf geht; darunter liegen die Stapel von eins bis fünf.',
+        'Ein Soldat jedes Volkes geht mit einem Wurfspeer in der Tasche auf einen Feind zu, bleibt ein paar Schritte vor ihm stehen und wirft, bevor er in den Nahkampf geht; darunter liegen die Stapel von eins bis fünf.',
     },
     'throwing-axe': {
       title: 'Wurfbeil',
@@ -383,7 +383,7 @@ export const deContent = {
     crossbow: {
       title: 'Armbrust',
       summary:
-        'In der Reihe jeder Nation schießen ein Armbrustschütze, ein zweiter mit Griechischem Feuer und ein Langbogenschütze auf Männer, die stehen bleiben. Darunter schießt ein dritter Armbrustschütze auf einen Vorbeigehenden.',
+        'In der Reihe jedes Volkes schießen ein Armbrustschütze, ein zweiter mit Griechischem Feuer und ein Langbogenschütze auf Männer, die stehen bleiben. Darunter schießt ein dritter Armbrustschütze auf einen Vorbeigehenden.',
       stages: {
         viking: 'Wikinger',
         frank: 'Franken',
@@ -705,7 +705,7 @@ export const deContent = {
     'trade-player-offers': {
       title: 'Spielerhandelsangebote',
       summary:
-        'Das Lagerhaus einer befreundeten Nation bietet als veröffentlichtes Spielerangebot zweimal vier Eisen für eine Münze. Dein Händler bringt Münzen mit dem Handkarren hin und holt das Eisen heim; das Angebot zählt herunter und verschwindet nach dem zweiten Tausch. Wähle das Lagerhaus für seine Angebote und öffne das Diplomatiefenster, um das Angebot neben seinem Haus zu sehen.',
+        'Das Lagerhaus eines befreundeten Volkes verkauft Eisen: zweimal vier Stück für eine Münze. Dein Händler bringt Münzen hin und kommt mit Eisen zurück, und das Angebot verschwindet nach dem zweiten Tausch. Wähle das Lagerhaus, um seine Angebote zu sehen. Sie stehen auch im Diplomatiefenster.',
     },
     tribute: {
       title: 'Tribute',
@@ -725,7 +725,7 @@ export const deContent = {
     'cart-drivers': {
       title: 'Karrenlenker',
       summary:
-        'Ein Händler mit Handkarren und ein Träger mit Ochsenkarren jeder Zivilisation fahren nach Osten; jeder Lenker trägt den Kopf seiner eigenen Zivilisation.',
+        'Ein Händler mit Handkarren und ein Träger mit Ochsenkarren jedes Volkes fahren nach Osten; jeder Lenker trägt den Kopf seiner eigenen Zivilisation.',
     },
     'vehicle-damage': {
       title: 'Beschädigte und zerstörte Fahrzeuge',

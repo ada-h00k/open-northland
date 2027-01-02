@@ -322,7 +322,7 @@ export const plContent = {
     },
     'personal-names': {
       title: 'Imiona mieszkańców',
-      summary: 'Imiona pięciu plemion oraz wężołaków i wilkołaków.',
+      summary: 'Imiona pięciu nacji oraz wężołaków i wilkołaków.',
     },
     'everyday-gestures': {
       title: 'Codzienne gesty',
@@ -378,7 +378,7 @@ export const plContent = {
     crossbow: {
       title: 'Kusza',
       summary:
-        'W rzędzie każdej narodowości kusznik, drugi kusznik z Ogniem Greckim i łucznik z Długim Łukiem strzelają do ludzi, którzy stoją w miejscu. Niżej trzeci kusznik strzela do przechodzącego.',
+        'W rzędzie każdej nacji kusznik, drugi kusznik z Ogniem Greckim i łucznik z Długim Łukiem strzelają do ludzi, którzy stoją w miejscu. Niżej trzeci kusznik strzela do przechodzącego.',
       stages: {
         viking: 'Wikingowie',
         frank: 'Frankowie',
@@ -468,15 +468,15 @@ export const plContent = {
     },
     'clay-gatherers': {
       title: 'Zbieracze gliny',
-      summary: 'Dwaj zbieracze każdego plemienia kopią glinę i odnoszą ją do swojej flagi.',
+      summary: 'Dwaj zbieracze każdej nacji kopią glinę i odnoszą ją do swojej flagi.',
     },
     'wood-gatherers': {
       title: 'Zbieracze drewna',
-      summary: 'Dwaj zbieracze każdego plemienia rąbią drzewa po obu stronach swojej flagi.',
+      summary: 'Dwaj zbieracze każdej nacji rąbią drzewa po obu stronach swojej flagi.',
     },
     'well-drawers': {
       title: 'Nosiwody przy studni',
-      summary: 'Studnia każdego plemienia: jej tragarz pompuje wodę przy korbie i nosi ją do magazynu.',
+      summary: 'Studnia każdej nacji: jej tragarz pompuje wodę przy korbie i nosi ją do magazynu.',
     },
     'nation-footprints': {
       title: 'Obrysy domów nacji',
@@ -486,7 +486,7 @@ export const plContent = {
     'armed-idle': {
       title: 'Uzbrojeni w bezczynności',
       summary:
-        'Uzbrojeni żołnierze każdego plemienia stoją bezczynnie; w każdej animacji nudzenia się trzymają broń. Dwie pierwsze kolumny mają włócznię drewnianą (brązową) i żelazną (szarą).',
+        'Uzbrojeni żołnierze każdej nacji stoją bezczynnie; w każdej animacji nudzenia się trzymają broń. Dwie pierwsze kolumny mają włócznię drewnianą (brązową) i żelazną (szarą).',
     },
     'weapon-facings': {
       title: 'Kierunki broni',
@@ -612,7 +612,7 @@ export const plContent = {
     diplomacy: {
       title: 'Dyplomacja',
       summary:
-        'Pierwszy kontakt pod mgłą: sojusznik obok jest znany od razu, jednostronny agresor zdradza się własnym ciosem i zmienia Twój stosunek na wrogi, a nigdy niewidziane plemię nie trafia do okna dyplomacji.',
+        'Pierwszy kontakt pod mgłą: sojusznik obok jest znany od razu, jednostronny agresor zdradza się własnym ciosem i zmienia Twój stosunek na wrogi, a nacja, której nikt nie widział, nie trafia do okna dyplomacji.',
     },
     'allied-vision': {
       title: 'Wspólna mapa sojuszników',
@@ -622,7 +622,7 @@ export const plContent = {
     trade: {
       title: 'Szlak handlowy',
       summary:
-        'Neutralny magazyn oferuje cztery żelaza za monetę; kupiec wozi monety z własnego magazynu, przywozi żelazo, a wymienione towary zmieniają stosunek plemienia na przyjazny. Zaznacz kupca, żeby zobaczyć sekcję Handel, a daleki magazyn, żeby zobaczyć oferty handlowe.',
+        'Neutralny magazyn oferuje cztery żelaza za monetę; kupiec wozi monety z własnego magazynu, przywozi żelazo, a wymienione towary zmieniają stosunek tej nacji na przyjazny. Zaznacz kupca, żeby zobaczyć sekcję Handel, a daleki magazyn, żeby zobaczyć oferty handlowe.',
     },
     'trade-sea': {
       title: 'Handel przez morze',
@@ -699,7 +699,7 @@ export const plContent = {
     'trade-player-offers': {
       title: 'Oferty handlowe graczy',
       summary:
-        'Magazyn zaprzyjaźnionego narodu oferuje cztery żelazo za jedną monetę, dwukrotnie, jako opublikowaną ofertę gracza. Twój kupiec wozi tam monety wózkiem ręcznym i przywozi żelazo do domu; oferta odlicza się i znika po drugiej wymianie. Zaznacz magazyn, aby zobaczyć jego oferty, i otwórz okno dyplomacji, aby zobaczyć ofertę obok jego domu.',
+        'Magazyn przyjaznej nacji sprzedaje żelazo: dwa razy po cztery sztuki za monetę. Twój kupiec wozi tam monety i wraca z żelazem, a oferta znika po drugiej wymianie. Zaznacz magazyn, aby zobaczyć jego oferty. Są też w oknie dyplomacji.',
     },
     tribute: {
       title: 'Trybuty',
@@ -712,9 +712,9 @@ export const plContent = {
       },
     },
     vehicles: {
-      title: 'Wehikuły',
+      title: 'Pojazdy',
       summary:
-        'Każdy wóz, statek i katapulta dwóch plemion stoi na brzegu w kilku kierunkach: zaprzęg załadowany drewnem, katapulta w trakcie ataku, kupiec odciągający swój wózek, szczątki wozu rozbitego w pierwszej turze oraz zaprzęg i katapulta z załogą jadące na wschód dolnymi rzędami, katapulta o połowę wolniej.',
+        'Każdy wóz, statek i katapulta dwóch nacji stoi na brzegu w kilku kierunkach: zaprzęg załadowany drewnem, katapulta w trakcie ataku, kupiec odciągający swój wózek, szczątki wozu rozbitego w pierwszej turze oraz zaprzęg i katapulta z załogą jadące na wschód dolnymi rzędami, katapulta o połowę wolniej.',
     },
     'cart-drivers': {
       title: 'Woźnice wszystkich nacji',
@@ -900,9 +900,9 @@ export const plContent = {
       },
     },
     'byzantine-rites': {
-      title: 'Obrzędy w świątyni bizantyjskiej',
+      title: 'Błogosławieństwa w świątyni bizantyjskiej',
       summary:
-        'Kapłani składają monety w ofierze i zbierają łaskę. Odpraw obrzędy w Akcjach i wyślij oddział na wroga po prawej.',
+        'Kapłani składają monety w ofierze i zbierają łaskę. Użyj błogosławieństwa w Akcjach i wyślij oddział na wroga po prawej.',
       stages: {
         temple: 'Świątynia i oddział',
       },
@@ -1254,9 +1254,8 @@ export const plContent = {
         'Dom rozbudowany od razu z poziomu 1 na 5; obok dom, magazyn i stolarnia na poziomie 1 do wypróbowania wyboru poziomu.',
     },
     'upgrade-tribes': {
-      title: 'Rozbudowa u innych plemion',
-      summary:
-        'Dom wikingów i dom Franków rozbudowują się obok siebie; każdy zachowuje wygląd własnego plemienia.',
+      title: 'Rozbudowa u różnych nacji',
+      summary: 'Dom wikingów i dom Franków rozbudowują się obok siebie, każdy w wyglądzie swojej nacji.',
     },
     'workshop-products': {
       title: 'Produkty warsztatu',
@@ -1318,7 +1317,7 @@ export const plContent = {
     gossip: {
       title: 'Plotki i dymki potrzeb',
       summary:
-        'Bezczynni osadnicy dobierają się w pary i rozmawiają, odnawiając motywację społeczną (żołnierze nigdy nie dołączają), a głodni i senni pokazują dymki myśli.',
+        'Bezczynni osadnicy rozmawiają parami i odzyskują Towarzystwo. Żołnierze do nich nie dołączają. Głodni i senni pokazują dymki myśli.',
     },
     wildlife: {
       title: 'Dzikie stada',
@@ -1490,7 +1489,7 @@ export const plContent = {
     'barracks-armory': {
       title: 'Zbrojownia koszar',
       summary:
-        'Dwóch osadników ćwiczy na licznik mieczników w koszarach, które mają jeden długi miecz, jeden krótki miecz i dwie kolczugi. Pierwszy wychodzi jako długi miecznik w kolczudze. Drugi zakłada przy wyjściu drugą kolczugę, zostawia w koszarach słabszy krótki miecz i idzie po długi miecz leżący przy siedzibie.',
+        'Dwóch osadników ćwiczy na licznik mieczników w koszarach, które mają jeden długi miecz, jeden krótki miecz i dwie kolczugi. Pierwszy wychodzi jako długi miecznik w kolczudze. Drugi zakłada przy wyjściu drugą kolczugę, zostawia w koszarach słabszy krótki miecz i idzie po długi miecz leżący przy Kwaterze głównej.',
     },
     'barracks-mixed-orders': {
       title: 'Mieszane zamówienia koszar',

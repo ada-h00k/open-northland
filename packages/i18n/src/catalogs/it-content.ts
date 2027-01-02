@@ -366,7 +366,7 @@ export const itContent = {
     javelin: {
       title: 'Giavellotto',
       summary:
-        'Un soldato di ogni nazione avanza verso un nemico con un Giavellotto nella borsa, si ferma a pochi passi e lo lancia prima del corpo a corpo; sotto giacciono i mucchi da uno a cinque.',
+        'Un soldato di ogni popolo avanza verso un nemico con un Giavellotto nella borsa, si ferma a pochi passi e lo lancia prima del corpo a corpo; sotto giacciono i mucchi da uno a cinque.',
     },
     'throwing-axe': {
       title: 'Ascia da lancio',
@@ -381,7 +381,7 @@ export const itContent = {
     crossbow: {
       title: 'Balestra',
       summary:
-        'Nella fila di ogni nazione un balestriere, un secondo con il Fuoco greco e un arciere con Arco lungo tirano a uomini che restano fermi. Sotto, un terzo balestriere tira a un uomo che passa.',
+        'Nella fila di ogni popolo un balestriere, un secondo con il Fuoco greco e un arciere con Arco lungo tirano a uomini che restano fermi. Sotto, un terzo balestriere tira a un uomo che passa.',
       stages: {
         viking: 'Vichinghi',
         frank: 'Franchi',
@@ -428,7 +428,7 @@ export const itContent = {
       stages: {
         skirmishes: 'Scontri col veleno',
         bodies: 'Forza del veleno sui corpi',
-        spears: 'Lance avvelenate di ogni nazione',
+        spears: 'Lance avvelenate di ogni popolo',
       },
     },
     'combat-blood': {
@@ -704,7 +704,7 @@ export const itContent = {
     'trade-player-offers': {
       title: 'Offerte commerciali dei giocatori',
       summary:
-        "Il magazzino di una nazione amica offre quattro ferro per una moneta, due volte, come offerta pubblicata da un giocatore. Il tuo mercante porta le monete con il carretto a mano e riporta il ferro a casa; l'offerta scala e scompare dopo il secondo scambio. Seleziona il magazzino per le sue offerte e apri la finestra della diplomazia per vedere l'offerta accanto alla sua casa.",
+        "Il magazzino di un popolo amico vende ferro: due volte quattro pezzi per una moneta. Il tuo mercante vi porta le monete e torna con il ferro, e l'offerta sparisce dopo il secondo scambio. Seleziona il magazzino per vedere le sue offerte. Sono anche nella finestra della diplomazia.",
     },
     tribute: {
       title: 'Tributi',
@@ -724,7 +724,7 @@ export const itContent = {
     'cart-drivers': {
       title: 'Conducenti dei carri',
       summary:
-        'Un mercante con un carretto a mano e un trasportatore con un carro di buoi per ogni civiltà avanzano verso est; ogni conducente ha la testa della propria civiltà.',
+        'Un mercante con un carretto a mano e un trasportatore con un carro di buoi per ogni popolo avanzano verso est; ogni conducente ha la testa del proprio popolo.',
     },
     'vehicle-damage': {
       title: 'Veicoli danneggiati e distrutti',
@@ -777,9 +777,9 @@ export const itContent = {
         "Una bottega del carpentiere di livello 4 su una riva, i cui carpentieri producono a turno la nave e la catapulta: l'area di montaggio della nave si apre sull'acqua accanto alla bottega con il carpentiere che lavora dalla riva, quella della catapulta sulla terraferma. La nave varata resta ormeggiata alla riva con le vele ammainate.",
     },
     'vehicle-ship-sites': {
-      title: 'Aree di montaggio navali di ogni tribù',
+      title: 'Aree di montaggio navali di ogni popolo',
       summary:
-        'Le due aree di montaggio navali di ogni civiltà, una colonna per tribù: quella della nave sopra quella della grande nave, ciascuna con navi in costruzione al 30% e al 90% sopra la nave che varano, ormeggiata a una riva. Una nave in costruzione cresce come la nave stessa che varerà.',
+        'Le due aree di montaggio navali di ogni popolo, una colonna per popolo: quella della nave sopra quella della grande nave, ciascuna con navi in costruzione al 30% e al 90% sopra la nave che varano, ormeggiata a una riva. Una nave in costruzione cresce come la nave stessa che varerà.',
     },
     'vehicle-ox-yard': {
       title: 'Costruire un carro di buoi',
@@ -1528,7 +1528,7 @@ export const itContent = {
     armor: {
       title: 'Parata delle armature',
       summary:
-        "Una griglia di spadaccini in parata: una colonna per ogni stato dell'armatura (nessuna, tunica, armatura di cuoio, cotta di maglia, armatura di piastre) e una fila blu e una rossa per ogni civiltà (Vichinghi, Franchi, Bizantini, Saraceni, Egizi), ogni unità a riposo così che proprietari rivali non combattano mai. Serve a valutare i colori delle armature tra le tribù e i colori delle squadre.",
+        "Una griglia di spadaccini in parata: una colonna per ogni stato dell'armatura (nessuna, tunica, armatura di cuoio, cotta di maglia, armatura di piastre) e una fila blu e una rossa per ogni popolo (Vichinghi, Franchi, Bizantini, Saraceni, Egizi), ogni unità a riposo così che proprietari rivali non combattano mai. Serve a valutare i colori delle armature tra le tribù e i colori delle squadre.",
     },
     'ai-defence': {
       title: "Difesa dell'IA",

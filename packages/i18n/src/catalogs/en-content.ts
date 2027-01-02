@@ -704,7 +704,7 @@ export const enContent = {
     'trade-player-offers': {
       title: 'Player trade offers',
       summary:
-        "A friendly nation's warehouse offers four iron for one coin, twice, as a posted player offer. Your merchant hauls coins there with a handcart and brings the iron home; the offer counts down and disappears after the second exchange. Select the warehouse for its offers, and open the diplomacy window to see the posted offer beside its house.",
+        "A friendly nation's warehouse sells iron: twice four pieces for a coin. Your merchant takes coins there and comes back with iron, and the offer leaves after the second trade. Select the warehouse to see its offers. They are in the diplomacy window too.",
     },
     tribute: {
       title: 'Tributes',
@@ -724,7 +724,7 @@ export const enContent = {
     'cart-drivers': {
       title: 'Cart drivers',
       summary:
-        "A trader with a handcart and a carrier with an ox cart of each civilization drive east; every driver wears his own civilization's head.",
+        "A trader with a handcart and a carrier with an ox cart of each nation drive east; every driver wears his own nation's head.",
     },
     'vehicle-damage': {
       title: 'Damaged and destroyed vehicles',
@@ -777,9 +777,9 @@ export const enContent = {
         "A level-4 carpenter's shop on a shore whose carpenters are set to the ship and the catapult in turn: the ship yard opens on the water beside the shop with the carpenter working from the shore, the catapult yard on the land. The launched ship lies moored at the shore with its sails furled.",
     },
     'vehicle-ship-sites': {
-      title: 'Ship yards of every tribe',
+      title: 'Ship yards of every nation',
       summary:
-        "Each civilization's two ship yards, one column per tribe: the ship's yard above the big ship's, each with sites at 30% and 90% built over the ship such a site launches, moored at a shore. A site rises as the very ship it launches.",
+        "Each nation's two ship yards, one column per nation: the ship's yard above the big ship's, each with sites at 30% and 90% built over the ship such a site launches, moored at a shore. A site rises as the very ship it launches.",
     },
     'vehicle-ox-yard': {
       title: 'Building an ox cart',
@@ -1153,7 +1153,7 @@ export const enContent = {
     'temple-priests': {
       title: 'Priests',
       summary:
-        "Three priests and a carrier work at each civilization's temple. The priests take oil, walk up to the soldiers and bless them until everyone has half as much health again. The neutral soldier beside them gets no blessing.",
+        "Three priests and a carrier work at each nation's temple. The priests take oil, walk up to the soldiers and bless them until everyone has half as much health again. The neutral soldier beside them gets no blessing.",
     },
     'household-goods': {
       title: 'Household goods',
@@ -1521,7 +1521,7 @@ export const enContent = {
     armor: {
       title: 'Armour parade',
       summary:
-        'A parade grid of sword soldiers: one column per armour state (bare, tunic, leather armour, chain mail, plate armour) and a blue and a red row for each civilization (viking, frankish, byzantine, saracen, egyptian), every unit standing down so rival owners never fight. For judging the per-armour recolours across tribes and team colours.',
+        'A parade grid of sword soldiers: one column per armour state (bare, tunic, leather armour, chain mail, plate armour) and a blue and a red row for each nation (viking, frankish, byzantine, saracen, egyptian), every unit standing down so rival owners never fight. For judging the per-armour recolours across tribes and team colours.',
     },
     'ai-defence': {
       title: 'AI defence',
