@@ -1,10 +1,10 @@
 import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { GLYPH } from '@open-northland/ui/icons';
 import { button, element, onPress, setClass, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
-import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import type { BuildingState, LiveBuilding } from '../../buildings.js';
 import { createFittedChart } from '../../fitted-chart.js';
 import { formatBalance, formatRate, lastsPhrase, NO_FIGURE } from '../../format.js';
+import { goodIcon } from '../../good-cell.js';
 import { createKeyedList, type KeyedNode } from '../../keyed-list.js';
 import type { StatisticsRange } from '../../reads.js';
 import type { SeatBuildings, StatisticsNaming } from '../../tab.js';
@@ -94,13 +94,6 @@ function figure(key: string, label: string, value: string, extra: string): Keyed
   };
 }
 
-function goodIcon(paint: StatisticsNaming['paintGood'], goodId: string | undefined, px: number): HTMLElement {
-  const holder = element('span', 'on-stats-icon', goodIconMarkup(px));
-  const frame = holder.querySelector('.on-good__frame');
-  if (goodId !== undefined && frame instanceof HTMLElement) paint?.(frame, goodId, px);
-  return holder;
-}
-
 /** The detail of one good beside the table: its stock over time, its recipe links, and the seat's
  *  buildings that make and use it. */
 export function createGoodPanel(deps: GoodPanelDeps): GoodPanel {
@@ -187,7 +180,7 @@ export function createGoodPanel(deps: GoodPanelDeps): GoodPanel {
     write(name, row.name);
     const stock = element('span', 'on-stats-link__stock');
     write(stock, row.stock === null ? NO_FIGURE : formatNumber(row.stock));
-    node.append(goodIcon(naming.paintGood, row.goodId, CHIP_ICON_PX), glyph, name, stock);
+    node.append(goodIcon(row.goodId, CHIP_ICON_PX, naming.paintGood), glyph, name, stock);
     setClass(node, 'on-stats-link--out', row.alert === 'out');
     const tip =
       row.stock === null || row.stock === 0
@@ -409,7 +402,7 @@ export function createGoodPanel(deps: GoodPanelDeps): GoodPanel {
       if (shownGood !== row.goodType) {
         shownGood = row.goodType;
         links = deps.index.linksOf(row.goodType);
-        headIcon.replaceChildren(goodIcon(naming.paintGood, row.goodId, HEAD_ICON_PX));
+        headIcon.replaceChildren(goodIcon(row.goodId, HEAD_ICON_PX, naming.paintGood));
         expanded.clear();
         allLinks.clear();
         lastConsumer.clear();

@@ -1,10 +1,10 @@
 import { compareLabels, formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { setTip } from '@open-northland/ui/parts/dom';
-import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
+import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
 import { formatRate, NO_FIGURE } from '../../format.js';
-import { ROW_ICON_PX } from '../../good-cell.js';
+import { paintGoodInto, ROW_ICON_PX } from '../../good-cell.js';
 import { writeMeter } from '../../meter.js';
 import { percentOf } from '../../percent.js';
 import type { FoodReasonRow, FoodSource, FoodUseRow } from './model.js';
@@ -76,9 +76,7 @@ export function createSourcesTable(paintGood: GoodIconPainter | undefined): Tabl
         track: `${ROW_ICON_PX + 2}px`,
         render: (row, cell) => {
           if (cell.firstChild !== null || row.goodId === undefined) return;
-          cell.innerHTML = goodIconMarkup(ROW_ICON_PX);
-          const frame = cell.querySelector('.on-good__frame');
-          if (frame instanceof HTMLElement) paintGood?.(frame, row.goodId, ROW_ICON_PX);
+          paintGoodInto(cell, row.goodId, ROW_ICON_PX, paintGood);
         },
       },
       {

@@ -1,11 +1,10 @@
 import { compareLabels, formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { GLYPH } from '@open-northland/ui/icons';
 import { element, setHidden, setStyleVar, setTip, write } from '@open-northland/ui/parts/dom';
-import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
 import { formatRate, NO_FIGURE } from '../../format.js';
-import { goodName } from '../../good-cell.js';
+import { goodIcon, goodName } from '../../good-cell.js';
 import { percentOf } from '../../percent.js';
 import { BUTTON_TRACK, roundButtonCell, showOnMapCell } from '../../round-cell.js';
 import type { StatisticsNaming } from '../../tab.js';
@@ -79,13 +78,7 @@ function writeGoods(naming: StatisticsNaming, cell: HTMLElement, goods: readonly
   if (cell.dataset.goods !== key) {
     cell.dataset.goods = key;
     cell.replaceChildren(
-      ...shown.map((goodType) => {
-        const holder = element('span', 'on-stats-icon', goodIconMarkup(GOOD_ICON_PX));
-        const frame = holder.querySelector('.on-good__frame');
-        const id = naming.goodIdOf(goodType);
-        if (id !== undefined && frame instanceof HTMLElement) naming.paintGood?.(frame, id, GOOD_ICON_PX);
-        return holder;
-      }),
+      ...shown.map((goodType) => goodIcon(naming.goodIdOf(goodType), GOOD_ICON_PX, naming.paintGood)),
     );
   }
   setTip(cell, goodsTip(naming, goods));

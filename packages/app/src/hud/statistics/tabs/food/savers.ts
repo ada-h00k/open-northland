@@ -1,8 +1,8 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import { element, setClass, setTip, write } from '@open-northland/ui/parts/dom';
-import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
+import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import { formatRate } from '../../format.js';
-import { ROW_ICON_PX } from '../../good-cell.js';
+import { paintGoodInto, ROW_ICON_PX } from '../../good-cell.js';
 import { createKeyedList } from '../../keyed-list.js';
 import type { FoodSaverRow } from './model.js';
 import { shareText } from './tables.js';
@@ -30,9 +30,7 @@ export function createSaversList(paintGood: GoodIconPainter | undefined): Savers
     const node = element('div', 'on-stats-saver');
     setClass(node, 'on-stats-saver--idle', row.perMinute === 0 && row.saved === 0);
     const icon = element('span', 'on-stats-saver__icon');
-    icon.innerHTML = goodIconMarkup(ROW_ICON_PX);
-    const frame = icon.querySelector('.on-good__frame');
-    if (frame instanceof HTMLElement && row.goodId !== undefined) paintGood?.(frame, row.goodId, ROW_ICON_PX);
+    paintGoodInto(icon, row.goodId, ROW_ICON_PX, paintGood);
     const name = element('b', 'on-stats-saver__name');
     write(name, row.name);
     const value = element('b', 'on-stats-saver__gain');

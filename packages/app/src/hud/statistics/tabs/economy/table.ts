@@ -1,12 +1,12 @@
 import { currentLocale, formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { GLYPH } from '@open-northland/ui/icons';
 import { element, setClass, setTip, write } from '@open-northland/ui/parts/dom';
-import { type GoodIconPainter, goodIconMarkup } from '@open-northland/ui/parts/good-slot';
+import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
 import { createSparkline, type Sparkline } from '../../chart/stat-chart.js';
 import { formatBalance, formatRate, lastsDashTip, lastsText, NO_FIGURE } from '../../format.js';
-import { ROW_ICON_PX } from '../../good-cell.js';
+import { paintGoodInto, ROW_ICON_PX } from '../../good-cell.js';
 import { RUNS_OUT_MINUTES } from '../../rates.js';
 import { compareLasts, type GoodRow } from './rows.js';
 
@@ -42,9 +42,7 @@ export function createGoodsTable(deps: GoodsTableDeps): TableGrid<GoodRow, numbe
       track: `${ROW_ICON_PX + 2}px`,
       render: (row, cell) => {
         if (cell.firstChild !== null || row.goodId === undefined) return;
-        cell.innerHTML = goodIconMarkup(ROW_ICON_PX);
-        const frame = cell.querySelector('.on-good__frame');
-        if (frame instanceof HTMLElement) deps.paintGood?.(frame, row.goodId, ROW_ICON_PX);
+        paintGoodInto(cell, row.goodId, ROW_ICON_PX, deps.paintGood);
       },
     },
     {

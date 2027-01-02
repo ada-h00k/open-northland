@@ -1,9 +1,9 @@
 import { compareLabels, formatMessage, formatNumber, messages } from '@open-northland/i18n';
-import { element, setClass, setTip, write } from '@open-northland/ui/parts/dom';
-import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
+import { setClass, setTip, write } from '@open-northland/ui/parts/dom';
 import { createTableGrid, type GridColumn, type TableGrid } from '@open-northland/ui/parts/table-grid';
 import type { GridSort } from '@open-northland/ui/parts/table-grid-model';
 import { NO_FIGURE } from '../../format.js';
+import { goodIcon } from '../../good-cell.js';
 import { BUTTON_TRACK, showOnMapCell } from '../../round-cell.js';
 import type { StatisticsNaming } from '../../tab.js';
 import { type GearRow, namedHolders } from './equipment.js';
@@ -59,11 +59,11 @@ export function createGearTable(deps: GearTableDeps): TableGrid<GearLine, string
         const shown = first === undefined ? '' : String(first.goodType);
         if (cell.dataset.goods !== shown) {
           cell.dataset.goods = shown;
-          const holder = element('span', 'on-stats-icon', goodIconMarkup(GEAR_ICON_PX));
-          const frame = holder.querySelector('.on-good__frame');
-          const id = first === undefined ? undefined : naming.goodIdOf(first.goodType);
-          if (id !== undefined && frame instanceof HTMLElement) naming.paintGood?.(frame, id, GEAR_ICON_PX);
-          cell.replaceChildren(...(first === undefined ? [] : [holder]));
+          const icons =
+            first === undefined
+              ? []
+              : [goodIcon(naming.goodIdOf(first.goodType), GEAR_ICON_PX, naming.paintGood)];
+          cell.replaceChildren(...icons);
         }
         const names = row.goods.map((good) => {
           const name = naming.goodLabel(good.goodType) ?? naming.goodIdOf(good.goodType) ?? '';

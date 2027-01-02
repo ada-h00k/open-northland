@@ -1,7 +1,7 @@
 import { messages } from '@open-northland/i18n';
 import type { components } from '@open-northland/sim';
 import { element, setTip, write } from '@open-northland/ui/parts/dom';
-import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
+import { goodIcon, goodName } from '../../good-cell.js';
 import type { StatisticsNaming } from '../../tab.js';
 import type { KitLine, KitRow } from './kit-groups.js';
 
@@ -16,9 +16,6 @@ const KIT_ICON_PX = 20;
 
 const kitGoods = (kit: Kit): number[] =>
   [kit.weaponGood, kit.armorGood].filter((good): good is number => good !== undefined);
-
-const goodName = (naming: StatisticsNaming, good: number): string =>
-  naming.goodLabel(good) ?? naming.goodIdOf(good) ?? `#${good}`;
 
 /** "Sword · Leather armour": the kit's goods, the person's kind before them for anyone but a soldier, and
  *  a soldier who holds neither unarmed. */
@@ -45,12 +42,9 @@ export function writeKitCell(naming: StatisticsNaming, cell: HTMLElement, kit: K
     icons.dataset.goods = key;
     icons.replaceChildren(
       ...goods.map((good) => {
-        const holder = element('span', 'on-stats-icon', goodIconMarkup(KIT_ICON_PX));
-        const frame = holder.querySelector('.on-good__frame');
-        const id = naming.goodIdOf(good);
-        if (id !== undefined && frame instanceof HTMLElement) naming.paintGood?.(frame, id, KIT_ICON_PX);
-        setTip(holder, goodName(naming, good));
-        return holder;
+        const icon = goodIcon(naming.goodIdOf(good), KIT_ICON_PX, naming.paintGood);
+        setTip(icon, goodName(naming, good));
+        return icon;
       }),
     );
   }
