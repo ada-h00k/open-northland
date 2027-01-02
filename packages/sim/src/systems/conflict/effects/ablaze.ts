@@ -1,5 +1,5 @@
 import type { BlazeSize, EquipFire } from '@open-northland/data';
-import { Ablaze, Building, Health, isLivingBody, Vehicle } from '../../../components/index.js';
+import { Ablaze, Building, Health, isLivingBody, Position, Vehicle } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { METAL_ARMOR_MATERIALS } from '../../readviews/index.js';
@@ -96,7 +96,11 @@ export function setAblaze(
   });
 }
 
-/** Burn every body, building and vehicle alight for a second on the beat. */
+/** Burn every body, building and vehicle alight for a second on the beat. The fire on a vehicle goes out as it
+ *  leaves the map, into a ship or into a carrier's hands. Our rule. */
 export function ablazeSystem(world: World, ctx: SystemContext): void {
+  for (const e of world.canonicalQuery(Ablaze, Vehicle)) {
+    if (!world.has(e, Position)) world.remove(e, Ablaze);
+  }
   drainLingeringWounds(world, ctx, Ablaze);
 }

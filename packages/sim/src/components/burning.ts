@@ -31,8 +31,8 @@ export const BURNING_ARROW_VS_STRUCTURE_PCT = 200;
 
 /**
  * The fire a burning siege shot leaves where it came down: it burns every living body on its map point
- * and the six around it, once per {@link GROUND_FIRE_PULSE_TICKS}, until {@link outTick}. Houses, walls
- * and vehicles do not burn.
+ * and the six around it, once per {@link GROUND_FIRE_PULSE_TICKS}, until {@link outTick}. It spares houses,
+ * walls and vehicles, which burn only when a blow sets them {@link Ablaze}; a wall never does.
  */
 export const GroundFire = defineComponent<{
   /** The half-cell node the shot came down on. */

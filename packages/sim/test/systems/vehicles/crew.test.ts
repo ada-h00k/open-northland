@@ -1,6 +1,7 @@
 import { hexDistanceBetween } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  Ablaze,
   Building,
   Chat,
   Equipment,
@@ -42,6 +43,7 @@ import {
   type TerrainMap,
 } from '../../../src/index.js';
 import { stepHex } from '../../../src/nav/halfcell.js';
+import { setAblaze } from '../../../src/systems/conflict/effects/ablaze.js';
 import { removeSettlerSilently } from '../../../src/systems/lifecycle/death.js';
 import { clearNavState } from '../../../src/systems/movement/nav-state.js';
 import {
@@ -816,6 +818,20 @@ describe('carried vehicles', () => {
     expect(s.world.get(cart, Vehicle).carrier).toBeNull();
     expect(s.world.get(ship, Vehicle).vehicles).toEqual([null]);
     expect(seatOf(s, cart, scout)?.inside).toBe(true);
+  });
+
+  it('puts out the fire on a cart that drives into a ship', () => {
+    const s = sim();
+    const { ship, cart } = loadedCart(s);
+    s.enqueue(playerCommand(P0, { kind: 'loadIntoVehicle', vehicle: cart, carrier: ship }));
+    s.step();
+    setAblaze(s.world, cart, { size: 'small', hitpoints: SAIL_TICKS, seconds: SAIL_TICKS }, null, null);
+    while (s.world.has(cart, Position) && s.tick < 2 * SAIL_TICKS) {
+      expect(s.world.has(cart, Ablaze)).toBe(true);
+      s.step();
+    }
+    expect(s.world.get(ship, Vehicle).vehicles).toEqual([{ entity: cart, inside: true }]);
+    expect(s.world.has(cart, Ablaze)).toBe(false);
   });
 
   it('drives a selected carried cart ashore to its destination only after mooring', () => {

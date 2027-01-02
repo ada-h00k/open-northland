@@ -1,6 +1,7 @@
 import { type ContentSet, MISSION_BEHAVIOUR, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
+  Ablaze,
   Building,
   Carrying,
   ChildOrder,
@@ -29,6 +30,7 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { checkInvariants } from '../../../src/harness/invariants.js';
 import { fx, nodeOfPosition, playerCommand, Simulation } from '../../../src/index.js';
 import { hexDistance } from '../../../src/nav/halfcell.js';
+import { setAblaze } from '../../../src/systems/conflict/effects/ablaze.js';
 import { vehicleBlockedCells } from '../../../src/systems/footprint/index.js';
 import { NEED_CRITICAL_THRESHOLD, NEED_DRIVE_THRESHOLD } from '../../../src/systems/index.js';
 import { reap } from '../../../src/systems/lifecycle/death.js';
@@ -237,6 +239,16 @@ describe('taking a hauling cart', () => {
     expect(s.world.has(cart, Position)).toBe(false);
     expect(s.world.has(porter, Position)).toBe(true);
     expect(s.world.get(cart, Vehicle).passengers.every((seat) => seat === null)).toBe(true);
+  });
+
+  it('puts out the fire on a cart its carrier takes up', () => {
+    const s = sim();
+    const { porter, cart } = postedPorterWithCart(s, placeHouse(s, HQ_AT));
+    setAblaze(s.world, cart, { size: 'small', hitpoints: TAKE_TICKS, seconds: TAKE_TICKS }, null, null);
+    s.step();
+    expect(s.world.has(cart, Ablaze)).toBe(true);
+    expect(runUntil(s, TAKE_TICKS, () => s.world.get(porter, HaulingCart).taken)).toBeGreaterThan(0);
+    expect(s.world.has(cart, Ablaze)).toBe(false);
   });
 
   it('lights a free cart for a posted carrier and refuses one another carrier pulls or crews', () => {
