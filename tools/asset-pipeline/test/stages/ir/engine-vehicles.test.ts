@@ -33,6 +33,9 @@ const SHELF = 20;
 const CARPENTER_TRACK = 20;
 const FASTER_PCT = 115;
 const GREEK_FIRE_COST = 2;
+const ADDED_VEHICLE = 10;
+const ADDED_YARD = 70;
+const ADDED_GOOD = 93;
 
 const tribe = (typeId: number, id: string) =>
   TribeRecord.parse({
@@ -142,8 +145,8 @@ describe('an engine vehicle', () => {
   const yard = out.buildings.find((b) => b.id === 'catapult_byzantine');
   const good = out.goods.find((g) => g.id === 'catapult_byzantine');
 
-  it('takes the next free vehicle, house and good ids, on the job of the vehicle it is made like', () => {
-    expect([vehicle?.typeId, yard?.typeId, good?.typeId]).toEqual([CART + 1, STORE + 1, GREEK_FIRE + 1]);
+  it('takes its pinned vehicle, house and good ids, on the job of the vehicle it is made like', () => {
+    expect([vehicle?.typeId, yard?.typeId, good?.typeId]).toEqual([ADDED_VEHICLE, ADDED_YARD, ADDED_GOOD]);
     expect(vehicle).toMatchObject({ jobId: CATAPULT_JOB, hitpoints: CATAPULT_HP, logicSize: 1 });
     expect(vehicle).toMatchObject({ burningShots: true, drivePct: FASTER_PCT });
     expect(yard).toMatchObject({ kind: 'vehicle', vehicleType: vehicle?.typeId });
@@ -221,6 +224,18 @@ describe('an engine vehicle', () => {
 });
 
 describe('an engine vehicle the pack cannot make', () => {
+  it('refuses a pack whose own row holds one of its ids', () => {
+    const cart = VehicleType.parse({ typeId: ADDED_VEHICLE, id: 'sled', jobId: 1, hitpoints: 1 });
+    const house = BuildingType.parse({ typeId: ADDED_YARD, id: 'mill', kind: 'workplace' });
+    const good = GoodType.parse({ typeId: ADDED_GOOD, id: 'flour' });
+    const refusals: readonly [EngineVehicleTables, RegExp][] = [
+      [{ ...TABLES, vehicles: [...TABLES.vehicles, cart] }, /vehicle sled takes the id 10/],
+      [{ ...TABLES, buildings: [...TABLES.buildings, house] }, /building mill takes the id 70/],
+      [{ ...TABLES, goods: [...TABLES.goods, good] }, /good flour takes the id 93/],
+    ];
+    for (const [tables, problem] of refusals) expect(() => withEngineVehicles(tables)).toThrow(problem);
+  });
+
   it('leaves the tables unchanged without the like vehicle or an extra cost good', () => {
     const withoutCatapult = { ...TABLES, vehicles: TABLES.vehicles.filter((v) => v.id !== 'catapult') };
     const withoutFire = { ...TABLES, goods: TABLES.goods.filter((g) => g.id !== 'greek_fire') };

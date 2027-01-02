@@ -25,6 +25,10 @@ import { type TwinLook, twinEditName } from './building-sets.js';
 export interface EngineVehicle {
   /** The vehicle's id, which its good and its yard share. */
   readonly id: string;
+  /** Pinned ids of the vehicle, its yard and its good, which the data pack keeps free. */
+  readonly vehicleType: number;
+  readonly houseType: number;
+  readonly goodType: number;
   /** The shipped vehicle it is made like. */
   readonly like: string;
   /** The nations that build it instead of `like`, by tribe slug. */
@@ -46,6 +50,9 @@ const BYZANTINE_CATAPULT_GREEK_FIRE = 2;
 const ENGINE_VEHICLES: readonly EngineVehicle[] = [
   {
     id: 'catapult_byzantine',
+    vehicleType: 10,
+    houseType: 70,
+    goodType: 93,
     like: 'catapult',
     tribes: ['byzantine'],
     extraCost: [{ good: 'greek_fire', amount: BYZANTINE_CATAPULT_GREEK_FIRE }],
@@ -79,7 +86,7 @@ export type EngineVehicleLanes = { -readonly [K in keyof EngineVehicleTables]: E
   readonly twinLooks: readonly TwinLook[];
 };
 
-/** Add every {@link ENGINE_VEHICLES} entry whose `like` vehicle, yard and good and whose extra cost goods
+/** Add every {@link ENGINE_VEHICLES} entry at its pinned ids whose `like` vehicle, yard and good and whose extra cost goods
  *  the pack carries; any other entry leaves the tables as they are. */
 export function withEngineVehicles(tables: EngineVehicleTables): EngineVehicleLanes {
   let out: EngineVehicleLanes = { ...tables, twinLooks: [] };
@@ -102,8 +109,15 @@ function resolveLike(tables: EngineVehicleTables, added: EngineVehicle) {
   return { vehicle, house, good, extraCost };
 }
 
-const nextId = (rows: readonly { readonly typeId: number }[]): number =>
-  Math.max(0, ...rows.map((row) => row.typeId)) + 1;
+function assertIdFree(
+  table: string,
+  rows: readonly { readonly typeId: number; readonly id: string }[],
+  typeId: number,
+  id: string,
+): void {
+  const taken = rows.find((row) => row.typeId === typeId);
+  if (taken !== undefined) throw new Error(`${table} ${taken.id} takes the id ${typeId} of ${id}`);
+}
 
 /** `ids` with `from` swapped for `to` where it stands. */
 const swapped = (ids: readonly number[], from: number, to: number): number[] =>
@@ -115,9 +129,10 @@ function withEngineVehicle(tables: EngineVehicleLanes, added: EngineVehicle): En
     rows.some((row) => row.id === added.id),
   );
   if (like === undefined || taken) return tables;
-  const vehicleType = nextId(tables.vehicles);
-  const houseType = nextId(tables.buildings);
-  const goodType = nextId(tables.goods);
+  const { vehicleType, houseType, goodType } = added;
+  assertIdFree('vehicle', tables.vehicles, vehicleType, added.id);
+  assertIdFree('building', tables.buildings, houseType, added.id);
+  assertIdFree('good', tables.goods, goodType, added.id);
   const tribeIds = new Set(
     tables.tribes.filter((tribe) => added.tribes.includes(tribe.id)).map((tribe) => tribe.typeId),
   );
