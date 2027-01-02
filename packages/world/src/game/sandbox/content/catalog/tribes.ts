@@ -120,7 +120,7 @@ const BYZANTINE_TRAITS = {
     goodType: GOOD_COIN,
     gracePerUnit: 25,
     graceMax: 2500,
-    divineCare: { seconds: 120, leftPct: 10, graceAtTen: 80 },
+    divineCare: { seconds: 45, leftPct: 10, graceAtTen: 80 },
     goldenAge: { seconds: 240, bonusTenths: 5, graceAtTen: 50 },
   },
   homeTax: { goodType: GOOD_COIN, seconds: [6300, 2700, 1620, 1080, 810, 660, 540] },
