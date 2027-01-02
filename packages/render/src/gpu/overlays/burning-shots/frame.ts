@@ -11,6 +11,8 @@ export interface BurningShotFrame {
   readonly drawn: DrawnGeometry;
   readonly elevation: ElevationField;
   readonly viewport: Viewport;
+  /** What the camera frames, without the cull box's slack; the cull box when absent. */
+  readonly screenViewport?: Viewport | undefined;
   readonly detail: ViewDetail;
   readonly fogVisible?: ((tileX: number, tileY: number) => boolean) | undefined;
   /** The weather's wind, which bends flames and smoke; still air when absent. */

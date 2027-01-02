@@ -23,6 +23,7 @@ import {
   structureFlare,
 } from '../../../data/effects/index.js';
 import { clamp, clamp01, cycle, lerp } from '../../../data/math.js';
+import { aabbIntersects } from '../../../data/projection/index.js';
 import { readAblaze } from '../../../data/scene/snapshot-readers/index.js';
 import type { AtlasFrame } from '../../../data/sprites/index.js';
 import type { BurnPicture, BurnSite } from '../../sprite-pool/index.js';
@@ -31,8 +32,11 @@ import type { BakedFireArt } from './baked-fire-art.js';
 import { EMBER_ALPHA, type FireBrush, FLAME_DEPTH_EPS, type SheetStand } from './fire-brush.js';
 import type { BurningShotFrame } from './frame.js';
 
-/** Structures past this many in view burn with flames alone. */
+/** The structures on screen that burn with light, smoke and embers, and those burned out that smoke: past this
+ *  many of either, one shows its flames and its black alone. */
 const MAX_FULL_STRUCTURES = 14;
+/** A fire's smoke, light and embers reach about this far round its structure, world px. */
+const FIRE_REACH_PX = 200;
 
 /** Flames keep their own light at night; the black they leave darkens with the rest. */
 const FLAME: SheetStand = { footY: ROOF_FIRE_FOOT, nightLit: 1 };
@@ -72,7 +76,7 @@ const CHAR_ALPHA = 0.62;
 /** A ridge is charred on its near side, px under its edge. */
 const RIDGE_CHAR_DOWN_PX = 9;
 
-/** The seats that smoke over a small and a big fire, each with its own column. */
+/** How many seats smoke over a small and a big fire, each with its own column. */
 const COLUMNS = { small: 2, big: 5 } as const;
 /** Narrower than this, a structure smokes as one on a small fire does. */
 const WIDE_PX = 120;
@@ -111,9 +115,11 @@ interface Burning {
   readonly blaze: StructureBlaze;
   seats: readonly FireSeat[];
   order: readonly number[];
+  /** The seats that smoke over a small and a big fire. */
+  smoking: Readonly<Record<keyof typeof COLUMNS, readonly number[]>>;
   /** A vehicle's size, eased, so a beam that swings does not pump its fire, and when it was last read. */
   extent: { readonly width: number; readonly height: number; readonly at: number } | undefined;
-  /** The world px of the seats' origin, the structure's floor, its middle and width, and its depth. */
+  /** The world px of the seats' origin, the structure's top and floor, its middle and width, and its depth. */
   place: Place | undefined;
 }
 
@@ -122,6 +128,7 @@ interface Place {
   readonly y: number;
   readonly scaleX: number;
   readonly scaleY: number;
+  readonly top: number;
   readonly floor: number;
   readonly middle: number;
   readonly width: number;
@@ -163,10 +170,18 @@ export class BurningStructures {
     this.alight.clear();
     for (const entity of ablaze) this.keepAlight(entity, renderTime, !watching);
     if (!this.art.ready()) return;
-    let shown = 0;
+    let burning = 0;
+    let burnedOut = 0;
     for (const [id, fire] of this.fires) {
-      if (!this.alight.has(id) && this.burnOut(snapshot, id, fire, renderTime)) this.fires.delete(id);
-      else if (this.drawFire(frame, id, fire, shown < MAX_FULL_STRUCTURES)) shown++;
+      if (!this.alight.has(id) && this.burnOut(snapshot, id, fire, renderTime)) {
+        this.fires.delete(id);
+        continue;
+      }
+      const place = this.placeOf(frame, id, fire);
+      if (place === undefined) continue;
+      const full =
+        onScreen(frame, place) && (fire.blaze.spread > 0 ? burning++ : burnedOut++) < MAX_FULL_STRUCTURES;
+      this.drawFire(frame, id, fire, place, full);
     }
   }
 
@@ -182,7 +197,7 @@ export class BurningStructures {
     let fire = this.fires.get(entity.id);
     if (fire === undefined) {
       const blaze = caughtStructure(ablaze.size, ablaze.pending, renderTime, standing);
-      fire = { blaze, seats: [], order: [], extent: undefined, place: undefined };
+      fire = { blaze, seats: [], order: [], smoking: NONE_SMOKING, extent: undefined, place: undefined };
       this.fires.set(entity.id, fire);
     }
     easeStructure(fire.blaze, ablaze.size, ablaze.pending, renderTime);
@@ -196,18 +211,19 @@ export class BurningStructures {
     return blaze.spread <= 0 && (blaze.char <= 0 || blaze.fellAt !== undefined);
   }
 
-  /** Whether the structure is in view, so its fire shows. */
-  private drawFire(frame: BurningShotFrame, id: number, fire: Burning, full: boolean): boolean {
+  /** Where the structure stands, or stood as it fell; undefined when its fire does not show. */
+  private placeOf(frame: BurningShotFrame, id: number, fire: Burning): Place | undefined {
     if (fire.blaze.fellAt === undefined) {
       const site = frame.drawn.burnSiteOf?.(id);
-      if (site === undefined) {
-        fire.place = undefined;
-        return false;
-      }
-      this.settle(fire, id, site, frame.renderTime);
+      if (site === undefined) fire.place = undefined;
+      else this.settle(fire, id, site, frame.renderTime);
     }
-    const { place, blaze } = fire;
-    if (place === undefined || fire.seats.length === 0) return false;
+    return fire.seats.length === 0 ? undefined : fire.place;
+  }
+
+  /** `full` with its light, smoke and embers. */
+  private drawFire(frame: BurningShotFrame, id: number, fire: Burning, place: Place, full: boolean): void {
+    const { blaze } = fire;
     const { brush } = this;
     const time = frame.renderTime;
     const wind = frame.wind === undefined ? 0 : frame.wind.direction * frame.wind.strength;
@@ -221,7 +237,6 @@ export class BurningStructures {
       this.drawEmbers(time, id, fire, place, size, wind);
     }
     if (blaze.spread > 0) brush.light('fire', id, place.middle, place.floor);
-    return true;
   }
 
   /** Find the seats of the fire on the structure as it is drawn now. */
@@ -238,6 +253,7 @@ export class BurningStructures {
         y: floor - frame.height * scale * built,
         scaleX: scale,
         scaleY: scale * built,
+        top: y,
         floor,
         middle: x + width / 2,
         width,
@@ -263,6 +279,7 @@ export class BurningStructures {
       y,
       scaleX: eased.width,
       scaleY: eased.height,
+      top: y - eased.height,
       floor: y,
       middle: x,
       width: eased.width,
@@ -404,15 +421,11 @@ export class BurningStructures {
 
   private drawSmoke(time: number, id: number, fire: Burning, place: Place, size: number, wind: number): void {
     const { brush, puff } = this;
-    const { blaze, order } = fire;
+    const { blaze, order, smoking } = fire;
     const strength = Math.max(Math.min(1, 2 * blaze.spread), SMOULDER * Math.min(1, 2 * blaze.char));
     const big = blaze.heat > HEAT_OF_BIG && blaze.spread > 0 && place.width > WIDE_PX;
-    const columns = big ? COLUMNS.big : COLUMNS.small;
     const depth = place.depth + LAYER.smoke * FLAME_DEPTH_EPS;
-    for (let c = 0; c < columns; c++) {
-      // The seats that caught first, spread along the order.
-      const i = order.indexOf(nth(order, c / columns));
-      if (i < 0) continue;
+    for (const [c, i] of (big ? smoking.big : smoking.small).entries()) {
       const lit = Math.max(
         seatLit(order[i] ?? 1, blaze.spread),
         SMOULDER * seatLit(order[i] ?? 1, blaze.char),
@@ -481,6 +494,8 @@ interface Point {
 const RESIZE_TICKS = 12;
 /** How far over the ground the fire of a fallen structure burns out, px. */
 const RUIN_UP_PX = 6;
+/** Of a fire that has found no seats yet. */
+const NONE_SMOKING: Burning['smoking'] = { small: [], big: [] };
 /** One seed for every picture, so the seats read off it can be shared. */
 const PICTURE_SEED = 5;
 /** The heat from which a fire smokes and sparks as the big one. */
@@ -517,12 +532,25 @@ function seat(fire: Burning, seats: readonly FireSeat[], id: number): void {
   if (fire.seats === seats) return;
   fire.seats = seats;
   fire.order = spreadOrder(seats, id);
+  const caught = [...fire.order].sort((a, b) => a - b);
+  // Spread along the order, from the seat that catches first.
+  const smoking = (columns: number): readonly number[] =>
+    Array.from({ length: columns }, (_, c) =>
+      fire.order.indexOf(caught[Math.floor((c / columns) * caught.length)] ?? 0),
+    );
+  fire.smoking = { small: smoking(COLUMNS.small), big: smoking(COLUMNS.big) };
 }
 
-/** The value `share` of the way through `values` in rising order. */
-function nth(values: readonly number[], share: number): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(share * sorted.length)] ?? 0;
+/** Whether the fire on a structure at `place` can reach into the frame. */
+function onScreen({ screenViewport, viewport }: BurningShotFrame, place: Place): boolean {
+  const { middle, width, top, floor } = place;
+  const aside = width / 2 + FIRE_REACH_PX;
+  return aabbIntersects(screenViewport ?? viewport, {
+    minX: middle - aside,
+    maxX: middle + aside,
+    minY: top - FIRE_REACH_PX,
+    maxY: floor + FIRE_REACH_PX,
+  });
 }
 
 type Rgb = readonly [number, number, number];

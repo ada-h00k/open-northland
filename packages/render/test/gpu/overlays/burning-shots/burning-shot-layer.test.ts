@@ -215,6 +215,53 @@ describe('BurningShotLayer', () => {
       expect(spread).toBeGreaterThan(caught);
     });
 
+    describe('among as many others as burn with light and smoke at once', () => {
+      const OTHERS = Array.from({ length: 14 }, (_, i) => 50 + i);
+      const NEWCOMER = 50 + OTHERS.length;
+      const DEPTH_APART = 1000;
+      const FAR_PX = 5000;
+      const screen = { minX: 0, maxX: 2 * FEET.x, minY: 0, maxY: 2 * FEET.y };
+      const alight = (id: number) => ({ id, components: house.components });
+      const spared = (id: number) => ({ id, components: { Building: {} } });
+      const site = (x: number, depth: number) => ({
+        x,
+        y: FEET.y,
+        depth,
+        bounds: { minX: x - 60, maxX: x + 60, minY: FEET.y - 90, maxY: FEET.y },
+        picture: undefined,
+        keel: undefined,
+      });
+      const row = (othersX: number) =>
+        drawnGeometry({
+          burnSiteOf: (ref) => site(ref === NEWCOMER ? FEET.x : othersX, ref * DEPTH_APART),
+        });
+      const near = { drawn: row(FEET.x), screenViewport: screen };
+      const partsOf = (id: number, shown: readonly Container[]): number =>
+        shown.filter((sprite) => Math.abs(sprite.zIndex - id * DEPTH_APART) < DEPTH_APART / 2).length;
+      const whole = partsOf(NEWCOMER, fire().draw([alight(NEWCOMER)], near).shown);
+
+      it('burns with its flames alone', () => {
+        const { shown } = fire().draw([...OTHERS, NEWCOMER].map(alight), near);
+        expect(partsOf(NEWCOMER, shown)).toBeGreaterThan(0);
+        expect(partsOf(NEWCOMER, shown)).toBeLessThan(whole);
+      });
+
+      it('burns whole when they have burned out and are only black', () => {
+        const { draw } = fire();
+        draw(OTHERS.map(alight), near);
+        draw(OTHERS.map(spared), { ...near, renderTime: 5 * TICK });
+        const { shown } = draw([...OTHERS.map(spared), alight(NEWCOMER)], { ...near, renderTime: 7 * TICK });
+        for (const id of OTHERS) expect(partsOf(id, shown)).toBeGreaterThan(0);
+        expect(partsOf(NEWCOMER, shown)).toBe(whole);
+      });
+
+      it('burns whole when they burn off screen, though the pool draws them', () => {
+        const over = { drawn: row(FAR_PX), screenViewport: screen };
+        const { shown } = fire().draw([...OTHERS, NEWCOMER].map(alight), over);
+        expect(partsOf(NEWCOMER, shown)).toBe(whole);
+      });
+    });
+
     it('goes down over the ruins of one that fell, and shows none the pool does not draw', () => {
       const { draw } = fire();
       draw([house], { drawn: standing });

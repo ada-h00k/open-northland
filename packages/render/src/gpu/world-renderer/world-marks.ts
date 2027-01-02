@@ -438,6 +438,7 @@ export class WorldMarks {
       drawn,
       elevation,
       viewport,
+      screenViewport: frame.screenViewport,
       detail: frame.detail,
       fogVisible: frame.fogVisible,
       wind: frame.wind,

@@ -34,7 +34,8 @@ export interface ViewDetail {
   /** The smoke over the chimneys of houses someone works or eats in. */
   readonly chimneySmoke: boolean;
   /** What trails a burning shot and rises off the fire it lights: embers, sparks and smoke. The flames
-   *  themselves stay in every tier. */
+   *  themselves stay in every tier, and so does the black they leave on a roof: it is part of how the house
+   *  looks, and would pop in and out as the view zooms. */
   readonly fireEmbers: boolean;
 }
 
