@@ -4,6 +4,7 @@ import {
   LATE_LATE_GAME_SETTLERS,
   minutesToTicks,
 } from '../../game-phase.js';
+import { BREWERY, type DRINK_HOUSES, DRINK_STANDS, DRYING_HOUSE } from './drink-houses.js';
 import type {
   BuildLine,
   BuildLineId,
@@ -139,8 +140,7 @@ export const AFTER_FOOD_AND_ARMS: StepHold = {
   kind: 'all',
   holds: [
     { kind: 'built', building: 'work_bakery_01' },
-    { kind: 'built', building: 'work_brewery' },
-    { kind: 'built', building: 'work_drying_house' },
+    ...DRINK_STANDS,
     { kind: 'built', building: 'work_smithy_01' },
     { kind: 'built', building: 'work_joinery_01' },
   ],
@@ -154,8 +154,7 @@ export const AFTER_FIRST_FOOD_AND_ARMS: StepHold = {
   kind: 'all',
   holds: [
     { kind: 'built', building: 'work_bakery_00' },
-    { kind: 'built', building: 'work_brewery' },
-    { kind: 'built', building: 'work_drying_house' },
+    ...DRINK_STANDS,
     { kind: 'built', building: 'work_smithy_00' },
     { kind: 'built', building: 'work_joinery_00' },
   ],
@@ -429,9 +428,9 @@ const FOOD_GROWS: StepHold = { kind: 'tick', tick: FOOD_GROWS_FROM_TICKS };
  *  times the people a bakery does, an animal farm twice), behind the herbs, the grain and the flour they are made
  *  of. Owner rulings: the houses of food grow in number with the late town, one herb hut with its three
  *  herbalists comes before a second, and the bakeries are upgraded before a further one goes up. */
-function moreFood(drink: 'work_brewery' | 'work_drying_house'): BuildLine {
+function moreFood(drink: (typeof DRINK_HOUSES)[number]): BuildLine {
   const besideDrink = [{ kind: 'building', id: drink }] as const;
-  const wells = drink === 'work_brewery' ? [wellBeside(drink, BREWERY_WELLS_CAP + DRINK_MAKERS_CAP)] : [];
+  const wells = drink === BREWERY ? [wellBeside(drink, BREWERY_WELLS_CAP + DRINK_MAKERS_CAP)] : [];
   return {
     id: MORE_FOOD_LINE,
     steps: [
@@ -453,7 +452,7 @@ function moreFood(drink: 'work_brewery' | 'work_drying_house'): BuildLine {
 }
 
 /** {@link moreFood} of a seat that dries spices in the brewery's place. */
-export const MORE_FOOD_WITH_SPICE = moreFood('work_drying_house');
+export const MORE_FOOD_WITH_SPICE = moreFood(DRYING_HOUSE);
 
 /** Owner ruling: the iron gatherer who climbs the smithy tree starts in game minute 15-30, once the
  *  opening's clay and stone gatherers have earned the potter and the mason. */
@@ -673,7 +672,7 @@ export const DEFAULT_BUILD_ORDER: BuildOrder = {
         { ...wellBeside('work_brewery', BREWERY_WELLS_CAP), firstRank: true },
       ],
     },
-    moreFood('work_brewery'),
+    moreFood(BREWERY),
     {
       id: 'clothing',
       steps: [

@@ -33,6 +33,7 @@ import {
   SECOND_UPPER_TAILOR,
   SPICE_LINE_STEPS,
 } from './default-order.js';
+import { BREWERY, DRINK_HOUSES, DRYING_HOUSE, drinkHouseCaps } from './drink-houses.js';
 import type { BuildLine, BuildLineId, BuildOrder, BuildOrderEntry, StepHold } from './entries.js';
 import {
   BUILD_SEARCH_MAX_RADIUS_NODES,
@@ -102,8 +103,7 @@ const CRAMPED: ArchetypeTuning = {
     work_bakery_00: 1,
     home_level_00: 8,
     work_bakery_01: 1,
-    work_brewery: 2,
-    work_drying_house: 2,
+    ...drinkHouseCaps(2),
     work_hive_00: 2,
     work_druid_01: 4,
     work_coin_mint: 2,
@@ -212,9 +212,8 @@ const GOLD_LINE: StepMatch = { buildings: ['work_coin_mint', 'work_coin_mint_01'
 const HEALING_LINE: StepMatch = {
   buildings: [
     'work_herb_hut',
-    'work_brewery',
+    ...DRINK_HOUSES,
     'work_brewery_01',
-    'work_drying_house',
     'work_druid_00',
     'work_druid_01',
     'work_druid_02',
@@ -245,8 +244,7 @@ const NO_ROOM_COPY_CAPS: Readonly<Record<string, number>> = {
   work_animal_farm: 1,
   work_tailor_00: 1,
   work_tailor_01: 1,
-  work_brewery: 1,
-  work_drying_house: 1,
+  ...drinkHouseCaps(1),
   work_hive_00: 1,
   work_herb_hut: 2,
   work_armory_00: 1,
@@ -623,7 +621,7 @@ export function driesSpices(world: World, ctx: SystemContext, player: number): b
     const type = buildingTypeByContentId(ctx.content, id);
     return type !== undefined && typeAllowed(world, ctx, player, nation, 'house', type.typeId);
   };
-  return allows('work_drying_house') && !allows('work_brewery');
+  return allows(DRYING_HOUSE) && !allows(BREWERY);
 }
 
 /** `order` with {@link SPICE_LINE_STEPS} in its brewery line, one copy per order. */

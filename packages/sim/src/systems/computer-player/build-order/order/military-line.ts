@@ -1,5 +1,6 @@
 import { LATE_GAME_FROM_TICKS, LATE_LATE_GAME_SETTLERS, MID_GAME_FROM_TICKS } from '../../game-phase.js';
 import { BARRACKS_LEAD_TICKS, UPPER_TOWER_LEAD_TICKS } from '../../military/deadline.js';
+import { DRINK_STANDS } from './drink-houses.js';
 import type { BuildLine, BuildOrderEntry, DefenceWants, StepHold } from './entries.js';
 
 /** The tower whose garrison every ring's wants are written in (15 in content); a nation that raises another
@@ -18,8 +19,7 @@ const SETTLED_DEFENCE: DefenceWants = { village: 15, front: 30 };
 const ECONOMY_SAFE: StepHold = {
   kind: 'all',
   holds: [
-    { kind: 'built', building: 'work_brewery' },
-    { kind: 'built', building: 'work_drying_house' },
+    ...DRINK_STANDS,
     { kind: 'built', building: 'work_bakery_01' },
     { kind: 'tick', tick: MID_GAME_FROM_TICKS },
   ],
