@@ -258,9 +258,9 @@ export type UnitOrderCommand =
     }
   | {
       /**
-       * Set one owned unit's military stance (`MILITARY_MODE`). `DEFEND`, `IGNORE` and
-       * `HOLD_FIRE`, which only a fighter takes, capture the unit's current tile as its anchor; an explicit
-       * `attackUnit` order overrides the mode.
+       * Set one owned unit's military stance (`MILITARY_MODE`). `DEFEND`, `IGNORE` and `HOLD_FIRE`, which
+       * only a fighter takes, capture the unit's current tile as its anchor; an explicit `attackUnit` order
+       * overrides the mode.
        */
       readonly kind: 'setStance';
       readonly entity: Entity;

@@ -298,13 +298,14 @@ function capOperators(plan: BuildingStaffing, cap: number): BuildingStaffing {
 }
 
 /**
- * The operators a product-gated type may employ: one while none of its products is short, and while one
- * is, one more per supply unit the shortest lacks to its comfort line. One man or none reads the comfort
- * line; a crew of more reads the glut line and holds at least one man over the first until every product
- * reaches it, so the men hired stay with their trade. A crew already `held` beyond the hire count keeps one
- * man over it, so the stock crossing a unit step does not release a man for the next unit to re-hire. Of
- * houses filled one after another ({@link StaffingRow.fullFirst}), one with `before` others standing before it
- * opens for the men their posts leave over and closes once nothing is short. Null for a type none of whose products has supply lines: its row stands as authored.
+ * The operators a product-gated type may employ: one while none of its products is short, and while one is,
+ * one more per supply unit the shortest lacks to its comfort line. One man or none reads the comfort line; a
+ * crew of more reads the glut line and holds at least one man over the first until every product reaches it,
+ * so the men hired stay with their trade. A crew already `held` beyond the hire count keeps one man over it,
+ * so the stock crossing a unit step does not release a man for the next unit to re-hire. Of houses filled one
+ * after another ({@link StaffingRow.fullFirst}), one with `before` others standing before it opens for the
+ * men their posts leave over and closes once nothing is short. Null for a type none of whose products has
+ * supply lines: its row stands as authored.
  */
 function gatedOperators(
   ctx: SystemContext,

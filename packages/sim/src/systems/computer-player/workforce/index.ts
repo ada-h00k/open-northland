@@ -488,8 +488,7 @@ function rebuildCrew(
 /**
  * Every man a baseless seat may put on that site, spare first: beyond the pool it takes scouts, generic
  * gatherers, flag fishers, and men standing at a post, whose job binding and work flag `setJob` drops.
- * Without those groups a seat whose few survivors were all classified or employed mints no builder and never regains
- * a base.
+ * Without them a seat whose few survivors all hold a job mints no builder and never regains a base.
  */
 function rebuildHands(world: World, ctx: SystemContext, player: number): Entity[] {
   const { pool, genericCollectors, fishers, scouts } = classifyWorkforce(world, ctx, player, []);

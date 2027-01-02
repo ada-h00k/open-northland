@@ -91,8 +91,8 @@ const SHORT_PRODUCT_SEATS = 2;
 /** The craft plans with a side's, a herd's and a nation's rows over them, by what the seat holds. */
 const sidePlans = new Map<string, Readonly<Record<string, CraftPlan>>>();
 
-/** The craft plans `player`'s seat works: {@link CRAFT_PLANS_BY_BUILDING_ID}, with its sides' rows and then the rows of the
- *  livestock it keeps ({@link seatClothSource}) and of its nation over them. */
+/** The craft plans `player`'s seat works: {@link CRAFT_PLANS_BY_BUILDING_ID} under the rows of its sides, of
+ *  the livestock it keeps ({@link seatClothSource}) and of its nation, a later one over an earlier. */
 export function seatCraftPlans(
   world: World,
   ctx: SystemContext,

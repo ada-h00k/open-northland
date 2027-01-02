@@ -120,7 +120,7 @@ type AssistantDraughtOrderCommand = {
   readonly kind: 'setAssistantDraughtOrder';
   /** The player slot (`[0, MAX_PLAYERS)`); an out-of-range slot skips the command. */
   readonly player: number;
-  /** The content good type id; a good of neither kind is skipped. */
+  /** The content good type id; a good without a weapon line is skipped. */
   readonly goodType: number;
   /** Every weapon good of the good's default line, once each; any other list skips the command. */
   readonly order: readonly number[];

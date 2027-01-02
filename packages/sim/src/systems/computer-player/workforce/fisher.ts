@@ -278,13 +278,12 @@ function keepFlagsOnWater(
 }
 
 /**
- * The seat's one far fisher (owner ruling: a fisher needs no store by the water): while the plan names far
- * water, a man employed at the store nearest fished water within {@link FAR_FISHING_RADIUS_NODES} fishes
- * from a flag beside it and walks every catch home, hired only while the plan's target is above none.
- * Employed rather than flag-bound: a flag fisher drops his catch at the flag for the store's carriers, who
- * lift piles only near their store, so far off it lay where it fell, only the housewives walking out for it. The others are handed back as builders, as
- * is he once the plan names none or his water runs dry; a man mid-action is left alone. False when the
- * spare force ran out, which ends the phase's hiring.
+ * The seat's one far fisher (our rule: a fisher needs no store by the water): while the plan names far water,
+ * a man employed at the store nearest fished water within {@link FAR_FISHING_RADIUS_NODES} fishes from a flag
+ * beside it and walks every catch home, hired only while the plan's target is above none. He is employed
+ * rather than flag-bound, as a flag fisher drops his catch at the flag, where the store's carriers do not
+ * reach it. The others are handed back as builders, as is he once the plan names none or his water runs dry;
+ * a man mid-action is left alone. False when the spare force ran out, which ends the phase's hiring.
  */
 function keepFarFisher(
   world: World,

@@ -31,9 +31,10 @@ export function seatLivesOffHuts(world: World, ctx: SystemContext, player: numbe
 }
 
 /**
- * Which species the seat keeps at least a {@link HERD_PAIR} of (owner ruling): both, only cattle (the
- * leather for shoes and leather armour), only sheep (the wool for tunics), or none, when the animal farm
- * stops, and the tailors with it but where hunters' houses feed them ({@link seatClothSource}). A nation's other {@link LEATHER_SPECIES} count with the cattle.
+ * Which species the seat keeps at least a {@link HERD_PAIR} of (our rule): both, only cattle (the leather for
+ * shoes and leather armour), only sheep (the wool for tunics), or none. Without one the animal farm stops,
+ * and the tailors with it but where hunters' houses feed them ({@link seatClothSource}). A nation's other
+ * {@link LEATHER_SPECIES} count with the cattle.
  */
 export type HerdKept = 'both' | 'cattle' | 'sheep' | 'none';
 

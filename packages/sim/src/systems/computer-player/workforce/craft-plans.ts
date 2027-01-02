@@ -369,10 +369,9 @@ const TEMPLE_OIL: StockWant = {
   oneIn: 2,
 };
 
-/** The holy oil a seat keeps that may raise the pyramid (authored): the 20 units of one storm, and ten
- *  for the temple and the next. Boiled from the first druid on, it brings him to the forty works the pyramid opens at, which the
- *  slower draughts took past game minute 100 on half of eight maps, and the first storm is charged soon
- *  after the house stands. */
+/** The holy oil a seat keeps that may raise the pyramid (authored): the 20 units of one storm, and ten for
+ *  the temple and the next. Boiled from the first druid on, it earns him the pyramid sooner than the slower
+ *  draughts would, and charges the first storm soon after the house stands. */
 const STORM_OIL_UNITS = 30;
 
 const STORM_OIL: StockWant = {
@@ -412,13 +411,10 @@ const DRAUGHT_AND_BALM: readonly Pick<StockWant, 'goods' | 'oneIn'>[] = [
   { goods: ['balm_heal'], oneIn: 4 },
 ];
 
-/** The upper hut's brews for the soldiers each serves. Owner ruling: the
- *  nation's own come first and in volume, which is half the druids and the lone one, in turn where it has
- *  two or as `brews` lists them, then the big healing potion and the blur potion. Its `oil` goes ahead of
- *  them all. Owner ruling: the blur potion is the answer to an army of archers, so against one it takes
- *  half the druids first, and against others it waits until every soldier has his healing potion: in a trial
- *  battle that one was worth ten times as much (measured when the arrow that starts a blur potion still
- *  landed). */
+/** The upper hut's brews for the soldiers each serves (our rule): its `oil` ahead of all, then the nation's
+ *  own in volume as `brews` shares them, the big healing potion and the blur potion. The blur potion answers
+ *  an army of archers: against one it takes half the druids first, against others it waits until every
+ *  soldier has his healing potion, which then does far more for him. */
 function druidHut(oil: StockWant, brews: readonly Pick<StockWant, 'goods' | 'oneIn'>[]): StockCraftPlan {
   const target: StockTarget = { kind: 'bagged', spare: BATTLE_GOOD_SPARE_UNITS };
   return {
@@ -559,9 +555,9 @@ export const CRAFT_PLANS_BY_JOINERY_ROLE: JoineryRolePlans = joineryRolePlans(
 );
 
 /**
- * The plans of a seat dressing its army in tunics over {@link CRAFT_PLANS_BY_BUILDING_ID} (owner ruling): one breeder of each
- * farm raises sheep for the tunics' wool and the other cattle for the shoes' leather, and the tailors sew
- * tunics and shoes, never leather armour.
+ * The plans of a seat dressing its army in tunics over {@link CRAFT_PLANS_BY_BUILDING_ID} (our rule): one
+ * breeder of each farm raises sheep for the tunics' wool and the other cattle for the shoes' leather, and the
+ * tailors sew tunics and shoes, never leather armour.
  */
 export const NATURAL_ARMS_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
   work_animal_farm: { seats: [['sheep'], LEATHER_SPECIES] },
