@@ -314,7 +314,7 @@ export const EXPERIENCE: ArticleGroup = {
             'Szybciej rośnie tylko doświadczenie. Do odkryć liczy się każda wykonana sztuka, tak jak bez kursu. Z [[good:parchment|Pergaminem]] w torbie nauka idzie ×{{practice.withParchment}}.',
             'Kto ma już 100% we wszystkim, co robił w swoim zawodzie, nic na kursie nie zyska. Żołnierze go nie przechodzą.',
             'Przełącznik Asystenta "Kurs mistrzowski w szkole" posyła tylko tych, którzy robią towary w budynku, na przykład w warsztacie, na Farmie albo w Chatce zielarza, i mają mniej niż {{practice.belowPct}}% doświadczenia w zawodzie. Zbieraczy, Tragarzy i innych możesz wysłać sam.',
-            'Asystent najpierw posyła tych, którzy od {{practice.idleSeconds}} s nie mają zajęcia. Z pracujących najwyżej {{practice.atOnce}} naraz jest na kursie. Zostawia też {{practice.seatsKeptFree}} miejsce w Szkole dla twoich rozkazów.',
+            'Asystent najpierw posyła tych, którzy od {{practice.idleSeconds}} s nie mają zajęcia. Z pracujących jest na kursie najwyżej {{practice.atOnce}} naraz. Zostawia też {{practice.seatsKeptFree}} miejsce w Szkole dla twoich rozkazów.',
             'Przy włączonym przełączniku ten, kto właśnie nauczył się w Szkole takiego zawodu, od razu zostaje na Kursie mistrzowskim, chyba że czekają na niego twoje rozkazy.',
           ],
         },

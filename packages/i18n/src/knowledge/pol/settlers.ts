@@ -988,7 +988,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Cios albo strzała, która zrani człowieka lub zwierzę, zatruwa je: w ciągu {{poison.seconds}} s traci jeszcze raz {{poison.pct}}% obrażeń tego ciosu. Zatruty może od tego umrzeć.',
+            'Cios albo strzała, która zrani człowieka lub zwierzę, także je zatruwa. Zatruty w ciągu {{poison.seconds}} s traci jeszcze raz {{poison.pct}}% obrażeń tego ciosu i może od tego umrzeć.',
             'Każdy następny cios dokłada truciznę, a cała działa wtedy od nowa przez {{poison.seconds}} s.',
             'Dopóki trucizna działa, [[good:potion_heal_big|Mikstura Lecznicza]] i [[good:balm_heal|Balsam Leczniczy]] leczą zatrutego o {{poison.healingLostPct}}% słabiej.',
             'Trucizna dodaje mniej obrażeń niż [[good:amulet_strength|Amulet Siły]] i działa z opóźnieniem. Gdy wróg zginie od razu, jej reszta przepada.',
