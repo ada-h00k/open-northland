@@ -283,20 +283,6 @@ describe('validateCrossReferences', () => {
       error: /good "wood" consumes unknown input goodType 99/,
     },
     {
-      name: "a tribe's own production inputs naming an unknown tribe",
-      overrides: {
-        goods: [
-          { typeId: 0, id: 'none' },
-          {
-            typeId: 1,
-            id: 'wood',
-            tribeProductionInputs: [{ tribe: UNKNOWN, inputs: [{ goodType: 0, amount: 1 }] }],
-          },
-        ],
-      },
-      error: /good "wood" has inputs of unknown tribe 99/,
-    },
-    {
       name: 'an unknown landscapeType on a good',
       overrides: {
         goods: [
@@ -358,6 +344,20 @@ describe('validateCrossReferences', () => {
         ],
       },
       error: /building "shed" nation recipe references unknown goodType 99/,
+    },
+    {
+      name: 'a nation recipe of an unknown tribe',
+      overrides: {
+        buildings: [
+          {
+            typeId: 1,
+            id: 'shed',
+            kind: 'workplace',
+            nationRecipes: [{ nations: [UNKNOWN], recipe: { inputs: [], outputs: [] } }],
+          },
+        ],
+      },
+      error: /building "shed" has a recipe of unknown tribe 99/,
     },
     {
       name: 'a self-filling house that also carries a recipe',

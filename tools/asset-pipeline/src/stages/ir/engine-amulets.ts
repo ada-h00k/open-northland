@@ -1,6 +1,6 @@
 import type {
   BuildingType,
-  GoodType,
+  GoodRecord,
   LandscapeGfx,
   LandscapeGroup,
   LandscapeType,
@@ -32,7 +32,7 @@ const TRANSITION_LANDSCAPE_COLUMN = 1;
 const TRANSITION_GOOD_COLUMN = 4;
 
 export interface EngineAmuletTables {
-  readonly goods: readonly GoodType[];
+  readonly goods: readonly GoodRecord[];
   readonly buildings: readonly BuildingType[];
   readonly vehicles: readonly VehicleType[];
   readonly landscape: readonly LandscapeType[];
@@ -63,7 +63,7 @@ function withEngineAmulet(tables: EngineAmuletTables, amulet: EngineAmulet): Eng
     }
   }
 
-  const good: GoodType = {
+  const good: GoodRecord = {
     typeId: goodType,
     id,
     name: id,
@@ -96,7 +96,7 @@ function withEngineAmulet(tables: EngineAmuletTables, amulet: EngineAmulet): Eng
 }
 
 interface AmuletPile extends EngineAmulet {
-  readonly ref: GoodType;
+  readonly ref: GoodRecord;
   readonly refLandscape: LandscapeType;
 }
 

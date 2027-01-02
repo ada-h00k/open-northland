@@ -233,8 +233,8 @@ export const BuildingType = z.strictObject({
    * its recipe out (`logicrecipeinput`, `logicrecipeoutput`, our keys) runs that one alone.
    */
   recipes: z.array(Recipe).default([]),
-  /** Nations' own recipes, each for a product one of {@link recipes} makes, from the goods'
-   *  `tribeProductionInputs`. A house of one of those nations makes the product by it. */
+  /** Nations' own recipes, each for a product one of {@link recipes} makes, from the `[goodtype]` lines
+   *  `tribeProductionInputGoods`. A house of one of those nations makes the product by it. */
   nationRecipes: z.array(NationRecipe).optional(),
   /**
    * Build-material cost, joined onto the logic record from the graphics table's `[GfxHouse]`

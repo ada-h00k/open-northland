@@ -2,7 +2,7 @@ import {
   type GoodAtomics,
   type GoodClassification,
   type GoodGathering,
-  GoodType,
+  GoodRecord,
 } from '@open-northland/data';
 import type { RuleSection } from '../grammar.js';
 import { makeSource, requireTypeId, type SourceRef, slug, tallyIds } from '../ir-fields.js';
@@ -36,8 +36,8 @@ const HOME_QUALITY_BY_GOOD_ID = {
   },
 } as const;
 
-export function extractGoods(sections: readonly RuleSection[], src: SourceRef): GoodType[] {
-  const goods: GoodType[] = [];
+export function extractGoods(sections: readonly RuleSection[], src: SourceRef): GoodRecord[] {
+  const goods: GoodRecord[] = [];
   for (const sec of sections) {
     if (sec.name !== 'goodtype') continue;
     const typeId = requireTypeId(sec, 'goodtype', src);
@@ -45,7 +45,7 @@ export function extractGoods(sections: readonly RuleSection[], src: SourceRef): 
     const id = name ? slug(name) : `good_${typeId}`;
     const gathering = extractGoodGathering(sec);
     goods.push(
-      GoodType.parse({
+      GoodRecord.parse({
         typeId,
         id,
         name,
@@ -68,7 +68,7 @@ function extractProductionInputs(sec: RuleSection): { goodType: number; amount: 
 }
 
 /** `tribeProductionInputGoods <tribe> <goods...>` rows, a tribe and at least one input each. */
-function tribeProductionInputsOf(sec: RuleSection): Pick<GoodType, 'tribeProductionInputs'> {
+function tribeProductionInputsOf(sec: RuleSection): Pick<GoodRecord, 'tribeProductionInputs'> {
   const rows = getIntRows(sec, 'tribeProductionInputGoods', (length) => length >= 2);
   if (rows.length === 0) return {};
   return {

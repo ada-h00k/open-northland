@@ -218,7 +218,8 @@ export async function buildIr(roots: SourceRoots): Promise<ContentSet> {
   });
   return parseContentSet({
     manifest: { version: IR_VERSION, generatedFrom: { data: basename(roots.data) } },
-    goods: added.goods,
+    // The nations' own inputs stand in the houses' `nationRecipes` from here on.
+    goods: added.goods.map(({ tribeProductionInputs: _inputs, ...good }) => good),
     jobs: people.jobs,
     jobExperience: added.jobExperience,
     buildings: people.buildings,

@@ -3,7 +3,7 @@ import {
   BuildingType,
   DEFAULT_RECIPE_TICKS,
   type GoodQuantity,
-  GoodType,
+  GoodRecord,
   hasFieldFarmAtomics,
   type TribeRecord,
 } from '@open-northland/data';
@@ -14,14 +14,17 @@ import { vehicleHouseByGood } from '@open-northland/formats/ini';
  * the set, so the pairing only names a house the set carries. A good the pack adds, which those defines do
  * not know, pairs with the vehicle house of its own name. Every other good is returned as is.
  */
-export function pairVehicleGoods(goods: readonly GoodType[], buildings: readonly BuildingType[]): GoodType[] {
+export function pairVehicleGoods(
+  goods: readonly GoodRecord[],
+  buildings: readonly BuildingType[],
+): GoodRecord[] {
   const yards = buildings.filter((b) => b.kind === BUILDING_KIND.vehicle && b.vehicleType !== undefined);
   const vehicleHouses = new Set(yards.map((b) => b.typeId));
   const houseByGood = vehicleHouseByGood();
   return goods.map((g) => {
     const house = houseByGood.get(g.typeId) ?? yards.find((b) => b.id === g.id)?.typeId;
     if (house === undefined || !vehicleHouses.has(house)) return g;
-    return GoodType.parse({ ...g, vehicleHouse: house });
+    return GoodRecord.parse({ ...g, vehicleHouse: house });
   });
 }
 
@@ -41,10 +44,10 @@ export function pairVehicleGoods(goods: readonly GoodType[], buildings: readonly
  */
 export function fillBuildingRecipes(
   buildings: readonly BuildingType[],
-  goods: readonly GoodType[],
+  goods: readonly GoodRecord[],
   tribes: readonly TribeRecord[],
 ): BuildingType[] {
-  const goodById = new Map<number, GoodType>();
+  const goodById = new Map<number, GoodRecord>();
   for (const g of goods) goodById.set(g.typeId, g);
   const enabledByJob = goodsEnabledByJob(tribes);
 
@@ -86,7 +89,7 @@ export function fillBuildingRecipes(
 
 /** A good's tribe inputs grouped by input list, in the order each list first appears. */
 function tribeRecipeInputs(
-  good: GoodType | undefined,
+  good: GoodRecord | undefined,
 ): { readonly inputs: readonly GoodQuantity[]; readonly tribes: readonly number[] }[] {
   const byInputs = new Map<string, { inputs: readonly GoodQuantity[]; tribes: number[] }>();
   for (const { tribe, inputs } of good?.tribeProductionInputs ?? []) {

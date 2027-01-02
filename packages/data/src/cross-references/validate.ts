@@ -86,21 +86,12 @@ function buildIdSets(set: ContentSet): IdSets {
   };
 }
 
-function checkGoodProduction(set: ContentSet, { goodIds, buildingIds, tribeIds }: IdSets): string[] {
+function checkGoodProduction(set: ContentSet, { goodIds, buildingIds }: IdSets): string[] {
   const errors: string[] = [];
   for (const g of set.goods) {
     for (const inp of g.productionInputs) {
       if (!goodIds.has(inp.goodType))
         errors.push(`good "${g.id}" consumes unknown input goodType ${inp.goodType}`);
-    }
-    for (const own of g.tribeProductionInputs ?? []) {
-      if (!tribeIds.has(own.tribe)) errors.push(`good "${g.id}" has inputs of unknown tribe ${own.tribe}`);
-      for (const inp of own.inputs) {
-        if (!goodIds.has(inp.goodType))
-          errors.push(
-            `good "${g.id}" consumes unknown input goodType ${inp.goodType} for tribe ${own.tribe}`,
-          );
-      }
     }
     if (g.vehicleHouse !== undefined && !buildingIds.has(g.vehicleHouse))
       errors.push(`good "${g.id}" opens unknown vehicle house buildingType ${g.vehicleHouse}`);

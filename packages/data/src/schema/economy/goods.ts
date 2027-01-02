@@ -151,7 +151,9 @@ export const HomeQuality = z.discriminatedUnion('effect', [
 export type HomeQuality = z.infer<typeof HomeQuality>;
 export type HomeQualityUse = HomeQuality;
 
-export const GoodType = z.strictObject({
+/** A `[goodtype]` record as the extractor reads it, before the pipeline turns the nations' own inputs into
+ *  the houses' `nationRecipes`. */
+export const GoodRecord = z.strictObject({
   typeId: TypeId,
   id: z.string(), // human-readable slug, e.g. "wood"
   name: z.string().optional(),
@@ -189,6 +191,9 @@ export const GoodType = z.strictObject({
   vehicleHouse: TypeId.optional(),
   source: Provenance.optional(),
 });
+export type GoodRecord = z.infer<typeof GoodRecord>;
+
+export const GoodType = GoodRecord.omit({ tribeProductionInputs: true });
 export type GoodType = z.infer<typeof GoodType>;
 
 /**

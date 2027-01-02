@@ -8,7 +8,7 @@ import type {
   BuildingLandscapeOverlay,
   BuildingOverlay,
   BuildingType,
-  GoodType,
+  GoodRecord,
   HumanJobExperienceType,
   TribeRecord,
   VehicleGraphics,
@@ -63,7 +63,7 @@ const ENGINE_VEHICLES: readonly EngineVehicle[] = [
 ];
 
 export interface EngineVehicleTables {
-  readonly goods: readonly GoodType[];
+  readonly goods: readonly GoodRecord[];
   readonly buildings: readonly BuildingType[];
   readonly vehicles: readonly VehicleType[];
   readonly tribes: readonly TribeRecord[];
@@ -158,7 +158,7 @@ function withEngineVehicle(tables: EngineVehicleLanes, added: EngineVehicle): En
     construction: [...like.house.construction, ...like.extraCost],
   };
   const { source: _goodSource, ...likeGood } = like.good;
-  const good: GoodType = {
+  const good: GoodRecord = {
     ...likeGood,
     typeId: goodType,
     id: added.id,
