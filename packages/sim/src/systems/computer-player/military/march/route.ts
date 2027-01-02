@@ -10,7 +10,7 @@ import type { SystemContext } from '../../../context.js';
 import { dynamicBlockOverlay, vehicleAnchor } from '../../../footprint/index.js';
 import { vehicleTraversal } from '../../../readviews/vehicles.js';
 import { vehicleWalkBlocks } from '../../../vehicles/blocks.js';
-import { snapVehicleTarget } from '../../../vehicles/movement.js';
+import { snapVehicleTarget } from '../../../vehicles/route.js';
 import { believedBuildings } from '../../knowledge/intel/index.js';
 import { nodeOf } from './geometry.js';
 

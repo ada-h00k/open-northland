@@ -18,7 +18,7 @@ import { vehicleAnchor } from '../../footprint/index.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { vehicleRestBlocks } from '../../vehicles/blocks.js';
 import { canAttachToVehicle } from '../../vehicles/crew.js';
-import { VEHICLE_TARGET_SNAP_RADIUS } from '../../vehicles/movement.js';
+import { VEHICLE_TARGET_SNAP_RADIUS } from '../../vehicles/route.js';
 import { seatBarracksOf } from '../base.js';
 import { continentOf } from './march/geometry.js';
 

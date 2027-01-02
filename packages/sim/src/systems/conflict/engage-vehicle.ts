@@ -40,7 +40,6 @@ import {
   commanderAboard,
   cutRouteAtRest,
   endMarch,
-  freeGoal,
   neverFalls,
   readyToGo,
   refuseMove,
@@ -48,6 +47,7 @@ import {
   startVehicleDrive,
   startVehicleDriveToNearest,
 } from '../vehicles/movement.js';
+import { freeGoal } from '../vehicles/route.js';
 import { exploreAround, SIEGE_SHOT_SIGHT_NODES } from '../vision/index.js';
 import type { CombatPass } from './pass.js';
 import { mapPointDistance, shotFlightTicks, shotLandDelay } from './shot-aim.js';

@@ -16,7 +16,7 @@ import type { SystemContext } from '../../../context.js';
 import { vehicleAnchor } from '../../../footprint/index.js';
 import { buildingCombatClass } from '../../../readviews/index.js';
 import { interactionCell } from '../../../settlers/targets/index.js';
-import { VEHICLE_TARGET_SNAP_RADIUS } from '../../../vehicles/movement.js';
+import { VEHICLE_TARGET_SNAP_RADIUS } from '../../../vehicles/route.js';
 import { believedBuildings } from '../../knowledge/intel/index.js';
 import { clampNode, continentOf, nodeOf } from './geometry.js';
 import { driveCatapult } from './orders.js';

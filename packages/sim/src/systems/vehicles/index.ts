@@ -50,9 +50,7 @@ export {
 } from './helm.js';
 export {
   moveVehicle,
-  snapVehicleTarget,
   stopVehicle,
-  VEHICLE_TARGET_SNAP_RADIUS,
   vehicleMovementSystem,
   vehicleMovePeriod,
   vehicleProgressPerTick,
@@ -68,6 +66,7 @@ export {
   VEHICLE_RUIN_PERCENT,
   type VehicleRemovalCause,
 } from './remove.js';
+export { snapVehicleTarget, VEHICLE_TARGET_SNAP_RADIUS } from './route.js';
 export { orderVehicleMove, vehicleRouteMarchSystem } from './route-march.js';
 export {
   addGoodsToVehicle,

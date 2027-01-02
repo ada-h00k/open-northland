@@ -51,11 +51,11 @@ import {
   endMarch,
   leavesWithCommander,
   refuseMove,
-  snapVehicleTarget,
   startHeldDrive,
   startVehicleDrive,
 } from './movement.js';
 import { type VehicleWorkFilter, vehiclesAtWork } from './registry.js';
+import { snapVehicleTarget } from './route.js';
 import { cargoHandHasWork } from './stock.js';
 
 // The boarding drives of docs/formats/VEHICLES.md "Crew" and "Ships and docking": a vehicle that needs its

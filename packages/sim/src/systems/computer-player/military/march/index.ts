@@ -16,7 +16,7 @@ import { anchorCentroid } from '../../../ai-shared/node-geometry.js';
 import type { SystemContext } from '../../../context.js';
 import { vehicleAnchor } from '../../../footprint/index.js';
 import { entityNode } from '../../../spatial/nodes.js';
-import { VEHICLE_TARGET_SNAP_RADIUS } from '../../../vehicles/movement.js';
+import { VEHICLE_TARGET_SNAP_RADIUS } from '../../../vehicles/route.js';
 import { seatBarracksOf } from '../../base.js';
 import { ASSAULT_RING_RADIUS_NODES, meleeCoreFor, waveWorthy } from '../muster.js';
 import { crewedCatapults, PARK_RING_MAX_NODES, PARK_SPACING_NODES } from '../siege-crew.js';

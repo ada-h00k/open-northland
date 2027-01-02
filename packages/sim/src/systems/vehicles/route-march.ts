@@ -27,8 +27,9 @@ import {
   withinRouteReach,
 } from '../orders/route-march.js';
 import { pinnedTraderAshore } from './crew.js';
-import { moveVehicle, refuseMove, snapVehicleTarget } from './movement.js';
+import { moveVehicle, refuseMove } from './movement.js';
 import type { VehicleOrderRoutes } from './order-routes.js';
+import { snapVehicleTarget } from './route.js';
 
 type Legs = DeepReadonly<RouteLegs>;
 type MoveVehicleCommand = Extract<Command, { kind: 'moveVehicle' }>;

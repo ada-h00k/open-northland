@@ -29,8 +29,8 @@ import {
   moorVehicle,
   refuseMove,
   startVehicleDrive,
-  vehicleRouteTo,
 } from './movement.js';
+import { vehicleRouteTo } from './route.js';
 import { type SeaRegions, seaRegions } from './sea-regions.js';
 
 // The dock order of docs/formats/VEHICLES.md "Ships and docking": a commanded ship boards its crew,

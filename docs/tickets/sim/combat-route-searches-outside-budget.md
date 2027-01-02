@@ -2,7 +2,7 @@
 
 **Area:** sim · **Focus:** conflict, vehicles · **Priority:** P3
 
-`engageVehicle` → `startVehicleDrive` → `vehicleRouteTo` (`vehicles/movement.ts`) runs a full route search
+`engageVehicle` → `startVehicleDrive` → `vehicleRouteTo` (`vehicles/route.ts`) runs a full route search
 under vehicle clearance and other-vehicle blockers inside the combat pass, outside the routing budget of
 `drainPathRequests`. On the seed-7 `magiczny_las` replay at tick 99394, two runs spent 45.37/45.56 ms in
 combat within 52.99/53.11 ms total; a one-tick CPU profile put about 50 ms of inclusive samples under
