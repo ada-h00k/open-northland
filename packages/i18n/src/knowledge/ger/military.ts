@@ -501,7 +501,7 @@ export const MILITARY: ArticleGroup = {
               ['[[job:hero_saber_hatschi|Hatschi]]', 'Säbel', '[[good:armor_chain|Kettenhemd]]'],
               ['[[job:heroine_bow_xena|Cyra]]', 'Bogen', '[[good:armor_leather|Lederrüstung]]'],
             ],
-            foot: 'Reichweite, Schlagtempo und Schaden zeigt die Tabelle unter [[article:damage|Schadensrechner]], wenn du dort die Helden einschaltest. Helden eines anderen Stammes kämpfen etwas anders: wähle oben im Fenster sein Wappen.',
+            foot: 'Reichweite, Schlagtempo und Schaden zeigt die Tabelle unter [[article:damage|Schadensrechner]], wenn du dort die Helden einschaltest. Helden eines anderen Volkes kämpfen etwas anders: wähle oben im Fenster sein Wappen.',
           },
         },
         {

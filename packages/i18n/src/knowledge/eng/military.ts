@@ -489,7 +489,7 @@ export const MILITARY: ArticleGroup = {
               ['[[job:hero_saber_hatschi|Hatchie]]', 'Sabre', '[[good:armor_chain|Chain Mail]]'],
               ['[[job:heroine_bow_xena|Cyra]]', 'Bow', '[[good:armor_leather|Leather Armour]]'],
             ],
-            foot: 'Range, blow rate and damage are in the table in [[article:damage|Damage calculator]] with Heroes turned on. Heroes of another tribe fight a little differently: pick its emblem at the top of the window.',
+            foot: 'Range, blow rate and damage are in the table in [[article:damage|Damage calculator]] with Heroes turned on. Heroes of another nation fight a little differently: pick its emblem at the top of the window.',
           },
         },
         {

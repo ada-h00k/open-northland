@@ -499,7 +499,7 @@ export const MILITARY: ArticleGroup = {
               ['[[job:hero_saber_hatschi|Hatchie]]', 'Sciabola', '[[good:armor_chain|Cotta di maglia]]'],
               ['[[job:heroine_bow_xena|Cyra]]', 'Arco', '[[good:armor_leather|Armatura di cuoio]]'],
             ],
-            foot: "Gittata, cadenza dei colpi e danno sono nella tabella di [[article:damage|Calcolatore dei danni]] con gli eroi attivati. Gli eroi di un'altra tribù combattono in modo un po' diverso: scegli il suo stemma in cima alla finestra.",
+            foot: "Gittata, cadenza dei colpi e danno sono nella tabella di [[article:damage|Calcolatore dei danni]] con gli eroi attivati. Gli eroi di un altro popolo combattono in modo un po' diverso: scegli il suo stemma in cima alla finestra.",
           },
         },
         {
