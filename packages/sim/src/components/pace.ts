@@ -36,7 +36,7 @@ export function actionPacePct(
 ): number {
   const own = world.tryGet(e, ActionPace)?.[activity];
   let pace = own !== undefined && own > 0 ? own : FULL_PACE_PCT;
-  if (actionPct !== FULL_PACE_PCT) pace = Math.max(1, Math.floor((pace * actionPct) / FULL_PACE_PCT));
+  if (actionPct !== FULL_PACE_PCT) pace = scaledPace(pace, actionPct);
   pace = ragedPacePct(world, e, activity, pace);
   if (activity === 'walk') {
     pace = quickened(pace, hastePacePct(world, e));
@@ -49,15 +49,19 @@ export function actionPacePct(
   return pace;
 }
 
-/** `pace` at `pct` percent, unchanged without one. */
-function quickened(pace: number, pct: number | undefined): number {
-  return pct === undefined ? pace : Math.max(1, Math.floor((pace * pct) / FULL_PACE_PCT));
+/** `pace` at `pct` percent, rounded down and never below one, so the order of several scalings matters. */
+function scaledPace(pace: number, pct: number): number {
+  return Math.max(1, Math.floor((pace * pct) / FULL_PACE_PCT));
 }
 
-/** `pace` less `dragPct` percent of it, never below one. */
+/** `pace` at `pct` percent, unchanged without one. */
+function quickened(pace: number, pct: number | undefined): number {
+  return pct === undefined ? pace : scaledPace(pace, pct);
+}
+
+/** `pace` less `dragPct` percent of it. */
 function dragged(pace: number, dragPct: number): number {
-  if (dragPct === 0) return pace;
-  return Math.max(1, Math.floor((pace * (FULL_PACE_PCT - dragPct)) / FULL_PACE_PCT));
+  return dragPct === 0 ? pace : scaledPace(pace, FULL_PACE_PCT - dragPct);
 }
 
 function ragedPacePct(world: World, e: Entity, activity: PacedActivity, pace: number): number {
@@ -65,7 +69,7 @@ function ragedPacePct(world: World, e: Entity, activity: PacedActivity, pace: nu
   const rage = world.tryGet(e, Rage);
   if (rage === undefined) return pace;
   const ragePct = activity === 'attack' ? rage.attackPacePct : rage.walkPacePct;
-  return Math.max(1, Math.floor((pace * ragePct) / FULL_PACE_PCT));
+  return scaledPace(pace, ragePct);
 }
 
 function sandBlownPacePct(world: World, e: Entity, activity: PacedActivity, pace: number): number {
@@ -73,7 +77,7 @@ function sandBlownPacePct(world: World, e: Entity, activity: PacedActivity, pace
   const blown = world.tryGet(e, SandBlown);
   if (blown === undefined) return pace;
   const leftPct = activity === 'attack' ? blown.attackPacePct : blown.walkPacePct;
-  return Math.max(1, Math.floor((pace * leftPct) / FULL_PACE_PCT));
+  return scaledPace(pace, leftPct);
 }
 
 /** The whole ticks a span of `ticks` takes at `pacePct`, rounded up so a faster pace never drops below
