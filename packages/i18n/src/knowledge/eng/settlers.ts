@@ -295,9 +295,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_big|Healing Potion]] has {{draught.healUses}} sips; it is the only one the druid brews. [[good:potion_heal_small|Small Healing Potion]] has {{draught.healSmallUses}} sips, works the same and is no longer made: it is found on maps or comes by trade or as tribute.',
+            'The [[good:potion_heal_big|Healing Potion]] has {{draught.healUses}} sips and is brewed by the druid. The [[good:potion_heal_small|Small Healing Potion]] has {{draught.healSmallUses}} sips and works the same, but nobody brews it any more: it is found on maps or comes by trade or as tribute.',
             'When a wound leaves a settler below {{draught.healBelow}} health, he drinks a sip that gives back {{draught.healSip}} health over {{draught.healSeconds}} s. He drinks the next one only when the first has run out and he is still below it.',
-            'A killing blow kills in spite of the potion, and the unfinished bottle stays with the fallen. So a potion gives most in armor that suits the enemy’s weapon, and least under heavy blows and against several enemies at once.',
+            "A potion does not save him from a blow that kills outright. So it gives most in armour that suits the enemy's weapon, and least under heavy blows and against several enemies at once. The unfinished bottle stays with the fallen.",
             'A settler also drinks when hunger takes his health below {{draught.healBelow}}.',
           ],
         },
@@ -307,9 +307,9 @@ export const SETTLERS: ArticleGroup = {
         {
           list: [
             '[[good:balm_heal|Healing Balm]] is carried in the bag and is good for {{balm.uses}} uses. One use works for {{balm.seconds}} s and gives back {{balm.perSecond}} health a second, on top of regeneration.',
-            'A settler starts a use when a wound leaves him below {{balm.below}} health, and the next one when the first has run out and he is still below it. Health the balm would give above full is lost. It does not save him from a killing blow.',
-            'The balm and a potion work on their own and can heal at the same time. While either works, a faint warm light lies under the feet of the settler, the health bar turns turquoise, and pointing at it shows how much they give together.',
-            "Only the Egyptians make it: their [[job:druid|Druid]] mixes one in the [[building:work_druid_01|Alchemist's Hut 2]] or [[building:work_druid_02|3]] from {{balm.water}} [[good:water|Water]] and {{balm.herb}} [[good:herb|Herbs]]. Every nation can store and carry a balm it has got hold of. The Healing Balm switch of the Assistant sends the chosen groups for it.",
+            'A settler uses it when a wound leaves him below {{balm.below}} health, and again only when the first use has run out and he is still below it. The balm does not heal above full health and does not save him from a killing blow.',
+            'The balm and a potion can heal at the same time. A faint warm light then lies under the feet of the settler and his health bar turns turquoise. Point at the bar to see how much health they give together.',
+            "Only the Egyptian [[job:druid|Druid]] makes it, from [[good:water|Water]] and [[good:herb|Herbs]], in the [[building:work_druid_01|Alchemist's Hut 2]] or [[building:work_druid_02|3]]. Every nation can carry a balm it has got hold of.",
           ],
         },
       ],

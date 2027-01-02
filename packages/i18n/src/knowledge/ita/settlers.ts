@@ -314,7 +314,7 @@ export const SETTLERS: ArticleGroup = {
             'Il [[good:balm_heal|Balsamo curativo]] si porta nella borsa e basta per {{balm.uses}} usi. Un uso agisce per {{balm.seconds}} s e restituisce {{balm.perSecond}} di salute al secondo, oltre alla rigenerazione.',
             'Un colono inizia un uso quando una ferita lo lascia sotto {{balm.below}} di salute, e il successivo quando il primo è finito ed è ancora sotto. La salute che il balsamo darebbe oltre il pieno va persa. Non lo salva da un colpo mortale.',
             'Il balsamo e la pozione agiscono ognuno per conto suo e possono curare insieme. Mentre uno dei due agisce, sotto i piedi del colono si vede una debole luce calda, la barra della salute diventa turchese e, passandoci sopra, mostra quanto danno in tutto.',
-            "Lo producono solo gli Egizi: il loro [[job:druid|Druido]] ne prepara uno nella [[building:work_druid_01|Capanna dell'alchimista 2]] o [[building:work_druid_02|3]] con {{balm.water}} di [[good:water|Acqua]] e {{balm.herb}} [[good:herb|Erbe]]. Ogni nazione può immagazzinare e portare il Balsamo che si è procurata. L'interruttore Balsamo curativo dell'Assistente manda i gruppi scelti a prenderlo.",
+            "Lo prepara solo il [[job:druid|Druido]] egizio, con [[good:water|Acqua]] ed [[good:herb|Erbe]], nella [[building:work_druid_01|Capanna dell'alchimista 2]] o [[building:work_druid_02|3]]. Ogni nazione può portare il Balsamo che si è procurata.",
           ],
         },
       ],

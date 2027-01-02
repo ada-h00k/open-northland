@@ -283,7 +283,7 @@ export const SETTLERS: ArticleGroup = {
             '[[good:balm_heal|治疗药膏]]放在背包里，可用{{balm.uses}}次。每次持续{{balm.seconds}}秒，每秒恢复{{balm.perSecond}}点生命值，与自然恢复叠加。',
             '当伤害使定居者的生命值低于{{balm.below}}时，他会开始使用一次；这一次用完后若仍低于该值，就开始下一次。药膏超出满生命值的部分会作废。它无法挡下致命一击。',
             '药膏和药水各自生效，可以同时治疗。任意一种生效时，定居者脚下会有一片淡淡的暖光，生命条会变成青绿色，把鼠标移到上面可看到两者一共恢复多少。',
-            '只有埃及人能制作药膏：他们的[[job:druid|德鲁伊]]在[[building:work_druid_01|二级炼金小屋]]或[[building:work_druid_02|三级炼金小屋]]中用{{balm.water}}份[[good:water|水]]和{{balm.herb}}份[[good:herb|草药]]调制一份。任何民族都可以储存和携带得到的药膏。助手的治疗药膏开关会让所选群体去领取。',
+            '只有埃及的[[job:druid|德鲁伊]]能制作，用[[good:water|水]]和[[good:herb|草药]]，在[[building:work_druid_01|二级炼金小屋]]或[[building:work_druid_02|三级炼金小屋]]里调制。任何民族都可以携带得到的药膏。',
           ],
         },
       ],

@@ -290,9 +290,9 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:potion_heal_big|Mikstura Lecznicza]] ma {{draught.healUses}} łyki; tylko ją warzy druid. [[good:potion_heal_small|Mała Mikstura Lecznicza]] ma {{draught.healSmallUses}} łyki, działa tak samo i nie jest już wytwarzana: można ją znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
-            'Gdy rana zostawi osadnika poniżej {{draught.healBelow}} zdrowia, pije łyk, który oddaje {{draught.healSip}} zdrowia w ciągu {{draught.healSeconds}} s. Następny pije dopiero wtedy, gdy poprzedni przestanie działać, a on nadal jest poniżej.',
-            'Zabójczy cios zabija mimo mikstury, a niedopita butelka zostaje przy poległym. Mikstura daje więc najwięcej w zbroi dobrej na broń wroga, a najmniej pod mocnymi ciosami i przeciw kilku wrogom naraz.',
+            '[[good:potion_heal_big|Mikstura Lecznicza]] ma {{draught.healUses}} łyki, a warzy ją druid. [[good:potion_heal_small|Mała Mikstura Lecznicza]] ma {{draught.healSmallUses}} łyki i działa tak samo, ale nikt jej już nie warzy: można ją znaleźć na mapie albo zdobyć w handlu lub jako daninę.',
+            'Gdy rana zostawi osadnika poniżej {{draught.healBelow}} zdrowia, pije łyk, który oddaje {{draught.healSip}} zdrowia w ciągu {{draught.healSeconds}} s. Następny pije dopiero, gdy poprzedni przestanie działać, a zdrowia nadal ma za mało.',
+            'Mikstura nie ratuje przed ciosem, który zabija od razu. Najwięcej daje więc w zbroi dobrej na broń wroga, a najmniej przy mocnych ciosach i przeciw kilku wrogom naraz. Niedopita butelka zostaje przy poległym.',
             'Osadnik pije też, gdy głód zbije zdrowie poniżej {{draught.healBelow}}.',
           ],
         },
@@ -301,10 +301,10 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            '[[good:balm_heal|Balsam Leczniczy]] nosi się w torbie; liczba użyć: {{balm.uses}}. Jedno użycie działa {{balm.seconds}} s i oddaje {{balm.perSecond}} zdrowia na sekundę, ponad zwykłą regenerację.',
-            'Osadnik zaczyna użycie, gdy rana zostawi go poniżej {{balm.below}} zdrowia, a następne, gdy pierwsze się skończy i nadal jest poniżej. Zdrowie, które balsam dałby ponad pełne, przepada. Przed zabójczym ciosem balsam nie ratuje.',
-            'Balsam i mikstura działają niezależnie od siebie i mogą leczyć naraz. Gdy coś z nich działa, pod stopami osadnika leży słabe, ciepłe światło, pasek zdrowia świeci na turkusowo, a po najechaniu pokazuje, ile razem oddają.',
-            'Wytwarzają go tylko Egipcjanie: ich [[job:druid|Druid]] uciera jeden w [[building:work_druid_01|Chatce alchemika 2]] lub [[building:work_druid_02|3]] z {{balm.water}} [[good:water|Wody]] i {{balm.herb}} [[good:herb|Ziół]]. Każda nacja może magazynować i nosić Balsam, który zdobyła. Przełącznik Balsam Leczniczy u Asystenta wysyła po niego wybrane grupy.',
+            '[[good:balm_heal|Balsam Leczniczy]] nosi się w torbie i ma {{balm.uses}} użycia. Jedno działa {{balm.seconds}} s i oddaje {{balm.perSecond}} zdrowia na sekundę, ponad zwykłą regenerację.',
+            'Osadnik używa go, gdy rana zostawi mu mniej niż {{balm.below}} zdrowia. Drugi raz użyje dopiero, gdy pierwsze użycie się skończy, a zdrowia nadal ma za mało. Balsam nie leczy ponad pełne zdrowie i nie ratuje przed zabójczym ciosem.',
+            'Balsam i mikstura mogą leczyć naraz. Pod stopami leczonego leży wtedy słabe, ciepłe światło, a jego pasek zdrowia świeci na turkusowo. Najedź na pasek, żeby zobaczyć, ile zdrowia razem oddają.',
+            'Robi go tylko egipski [[job:druid|Druid]] z [[good:water|Wody]] i [[good:herb|Ziół]], w [[building:work_druid_01|Chatce alchemika 2]] lub [[building:work_druid_02|3]]. Zdobyty Balsam może nosić każda nacja.',
           ],
         },
       ],

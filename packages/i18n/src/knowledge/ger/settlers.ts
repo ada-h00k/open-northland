@@ -322,7 +322,7 @@ export const SETTLERS: ArticleGroup = {
             '[[good:balm_heal|Heilbalsam]] wird im Beutel getragen und reicht für {{balm.uses}} Anwendungen. Eine Anwendung wirkt {{balm.seconds}} s und gibt {{balm.perSecond}} Gesundheit pro Sekunde zurück, zusätzlich zur Regeneration.',
             'Ein Siedler beginnt eine Anwendung, wenn ihn eine Wunde unter {{balm.below}} Gesundheit lässt, und die nächste, wenn die erste aufgebraucht ist und er immer noch darunter liegt. Gesundheit, die der Balsam über das volle Maß hinaus gäbe, verfällt. Vor einem tödlichen Hieb rettet er nicht.',
             'Balsam und Heiltrank wirken unabhängig voneinander und können gleichzeitig heilen. Solange einer wirkt, liegt ein schwaches warmes Licht unter den Füßen des Siedlers, der Gesundheitsbalken leuchtet türkis, und wer darauf zeigt, sieht, wie viel sie zusammen geben.',
-            'Nur die Ägypter stellen ihn her: Ihr [[job:druid|Druide]] rührt einen in der [[building:work_druid_01|Alchemistenhütte 2]] oder [[building:work_druid_02|3]] aus {{balm.water}} [[good:water|Wasser]] und {{balm.herb}} [[good:herb|Kräutern]] an. Jedes Volk kann Heilbalsam lagern und tragen, den es erbeutet hat. Der Schalter Heilbalsam des Assistenten schickt die gewählten Gruppen danach.',
+            'Nur der ägyptische [[job:druid|Druide]] stellt ihn her, aus [[good:water|Wasser]] und [[good:herb|Kräutern]], in der [[building:work_druid_01|Alchemistenhütte 2]] oder [[building:work_druid_02|3]]. Erbeuteten Heilbalsam kann jedes Volk tragen.',
           ],
         },
       ],
