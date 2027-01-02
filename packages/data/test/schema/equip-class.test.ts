@@ -47,6 +47,13 @@ describe('EquipClass', () => {
     ).toThrow();
   });
 
+  it('refuses every field of carried goods on another slot', () => {
+    const boots = { category: 'boots', wears: true, uses: 5 } as const;
+    expect(EquipClass.parse({ ...boots, productionBonusPct: 10 }).productionBonusPct).toBe(10);
+    for (const field of [{ damageDealtPct: 140 }, { fullExperienceBonusPct: 10 }, { soldierOnly: true }])
+      expect(() => EquipClass.parse({ ...boots, ...field })).toThrow(/only a misc good has/);
+  });
+
   it('takes a bundle only on a misc good with no uses of its own, one that holds its base good', () => {
     const bundle = { base: 'food_simple', holds: [{ good: 'food_simple', units: 2 }] } as const;
     const ration = { category: 'misc', wears: true, soldierOnly: true, bundle } as const;

@@ -252,6 +252,16 @@ const EquipAmbush = z.strictObject({
   springsWithin: z.number().int().positive(),
 });
 
+/** The {@link EquipClass} fields a good of any slot may set; the rest belong to carried (`misc`) goods. */
+const ANY_SLOT_FIELDS: ReadonlySet<string> = new Set([
+  'category',
+  'wears',
+  'uses',
+  'productionBonusPct',
+  'workFactorPct',
+  'restorePct',
+]);
+
 /**
  * A good's equipment classification. The manual pins the wear split ("Partly used items (potions,
  * shoes, ...) you drop are lost", while weapons, armour and amulets "can be used again") and potion
@@ -353,33 +363,12 @@ export const EquipClass = z
   .refine((e) => !e.wears || e.uses !== undefined || e.bundle !== undefined, {
     message: 'a wearing equip good must rate its uses',
   })
-  // The sim reads the carried effects off the misc row alone; on another slot they would do nothing.
+  // The sim reads every other field off the misc row alone; on another slot it would do nothing.
   .refine(
     (e) =>
       e.category === 'misc' ||
-      (e.damageDealtPct === undefined &&
-        e.criticalHit === undefined &&
-        e.damageTakenPct === undefined &&
-        e.walkStepTicksSaved === undefined &&
-        e.walkStepPenaltyPct === undefined &&
-        e.frostOnHitPct === undefined &&
-        e.fireOnHit === undefined &&
-        e.shockOnHit === undefined &&
-        e.holdsBodyNeeds === undefined &&
-        e.hidesAfterSeconds === undefined &&
-        e.ambush === undefined &&
-        e.companyHoldSeconds === undefined &&
-        e.mealBonusPct === undefined &&
-        e.needDrainRelief === undefined &&
-        e.stopsToDrink === undefined &&
-        e.rage === undefined &&
-        e.agility === undefined &&
-        e.thrown === undefined &&
-        e.poisonOnHit === undefined &&
-        e.burningShots === undefined &&
-        e.mend === undefined &&
-        e.experienceGainPct === undefined),
-    { message: 'a carried effect belongs on a misc good' },
+      Object.entries(e).every(([field, value]) => value === undefined || ANY_SLOT_FIELDS.has(field)),
+    { message: 'only a misc good has the fields of carried goods' },
   )
   .refine((e) => (e.rage === undefined && e.agility === undefined) || e.wears, {
     message: 'a rage or agility draught must wear down',
@@ -417,9 +406,6 @@ export const EquipClass = z
   // A permanent good would be eaten or drunk forever on a stop.
   .refine((e) => e.stopsToDrink !== true || e.wears, {
     message: 'a good its bearer stops for must wear down',
-  })
-  .refine((e) => e.category === 'misc' || (e.soldierOnly === undefined && e.bundle === undefined), {
-    message: 'only a misc good is kept to soldiers or bundles carried goods',
   })
   // What a bundle holds wears and acts by itself, so a figure of the bundle's own would do nothing.
   .refine((e) => e.bundle === undefined || (e.wears && e.uses === undefined && e.restorePct === undefined), {
