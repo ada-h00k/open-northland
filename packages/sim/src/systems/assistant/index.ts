@@ -31,7 +31,7 @@ import type { TerrainGraph } from '../../nav/terrain/index.js';
 import { POPULATION_PHASE } from '../ai-shared/cadence.js';
 import { mapAiSoldierClaims } from '../ai-shared/military/ownership.js';
 import { ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
-import { towerPostFor } from '../conflict/tower-post.js';
+import { towerPostFor } from '../conflict/posts/tower-post.js';
 import type { System, SystemContext } from '../context.js';
 import { childOrderBlocker, populationFull } from '../family/children/index.js';
 import { isMarried } from '../family/eligibility.js';

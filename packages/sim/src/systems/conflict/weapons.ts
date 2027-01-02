@@ -54,7 +54,7 @@ import {
   weaponDamageVsMonster,
   weaponDamageVsWildlife,
 } from '../readviews/index.js';
-import { ambushPctOf } from './ambush.js';
+import { ambushPctOf } from './effects/ambush.js';
 
 // The combat weapon layer: what an attacker fights with, which armor material a target presents, and the
 // swing itself.

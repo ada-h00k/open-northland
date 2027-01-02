@@ -524,7 +524,7 @@ A scripted removal draws no ruins, spills nothing and draws no random number; a 
 game removes his vehicles with ruins but without the cargo spill.
 
 Open Northland (`packages/sim/src/systems/conflict/engage-vehicle.ts`, `vehicle-targets.ts`,
-`projectile.ts`): the stance, guard position and attack ride on the `Vehicle` component; the guard position
+`shots/projectile.ts`): the stance, guard position and attack ride on the `Vehicle` component; the guard position
 is set by the stance order and a goto's end. A chase, ordered or scanned, leaves it where it was, so a
 holding or defending vehicle that chased far scans around the old spot until a goto or stance order
 (original behavior). A chase that loses its target under way, which fell, left the map or ran the defence

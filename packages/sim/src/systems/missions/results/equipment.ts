@@ -7,7 +7,7 @@ import {
 } from '../../../components/index.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { towerPostFor } from '../../conflict/tower-post.js';
+import { towerPostFor } from '../../conflict/posts/tower-post.js';
 import type { ContentContext, SystemContext } from '../../context.js';
 import { freshSlot, isBundleGood, packBag, packingPlaceIn, packUnit } from '../../equipment/index.js';
 import {

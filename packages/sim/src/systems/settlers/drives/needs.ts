@@ -19,7 +19,7 @@ import type { Fixed } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { BattleFront } from '../../conflict/battle-alert.js';
-import { towerPostFor } from '../../conflict/tower-post.js';
+import { towerPostFor } from '../../conflict/posts/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { wearLodging } from '../../family/lodging.js';
 import {

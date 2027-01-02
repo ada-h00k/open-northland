@@ -18,7 +18,7 @@ import {
   DEFAULT_BUILD_ORDER,
   WELL_REACH_NODES,
 } from '../../../../src/systems/computer-player/index.js';
-import { standsAtPost } from '../../../../src/systems/conflict/tower-post.js';
+import { standsAtPost } from '../../../../src/systems/conflict/posts/tower-post.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { nationOf, placedType, placing, typedPlacement } from '../../../fixtures/buildings.js';
 import { withLooks } from '../../../fixtures/content/looks.js';

@@ -36,8 +36,8 @@ import {
   experienceRaiseHelpsJob,
   toolHelpsJob,
 } from '../../assistant/grant-trades.js';
-import { mayTakeThrow } from '../../conflict/thrown.js';
-import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
+import { doorstepOf, towerPostFor } from '../../conflict/posts/tower-post.js';
+import { mayTakeThrow } from '../../conflict/shots/thrown.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
 import { drinkEquivalents, holdsAnyOf } from '../../equipment/drink-equivalents.js';

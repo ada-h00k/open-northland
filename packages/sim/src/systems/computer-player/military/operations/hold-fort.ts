@@ -23,7 +23,7 @@ import { seatPlaysForGround } from '../../../ai-shared/military/settlement-defen
 import { anchorNodeOf, firstRingNode } from '../../../ai-shared/node-geometry.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import { seatPlacementProbe } from '../../../conflict/contested-ground.js';
-import { isManningPost } from '../../../conflict/tower-post.js';
+import { isManningPost } from '../../../conflict/posts/tower-post.js';
 import type { SystemContext } from '../../../context.js';
 import { placementProbe } from '../../../footprint/index.js';
 import { buildingEnabled } from '../../../progression/availability.js';

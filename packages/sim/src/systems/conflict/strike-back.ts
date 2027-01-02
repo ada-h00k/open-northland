@@ -5,7 +5,7 @@ import type { SystemContext } from '../context.js';
 import { isAnimalTribe, isBattleFighter, isFighter, seatStrikesBackUnarmed } from '../readviews/index.js';
 import { entityNode } from '../spatial/nodes.js';
 import { strikeParty } from './leash.js';
-import { seatFieldsSoldier } from './seat-soldiers.js';
+import { seatFieldsSoldier } from './posts/seat-soldiers.js';
 
 // A computer seat's civilians strike back at an unarmed raider instead of running from its blow, when the
 // seat has no soldier to send. A deviation of the computer player's own; the original's civilians always run.

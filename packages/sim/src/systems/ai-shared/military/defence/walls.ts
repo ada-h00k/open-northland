@@ -6,7 +6,7 @@ import type { MapContext } from '../../../context.js';
 import { entityNode } from '../../../spatial/nodes.js';
 
 // The defence measures its bands from a building's walls: the house bow shoots from the nearest wall
-// (`conflict/shelter-fire.ts`) and a siege engine or a bowman aims at it (`conflict/target-node.ts`), so a
+// (`conflict/shots/shelter-fire.ts`) and a siege engine or a bowman aims at it (`conflict/target-node.ts`), so a
 // band read from the anchor of a wide building would let a catapult hit it from outside the band.
 
 /** Per held body (`buildingBodyNodes` keeps one array per building until it changes or moves): how far its

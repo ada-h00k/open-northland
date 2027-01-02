@@ -20,8 +20,8 @@ import {
 } from '../../../components/index.js';
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { fireTargetOf, ignitionChances } from '../../conflict/ablaze.js';
-import { TOWER_SHOT_PACE_PCT } from '../../conflict/tower-post.js';
+import { fireTargetOf, ignitionChances } from '../../conflict/effects/ablaze.js';
+import { TOWER_SHOT_PACE_PCT } from '../../conflict/posts/tower-post.js';
 import { armedWith, attackClipTiming, targetMaterial } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
 import { liveEquipOf } from '../../equipment/carried-good.js';

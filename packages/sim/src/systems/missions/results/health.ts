@@ -11,7 +11,7 @@ import {
 import { assertNever } from '../../../core/brand.js';
 import type { Entity } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
-import { chill } from '../../conflict/frost.js';
+import { chill } from '../../conflict/effects/frost.js';
 import { isInvulnerableHuman } from '../../conflict/invulnerable.js';
 import { markStructureDamaged } from '../../economy/repair.js';
 import { blessedHitpointCeiling } from '../../lifecycle/temple/index.js';

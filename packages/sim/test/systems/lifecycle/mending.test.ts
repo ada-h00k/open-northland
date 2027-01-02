@@ -10,7 +10,7 @@ import {
   Simulation,
   serializeSaveGame,
 } from '../../../src/index.js';
-import { poison } from '../../../src/systems/conflict/poison.js';
+import { poison } from '../../../src/systems/conflict/effects/poison.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/index.js';
 import { takeHitpoints } from '../../../src/systems/lifecycle/wound.js';
 import { testContent } from '../../fixtures/content.js';

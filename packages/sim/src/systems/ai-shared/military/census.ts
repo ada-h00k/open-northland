@@ -8,7 +8,7 @@ import {
   Rider,
 } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { towerPostFor } from '../../conflict/tower-post.js';
+import { towerPostFor } from '../../conflict/posts/tower-post.js';
 import { armedWith } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
 import { isFighter, isRangedWeapon, WEAPON_MAIN_TYPE, weaponClassOf } from '../../readviews/index.js';

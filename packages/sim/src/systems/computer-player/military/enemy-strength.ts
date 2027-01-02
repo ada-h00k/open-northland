@@ -13,7 +13,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { everySettlerOf } from '../../ai-shared/home-roster.js';
 import { TOWER_POST_STRENGTH } from '../../ai-shared/military/census.js';
 import { type ArmyPoints, armyPointsOf, isLiveFighter, unitPoints } from '../../ai-shared/military/points.js';
-import { isManningPost } from '../../conflict/tower-post.js';
+import { isManningPost } from '../../conflict/posts/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { fogHides, playerSeesEntity } from '../../vision/gates.js';

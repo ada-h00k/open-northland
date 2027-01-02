@@ -7,7 +7,7 @@ export const WILD_SIGHT_BIT = 1 << MAX_PLAYERS;
 
 /**
  * A person who carries a good that hides its bearer while he keeps still (`equip.hidesAfterSeconds`).
- * `systems/conflict/hiding.ts` keeps it on exactly those people.
+ * `systems/conflict/effects/hiding.ts` keeps it on exactly those people.
  */
 export const Hiding = defineComponent<{
   /** The tick he has kept still since; undefined while he walks, works or fights. */

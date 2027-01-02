@@ -3,7 +3,7 @@ import { Owner, Person, Position, Resting, Settler } from '../../components/inde
 import type { ChangeFeed, Entity, World } from '../../ecs/world.js';
 import { rowReachLeft, rowReachRight } from '../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
-import { standsAtPost } from '../conflict/tower-post.js';
+import { standsAtPost } from '../conflict/posts/tower-post.js';
 import { HeldNodes, NO_NODE } from '../spatial/held-nodes.js';
 import { moverNode } from '../spatial/mover-node.js';
 import { type NodeMoveFeed, watchNodeMoves } from '../spatial/node-moves.js';

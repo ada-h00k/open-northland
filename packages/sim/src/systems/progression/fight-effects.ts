@@ -1,6 +1,6 @@
 import type { ContentSet } from '@open-northland/data';
 import type { SettlerIdentity, Tiredness } from '../../components/index.js';
-import { tiredAimMalus, trueShotPct } from '../conflict/shot-aim.js';
+import { tiredAimMalus, trueShotPct } from '../conflict/shots/shot-aim.js';
 import { attackerWeapon } from '../conflict/weapons.js';
 import { isHeroJob, isRangedWeapon } from '../readviews/index.js';
 import {

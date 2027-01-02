@@ -3,7 +3,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { fighterWeaponClass } from '../../ai-shared/military/census.js';
 import { isLiveFighter } from '../../ai-shared/military/points.js';
-import { towerPostFor } from '../../conflict/tower-post.js';
+import { towerPostFor } from '../../conflict/posts/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { armorGoodsByProtection, isFighter, mayChangeEquipSlot } from '../../readviews/index.js';

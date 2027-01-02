@@ -1,0 +1,85 @@
+import { hexDistanceBetween, type StormGrip } from '@open-northland/data';
+import { Sandstorm } from '../../../components/index.js';
+import type { World } from '../../../ecs/world.js';
+import type { SystemContext } from '../../context.js';
+
+export type StormData = NonNullable<(typeof Sandstorm)['__value']>;
+
+export interface NodeAt {
+  readonly hx: number;
+  readonly hy: number;
+}
+
+/** Where the centre of `storm` is at `tick`, on the straight leg it wanders now. */
+export function stormCentreAt(
+  storm: Pick<StormData, 'fromHx' | 'fromHy' | 'toHx' | 'toHy' | 'legFrom' | 'legUntil'>,
+  tick: number,
+): NodeAt {
+  const { fromHx, fromHy, toHx, toHy, legFrom, legUntil } = storm;
+  if (tick >= legUntil) return { hx: toHx, hy: toHy };
+  const gone = Math.max(0, tick - legFrom);
+  const span = legUntil - legFrom;
+  return {
+    hx: fromHx + Math.trunc(((toHx - fromHx) * gone) / span),
+    hy: fromHy + Math.trunc(((toHy - fromHy) * gone) / span),
+  };
+}
+
+/** How `storm` slows a fighter of nation `tribe`. */
+export function stormGripOn(
+  storm: StormGrip & Pick<StormData, 'tribe' | 'kin'>,
+  tribe: number | undefined,
+): StormGrip {
+  return tribe !== undefined && tribe === storm.tribe ? storm.kin : storm;
+}
+
+/** What `storm` takes at `tick`, `distance` map points from its centre, of a full loss of `lossPct`: all of
+ *  it in the core, and from there a share that falls evenly to nothing one point past its radius. While it
+ *  gathers its strength grows with the square of its age, so the call comes well before the grip. */
+export function stormLossAt(
+  storm: Pick<StormData, 'radius' | 'coreRadius' | 'startedAt' | 'fullAt'>,
+  lossPct: number,
+  distance: number,
+  tick: number,
+): number {
+  const fade = storm.radius + 1 - storm.coreRadius;
+  const held = Math.max(0, Math.min(fade, storm.radius + 1 - distance));
+  const gather = storm.fullAt - storm.startedAt;
+  const age = tick - storm.startedAt;
+  if (age >= gather) return Math.floor((lossPct * held) / fade);
+  return Math.floor((lossPct * held * age * age) / (fade * gather * gather));
+}
+
+/** A shot the wind takes strays at least this many nodes, so even a short one leaves its mark. */
+const LEAST_BLOWN_SPREAD = 2;
+/** Its spread grows with the range as a novice's worst shot does: a quarter of it. */
+const BLOWN_RANGE_DIVISOR = 4;
+const PERCENT = 100;
+
+/**
+ * The spread, in nodes, the sandstorms give a shot over `distance` nodes from `from` to its mark `to`, 0 for
+ * one they let fly, going by where the flight is held hardest: its start, middle or end. Our rule. Draws from
+ * the stream only for a shot a storm reaches.
+ */
+export function blownSpread(
+  world: World,
+  ctx: Pick<SystemContext, 'rng' | 'tick'>,
+  from: NodeAt,
+  to: NodeAt,
+  distance: number,
+): number {
+  let lossPct = 0;
+  for (const e of world.query(Sandstorm)) {
+    const storm = world.get(e, Sandstorm);
+    const centre = stormCentreAt(storm, ctx.tick);
+    const offCentre = (hx: number, hy: number): number => hexDistanceBetween(hx, hy, centre.hx, centre.hy);
+    const nearest = Math.min(
+      offCentre(from.hx, from.hy),
+      offCentre(to.hx, to.hy),
+      offCentre(Math.floor((from.hx + to.hx) / 2), Math.floor((from.hy + to.hy) / 2)),
+    );
+    lossPct = Math.max(lossPct, stormLossAt(storm, storm.shotLossPct, nearest, ctx.tick));
+  }
+  if (lossPct === 0 || ctx.rng.int(PERCENT) >= lossPct) return 0;
+  return Math.max(LEAST_BLOWN_SPREAD, Math.floor(distance / BLOWN_RANGE_DIVISOR));
+}

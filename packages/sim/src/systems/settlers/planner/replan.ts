@@ -44,7 +44,7 @@ import type { Component, Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
 import type { BattleFront } from '../../conflict/battle-alert.js';
-import { mannedPostsOf } from '../../conflict/manned-posts.js';
+import { mannedPostsOf } from '../../conflict/posts/manned-posts.js';
 import { pruneUnreachableTargets } from '../../conflict/unreachable-targets.js';
 import type { SystemContext } from '../../context.js';
 import { type ShelterSites, shelterHasRoom } from '../../defence/index.js';

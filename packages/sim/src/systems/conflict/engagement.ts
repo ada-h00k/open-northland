@@ -34,14 +34,15 @@ import {
 } from '../readviews/index.js';
 import { hexNodeDistance } from '../spatial/metric.js';
 import { entityNode } from '../spatial/nodes.js';
-import { ambushReachOf } from './ambush.js';
 import { onStride, REPATH_CADENCE } from './chase.js';
 import type { BandGround, SearchMetric } from './combat-grid.js';
 import type { CombatIndex } from './combat-index.js';
+import { ambushReachOf } from './effects/ambush.js';
 import { hunterEngageSpec } from './hunting/index.js';
 import { isInvulnerableHuman } from './invulnerable.js';
 import type { Crowding, OwnClaims, Side } from './melee-slots.js';
 import type { CombatPass } from './pass.js';
+import { postReachDistance, postSearchBand, postSpan } from './posts/tower-post.js';
 import { combatTargetNode, targetReachable } from './target-node.js';
 import { ANIMAL_AGGRO_RADIUS_NODES, SIGHT_RADIUS_NODES } from './target-ranges.js';
 import {
@@ -53,7 +54,6 @@ import {
   WILD_VICTIM_TIERS,
   wildPursuit,
 } from './targeting.js';
-import { postReachDistance, postSearchBand, postSpan } from './tower-post.js';
 import { gaveUp, givenUpTargets, vetoOf } from './unreachable-targets.js';
 import { bandNodeCount, type WeaponBand, withinBand } from './weapon-band.js';
 import { type ArmedWith, armedWith } from './weapons.js';

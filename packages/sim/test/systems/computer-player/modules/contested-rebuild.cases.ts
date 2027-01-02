@@ -26,7 +26,7 @@ import {
   ASSUMED_PEACE_TICKS,
   BARRACKS_STANDS_BEFORE_TICKS,
 } from '../../../../src/systems/computer-player/military/deadline.js';
-import { standsAtPost, TOWER_RANGE_BONUS_NODES } from '../../../../src/systems/conflict/tower-post.js';
+import { standsAtPost, TOWER_RANGE_BONUS_NODES } from '../../../../src/systems/conflict/posts/tower-post.js';
 import { attackerWeapon } from '../../../../src/systems/conflict/weapons.js';
 import { houseFootprintOf } from '../../../../src/systems/footprint/geometry.js';
 import { razeBuilding } from '../../../../src/systems/lifecycle/cleanup.js';

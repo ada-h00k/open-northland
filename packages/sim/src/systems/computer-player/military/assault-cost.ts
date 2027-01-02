@@ -22,7 +22,7 @@ import {
 import { permilleOf } from '../../ai-shared/military/strength.js';
 import { anchorCentroid, anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import { isBuilt } from '../../ai-shared/seat-roster.js';
-import { SHELTER_SHOT_PERIOD_TICKS } from '../../conflict/shelter-fire.js';
+import { SHELTER_SHOT_PERIOD_TICKS } from '../../conflict/shots/shelter-fire.js';
 import { armedWith, vehicleWeapon } from '../../conflict/weapons.js';
 import type { SystemContext } from '../../context.js';
 import {

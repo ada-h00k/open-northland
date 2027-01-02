@@ -28,7 +28,7 @@ import {
 import type { DeepReadonly, Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../nav/halfcell.js';
 import type { NodeId } from '../../../nav/terrain/index.js';
-import { doorstepOf, standsAtPost } from '../../conflict/tower-post.js';
+import { doorstepOf, standsAtPost } from '../../conflict/posts/tower-post.js';
 import { shelterHasRoom } from '../../defence/index.js';
 import { jobCanHarvest } from '../../economy/work-flag.js';
 import { planWomanHoard } from '../../family/hoard.js';

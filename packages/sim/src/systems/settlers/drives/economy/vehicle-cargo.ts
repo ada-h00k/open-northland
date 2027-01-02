@@ -15,7 +15,7 @@ import {
 import { contentIndex } from '../../../../core/content-index.js';
 import type { DeepReadonly, Entity } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
-import { pileUnderEnemyTowers } from '../../../conflict/tower-reach.js';
+import { pileUnderEnemyTowers } from '../../../conflict/posts/tower-reach.js';
 import { handsUnitsOf } from '../../../progression/index.js';
 import { atomicDuration } from '../../../readviews/animations.js';
 import { sourceFormsOf } from '../../../readviews/food.js';

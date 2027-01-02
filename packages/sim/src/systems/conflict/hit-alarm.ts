@@ -21,9 +21,9 @@ import { type CombatIndex, type KeptKeys, keyDistance, keyEntity, passIndexOf } 
 import { onlyHeldHasRoom } from './engagement.js';
 import { runFromBlow, runsFromBlows } from './flee.js';
 import type { CombatPass } from './pass.js';
+import { standsAtPost } from './posts/tower-post.js';
 import { mayStrikeBack, strikeBack } from './strike-back.js';
 import { isFleeThreat, strikeRank } from './targeting.js';
-import { standsAtPost } from './tower-post.js';
 
 // The alarm a blow raises: the struck person's side reacts as if it had been struck itself.
 

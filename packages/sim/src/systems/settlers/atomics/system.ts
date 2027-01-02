@@ -15,8 +15,8 @@ import {
 } from '../../../components/index.js';
 import type { AtomicEffect } from '../../../core/atomic-effect.js';
 import type { Entity, World } from '../../../ecs/world.js';
-import { isLiveMark } from '../../conflict/shot-aim.js';
-import { POSTED_SWING_SHARE_PCT, standsAtPost } from '../../conflict/tower-post.js';
+import { POSTED_SWING_SHARE_PCT, standsAtPost } from '../../conflict/posts/tower-post.js';
+import { isLiveMark } from '../../conflict/shots/shot-aim.js';
 import type { System, SystemContext } from '../../context.js';
 import { collectShelters, shelterHasRoom } from '../../defence/index.js';
 import { religionAllowsClip } from '../../lifecycle/needs/religion.js';

@@ -46,9 +46,9 @@ import { commanderAboard, endMarch, neverFalls, readyToGo } from '../vehicles/he
 import { facingOfStep } from '../vehicles/helm.js';
 import { freeGoal } from '../vehicles/route.js';
 import { exploreAround, SIEGE_SHOT_SIGHT_NODES } from '../vision/index.js';
-import { ownFire } from './ablaze.js';
+import { ownFire } from './effects/ablaze.js';
 import type { CombatPass } from './pass.js';
-import { mapPointDistance, shotFlightTicks, shotLandDelay } from './shot-aim.js';
+import { mapPointDistance, shotFlightTicks, shotLandDelay } from './shots/shot-aim.js';
 import { combatTargetNode } from './target-node.js';
 import { isValidOrderedTarget, isValidTarget } from './targeting.js';
 import { noteUnreachableTarget } from './unreachable-targets.js';

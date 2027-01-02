@@ -60,10 +60,10 @@ import type { MeleeSlots } from './melee-slots.js';
 import { noteDrivenOff } from './offenders.js';
 import { ownStand } from './own-stand.js';
 import type { CombatPass } from './pass.js';
+import { garrisonReach, postReachDistance, standsAtPost, towerPostFor } from './posts/tower-post.js';
+import { pullsUpToThrow, readyThrow } from './shots/thrown.js';
 import { combatTargetNode } from './target-node.js';
 import { hostileAnimalNow, isValidOrderedTarget, isValidTarget, wildPursuit } from './targeting.js';
-import { pullsUpToThrow, readyThrow } from './thrown.js';
-import { garrisonReach, postReachDistance, standsAtPost, towerPostFor } from './tower-post.js';
 import { type WeaponBand, withinBand } from './weapon-band.js';
 import {
   type ArmedWith,
@@ -110,7 +110,7 @@ export function engageCombatant(
   if (suppressedByMoveOrder(world, e, playerOrder !== undefined, marching)) return;
 
   // Sheltering inside a building on alarm sits the fight out: the building fires for its people
-  // (`shelter-fire.ts`), and an order to attack from inside it has nothing to act on.
+  // (`shots/shelter-fire.ts`), and an order to attack from inside it has nothing to act on.
   if (isManningShelter(world, e)) {
     disengage(world, e);
     return;

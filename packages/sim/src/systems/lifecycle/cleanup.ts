@@ -14,7 +14,7 @@ import {
 } from '../../components/index.js';
 import { eventAt } from '../../core/events.js';
 import type { ChangeFeed, Entity, World } from '../../ecs/world.js';
-import { placesOf, rememberFallenMarks } from '../conflict/fallen-mark.js';
+import { placesOf, rememberFallenMarks } from '../conflict/shots/fallen-mark.js';
 import type { System, SystemContext } from '../context.js';
 import { releaseFieldsOf } from '../economy/fields.js';
 import { razedStockOf, scatterSpilledStock, spilledStockOf } from '../economy/goods-spill.js';

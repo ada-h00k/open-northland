@@ -31,7 +31,7 @@ import { TICKS_PER_SECOND } from '../../../../src/core/loop.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import { Simulation } from '../../../../src/index.js';
 import { nodeOfPosition, positionOfNode } from '../../../../src/nav/halfcell.js';
-import { poison } from '../../../../src/systems/conflict/poison.js';
+import { poison } from '../../../../src/systems/conflict/effects/poison.js';
 import {
   goldenAgeTenths,
   OIL_HITPOINTS,

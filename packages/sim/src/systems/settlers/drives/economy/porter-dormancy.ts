@@ -37,7 +37,7 @@ import { landscapeTopologyRevision } from '../../../../components/landscape.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import { type NodeArea, nodeOfPosition } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
-import { towerFireRevision } from '../../../conflict/tower-reach.js';
+import { towerFireRevision } from '../../../conflict/posts/tower-reach.js';
 import type { SystemContext } from '../../../context.js';
 import { liveHaulFlag } from '../../../economy/work-flag.js';
 import { permissionGeneration } from '../../../progression/availability.js';

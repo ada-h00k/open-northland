@@ -12,7 +12,7 @@ import {
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, ONE, Simulation } from '../../../src/index.js';
-import { towerPostFor } from '../../../src/systems/conflict/tower-post.js';
+import { towerPostFor } from '../../../src/systems/conflict/posts/tower-post.js';
 import { combatSystem } from '../../../src/systems/index.js';
 import { MILITARY_MODE, type MilitaryMode } from '../../../src/systems/readviews/index.js';
 import { retribeHouse, standingHouse } from '../../fixtures/buildings.js';

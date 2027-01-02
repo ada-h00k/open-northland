@@ -58,7 +58,7 @@ import {
 } from '../../../src/index.js';
 import { combatSystem } from '../../../src/systems/conflict/combat.js';
 import { VEHICLE_SHOT_SETTLE_TICKS } from '../../../src/systems/conflict/engage-vehicle.js';
-import { projectileSystem } from '../../../src/systems/conflict/projectile.js';
+import { projectileSystem } from '../../../src/systems/conflict/shots/projectile.js';
 import { isFleeThreat } from '../../../src/systems/conflict/targeting.js';
 import { VEHICLE_PRIORITY_REACH_POINTS } from '../../../src/systems/conflict/vehicle-targets.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/lifecycle/needs/index.js';

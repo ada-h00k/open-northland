@@ -90,14 +90,14 @@ export {
   SUPPLY_CARRIER_GOODS_BY_BUILDING_ID,
   supplyLines,
 } from './computer-player/workforce/index.js';
-export { IGNITE_GAIN_PCT, setAblaze } from './conflict/ablaze.js';
 // The battle alert's rest clearance, so the details panel captions a unit standing to on the same radius
 // the drive ladder holds it at.
 export { REST_CLEARANCE_NODES, STAND_TO_RADIUS_NODES } from './conflict/battle-alert.js';
 export { ATTACK_RETURN_SLACK_NODES, rangedStandoff } from './conflict/chase.js';
 export { CONTESTED_GROUND_RADIUS_NODES, CONTESTED_SIEGE_RADIUS_POINTS } from './conflict/contested-ground.js';
-export { DECK_ARCHER_LIMIT } from './conflict/deck-archers.js';
-export { DECK_RANGE_PENALTY_POINTS, deckShotIntervalTicks } from './conflict/deck-fire.js';
+export { IGNITE_GAIN_PCT, setAblaze } from './conflict/effects/ablaze.js';
+export { poison } from './conflict/effects/poison.js';
+export { RAGE_RENEWAL_SECONDS } from './conflict/effects/rage.js';
 export {
   APPROACH_BAND_DEPTH,
   shotDamage,
@@ -111,29 +111,29 @@ export {
 } from './conflict/engagement.js';
 export { FLEE_STEP_NODES } from './conflict/flee.js';
 export { FLIGHT_REACH_NODES } from './conflict/fright.js';
-export { GROUND_FIRE_REACH } from './conflict/ground-fire.js';
 export { ALARM_PEOPLE_RADIUS_NODES, ALARM_SOLDIER_RADIUS_NODES } from './conflict/hit-alarm.js';
 export { HUNT_CHASE_SLACK_NODES } from './conflict/hunting/ground.js';
 export { HUNT_PREY_SCORE_CEILING } from './conflict/hunting/index.js';
-export { poison } from './conflict/poison.js';
-export { RAGE_RENEWAL_SECONDS } from './conflict/rage.js';
+export { houseSpan, postedBowReach, TOWER_SHOT_PACE_PCT } from './conflict/posts/tower-post.js';
+export { DECK_ARCHER_LIMIT } from './conflict/shots/deck-archers.js';
+export { DECK_RANGE_PENALTY_POINTS, deckShotIntervalTicks } from './conflict/shots/deck-fire.js';
+export { GROUND_FIRE_REACH } from './conflict/shots/ground-fire.js';
 // The ground a defence-capable building covers, drawn when it is selected or placed.
-export { SHELTER_SHOT_PERIOD_TICKS, shelterFireRadius } from './conflict/shelter-fire.js';
+export { SHELTER_SHOT_PERIOD_TICKS, shelterFireRadius } from './conflict/shots/shelter-fire.js';
 export {
   SPENT_AIM_MALUS_PCT,
   TIRED_AIM_MALUS_PCT,
   trueShotPct,
   widestMarksmanSpread,
   widestScatterOffset,
-} from './conflict/shot-aim.js';
+} from './conflict/shots/shot-aim.js';
+// The weapon goods whose soldier the assistant hands a thrown good.
+export { throwerWeaponGoods } from './conflict/shots/thrown.js';
 export {
   ANIMAL_ACQUIRE_RANGE_NODES,
   ANIMAL_AGGRO_RADIUS_NODES,
   SIGHT_RADIUS_NODES,
 } from './conflict/target-ranges.js';
-// The weapon goods whose soldier the assistant hands a thrown good.
-export { throwerWeaponGoods } from './conflict/thrown.js';
-export { houseSpan, postedBowReach, TOWER_SHOT_PACE_PCT } from './conflict/tower-post.js';
 export { VEHICLE_PRIORITY_REACH_POINTS, VEHICLE_SCAN_RADIUS_POINTS } from './conflict/vehicle-targets.js';
 export { attackClipTiming, SHIP_SIEGE_DAMAGE_FACTOR } from './conflict/weapons.js';
 export { BERRY_REGROW_TICKS, BERRY_STAGE_TICKS, createBerryBush } from './economy/berries.js';

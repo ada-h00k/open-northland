@@ -25,9 +25,9 @@ import {
   playerOfBit,
   type SearchMetric,
 } from './combat-grid.js';
-import { type MannedPosts, mannedPostsOf } from './manned-posts.js';
+import { type MannedPosts, mannedPostsOf } from './posts/manned-posts.js';
+import { mannedPostOf } from './posts/tower-post.js';
 import { HeldFiringBuildings } from './targeting.js';
-import { mannedPostOf } from './tower-post.js';
 
 /** A candidate packs as `distance * CANDIDATE_ID_SPAN + entity`, so a numeric sort orders by distance and then
  *  id. Entity ids stay below 2^32 and distances below 2^21, so the key is an exact double. */

@@ -6,7 +6,7 @@ import type { TerrainGraph } from '../../../../nav/terrain/index.js';
 import { ALARM_MARGIN_NODES, threatWatchNodes } from '../../../ai-shared/military/defence/threat.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
-import { postedBowReach } from '../../../conflict/tower-post.js';
+import { postedBowReach } from '../../../conflict/posts/tower-post.js';
 import type { SystemContext } from '../../../context.js';
 import { houseFootprintOf } from '../../../footprint/geometry.js';
 import {

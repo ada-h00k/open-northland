@@ -18,7 +18,7 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { cellAnchorNode, fx, ONE, positionOfNode, Simulation } from '../../../src/index.js';
 import { CombatIndex } from '../../../src/systems/conflict/combat-index.js';
 import { engageCandidates } from '../../../src/systems/conflict/engage-candidates.js';
-import { isManningPost, TOWER_RANGE_BONUS_NODES } from '../../../src/systems/conflict/tower-post.js';
+import { isManningPost, TOWER_RANGE_BONUS_NODES } from '../../../src/systems/conflict/posts/tower-post.js';
 import { attackMoveUnit } from '../../../src/systems/orders/index.js';
 import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';

@@ -22,7 +22,7 @@ import {
   strongestBelievedEnemy,
 } from '../../../src/systems/computer-player/military/enemy-strength.js';
 import { nearestEnemyBuilding } from '../../../src/systems/computer-player/sea-route.js';
-import { stirHiding } from '../../../src/systems/conflict/hiding.js';
+import { stirHiding } from '../../../src/systems/conflict/effects/hiding.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { ownedFightersOf } from '../../../src/systems/movement/collision/owned-fighters.js';
 import { cellOfNode } from '../../../src/systems/vision/gates.js';

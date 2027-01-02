@@ -21,7 +21,7 @@ import {
 } from '../../ai-shared/military/defence/index.js';
 import { mapAiSoldierClaims } from '../../ai-shared/military/ownership.js';
 import { marchingMen } from '../../ai-shared/military/settlement-defence.js';
-import { towerPostFor } from '../../conflict/tower-post.js';
+import { towerPostFor } from '../../conflict/posts/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { MILITARY_MODE } from '../../readviews/index.js';

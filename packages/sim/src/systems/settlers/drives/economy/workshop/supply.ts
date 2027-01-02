@@ -3,7 +3,7 @@ import { Building, Stockpile, sameSideAs, usableStoreFor } from '../../../../../
 import { ONE } from '../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../ecs/world.js';
 import type { NodeId } from '../../../../../nav/terrain/index.js';
-import { pileUnderEnemyTowers } from '../../../../conflict/tower-reach.js';
+import { pileUnderEnemyTowers } from '../../../../conflict/posts/tower-reach.js';
 import type { SystemContext } from '../../../../context.js';
 import { craftablePoolInto } from '../../../../economy/production/craftable-pool.js';
 import { startableCycleCount } from '../../../../economy/production.js';

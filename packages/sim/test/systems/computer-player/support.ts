@@ -40,7 +40,7 @@ import {
   type EntryStatus,
   workforceModule,
 } from '../../../src/systems/computer-player/index.js';
-import { shelterFireRadius } from '../../../src/systems/conflict/shelter-fire.js';
+import { shelterFireRadius } from '../../../src/systems/conflict/shots/shelter-fire.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { createSignpost, stampResourceFootprintData } from '../../../src/systems/index.js';
 import { WEAPON_MAIN_TYPE } from '../../../src/systems/readviews/index.js';

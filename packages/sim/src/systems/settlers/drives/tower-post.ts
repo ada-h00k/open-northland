@@ -1,7 +1,7 @@
 import { CurrentAtomic, Garrison, JobAssignment, type SettlerIdentity } from '../../../components/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
-import { standsAtPost, towerPostFor } from '../../conflict/tower-post.js';
+import { standsAtPost, towerPostFor } from '../../conflict/posts/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import { SLEEP_ATOMIC_ID, startAtomic, startMeal } from '../atomics/start.js';

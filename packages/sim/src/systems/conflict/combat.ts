@@ -5,7 +5,6 @@ import { endBreachSearches } from '../palisades/breach-walls.js';
 import { mayEngage } from './acting.js';
 import { BattleFront } from './battle-alert.js';
 import { CombatIndex, holdDormantTick, holdPassIndex } from './combat-index.js';
-import { fireFromDecks } from './deck-fire.js';
 import { combatPossible } from './dormancy.js';
 import { engageCandidates } from './engage-candidates.js';
 import { engageCombatant } from './engage-combatant.js';
@@ -14,7 +13,8 @@ import { rallyAttackingHerds, rallyFollowers } from './herd-rally.js';
 import { answerQueuedAlarms } from './hit-alarm.js';
 import { MeleeSlots } from './melee-slots.js';
 import type { CombatPass } from './pass.js';
-import { fireFromShelters } from './shelter-fire.js';
+import { fireFromDecks } from './shots/deck-fire.js';
+import { fireFromShelters } from './shots/shelter-fire.js';
 
 // Re-exported so the public surface keeps its single combat import site; the rest of the folder is internal.
 export { REPATH_CADENCE } from './chase.js';

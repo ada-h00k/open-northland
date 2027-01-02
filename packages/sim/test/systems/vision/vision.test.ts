@@ -33,7 +33,7 @@ import {
   serializeSaveGame,
 } from '../../../src/index.js';
 import { SharedSightMask } from '../../../src/simulation/shared-sight.js';
-import { SHELTER_SHOT_PERIOD_TICKS } from '../../../src/systems/conflict/shelter-fire.js';
+import { SHELTER_SHOT_PERIOD_TICKS } from '../../../src/systems/conflict/shots/shelter-fire.js';
 import { SIGHT_RADIUS_NODES } from '../../../src/systems/conflict/target-ranges.js';
 import { MILITARY_MODE, type MilitaryMode } from '../../../src/systems/readviews/index.js';
 import { looseProjectile } from '../../../src/systems/settlers/atomics/effects/combat/index.js';

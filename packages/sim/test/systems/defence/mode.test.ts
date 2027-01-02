@@ -29,7 +29,10 @@ import {
   Simulation,
   type TerrainMap,
 } from '../../../src/index.js';
-import { SHELTER_SHOT_PERIOD_TICKS, shelterFireRadius } from '../../../src/systems/conflict/shelter-fire.js';
+import {
+  SHELTER_SHOT_PERIOD_TICKS,
+  shelterFireRadius,
+} from '../../../src/systems/conflict/shots/shelter-fire.js';
 import {
   DEFENCE_EXPERIENCE_FULL,
   DEFENCE_EXPERIENCE_FULL_UNITS,

@@ -9,7 +9,7 @@ import { hexDistance, hexManhattanSpan } from '../../../../nav/halfcell.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { type AttackedSpot, attackedSpots } from '../../../ai-shared/military/approach/attacked-spots.js';
 import { anchorNodeOf, firstRingNode } from '../../../ai-shared/node-geometry.js';
-import { shelterFireRadius } from '../../../conflict/shelter-fire.js';
+import { shelterFireRadius } from '../../../conflict/shots/shelter-fire.js';
 import type { SystemContext } from '../../../context.js';
 import { upgradeBarred } from '../../../footprint/index.js';
 import {

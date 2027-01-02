@@ -22,9 +22,9 @@ import {
 import type { ChangeFeed, Entity, World } from '../../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../../../nav/halfcell.js';
 import type { TerrainGraph } from '../../../../nav/terrain/index.js';
-import { deckReachOf } from '../../../conflict/deck-fire.js';
+import { garrisonReach, mannedPostOf, postSpan, standsAtPost } from '../../../conflict/posts/tower-post.js';
+import { deckReachOf } from '../../../conflict/shots/deck-fire.js';
 import { SIGHT_RADIUS_NODES } from '../../../conflict/target-ranges.js';
-import { garrisonReach, mannedPostOf, postSpan, standsAtPost } from '../../../conflict/tower-post.js';
 import { armedWith, vehicleWeapon } from '../../../conflict/weapons.js';
 import type { SystemContext } from '../../../context.js';
 import { ownedFighters } from '../../../movement/collision/owned-fighters.js';

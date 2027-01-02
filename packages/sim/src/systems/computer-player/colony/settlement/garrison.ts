@@ -23,7 +23,7 @@ import { type Raider, raidersNearAny } from '../../../ai-shared/military/defence
 import { spokenFor } from '../../../ai-shared/military/errand.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
 import { isBuilt } from '../../../ai-shared/seat-roster.js';
-import { towerPostFor } from '../../../conflict/tower-post.js';
+import { towerPostFor } from '../../../conflict/posts/tower-post.js';
 import { minutesToTicks } from '../../game-phase.js';
 import { isFitSoldier, NO_ARMOUR_WAIT } from '../../military/fit.js';
 import { underAttack } from '../../strategy/military.js';

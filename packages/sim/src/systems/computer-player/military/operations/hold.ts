@@ -20,7 +20,7 @@ import { isLiveFighter } from '../../../ai-shared/military/points.js';
 import { seatPlaysForGround } from '../../../ai-shared/military/settlement-defence.js';
 import { stanceOrder } from '../../../ai-shared/military/stance.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
-import { towerPostFor } from '../../../conflict/tower-post.js';
+import { towerPostFor } from '../../../conflict/posts/tower-post.js';
 import { ownedFightersOf } from '../../../movement/collision/owned-fighters.js';
 import { isTravelling } from '../../../movement/nav-state.js';
 import { MILITARY_MODE } from '../../../readviews/index.js';

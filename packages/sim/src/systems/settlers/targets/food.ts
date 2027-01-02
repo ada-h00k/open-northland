@@ -10,7 +10,7 @@ import type { Entity, World } from '../../../ecs/world.js';
 import type { SpatialGate } from '../../../nav/node-circle.js';
 import { intersectReach, reachBox } from '../../../nav/range-search.js';
 import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
-import { pileUnderEnemyTowers } from '../../conflict/tower-reach.js';
+import { pileUnderEnemyTowers } from '../../conflict/posts/tower-reach.js';
 import type { SystemContext } from '../../context.js';
 import { stockedMealGood } from '../../family/food-sources.js';
 import { builtHomeType, HOME_ERRAND_RANGE_NODES, homeUsedBy, isHome } from '../../family/households.js';

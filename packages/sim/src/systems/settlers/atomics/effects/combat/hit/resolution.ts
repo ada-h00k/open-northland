@@ -27,21 +27,21 @@ import {
   ignitionChances,
   setAblaze,
   structureFires,
-} from '../../../../../conflict/ablaze.js';
-import { quickenByArrow, rolledDodge } from '../../../../../conflict/agility.js';
-import { takeAmbush } from '../../../../../conflict/ambush.js';
-import { deckShipOf } from '../../../../../conflict/deck-archers.js';
-import { stirHiding } from '../../../../../conflict/hiding.js';
+} from '../../../../../conflict/effects/ablaze.js';
+import { quickenByArrow, rolledDodge } from '../../../../../conflict/effects/agility.js';
+import { takeAmbush } from '../../../../../conflict/effects/ambush.js';
+import { stirHiding } from '../../../../../conflict/effects/hiding.js';
+import { poison, poisonOfBlow } from '../../../../../conflict/effects/poison.js';
+import { stirRage } from '../../../../../conflict/effects/rage.js';
+import { announceLightning } from '../../../../../conflict/effects/shock.js';
 import { raiseHitAlarm } from '../../../../../conflict/hit-alarm.js';
 import { isUnharmable } from '../../../../../conflict/invulnerable.js';
 import { creditKill } from '../../../../../conflict/kill.js';
 import { noteOffence } from '../../../../../conflict/offenders.js';
-import { poison, poisonOfBlow } from '../../../../../conflict/poison.js';
-import { stirRage } from '../../../../../conflict/rage.js';
-import { announceLightning } from '../../../../../conflict/shock.js';
+import { standsAtPost } from '../../../../../conflict/posts/tower-post.js';
+import { deckShipOf } from '../../../../../conflict/shots/deck-archers.js';
 import { combatTargetNode } from '../../../../../conflict/target-node.js';
 import { isStructureTarget } from '../../../../../conflict/targeting.js';
-import { standsAtPost } from '../../../../../conflict/tower-post.js';
 import { attackClipTiming, targetMaterial } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
 import { unhurtHitpoints } from '../../../../../economy/construction.js';

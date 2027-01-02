@@ -9,7 +9,7 @@ import {
 import type { PlayerCommand } from '../../../core/commands/index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeBuildings, homeSettlers } from '../../ai-shared/home-roster.js';
-import { towerPostFor } from '../../conflict/tower-post.js';
+import { towerPostFor } from '../../conflict/posts/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { isBarracksOrFoundation, isSoldier } from '../../readviews/index.js';
 import { militaryWaits } from '../build-order/order/seat-order.js';

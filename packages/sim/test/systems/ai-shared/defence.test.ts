@@ -56,7 +56,7 @@ import {
   WAVE_MIN_SOLDIERS,
 } from '../../../src/systems/computer-player/index.js';
 import { noteOffence } from '../../../src/systems/conflict/offenders.js';
-import { standsAtPost } from '../../../src/systems/conflict/tower-post.js';
+import { standsAtPost } from '../../../src/systems/conflict/posts/tower-post.js';
 import type { SystemContext } from '../../../src/systems/index.js';
 import { setAiControl } from '../../../src/systems/orders/ai.js';
 import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';

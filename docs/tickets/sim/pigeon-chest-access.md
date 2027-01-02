@@ -14,7 +14,7 @@ brings the ally in.
 The chest stands inside a ring of 21 finished `wall_01` segments the `map.dat` gives to player 1
 (half-cells x 300-307, y 239-246), with no gate. Player 1 is a friend of player 0 and `player.inc`
 locks that relation (`relationnotchangeable 0 1`); player 0 starts without a catapult. The authored
-route is unplayable in this build: `sparedSide` in `packages/sim/src/systems/conflict/projectile.ts`
+route is unplayable in this build: `sparedSide` in `packages/sim/src/systems/conflict/shots/projectile.ts`
 lets every shot pass over a side it is not at war with, which its comment names an approximation for
 friends and neutrals, so player 0's catapult can never damage the ring.
 

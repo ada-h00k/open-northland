@@ -45,11 +45,11 @@ import {
   ranksWithTowers,
 } from '../readviews/index.js';
 import { hexNodeDistance } from '../spatial/metric.js';
-import { isArmedVehicle } from './deck-archers.js';
 import { EpochMarks } from './epoch-marks.js';
-import type { MannedPosts } from './manned-posts.js';
+import type { MannedPosts } from './posts/manned-posts.js';
+import { holdsPost, standsAtPost } from './posts/tower-post.js';
+import { isArmedVehicle } from './shots/deck-archers.js';
 import { ANIMAL_ACQUIRE_RANGE_NODES } from './target-ranges.js';
-import { holdsPost, standsAtPost } from './tower-post.js';
 
 // The combat targeting relations: who may fight whom, and what a wild animal takes up. How far each looks
 // is in `target-ranges.ts`.

@@ -15,7 +15,7 @@ import {
 import type { Entity } from '../../../../../../../src/ecs/world.js';
 import { type Fixed, fx, positionOfNode, Simulation } from '../../../../../../../src/index.js';
 import { hexNeighboursOf } from '../../../../../../../src/nav/halfcell.js';
-import { projectileSystem } from '../../../../../../../src/systems/conflict/projectile.js';
+import { projectileSystem } from '../../../../../../../src/systems/conflict/shots/projectile.js';
 import { FIGHT_EXPERIENCE_TYPE } from '../../../../../../../src/systems/index.js';
 import { MILITARY_MODE } from '../../../../../../../src/systems/readviews/index.js';
 import { withLooks } from '../../../../../../fixtures/content/looks.js';

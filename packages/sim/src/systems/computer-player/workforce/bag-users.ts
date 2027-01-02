@@ -4,7 +4,7 @@ import { contentIndex } from '../../../core/content-index.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { assistantGrantGroupOf, learnsAtWork } from '../../assistant/grant-trades.js';
-import { takesGrantedThrow } from '../../conflict/thrown.js';
+import { takesGrantedThrow } from '../../conflict/shots/thrown.js';
 import type { SystemContext } from '../../context.js';
 import { packingPlaceIn } from '../../equipment/bundle.js';
 import { drinkEquivalents, holdsAnyOf } from '../../equipment/drink-equivalents.js';

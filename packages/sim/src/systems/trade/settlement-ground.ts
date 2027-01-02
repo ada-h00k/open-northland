@@ -3,7 +3,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { HalfCellNode } from '../../nav/halfcell.js';
 import type { SpatialGate } from '../../nav/node-circle.js';
 import type { TerrainGraph } from '../../nav/terrain/index.js';
-import { pileUnderEnemyTowers, towerFireRevision } from '../conflict/tower-reach.js';
+import { pileUnderEnemyTowers, towerFireRevision } from '../conflict/posts/tower-reach.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { interactionNodeId } from '../footprint/interaction.js';
 import type { InteractionCellIndex } from '../settlers/targets/cell-index.js';

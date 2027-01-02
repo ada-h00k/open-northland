@@ -16,7 +16,7 @@ import {
   type SimEvent,
   Simulation,
 } from '../../../src/index.js';
-import { SHELTER_SHOT_PERIOD_TICKS } from '../../../src/systems/conflict/shelter-fire.js';
+import { SHELTER_SHOT_PERIOD_TICKS } from '../../../src/systems/conflict/shots/shelter-fire.js';
 import { FIGHT_EXPERIENCE_TYPE, fightUnitsOfPoints } from '../../../src/systems/index.js';
 import { attackUnit } from '../../../src/systems/orders/index.js';
 import { fightExperienceTypeFor } from '../../../src/systems/progression/experience-counters.js';

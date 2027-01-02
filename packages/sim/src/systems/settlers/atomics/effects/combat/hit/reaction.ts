@@ -11,8 +11,8 @@ import {
 } from '../../../../../../components/index.js';
 import { TICKS_PER_SECOND } from '../../../../../../core/loop.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
-import { chill } from '../../../../../conflict/frost.js';
-import { holdTicksLeft, shock } from '../../../../../conflict/shock.js';
+import { chill } from '../../../../../conflict/effects/frost.js';
+import { holdTicksLeft, shock } from '../../../../../conflict/effects/shock.js';
 import type { SystemContext } from '../../../../../context.js';
 import { clearNavState, isTravelling } from '../../../../../movement/nav-state.js';
 import { atomicDuration, boundAtomicAnimation } from '../../../../../readviews/animations.js';

@@ -13,8 +13,8 @@ import { inFight, seatCatapults } from '../../../ai-shared/military/catapults.js
 import { isRangedFighter } from '../../../ai-shared/military/census.js';
 import { isLiveFighter } from '../../../ai-shared/military/points.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
-import { inBoundsNeighbours } from '../../../conflict/projectile.js';
-import { mannedPostOf } from '../../../conflict/tower-post.js';
+import { mannedPostOf } from '../../../conflict/posts/tower-post.js';
+import { inBoundsNeighbours } from '../../../conflict/shots/projectile.js';
 import { vehicleWeapon } from '../../../conflict/weapons.js';
 import type { SystemContext } from '../../../context.js';
 import { vehicleAnchor } from '../../../footprint/index.js';

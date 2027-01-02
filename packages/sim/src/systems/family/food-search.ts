@@ -5,7 +5,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition } from '../../nav/halfcell.js';
 import type { SpatialGate, WalkLengths } from '../../nav/node-circle.js';
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
-import { pileUnderEnemyTowers } from '../conflict/tower-reach.js';
+import { pileUnderEnemyTowers } from '../conflict/posts/tower-reach.js';
 import type { SystemContext } from '../context.js';
 import { edibleGoodFormOf, isFoodIn } from '../readviews/index.js';
 import { hasRoom } from '../settlers/drives/economy/store-policy.js';

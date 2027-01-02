@@ -18,9 +18,11 @@ import type { Fixed } from '../../../../../../core/fixed.js';
 import type { Entity, World } from '../../../../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, positionOfNode } from '../../../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../../../nav/terrain/index.js';
-import { ownFire } from '../../../../../conflict/ablaze.js';
-import { takeAmbush } from '../../../../../conflict/ambush.js';
-import type { FallenMark } from '../../../../../conflict/fallen-mark.js';
+import { ownFire } from '../../../../../conflict/effects/ablaze.js';
+import { takeAmbush } from '../../../../../conflict/effects/ambush.js';
+import { blownSpread } from '../../../../../conflict/effects/storm-hold.js';
+import { POSTED_SWING_SHARE_PCT, standsAtPost } from '../../../../../conflict/posts/tower-post.js';
+import type { FallenMark } from '../../../../../conflict/shots/fallen-mark.js';
 import {
   isLiveMark,
   leadPoint,
@@ -30,11 +32,9 @@ import {
   shotFlightTicks,
   shotLandDelay,
   tiredAimMalus,
-} from '../../../../../conflict/shot-aim.js';
-import { blownSpread } from '../../../../../conflict/storm-hold.js';
+} from '../../../../../conflict/shots/shot-aim.js';
+import { spendThrow } from '../../../../../conflict/shots/thrown.js';
 import { buildingBodyNodes } from '../../../../../conflict/target-node.js';
-import { spendThrow } from '../../../../../conflict/thrown.js';
-import { POSTED_SWING_SHARE_PCT, standsAtPost } from '../../../../../conflict/tower-post.js';
 import { attackClipTiming, type MissileShot } from '../../../../../conflict/weapons.js';
 import type { SystemContext } from '../../../../../context.js';
 import {

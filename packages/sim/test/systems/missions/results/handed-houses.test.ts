@@ -11,7 +11,7 @@ import {
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import type { Simulation } from '../../../../src/index.js';
-import { standsAtPost } from '../../../../src/systems/conflict/tower-post.js';
+import { standsAtPost } from '../../../../src/systems/conflict/posts/tower-post.js';
 import type { MissionResultOp } from '../../../../src/systems/missions/index.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
 import { placing } from '../../../fixtures/buildings.js';
