@@ -40,7 +40,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'Where to build it' },
         {
           list: [
-            'At the edge of the settlement. A try {{hut.wild}} hexes from buildings counts in full, right beside one only {{hut.townSign}}%.',
+            'Build it at the edge of the settlement. A try {{hut.wild}} hexes from buildings counts in full, right beside one only {{hut.townSign}}%.',
             'Once the settlement grows round the hut, the Hunters walk farther and track longer.',
             'A [[article:work-flag|work flag]] moves the tracking elsewhere, but the kill still goes to the hut.',
             'Deer live on meadows and snow, goats in the desert, both in the mountains.',
@@ -139,7 +139,7 @@ export const NATIONS: ArticleGroup = {
           steps: [
             "In the Bazaar's panel you set goods to Sell or Buy.",
             '[[job:trader|Merchants]] stroll along the stalls, and people from around come to talk to them. A talk earns {{market.talk}} trade value, even when no good is set to sell or buy.',
-            'The Merchant nearest to the door sees to the deals they agree on. He goes inside, often for a few at once, and spends {{market.dealTime}} on each: he sells one piece off the shelf and buys one piece of a chosen good if the trade value is enough. The others talk on. When nobody comes for long, deals come without a talk, but less often.',
+            'The Merchant nearest to the door goes inside to close the deals they agree on, often a few at once. He spends {{market.dealTime}} on each: he sells one piece off the shelf and buys one piece of a chosen good if the trade value is enough. The others talk on.',
             'A [[job:carrier|Carrier]] brings and takes the goods, and the Merchants help when there is nothing left to sell.',
           ],
         },
@@ -162,8 +162,8 @@ export const NATIONS: ArticleGroup = {
         },
         {
           list: [
-            'A soldier or hero: {{market.spoilsSoldier}}. A grown settler: {{market.spoilsCivilian}}. A building: {{market.spoilsBuilding}} per {{market.spoilsHitpoints}} health, so from {{market.spoilsWeakest}} to {{market.spoilsStrongest}}. Children, monsters, palisades and unfinished sites bring nothing.',
-            'All spoils lower the rate of the next ones. {{market.spoilsHalf}} soldiers killed at once halve it. After {{market.recovery}} of quiet only about a third of them still counts, and then the rate returns to the full one.',
+            'A soldier or hero brings {{market.spoilsSoldier}}, a grown settler {{market.spoilsCivilian}}. A building brings {{market.spoilsBuilding}} for every {{market.spoilsHitpoints}} health, so from {{market.spoilsWeakest}} to {{market.spoilsStrongest}}. Children, monsters, stockades and unfinished sites bring nothing.',
+            'All spoils lower the rate of the next ones. {{market.spoilsHalf}} soldiers killed at once halve it. While you do not fight the rate climbs back, and after {{market.recovery}} only about a third of the old spoils still counts.',
             'Several smaller attacks with pauses bring more than one huge battle.',
             'Spoils go only to a finished Bazaar, and what it has no room for is lost. Build it before the war and keep spending the trade value.',
           ],
@@ -180,7 +180,7 @@ export const NATIONS: ArticleGroup = {
         { h: 'Building and work' },
         {
           list: [
-            'You can have only one Bazaar. To build it you need a Merchant, [[good:tile|roof tiles]] and [[good:ornament|marble]]. Posts: Merchants {{market.merchants}}, Carriers {{market.carriers}}.',
+            'You can have only one Bazaar. To build it you need a Merchant, [[good:tile|roof tiles]] and [[good:ornament|marble]]. {{market.merchants}} Merchants and {{market.carriers}} Carriers work in it.',
             'A Merchant of the Bazaar travels no [[article:trade|routes]].',
             'The Bazaar takes nothing below the [[article:hauling|storage minimum]] and nothing from a store an ally shares with you.',
             "A talk with a Merchant restores people's [[article:needs|Social Motivation]]. The same person comes at most once in {{market.idleRest}}, or once in {{market.workRest}} when it leaves its work for it.",
