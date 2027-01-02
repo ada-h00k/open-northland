@@ -98,13 +98,12 @@ export function madeGoodsOf(
   };
 }
 
-/** {@link goodsMadeBy} for the goods of a give switch. */
+/** `made`, the seat's {@link goodsMadeBy}, for the goods of a give switch. */
 export function giveSwitchMadeBy(
-  content: MakerContent,
-  buildTribes: () => readonly number[],
+  content: GrantGoodsContent,
+  made: (goods: readonly number[]) => boolean,
 ): (id: GiveSwitchId) => boolean {
   const goodsOf = resolveGrantGoods(content);
-  const made = goodsMadeBy(content, buildTribes);
   return (id) => made(goodsOf.get(id) ?? []);
 }
 

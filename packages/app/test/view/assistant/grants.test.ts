@@ -1,6 +1,6 @@
 import type { AssistantGrantGroup, Command } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { assistantGrantsSeam, giveSwitchMadeBy } from '../../../src/view/assistant/grants.js';
+import { assistantGrantsSeam, giveSwitchMadeBy, goodsMadeBy } from '../../../src/view/assistant/grants.js';
 
 /** The seam translating the assistant window switches to `setAssistantGrant` and
  *  `setAssistantGrantAudience` commands and back - good ids resolved from the live content by slug, so the
@@ -82,15 +82,18 @@ describe('giveSwitchMadeBy', () => {
     ],
   };
 
+  const madeByNations = (nations: () => readonly number[]) =>
+    giveSwitchMadeBy(TRIBES, goodsMadeBy(TRIBES, nations));
+
   it('says only a seat building as a viking makes the brew', () => {
-    expect(giveSwitchMadeBy(TRIBES, () => [VIKING])('giveBerserkerBrew')).toBe(true);
-    expect(giveSwitchMadeBy(TRIBES, () => [FRANK, VIKING])('giveBerserkerBrew')).toBe(true);
-    expect(giveSwitchMadeBy(TRIBES, () => [FRANK])('giveBerserkerBrew')).toBe(false);
+    expect(madeByNations(() => [VIKING])('giveBerserkerBrew')).toBe(true);
+    expect(madeByNations(() => [FRANK, VIKING])('giveBerserkerBrew')).toBe(true);
+    expect(madeByNations(() => [FRANK])('giveBerserkerBrew')).toBe(false);
   });
 
   it('follows the seat as its nations change and leaves a switch no nation crafts to all nations', () => {
     let tribes = [FRANK];
-    const madeBy = giveSwitchMadeBy(TRIBES, () => tribes);
+    const madeBy = madeByNations(() => tribes);
     expect(madeBy('giveMead')).toBe(true);
     expect(madeBy('giveBerserkerBrew')).toBe(false);
     tribes = [VIKING];

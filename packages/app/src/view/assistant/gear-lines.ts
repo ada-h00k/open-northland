@@ -4,7 +4,8 @@ import { GIVE_SWITCH_GOODS } from '@open-northland/world/game/assistant-grant-id
 import type { SessionHost } from '@open-northland/world/session/index';
 import type { AssistantDraughtSeam, AssistantGearSeam } from '../../hud/dom/assistant-window/index.js';
 
-const NO_LINE: AssistantArmorOrder = { order: [], off: [] };
+/** The line of a seat or a switch that has none. */
+export const NO_LINE: AssistantArmorOrder = { order: [], off: [] };
 
 /** Live armor-line seam for the seat `player` names, read on every call so a spectator's window follows
  *  its watched seat; no seat reads an empty line. A read-only session rejects every write. */

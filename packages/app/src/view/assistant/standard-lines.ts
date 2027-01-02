@@ -1,9 +1,7 @@
 import type { ContentSet } from '@open-northland/data';
-import { type AssistantArmorOrder, systems } from '@open-northland/sim';
+import { systems } from '@open-northland/sim';
 import type { AssistantStandardLines } from '../../hud/dom/assistant-window/index.js';
-import { switchGoodOf } from './gear-lines.js';
-
-const NO_LINE: AssistantArmorOrder = { order: [], off: [] };
+import { NO_LINE, switchGoodOf } from './gear-lines.js';
 
 /** The gear lines a game starts with for a seat building as `nations`. */
 export function standardLines(content: ContentSet, nations: () => readonly number[]): AssistantStandardLines {

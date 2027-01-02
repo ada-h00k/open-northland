@@ -79,7 +79,7 @@ export function createSeatAssistant(
     },
     bookings: () => bookingsFor(host.snapshot()),
     shortages: () => shortagesFor(host.snapshot()),
-    madeBySeat: giveSwitchMadeBy(host.content, nations),
+    madeBySeat: giveSwitchMadeBy(host.content, madeHere),
     gearKnown: (goodType) => madeHere([goodType]) || weaponsHeld(host.snapshot()).has(goodType),
     access: () => (viewer.seat() === null ? 'noSeat' : seat.readOnly() ? 'watching' : 'control'),
     tooltip,
