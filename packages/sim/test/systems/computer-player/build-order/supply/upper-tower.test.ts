@@ -95,7 +95,7 @@ function towerOf(sim: Simulation, type: number) {
 const contextOf = (sim: Simulation) => ({ ...ctxOf(sim), content: sim.content });
 const raisesUpper = (sim: Simulation): boolean =>
   upperTowerPays(sim.world, contextOf(sim), SEAT, ownedBuildings(sim.world, SEAT), towerOf(sim, TOWER_TYPE));
-const lifts = (sim: Simulation, wish: number): boolean =>
+const lifts = (sim: Simulation, wish: number | null): boolean =>
   towerUpgradePays(
     sim.world,
     contextOf(sim),
@@ -121,5 +121,9 @@ describe('towerUpgradePays', () => {
     expect(lifts(seat({ towers: 2, archers: tooMany, wood: UPPER_WOOD }), 3)).toBe(false);
     expect(lifts(seat({ towers: 2, archers: tooMany - 1, wood: UPPER_WOOD }), 2)).toBe(false);
     expect(lifts(seat({ towers: 2, archers: tooMany, wood: 0 }), 2)).toBe(false);
+  });
+
+  it('lifts none while the seat wants towers without a limit', () => {
+    expect(lifts(seat({ towers: 2, archers: tooMany, wood: UPPER_WOOD }), null)).toBe(false);
   });
 });

@@ -54,6 +54,7 @@ import {
   PAST_HQ_DEFENCE_DX,
   placeHq,
   SEAT,
+  seatEconomy,
   spawnMen,
   stepStatus,
   VIKING,
@@ -150,6 +151,7 @@ describe('a computer seat of a nation with one tower', () => {
 
   it('lifts an original tower its map gave it once its archers need the posts, and learns nothing for the tier without one', () => {
     const sim = openSeat(singleTowerContent(armedContent()));
+    seatEconomy(sim, 'standard');
     discoverTechnology(sim.world, SEAT, VIKING, 'job', UPPER_TOWER_JOB);
     expect(stepStatus(sim, LIFT, contextOf(sim))).toBe('skip');
     sim.enqueueSetup({

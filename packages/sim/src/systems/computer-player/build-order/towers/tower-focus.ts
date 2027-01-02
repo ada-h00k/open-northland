@@ -34,7 +34,8 @@ export function towerFocusSite(world: World, ctx: SystemContext, owned: readonly
   if (site === null || !goodsLieReady(world, ctx, player, owned, site)) return null;
   if (standing < FOCUS_TOWERS_UNDER_PEACE) return site;
   if (ctx.tick < peaceDeadlineTick(world, player)) return null;
-  return standing < (towersWanted(world, ctx, player, owned) ?? 0) ? site : null;
+  const wish = towersWanted(world, ctx, player, owned);
+  return wish === null || standing < wish ? site : null;
 }
 
 /** Whether the seat holds all that `site` still lacks, past what its sites have on them. */

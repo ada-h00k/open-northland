@@ -1,10 +1,17 @@
 import { parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import { Stockpile, setStockAmount } from '../../../../../src/components/index.js';
+import {
+  aiControlEntity,
+  ComputerStrategy,
+  Stockpile,
+  setStockAmount,
+} from '../../../../../src/components/index.js';
 import type { Entity } from '../../../../../src/ecs/world.js';
 import type { Simulation } from '../../../../../src/index.js';
 import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.js';
 import { towerFocusSite } from '../../../../../src/systems/computer-player/build-order/towers/tower-focus.js';
+import { minutesToTicks } from '../../../../../src/systems/computer-player/game-phase.js';
+import { ASSUMED_PEACE_TICKS } from '../../../../../src/systems/computer-player/military/deadline.js';
 import { aiContent } from '../../../../fixtures/ai-content.js';
 import { placing } from '../../../../fixtures/buildings.js';
 import { withLooks } from '../../../../fixtures/content/looks.js';
@@ -20,6 +27,7 @@ import {
   placeHq,
   SEAT,
   STONE,
+  seatEconomy,
   VIKING,
 } from '../../support.js';
 
@@ -73,8 +81,8 @@ function seat(stone: number, delivered: readonly number[]): { sim: Simulation; s
   return { sim, sites };
 }
 
-function focus(sim: Simulation): Entity | null {
-  const ctx = { ...ctxOf(sim, sim.tick), content };
+function focus(sim: Simulation, tick = sim.tick): Entity | null {
+  const ctx = { ...ctxOf(sim, tick), content };
   return towerFocusSite(sim.world, ctx, homeBuildings(sim.world, ctx, SEAT));
 }
 
@@ -90,5 +98,21 @@ describe('the tower all builders go to', () => {
 
   it('counts no stone that lies on another site', () => {
     expect(focus(seat(1, [0, TOWER_STONE]).sim)).toBeNull();
+  });
+
+  it('is a further tower after the peace while the seat wants more, also under a scripted attack', () => {
+    const { sim, sites } = seat(TOWER_STONE, [0, 0]);
+    const [standing, site] = sites;
+    if (standing === undefined || site === undefined) throw new Error('setup: two tower sites');
+    sim.enqueueSetup({ kind: 'debugCompleteConstruction', target: standing });
+    sim.step();
+    seatEconomy(sim, 'standard');
+    const carrier = aiControlEntity(sim.world, SEAT);
+    if (carrier === null) throw new Error('setup: no computer carrier');
+    sim.world.mut(carrier, ComputerStrategy).military.plan = 'defensive';
+    const INTO_THE_WAR = ASSUMED_PEACE_TICKS + minutesToTicks(30);
+    expect(focus(sim, INTO_THE_WAR)).toBe(site);
+    sim.world.mut(carrier, ComputerStrategy).military.threatInTicks = minutesToTicks(10);
+    expect(focus(sim, INTO_THE_WAR)).toBe(site);
   });
 });

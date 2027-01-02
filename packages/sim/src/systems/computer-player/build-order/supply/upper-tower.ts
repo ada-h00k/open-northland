@@ -33,7 +33,8 @@ export function upperTowerPays(
 
 /** Whether a standing tower of `player`'s may rise from `lower` to the tier above it. A rising tower shoots
  *  no one, so it does once as many towers stand as it wants (`wish`), its archers are more than their posts,
- *  and its store holds what the upper tier adds to the bill. */
+ *  and its store holds what the upper tier adds to the bill. With no limit (null) a further tower always comes
+ *  first. */
 export function towerUpgradePays(
   world: World,
   ctx: SystemContext,
@@ -43,7 +44,7 @@ export function towerUpgradePays(
   wish: number | null,
 ): boolean {
   if (lower.upgradeTarget === undefined) return true;
-  if (wish !== null && standingTowers(world, ctx, owned) < wish) return false;
+  if (wish === null || standingTowers(world, ctx, owned) < wish) return false;
   if (archersOf(world, ctx, player) <= postsOf(world, ctx, owned)) return false;
   const bills = seatBillsOf(world, ctx, player);
   const paid = new Map(bills.get(lower.typeId)?.map(({ goodType, amount }) => [goodType, amount]));
