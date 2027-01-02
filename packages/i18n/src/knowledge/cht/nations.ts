@@ -151,7 +151,7 @@ export const NATIONS: ArticleGroup = {
             '購買價格是出售價格的{{market.buyPct}}%，所以倒賣賺不到錢。',
             '每售出一件，該貨物的價格就下降；每買入一件，價格就上升。停止交易後，價格會恢復平常：{{market.recovery}}後差距約剩三分之一。',
             '價格低於平常的{{market.floorPct}}%時商人不出售，高於{{market.ceilingPct}}%時不購買。他們會等價格好轉。',
-            '在你的[[building:work_tailor_02|三級裁縫鋪]]能製作之前，可以在這裡買到[[good:desert_cloak|沙漠斗篷]]。沒有人回購它。',
+            '在你的[[building:work_tailor_02|三級裁縫鋪]]能製作之前，可以在這裡買到[[good:desert_cloak|沙漠斗篷]]。',
           ],
         },
         { h: '戰利品' },

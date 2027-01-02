@@ -153,7 +153,7 @@ export const NATIONS: ArticleGroup = {
             'Un acquisto costa il {{market.buyPct}}% del prezzo di vendita, quindi rivendendo non guadagni nulla.',
             'Ogni pezzo venduto abbassa il prezzo della merce, ogni pezzo comprato lo alza. Quando smetti di commerciarla, il prezzo torna normale: dopo {{market.recovery}} resta circa un terzo della differenza.',
             'I mercanti non vendono sotto il {{market.floorPct}}% del prezzo normale e non comprano sopra il {{market.ceilingPct}}%. Aspettano che il prezzo migliori.',
-            'Il [[good:desert_cloak|Mantello del deserto]] si compra qui prima che lo cucia la tua [[building:work_tailor_02|Bottega del sarto 3]]. Nessuno lo ricompra.',
+            'Il [[good:desert_cloak|Mantello del deserto]] si compra qui prima che lo cucia la tua [[building:work_tailor_02|Bottega del sarto 3]].',
           ],
         },
         { h: 'Bottino di guerra' },
