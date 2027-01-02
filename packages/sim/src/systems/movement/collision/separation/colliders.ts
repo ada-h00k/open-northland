@@ -20,7 +20,7 @@ import { colliderKinds, FIRM_COLLIDER, NOT_A_COLLIDER } from '../collider-kinds.
 import { hasBodyCollision } from '../owned-fighters.js';
 import { standingPostGrid } from '../standing-posts.js';
 import { worldYOf } from './geometry.js';
-import { staysWedged } from './obstruction.js';
+import { staysWedged, stepOutOfWedge } from './obstruction.js';
 import { type ColliderColumns, type MoverColumns, NO_MARCH, type SeparationScratch } from './scratch.js';
 
 /**
@@ -45,8 +45,10 @@ export function collectColliders(
   const obstructed = world.canonicalQuery(Obstructed);
   for (let i = 0; i < obstructed.length; i++) {
     const e = obstructed[i] as Entity;
-    const body = hasBodyCollision(world, ctx.content, e);
-    if (body && (world.has(e, PathFollow) || staysWedged(world, ctx, terrain, e))) continue;
+    if (hasBodyCollision(world, ctx.content, e)) {
+      if (world.has(e, PathFollow) || staysWedged(world, e)) continue;
+      stepOutOfWedge(world, ctx, terrain, e);
+    }
     world.remove(e, Obstructed);
   }
 

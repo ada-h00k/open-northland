@@ -126,19 +126,21 @@ export function updateObstruction(
   obstruction.reroutes += 1;
 }
 
-/** Whether the grind of `entity`, which walks nowhere, still counts: it is wedged in a fight. Once that is over
- *  it steps out of between two nodes. */
-export function staysWedged(
+/** Whether the grind of `entity`, which walks nowhere, still counts: it is wedged in a fight. */
+export function staysWedged(world: World, entity: Entity): boolean {
+  return world.tryGet(entity, Obstructed)?.wedged === true && world.has(entity, Engagement);
+}
+
+/** Send a walker wedged in a fight that is over out of between two nodes, unless it already goes somewhere. */
+export function stepOutOfWedge(
   world: World,
   ctx: SystemContext,
   terrain: TerrainGraph,
   entity: Entity,
-): boolean {
-  if (world.tryGet(entity, Obstructed)?.wedged !== true) return false;
-  if (world.has(entity, Engagement)) return true;
-  if (!isTravelling(world, entity) && !onNodeCentre(world, entity))
-    restNearby(world, ctx, terrain, entity, world.get(entity, Position));
-  return false;
+): void {
+  if (world.tryGet(entity, Obstructed)?.wedged !== true) return;
+  if (isTravelling(world, entity) || onNodeCentre(world, entity)) return;
+  restNearby(world, ctx, terrain, entity, world.get(entity, Position));
 }
 
 function isTurning(world: World, entity: Entity): boolean {
