@@ -37,7 +37,7 @@ export const PATROL_POINT_LIMIT = ORDER_QUEUE_LIMIT + 1;
 
 /** A march as a line orders it: the points in walking order, what to do at the last, whether he only
  *  walks, and the man's own place there. */
-export interface RouteOrder {
+interface RouteOrder {
   readonly points: readonly MapNode[];
   readonly atEnd: RouteEnd;
   readonly peaceful: boolean;

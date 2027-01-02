@@ -15,7 +15,7 @@ import { HUNT_PREY_SCORE_CEILING, preyInReach, preyScore } from './spec.js';
  * What a hunter's prey acquisition finds in its ground: `game` an animal it would draw on, `cutOff` only
  * game across a terrain seam or given up as unreachable, `none` no free game in its ground it would pick.
  */
-export type HuntingGameSurvey = 'game' | 'cutOff' | 'none';
+type HuntingGameSurvey = 'game' | 'cutOff' | 'none';
 
 /**
  * The prey acquisition's answer for hunter `e` as of the tick's combat pass, read off the index that pass

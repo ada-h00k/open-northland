@@ -150,7 +150,7 @@ export function postShotReach(world: World, ctx: ContentContext, e: Entity): num
 }
 
 /** The `attackPacePct` a bow shoots at on a post: {@link TOWER_SHOT_PACE_PCT} of its own. */
-export function postedPacePct(weapon: Pick<WeaponType, 'attackPacePct'>): number {
+function postedPacePct(weapon: Pick<WeaponType, 'attackPacePct'>): number {
   const own = weapon.attackPacePct ?? FULL_PACE_PCT;
   return Math.floor((own * TOWER_SHOT_PACE_PCT) / FULL_PACE_PCT);
 }

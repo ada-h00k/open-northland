@@ -42,7 +42,7 @@ export interface OwnClaims {
   readonly chaser?: SlotChaser;
 }
 
-export interface SlotChaser {
+interface SlotChaser {
   readonly entity: Entity;
   readonly target: Entity;
 }

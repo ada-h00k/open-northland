@@ -1170,7 +1170,7 @@ export function enemyUnitInReach(
 
 /** An enemy in reach from a node, or null: what a fighter standing behind a full front asks of the free
  *  cells a step away. */
-export type EnemyInReachFrom = (node: NodeId) => { entity: Entity; distance: number } | null;
+type EnemyInReachFrom = (node: NodeId) => { entity: Entity; distance: number } | null;
 
 /**
  * The nearest enemy `spec` admits within `band` of a node, of a kind no worse than `than` (the enemy the

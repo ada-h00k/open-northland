@@ -261,7 +261,7 @@ export const Projectile = defineComponent<{
 });
 
 /** What a ground-burst shot carries beyond the damage tables every shot holds. */
-export interface ProjectileImpact {
+interface ProjectileImpact {
   /** The weapon's `smokelifetime`: how long the smoke its landing raises lingers at most, or `null` for a
    *  weapon that raises none. Read only by the presentation, through the `groundBurst` event. */
   smokeTicks: number | null;

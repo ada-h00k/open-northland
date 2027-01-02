@@ -8,7 +8,7 @@ import { SandBlown } from './sandstorm.js';
 import { tiredAttackDragPct, tirednessOf } from './tiredness.js';
 
 /** What an entity does at a pace of its own. */
-export type PacedActivity = 'walk' | 'attack' | 'work';
+type PacedActivity = 'walk' | 'attack' | 'work';
 
 /** The pace everything runs at unless an {@link ActionPace} says otherwise. */
 export const FULL_PACE_PCT = 100;
@@ -22,7 +22,7 @@ export const FULL_PACE_PCT = 100;
  */
 export const ActionPace = defineComponent<ActionPaceState>('ActionPace', 'settlers', { simOnly: true });
 
-export type ActionPaceState = { [K in PacedActivity]?: number | undefined };
+type ActionPaceState = { [K in PacedActivity]?: number | undefined };
 
 /** The pace `e` performs `activity` at, in percent: its own, scaled by `actionPct` (a strike's weapon swing
  *  pace, a work atomic's nation pace, both read in `paceAtomic`), by its rage, by the haste of its agility

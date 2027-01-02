@@ -47,7 +47,7 @@ const PRESSING_ENEMIES = 2;
 
 /** A scan's outcome: a target, nothing, or `pressed` - enemies too close to shoot, which the vehicle
  *  neither backs off from nor leaves to chase another. */
-export type VehicleScanResult = VehicleAttackTarget | null | 'pressed';
+type VehicleScanResult = VehicleAttackTarget | null | 'pressed';
 
 /**
  * The stance's scan. The band comes first: the best-ranked valid, seen enemy the weapon reaches from where

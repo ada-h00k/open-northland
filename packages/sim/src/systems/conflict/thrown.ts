@@ -56,7 +56,7 @@ function walksOff(world: World, terrain: TerrainGraph, here: NodeId, target: Ent
 }
 
 /** A carried good its bearer can throw now. */
-export interface ReadyThrow {
+interface ReadyThrow {
   readonly goodType: number;
   readonly thrown: EquipThrown;
 }

@@ -41,7 +41,7 @@ export function readySandstorm(
 
 /** Whether a living fighter of `player` stands within `radius` map points of the node, so the seat may call
  *  its storm there. Costs the seat's own fighters. */
-export function seatFighterWithin(
+function seatFighterWithin(
   world: World,
   ctx: ContentContext,
   player: number,
