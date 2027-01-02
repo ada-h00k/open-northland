@@ -103,6 +103,7 @@ import {
   answerNeedInPlace,
   anyNeedPressing,
   dropUnservedNeedOrder,
+  type MealSearch,
   orderedNeed,
   passOverNeedOrder,
   planMealBreak,
@@ -379,16 +380,7 @@ function planUrgent(
   // Hunger took the settler off its orders: it eats and nothing else, and once the hunger rung has
   // nothing left to do the break ends and the orders resume next tick, the settler standing until then.
   if (world.has(e, MealBreak)) {
-    const meal = {
-      terrain,
-      settler,
-      here,
-      load,
-      targets: pass.targets,
-      supply: pass.supply,
-      limit,
-      onAlert: alert,
-    };
+    const meal = mealSearchOf(plan, settler, load, alert);
     if (planMealBreak(world, ctx, pass.front, e, meal)) leaveForNeed(world, e);
     else endMealBreak(world, ctx, e);
     return true;
@@ -397,6 +389,16 @@ function planUrgent(
   // Already home for one need: top the others up before stepping back out, rather than walking the whole
   // errand again for each bar.
   return !errand && answersNeeds(world, e) && planHomeTopUp(world, ctx, e, settler, pass.supply);
+}
+
+function mealSearchOf(
+  plan: PlannerContext,
+  settler: SettlerIdentity,
+  load: DeepReadonly<CarriedLoad> | undefined,
+  onAlert: () => boolean,
+): MealSearch {
+  const { terrain, here, targets, supply, limit } = plan;
+  return { terrain, settler, here, load, targets, supply, limit, onAlert };
 }
 
 /**
@@ -417,21 +419,7 @@ function planBreak(
   if (
     !equipErrandHolds(world, e) &&
     answersNeeds(world, e) &&
-    planNeeds(
-      world,
-      ctx,
-      terrain,
-      e,
-      settler,
-      here,
-      load,
-      pass.targets,
-      pass.supply,
-      plan.limit,
-      pass.spacing,
-      pass.front,
-      alert,
-    )
+    planNeeds(world, ctx, e, mealSearchOf(plan, settler, load, alert), pass.spacing, pass.front)
   ) {
     leaveForNeed(world, e);
     return true;

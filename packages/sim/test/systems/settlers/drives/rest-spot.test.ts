@@ -164,17 +164,19 @@ describe('sleep drive - walking aside before bedding down', () => {
     return planNeeds(
       sim.world,
       ctx,
-      terrain,
       e,
-      settler,
-      here,
-      undefined,
-      targets,
-      collectSupplyTally(sim.world),
-      null,
+      {
+        terrain,
+        settler,
+        here,
+        load: undefined,
+        targets,
+        supply: collectSupplyTally(sim.world),
+        limit: null,
+        onAlert: () => false,
+      },
       spacing,
       new BattleFront(sim.world, ctx),
-      () => false,
     );
   }
 

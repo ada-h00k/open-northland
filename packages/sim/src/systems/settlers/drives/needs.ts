@@ -221,28 +221,18 @@ function eatCarried(
 export function planNeeds(
   world: World,
   ctx: SystemContext,
-  terrain: TerrainGraph,
   e: Entity,
-  settler: SettlerIdentity,
-  here: NodeId,
-  load: { goodType: number; amount: number } | undefined,
-  targets: TargetCandidates,
-  /** Live pickup claims: food another eater is walking to is left to it, and a walk to a shelf claims
-   *  its meal there. */
-  supply: SupplyTally,
-  /** The settler's signpost confinement; a need is only sought inside it. */
-  limit: NavigationLimit | null,
+  search: MealSearch,
   /** The planner-tick occupancy state the sleep rung picks a resting spot out of. */
   spacing: PlannerSpacing,
   front: BattleFront,
-  /** Memoized by the caller: the answer costs a presence sweep. */
-  onAlert: () => boolean,
 ): boolean {
   if (!carriesNeeds(world, ctx.content, e)) {
     // An order stamped before a script froze the settler would otherwise stand for good.
     world.remove(e, NeedOrder);
     return false;
   }
+  const { terrain, settler, here, targets, limit, onAlert } = search;
   const gate = limit ?? undefined;
   if (orderedNeed(world, e) === 'piety' && !jobCanPray(ctx.content.jobs, settler.jobType))
     world.remove(e, NeedOrder);
@@ -251,7 +241,6 @@ export function planNeeds(
   const hunger = needLevel(needs, 'hunger', ctx.tick);
   const fatigue = needLevel(needs, 'fatigue', ctx.tick);
   const hungry = pressing(hunger, ordered, 'hunger');
-  const search = { terrain, settler, here, load, targets, supply, limit, onAlert };
   const candy = hungry ? candyInsteadOfBag(world, ctx, e, search, ordered) : null;
   if (stopToDrink(world, ctx, front, e, 'late', candy !== null)) return true;
   if (hungry) {
@@ -351,7 +340,7 @@ function setLoadDown(world: World, ctx: SystemContext, e: Entity, settler: Settl
   dropCarryAtOwnTile(world, ctx, e);
 }
 
-/** What the hunger rung reads about the settler and the planner pass. */
+/** What the needs rungs read about the settler and the planner pass. */
 export interface MealSearch {
   readonly terrain: TerrainGraph;
   readonly settler: SettlerIdentity;
@@ -361,7 +350,7 @@ export interface MealSearch {
   /** Live pickup claims: food another eater is walking to is left to it, and a walk to a shelf claims
    *  its meal there. */
   readonly supply: SupplyTally;
-  /** The settler's signpost confinement; food is only sought inside it. */
+  /** The settler's signpost confinement; a need is only sought inside it. */
   readonly limit: NavigationLimit | null;
   /** Memoized by the caller: the answer costs a presence sweep. */
   readonly onAlert: () => boolean;
