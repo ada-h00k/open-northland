@@ -21,7 +21,7 @@ export function shareTimes(a: Share, b: Share): Share {
   return { num: a.num * b.num, den: a.den * b.den };
 }
 
-/** Whether a seat sends raids, small bands apart from its waves (owner ruling). `freely`: on its own account,
+/** Whether a seat sends raids, small bands apart from its waves (our rule). `freely`: on its own account,
  *  whatever its war plan and posture, as often as plan and nation say; `rarely`: only while its posture is to
  *  harass, one or two a match; `never`. */
 export type RaidHabit = 'freely' | 'rarely' | 'never';
@@ -29,7 +29,7 @@ export type RaidHabit = 'freely' | 'rarely' | 'never';
 /**
  * Everything a difficulty changes about one computer seat (authored). Every level plays by the same rules and
  * differs only by these figures: a lower one builds and breeds slower, keeps a smaller army and brings less of it
- * later, and sees and answers less (owner ruling: weaker, slower and more careless, never stupid).
+ * later, and sees and answers less (our rule: weaker, slower and more careless, never stupid).
  */
 export interface ComputerProfile {
   readonly difficulty: ComputerDifficulty;
@@ -60,7 +60,7 @@ export interface ComputerProfile {
   readonly catapults: {
     /** The catapult fleet the joinery builds up to; zero drops the catapult joinery from the build order. */
     readonly cap: number;
-    /** Whether the seat clicks each one's target itself (owner ruling, `military/tactics/catapult-aim.ts`). */
+    /** Whether the seat clicks each one's target itself (our rule, `military/tactics/catapult-aim.ts`). */
     readonly aimed: boolean;
   };
   readonly joineryRolePlans: JoineryRolePlans;
@@ -79,7 +79,7 @@ export interface ComputerProfile {
     /** The most of its army that is out in a wave or a hold; the rest stays at home. A landing takes as
      *  many as its ships seat, whatever part that is. */
     readonly strikeShare: Share;
-    /** Owner ruling: only the hard computer raids on its own account (`strategy/military.ts`). */
+    /** Our rule: only the hard computer raids on its own account (`strategy/military.ts`). */
     readonly raids: RaidHabit;
     /** Every how many of the seat's decisions its army gets new orders (`military/index.ts`); its towers, its alarm
      *  and the men who go out at a raid answer on every one. */
@@ -99,9 +99,8 @@ export interface ComputerProfile {
 
 /** How many builders a hard seat's pool keeps (authored). Claimed right after minimum staffing, so
  *  construction never starves, and before every top-up tier, so the surplus ladder distributes only what is
- *  beyond the reserve. Measured on seven maps under a 60-minute peace: the sites wait on goods rather than on
- *  hands, so eight builders raise all but one of the buildings of twelve by game minute 60, and the men freed
- *  make a tenth more food and tools; four fall far behind. */
+ *  beyond the reserve. The sites wait on goods rather than on hands, so more builders raise hardly more and
+ *  cost food and tools. */
 export const BUILDER_CAP = 8;
 
 /** A hard seat's reserve once it has grown (`LATE_GAME_CIVILIANS`, `workforce/staffing-plan.ts`)
@@ -112,17 +111,14 @@ const GROWN_SEAT_BUILDER_CAP = 10;
  *  keeps four sites open (`build-order/order/limits.ts`). */
 export const LATE_GAME_BUILDER_CAP = 16;
 
-/** The share of a hard seat's civilians past the grown head count it adds to its builder reserve (owner
- *  ruling: a large seat keeps more builders, 20 and more in the late game of a rich map; authored rate).
- *  Basis: observed on magiczny_las, where large seats reached the late cap on every seat while their head
- *  counts still grew. One in sixteen gives a late seat of 250 civilians 27 builders and one of 150 21. */
+/** The share of a hard seat's civilians past the grown head count it adds to its builder reserve (our rule: a
+ *  large seat keeps more builders; authored rate). */
 const HARD_BUILDERS_PER_CIVILIAN: Share = { num: 1, den: 16 };
 
 /** The medium seat's share (authored): it keeps two sites open, so half the hard rate. */
 const MEDIUM_BUILDERS_PER_CIVILIAN: Share = { num: 1, den: 32 };
 
-/** The fishers a hard seat posts on rich water, and those of the lower difficulties (authored). Measured on
- *  wyspa_egejska: four fed the seat a quarter more by game minute 70 than two, and it counted a tenth more people. */
+/** The fishers a hard seat posts on rich water, and those of the lower difficulties (authored). */
 const HARD_FISHER_CAP = 4;
 const LOWER_FISHER_CAP = 2;
 

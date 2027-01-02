@@ -68,7 +68,7 @@ export interface HomesRead {
   readonly ahead: number;
 }
 
-/** Owner ruling: a colony with room builds homes as it needs, no fixed number, and a roomy colony grows the
+/** Our rule: a colony with room builds homes as it needs, no fixed number, and a roomy colony grows the
  *  seat's people: one more home while it is fed and roomy and its homeless families, with a home's slots
  *  ahead for the couples the ferry brings, outnumber its free slots. Its room and its food bound how far. */
 export function homeStepDue(read: HomesRead): boolean {
@@ -130,7 +130,7 @@ function homeStep(env: ColonyEnv, colony: ColonyView, buildings: readonly Entity
   const base = buildingTypeByContentId(ctx.content, ROOM_HOME_BUILDING);
   const tribe = seatNation(world, seat);
   if (base === undefined || tribe === undefined) return [];
-  // Owner ruling: a colony home goes to the top level at once, since the trader brings its materials.
+  // Our rule: a colony home goes to the top level at once, since the trader brings its materials.
   const type = topEnabledTier(world, ctx, seat, tribe, base);
   const people = colonists(env);
   // The assistant houses every grown woman, wed or not, so each one without a home wants a slot.
@@ -148,7 +148,7 @@ function homeStep(env: ColonyEnv, colony: ColonyView, buildings: readonly Entity
 }
 
 /** What the colony means to raise, in order: its unplaced rows; then its school (`./school.ts`), the next
- *  step of its industries (`./industry.ts`), the towers its garrison mans and its homes. Owner ruling: it
+ *  step of its industries (`./industry.ts`), the towers its garrison mans and its homes. Our rule: it
  *  raises no pottery or mason hut, home makes their goods. */
 export function colonyPlan(
   env: ColonyEnv,

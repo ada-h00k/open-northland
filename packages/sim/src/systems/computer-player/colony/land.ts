@@ -16,7 +16,7 @@ import {
 import { collectorSpot, type FlagGround, flagGround } from '../workforce/flag-spots.js';
 import type { ColonyEnv, SeatEnv } from './env.js';
 
-/** Owner ruling: wood, iron, stone and clay depend on what lies on the colony's land: what it holds never
+/** Our rule: wood, iron, stone and clay depend on what lies on the colony's land: what it holds never
  *  sails out, what it lacks and needs does. */
 export const LAND_GOOD_IDS = ['wood', 'stone', 'mud', 'iron'] as const;
 export type LandGood = (typeof LAND_GOOD_IDS)[number];

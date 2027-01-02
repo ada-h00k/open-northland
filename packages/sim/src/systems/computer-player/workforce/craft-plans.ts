@@ -20,8 +20,7 @@ import {
 // The authored product plans of a computer seat's workshops, which `craft.ts` hands out to the operators.
 
 /** The iron tools in stock up to which the joiners make them (authored). Every worker wears one and no bill
- *  or shelf sizes them; past it the tools would eat the iron the smithies' plate and long swords want
- *  (seen at 50-146 tools on magiczny_las with 7 iron left). */
+ *  or shelf sizes them; past it the tools would eat the iron the smithies' plate and long swords want. */
 export const JOINERY_TOOL_GLUT_UNITS = 24;
 
 /** The wooden tools in stock up to which joiners make them where iron does not serve (authored): half the
@@ -30,7 +29,7 @@ export const JOINERY_TOOL_GLUT_UNITS = 24;
  *  and those beside other goods ({@link SeatCraftPlan.sparing}) stand behind the sites' wood. */
 export const WOODEN_TOOL_GLUT_UNITS = 12;
 
-/** Owner ruling: the joiners keep one piece of furniture in store for every two of the seat's built homes,
+/** Our rule: the joiners keep one piece of furniture in store for every two of the seat's built homes,
  *  rounded up, so a home whose furniture wears out finds a piece to fetch and keeps its extra families. */
 export const HOMES_PER_STORED_FURNITURE = 2;
 
@@ -40,10 +39,10 @@ function furnishing(then: CraftSeat): CraftSeat {
   return { homeWare: 'furniture', homesPerUnit: HOMES_PER_STORED_FURNITURE, otherwise: then };
 }
 
-/** Owner ruling: a joiner makes furniture once his tools lie at their line, and rests past it. */
+/** Our rule: a joiner makes furniture once his tools lie at their line, and rests past it. */
 const FURNITURE_SEAT: CraftSeat = furnishing(REST_SEAT);
 
-/** Owner ruling: a joiner never stalls for want of iron. With none in stock he works wooden tools, which
+/** Our rule: a joiner never stalls for want of iron. With none in stock he works wooden tools, which
  *  need only wood and train the general track every joinery discovery reads, from wood the sites can
  *  spare, then the {@link FURNITURE_SEAT}; he rests while the sites are short of wood. */
 const NO_IRON_SEAT: CraftSeat = {
@@ -56,12 +55,12 @@ const NO_IRON_SEAT: CraftSeat = {
 /** The goods only spare wood goes into. */
 const WOODEN_TOOLS: readonly string[] = ['tool_wooden'];
 
-/** Owner ruling: a joiner turns to iron tools only while the seat gathers iron, at home or on a colony,
+/** Our rule: a joiner turns to iron tools only while the seat gathers iron, at home or on a colony,
  *  and works {@link NO_IRON_SEAT} meanwhile: the iron a seat starts with is the smithy's, and a joiner
  *  waiting on iron no gatherer brings stands idle. */
 const IRON_GOOD_ID = 'iron';
 
-/** Owner ruling: a joiner makes wooden tools only to earn the iron tool, from then on iron tools while iron
+/** Our rule: a joiner makes wooden tools only to earn the iron tool, from then on iron tools while iron
  *  comes in ({@link IRON_GOOD_ID}), or {@link NO_IRON_SEAT} without; while the iron tools lie at
  *  {@link JOINERY_TOOL_GLUT_UNITS} he works the {@link FURNITURE_SEAT}. */
 const JOINERY_SEAT: CraftSeat = {
@@ -108,11 +107,11 @@ const SHOES_FLOOR_UNITS = 8;
  *  made, so this sizes the tailors' share of the work, not the parchments the seat ends up with. */
 const PARCHMENTS_AHEAD = 2;
 
-/** {@link PARCHMENTS_AHEAD} of a nation whose herds yield the most leather. Owner ruling: the Saracens make
+/** {@link PARCHMENTS_AHEAD} of a nation whose herds yield the most leather. Our rule: the Saracens make
  *  more parchment. */
 const HUSBANDRY_PARCHMENTS_AHEAD = 8;
 
-/** Owner ruling: an input good is kept in a small buffer sized to what consumes it, one cycle's unit per
+/** Our rule: an input good is kept in a small buffer sized to what consumes it, one cycle's unit per
  *  operator of the seat's workshops that take it. */
 export const INPUT_UNITS_PER_CONSUMER = 1;
 
@@ -127,11 +126,9 @@ const ARMY_LONG_BOW: StockTarget = { kind: 'army', need: 'bow', weapon: 'long' }
 const ARMY_SHORT_BOW: StockTarget = { kind: 'army', need: 'bow', weapon: 'short' };
 const INPUT_BUFFER: StockTarget = { kind: 'consumers', perConsumer: INPUT_UNITS_PER_CONSUMER };
 
-/** Owner ruling: the economy first, the army shortly before the deadline. An iron-rich seat stocks two
- *  waves of each iron arm from its barracks lead on, so the draft, which takes no more men into a class
- *  than the arms in stock, finds plate, chain and iron weapons rather than short bows and leather. Without
- *  it the upper smiths of a crowded diamentowa_dolina seat rested at a wave's reserve while its army fought
- *  in leather from game minute 60. */
+/** Our rule: the economy first, the army shortly before the deadline. An iron-rich seat stocks two waves of
+ *  each iron arm from its barracks lead on, so the draft, which takes no more men into a class than the arms
+ *  in stock, finds plate, chain and iron weapons rather than short bows and leather. */
 const IRON_ARMS_READY_UNITS = 2 * ARMY_RESERVE_UNITS;
 const READY_ARMOUR: StockTarget = { ...ARMY_ARMOUR, readyStock: IRON_ARMS_READY_UNITS };
 const READY_LONG_SWORD: StockTarget = { ...ARMY_LONG_SWORD, readyStock: IRON_ARMS_READY_UNITS };
@@ -145,7 +142,7 @@ const BATTLE_GOOD_SPARE_UNITS = 3;
  *  with it never outweighs the arms themselves in the crew's spare hands. */
 const THROWN_WEAPONS_AT_ONCE = 8;
 
-/** The nation's own weapon to throw, for every soldier who fights with a sword or a spear. Owner ruling: a
+/** The nation's own weapon to throw, for every soldier who fights with a sword or a spear. Our rule: a
  *  strong focus on it; the smiths' share is authored, about a man's part of the weapon, armour and thrown
  *  weapon each soldier takes. */
 const THROWN_WEAPONS: StockWant = {
@@ -157,7 +154,7 @@ const THROWN_WEAPONS: StockWant = {
 /** Short swords as the strength amulet's input. */
 const SHORT_SWORD_INPUT: StockWant = { goods: ['sword_short'], target: INPUT_BUFFER };
 
-/** The smiths' weapons for the army. Owner ruling: long swords and iron spears first, short swords for the
+/** The smiths' weapons for the army. Our rule: long swords and iron spears first, short swords for the
  *  nation's share of the swordsmen, for all of them until the long sword is earned. */
 const WEAPON_WANTS: readonly StockWant[] = [
   { goods: ['sword_long'], target: ARMY_LONG_SWORD },
@@ -173,10 +170,9 @@ const SMITH_OVERFLOW: readonly CraftSeat[] = [
   { until: 'sword_long', works: ['sword_short'], otherwise: REST_SEAT },
 ];
 
-/** On a seat rich in iron the smith past every want keeps forging long swords until he has earned chain
- *  mail, whose discovery opens the upper smithy: resting there left a lone lower smith short of it at game
- *  minute 90 on a crowded diamentowa_dolina seat. Short swords only while the long sword is still to earn,
- *  the army's arms for stock once chain mail is earned. */
+/** On a seat rich in iron the smith past every want keeps forging long swords until he has earned chain mail,
+ *  whose discovery opens the upper smithy and would come late if he rested. Short swords only while the long
+ *  sword is still to earn, the army's arms for stock once chain mail is earned. */
 const IRON_ARMS_SMITH_OVERFLOW: readonly CraftSeat[] = [
   {
     until: 'sword_long',
@@ -185,7 +181,7 @@ const IRON_ARMS_SMITH_OVERFLOW: readonly CraftSeat[] = [
   },
 ];
 
-/** Owner ruling: on a seat rich in iron the army of every nation wears plate and chain mail, forged beside
+/** Our rule: on a seat rich in iron the army of every nation wears plate and chain mail, forged beside
  *  the weapons, the iron of a thrown weapon taken out of the same stock. The
  *  armour want reads the iron armour alone: the leather the tailors sewed before plate was earned would
  *  otherwise stand in for it. */
@@ -201,10 +197,10 @@ const IRON_ARMS_SMITHY: StockCraftPlan = {
   overflow: IRON_ARMS_SMITH_OVERFLOW,
 };
 
-/** Owner ruling: a seat with little iron forges weapons alone and dresses its army in tunics. */
+/** Our rule: a seat with little iron forges weapons alone and dresses its army in tunics. */
 const IRON_WEAPONS_SMITHY: StockCraftPlan = { wants: WEAPON_WANTS, overflow: SMITH_OVERFLOW };
 
-/** Owner ruling: long and short bows for the archers, the short ones for the nation's share of them and for
+/** Our rule: long and short bows for the archers, the short ones for the nation's share of them and for
  *  all until the long bow is earned, and long bows as the precision amulet's input; wooden spears as the
  *  iron spear's input and, until the iron spear is earned or where no smith forges one, for the spearmen.
  *  Past every want an armourer makes both earners while the long bow is still to earn, and from then on the
@@ -250,7 +246,7 @@ function parchments(ahead: number): StockWant {
 
 const PARCHMENT_WANT: StockWant = parchments(PARCHMENTS_AHEAD);
 
-/** Owner ruling: on a seat rich in iron leather armour is only the defence amulet's input and the army's
+/** Our rule: on a seat rich in iron leather armour is only the defence amulet's input and the army's
  *  armour until plate is earned; the tailors keep shoes in stock and sew the wanted goods for stock past
  *  their wants. Tunics stand in for the leather armour until plate is earned. From then on leather armour
  *  still dresses the soldiers the smiths have left without any (authored). */
@@ -266,7 +262,7 @@ const IRON_ARMS_TAILOR: StockCraftPlan = {
   overflow: [],
 };
 
-/** Owner ruling: a seat with little or no iron sews no leather armour, only tunics for the army and shoes,
+/** Our rule: a seat with little or no iron sews no leather armour, only tunics for the army and shoes,
  *  past their stock lines too. */
 const TUNIC_TAILOR: StockCraftPlan = {
   wants: [
@@ -277,7 +273,7 @@ const TUNIC_TAILOR: StockCraftPlan = {
   overflow: [],
 };
 
-/** Owner ruling: a tunic seat that keeps cattle but no pair of sheep sews leather armour for the army in
+/** Our rule: a tunic seat that keeps cattle but no pair of sheep sews leather armour for the army in
  *  the tunics' place, and shoes. */
 const LEATHER_TAILOR: StockCraftPlan = {
   wants: [
@@ -291,7 +287,7 @@ const LEATHER_TAILOR: StockCraftPlan = {
 /** The armour the tailors sew. */
 const SEWN_ARMOUR_GOOD_IDS: readonly string[] = ['armor_leather', 'armor_wool'];
 
-/** Owner ruling: a nation with a mixed herd sews tunics and leather armour for the army whatever
+/** Our rule: a nation with a mixed herd sews tunics and leather armour for the army whatever
  *  its side and herd, beside the smiths' plate, which the draft still takes first, and more parchment. */
 const HUSBANDRY_TAILOR: StockCraftPlan = {
   wants: [
@@ -306,7 +302,7 @@ const HUSBANDRY_TAILOR: StockCraftPlan = {
 /** The coins a mint seat strikes. */
 const COIN_SEAT: CraftSeat = ['coin'];
 
-/** The seat of `amulet`, coins until it is earned. Owner ruling: a coiner keeps to his own amulet, so
+/** The seat of `amulet`, coins until it is earned. Our rule: a coiner keeps to his own amulet, so
  *  its inputs and experience pile up, and strikes coins, with no cap, as the barracks coin drill spends
  *  them, only while its input is out of store: its `fedBy` good, or without one any of its recipe's, which
  *  differs by nation for the wanderer's. */
@@ -321,7 +317,7 @@ const PRECISION_SEAT = amuletSeat('amulet_crithit', 'bow_long');
 const SPEED_SEAT = amuletSeat('amulet_speed', 'shoes');
 const WANDERER_SEAT = amuletSeat('amulet_wanderer');
 
-/** Owner ruling: the seat's coiners, over all its mints, take the strength, defence and precision amulets
+/** Our rule: the seat's coiners, over all its mints, take the strength, defence and precision amulets
  *  and the coins in turn, so a lone mint strikes strength and defence, the second adds precision and
  *  coins. The third adds speed and the wanderer's (authored). */
 const MINT: StockCraftPlan = {
@@ -352,7 +348,7 @@ const TWO_DRINK_BREWERY: StockCraftPlan = {
   overflow: [],
 };
 
-/** Owner ruling: a druid boils holy oil, the cheapest brew, only to learn the potions: every brew trains
+/** Our rule: a druid boils holy oil, the cheapest brew, only to learn the potions: every brew trains
  *  his general track, which their discovery and his own right to brew them read. */
 const LEARNING_DRUID: CraftSeat = {
   until: 'potion_heal_big',
@@ -361,7 +357,7 @@ const LEARNING_DRUID: CraftSeat = {
   otherwise: REST_SEAT,
 };
 
-/** Owner ruling: the temple's bill takes a unit of holy oil and its priests bless with more. Its want ends at the
+/** Our rule: the temple's bill takes a unit of holy oil and its priests bless with more. Its want ends at the
  *  shelf the temple declares: past it the want would never end, as the homes burn every unit left outside. */
 const TEMPLE_OIL: StockWant = {
   goods: ['holy_oil'],
@@ -431,7 +427,7 @@ function druidHut(oil: StockWant, brews: readonly Pick<StockWant, 'goods' | 'one
 
 /**
  * The product plans per workplace type (authored). Smithies, armouries, tailors, mints and druids pick from
- * stock each decision (owner ruling, {@link StockCraftPlan}); the rest keep fixed seats whose lists
+ * stock each decision (our rule, {@link StockCraftPlan}); the rest keep fixed seats whose lists
  * interleave so a partly staffed type already runs its main lines. Whatever the lists say, a product the
  * build order runs short of comes first (`tuneCraftCounters`); over the lists, a type's sink takes the whole
  * crew while its stocked products lie at glut (`sinkHolds`). The reason for each row stands beside it.
@@ -447,14 +443,14 @@ export const CRAFT_PLANS_BY_BUILDING_ID: Readonly<Record<string, CraftPlan>> = {
     sparing: WOODEN_TOOLS,
   },
   // The upgraded joinery's joiners build the carriers' handcarts in turn with iron tools while few stand
-  // spare. Owner ruling: its three joiners weigh furniture higher, so the second and the third make it
+  // spare. Our rule: its three joiners weigh furniture higher, so the second and the third make it
   // first.
   work_joinery_02: {
     seats: [HANDCART_SEAT, furnishing(HANDCART_SEAT), furnishing(HANDCART_SEAT)],
     unfed: NO_IRON_SEAT,
     sparing: WOODEN_TOOLS,
   },
-  // The middle pottery's two potters work bricks and tiles. Owner ruling: at the top tier the first potter
+  // The middle pottery's two potters work bricks and tiles. Our rule: at the top tier the first potter
   // always works crockery, which stocked homes and the druids' potions take, and no short building
   // material takes him; the second and third work bricks and tiles and turn to crockery only while both
   // lie at their glut lines. A lone potter works the building materials.
@@ -466,7 +462,7 @@ export const CRAFT_PLANS_BY_BUILDING_ID: Readonly<Record<string, CraftPlan>> = {
     sink: ['crockery'],
   },
   work_mason_hut_01: { seats: [['pillar', 'ornament']] },
-  // Both breeders raise cattle for the leather of shoes and leather armour (owner ruling, iron arms), and the
+  // Both breeders raise cattle for the leather of shoes and leather armour (our rule, iron arms), and the
   // other leather species of a nation that keeps them.
   work_animal_farm: { seats: [LEATHER_SPECIES] },
   work_tailor_00: IRON_ARMS_TAILOR,
@@ -490,11 +486,10 @@ export const AI_CATAPULT_CAP = 15;
  *  (authored), a band under {@link AI_CATAPULT_CAP} so one loss does not flip the crew. */
 export const AI_CATAPULT_RESUME = 12;
 
-/** Owner ruling: on the island plan the carpenter earns the small ship first. Until then he turns wood into
- *  tools beside the iron ones, as any finished product trains the general track and iron came in at a tool
- *  every four game minutes on arabskie_wyspy_wolna_gra_mieszana; his worker rotation passes over the recipe
- *  his shelves cannot feed. The discovery's thirty cycles bound the wood he takes, and the sites' lack and
- *  the stock lines take it from him first. */
+/** Our rule: on the island plan the carpenter earns the small ship first. Until then he turns wood into tools
+ *  beside the iron ones, as any finished product trains the general track and iron comes in slowly; his
+ *  worker rotation passes over the recipe his shelves cannot feed. The discovery's cycles bound the wood he
+ *  takes, and the sites' lack and the stock lines take it from him first. */
 export const ISLAND_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
   work_joinery_01: {
     seats: [
@@ -533,7 +528,7 @@ export function joineryRolePlans(cap: number, resume: number): JoineryRolePlans 
   };
 }
 
-/** Owner ruling: a colony's level-4 joinery builds carts, ships and iron tools, whose tools alone go home.
+/** Our rule: a colony's level-4 joinery builds carts, ships and iron tools, whose tools alone go home.
  *  Its first joiner builds the seat's ships while it needs them over the sea, by the fleet caps home's ship
  *  joinery works to, and handcarts otherwise; it takes no catapults, which are home's, and no furniture,
  *  which home's homes would never get (its crew reads no homes, `SeatChoice.homes`) (authored). */
@@ -545,7 +540,7 @@ const colonyJoineryPlan = (ships: boolean): CraftPlan => ({
 export const COLONY_JOINERY_PLAN = colonyJoineryPlan(false);
 export const COLONY_SHIP_JOINERY_PLAN = colonyJoineryPlan(true);
 
-/** The role plans of a seat keeping no catapults (owner ruling: a seat with no room to grow builds none). */
+/** The role plans of a seat keeping no catapults (our rule: a seat with no room to grow builds none). */
 export const NO_CATAPULT_ROLE_PLANS: JoineryRolePlans = joineryRolePlans(0, 0);
 
 /** The hard seat's role plans. */
@@ -566,8 +561,8 @@ export const NATURAL_ARMS_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
 };
 
 /**
- * The plans of a seat with little iron over them (owner ruling on krwawa_rzeka): the tunic
- * seat's breeders and tailors, and smiths on weapons alone, since plate for the army is out of reach.
+ * The plans of a seat with little iron over them (our rule): the tunic seat's breeders and tailors, and
+ * smiths on weapons alone, since plate for the army is out of reach.
  */
 export const IRON_WEAPONS_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
   ...NATURAL_ARMS_CRAFT_PLANS,
@@ -575,7 +570,7 @@ export const IRON_WEAPONS_CRAFT_PLANS: Readonly<Record<string, CraftPlan>> = {
   work_smithy_01: IRON_WEAPONS_SMITHY,
 };
 
-/** The rows over a seat's side plans by the livestock it keeps (owner ruling, `../herd.ts`): its breeders
+/** The rows over a seat's side plans by the livestock it keeps (our rule, `../herd.ts`): its breeders
  *  raise only the species it keeps a pair of, and a seat keeping only sheep sews tunics, whatever its side.
  *  A tunic seat keeping only cattle sews leather armour ({@link TUNIC_HERD_CRAFT_PLANS}). */
 export const HERD_CRAFT_PLANS: Readonly<Record<HerdKept, Readonly<Record<string, CraftPlan>>>> = {

@@ -8,7 +8,7 @@ import { topEnabledTier } from '../top-tier.js';
 /** The warehouse a colony founds on. */
 export const COLONY_STORE_BUILDING_ID = 'stock_00';
 
-/** The warehouse tier a colony places (owner ruling: level 3, a trader trades from no lower one): the
+/** The warehouse tier a colony places (our rule: level 3, a trader trades from no lower one): the
  *  highest tier of the store chain `seat` has enabled, placed outright; while the top is not yet enabled, the
  *  highest that is, which `liftStore` (`./settlement/lifts.ts`) raises to the top later. Undefined for a seat
  *  with no tribe or a content with no store. */

@@ -46,7 +46,7 @@ const WAIT: Enrolment = { kind: 'wait' };
 const NONE: Enrolment = { kind: 'none' };
 
 /**
- * One decision's school lessons for the seat's gated trades (owner ruling: once the school stands, the
+ * One decision's school lessons for the seat's gated trades (our rule: once the school stands, the
  * next baker is schooled rather than another worker promoted out of a running building). A slot of a
  * discovered trade the school teaches is filled by a pupil already in its lesson, counted once, or else
  * by a spare man sent to the nearest standing school with a free seat (its `schoolSize`, counting every

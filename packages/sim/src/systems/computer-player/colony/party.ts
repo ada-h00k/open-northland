@@ -71,9 +71,9 @@ function routeTraders(world: World, seat: number): ReadonlySet<Entity> {
   return traders;
 }
 
-// A colony's party, authored from the survey of arabskie_wyspy_wolna_gra_mieszana's seats.
+// A colony's party (authored).
 
-/** Owner ruling: about 15 men and 5 women, scaled to what the seat can spare. */
+/** Our rule: about 15 men and 5 women, scaled to what the seat can spare. */
 const PARTY_MOST = 20;
 const WOMEN_SHARE = 4;
 /** A colony's women to its men, the party's share. */

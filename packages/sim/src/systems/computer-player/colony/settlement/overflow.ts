@@ -18,7 +18,7 @@ import { colonyBuildings, colonyOrigin } from '../roster.js';
 import { workshopSpot } from '../spot.js';
 
 /**
- * The workshops home may hand over: the chains that turn raw goods into what its army wants. Owner ruling: a
+ * The workshops home may hand over: the chains that turn raw goods into what its army wants. Our rule: a
  * colony is a resource outpost, but when the home island lacks room it may grow production. Food stays home;
  * so do the pottery and the mason hut, whose goods home sends; a tower, barracks, school, grass or shore
  * building serves the ground it stands on.
@@ -95,7 +95,7 @@ function takenBySibling(env: ColonyEnv, stall: DeepReadonly<ColonyStall>): boole
 }
 
 /** Hand the longest-held step that qualifies to the colony, one at a time so its bills do not outrun its
- *  trader, ahead of the homes still to raise. Owner ruling: no home goes with it; homes serve population
+ *  trader, ahead of the homes still to raise. Our rule: no home goes with it; homes serve population
  *  growth. */
 function handOver(env: ColonyEnv, colony: ColonyView): void {
   const { ctx } = env;

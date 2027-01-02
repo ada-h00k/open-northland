@@ -138,9 +138,9 @@ function deriveLines(
   return lines;
 }
 
-/** `lines` with those of each {@link STOCKED_PRODUCT_GOOD_IDS} good lifted until short covers a full shelf of it at
- *  every standing house of `owned` that takes it: at the content's lines one miller's flour, 20 units, was seen to
- *  count as enough for four bakeries whose bakers waited for it half their time. */
+/** `lines` with those of each {@link STOCKED_PRODUCT_GOOD_IDS} good lifted until short covers a full shelf of
+ *  it at every standing house of `owned` that takes it: the content's lines measure one house, so several
+ *  bakeries would wait for flour that counts as enough. */
 function byConsumers(
   world: World,
   ctx: SystemContext,

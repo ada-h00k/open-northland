@@ -83,12 +83,10 @@ const HANDS_SLACK = 1;
 type Post = 'builder' | 'carrier' | DugGood | 'hunter' | 'fisher' | 'scout';
 
 /**
- * The men's posts, filled in this order as the party's size allows (authored). Owner ruling: fishers first,
- * they may meet the hunger at the start. 4 builders, 2 carriers, 4 on wood, 3 on stone, 3 hunters, 3 fishers
- * and a scout make 20, more than the largest party's 15, so the tail is what a small party goes without.
- * The builder posts place the first builders; their number follows the sites ({@link colonyBuilderWant}).
- * Three of each food hand: on arabskie_wyspy_wolna_gra_mieszana two and two brought about 3.5 food a game
- * minute to colonies of 30 eating 4, and their stores stood empty.
+ * The men's posts, filled in this order as the party's size allows (authored). Our rule: fishers first, as
+ * they may meet the hunger at the start. They make more than the largest party, so the tail is what a small
+ * party goes without. The builder posts place the first builders; their number follows the sites ({@link
+ * colonyBuilderWant}). Three of each food hand, as two and two fed a colony too little.
  */
 const POSTS: readonly Post[] = [
   'builder',
@@ -244,7 +242,7 @@ function postOrders(
       ? null
       : [{ kind: 'assignWorker', entity: man, building: store, jobPriority: [job] }];
   }
-  // Owner ruling: a fisher sets his catch down on the shore by his water and the store's carriers take it
+  // Our rule: a fisher sets his catch down on the shore by his water and the store's carriers take it
   // from there. A flag fisher drops it at his flag; one employed at the store walks every fish to it.
   const job = ctx.content.jobs.find((j) => isFisherJob(ctx.content, j.typeId))?.typeId;
   if (job === undefined || !qualified(job)) return null;
@@ -383,7 +381,7 @@ function gathersOwnInput(ctx: SystemContext, type: BuildingType): boolean {
 
 /**
  * The seats of each trade of `type` the colony fills: the shared staffing row's target tier, so a farm takes
- * two farmers, a mill one miller, a bakery one baker and its porter, and a well or a hive none (owner ruling:
+ * two farmers, a mill one miller, a bakery one baker and its porter, and a well or a hive none (our rule:
  * the colony's farm crews ran every slot). A gatherer's seat stays open ({@link crewOrders}) but where the
  * workshop takes a good its diggers leave ({@link gathersOwnInput}).
  */
@@ -415,8 +413,8 @@ function mouthsFed(env: ColonyEnv, buildings: readonly Entity[], posts: readonly
   return MOUTHS_PER_FOOD_HAND * hands + kitchenMouths(env, buildings);
 }
 
-/** The men and women the colony has work for now and can feed: a man idle there is a man lost at home. Owner
- *  ruling: people cross like goods. A colony needing hands for gatherers, sites or workshops gets men by
+/** The men and women the colony has work for now and can feed: a man idle there is a man lost at home. Our
+ *  rule: people cross like goods. A colony needing hands for gatherers, sites or workshops gets men by
  *  the ferry, and once it eats well women for their share and for every slot of its homes. A good its stores
  *  cannot take calls no digger. */
 export function handsWanted(
@@ -465,7 +463,7 @@ export function handsWanted(
   return { men: Math.min(men, mouthsFed(env, buildings, others) - women), women };
 }
 
-/** The colony's men with no work left, who sail home by the next ship (owner ruling): its free builders past
+/** The colony's men with no work left, who sail home by the next ship (our rule): its free builders past
  *  its sites' crew ({@link colonyBuilderWant}) and past what it has work for, unwed first and then ascending
  *  id, so the crew it keeps is its wed men first. */
 export function menPastWork(env: ColonyEnv, colony: ColonyView): Entity[] {

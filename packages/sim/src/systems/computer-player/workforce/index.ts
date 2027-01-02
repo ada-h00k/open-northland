@@ -172,10 +172,8 @@ function runWorkforce(
   const builderFloor = siteBuilderFloor(world, ctx, owned, builderLimit);
   const builders = seatBuilderCount(world, ctx, player, builderJob);
   const shortOfBuilders = builders < builderFloor;
-  // The clearing posts yield the men the open sites' builders lack, so a stalled placement never keeps
-  // its gatherers while the sites already standing wait for hands (authored: observed on ciezka_wspolpraca
-  // and smocza_kraina, seats with many open sites kept few builders while their clearing gatherers piled
-  // wood).
+  // The clearing posts yield the men the open sites' builders lack (authored), so a stalled placement never
+  // keeps its gatherers while the sites already standing wait for hands.
   const clearingPosts = Math.max(0, clearing - Math.max(0, builderFloor - builders));
   // The focus site (`../build-order/steps/food-first.ts`) takes the reserve's builders ahead of every other
   // site, unless the seat is under attack; the gatherers of a good it waits on take one more post ahead of
@@ -317,10 +315,9 @@ function runWorkforce(
     ...releaseSurplusOperators(world, ctx, seat, tally, builderJob),
   ];
   // The core builders come after the posts of the goods the sites draw on and the food (each food chain
-  // workshop's first hand, the hunters and the fishers), and before the
-  // other goods' posts, the standing buildings' first hands and the scout: on a seat of few men the ore
-  // posts and the workshops otherwise took every man and left five sites without a builder for half an
-  // hour (authored, observed on battle_for_the_four_hills_multiplayer).
+  // workshop's first hand, the hunters and the fishers), and before the other goods' posts, the standing
+  // buildings' first hands and the scout (authored): on a seat of few men those would take every man and
+  // leave its sites without a builder.
   const core = reserveBuilders(world, force, builderJob, coreFloor - focusCore.reserved.length, ctx);
   const posted = [
     ...sitePosts,
@@ -439,7 +436,7 @@ function toolUpgradeSwitch(world: World, player: number): PlayerCommand[] {
 
 /** The command turning the seat's "send graduates to work" switch on, until it is: a man leaving school goes
  *  straight to an open slot of the trade he learned. Left to the next decision, the posts allocated ahead of
- *  the workshops' were seen to take him back within seconds, and the slot sent another man to school. */
+ *  the workshops' would take him back, and the slot would send another man to school. */
 function graduateSwitch(world: World, player: number): PlayerCommand[] {
   return assistantPostsGraduatesEntity(world, player) !== null
     ? []

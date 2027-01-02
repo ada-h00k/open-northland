@@ -33,10 +33,10 @@ import {
 import { forEachBuildingNear } from '../../spatial/buildings.js';
 import { playerSeesEntity } from '../../vision/gates.js';
 
-// The computer seat's answer to wild animals that attack its people, the ownerless ones and those a map
-// gives an enemy player (mroczny_las hands its wolf packs to the forest's people): it sends its hunters at
-// them, and hires a hunter or two out of its spare men while it has too few near. The general alarm rule
-// is untouched: this is the seat's own order, as a player would give it. Every number here is authored.
+// The computer seat's answer to wild animals that attack its people, the ownerless ones and those a map gives
+// an enemy player: it sends its hunters at them, and hires a hunter or two out of its spare men while it has
+// too few near. The general alarm rule is untouched: this is the seat's own order, as a player would give it.
+// Every number here is authored.
 
 /** How near one of the seat's buildings (map points) an attacking animal counts as inside the settlement:
  *  the reach a wild leader takes up a victim in, so any animal that could pick on a man at that building. */
@@ -139,8 +139,8 @@ export function seatWildThreats(
   strongest = HUNTERS_PREY_MAX_HITPOINTS,
 ): Entity[] {
   const threats: Entity[] = [];
-  // Wildlife is the StayPoint carrier set, run on the workforce beat: 428-459 animals among 23-37
-  // thousand positioned entities on mroczny_las and magiczny_las at game minute 5, 0.10-0.12 ms a seat.
+  // Wildlife is the StayPoint carrier set, run on the workforce beat: a few hundred animals among tens of
+  // thousands of positioned entities.
   for (const e of world.query(StayPoint, Settler, Position)) {
     if (world.has(e, YoungAnimal)) continue;
     const keeper = ownerOf(world, e);

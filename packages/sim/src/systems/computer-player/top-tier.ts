@@ -33,7 +33,7 @@ export function enabledTiersAbove(
   return tiers;
 }
 
-/** Owner ruling: the computer player raises a warehouse, and a colony home, at the top of its chain. The
+/** Our rule: the computer player raises a warehouse, and a colony home, at the top of its chain. The
  *  highest tier of `type`'s chain `seat` has enabled, else `type` itself. */
 export function topEnabledTier(
   world: World,

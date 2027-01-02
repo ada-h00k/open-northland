@@ -87,11 +87,9 @@ export function huntingPlan(
   };
 }
 
-/** How far (map points) from the base a hunter's work flag may go for game the seat sees, when the base's
- *  own ground holds none and hunting still opens a trade: a second ground's width beyond the base's
- *  ({@link HUNTER_WORK_FLAG_RADIUS}). Authored: a four hills seat's start ground held a few boars, and
- *  once they were hunted the nearest game stood 54-60 map points out, so its hunter was sent home at game
- *  minute 4 and the breeder stayed locked to minute 60. */
+/** How far (map points) from the base a hunter's work flag may go for game the seat sees, when the base's own
+ *  ground holds none and hunting still opens a trade (authored): a second ground's width beyond the base's
+ *  ({@link HUNTER_WORK_FLAG_RADIUS}), or a start ground soon hunted out would keep the trade locked. */
 export const HUNT_FLAG_REACH_NODES = 2 * HUNTER_WORK_FLAG_RADIUS;
 
 /**
@@ -99,7 +97,7 @@ export const HUNT_FLAG_REACH_NODES = 2 * HUNTER_WORK_FLAG_RADIUS;
  * handed back to the civilian pool once {@link OPENING_HUNT_UNTIL_TICKS} passes, and earlier once he idles
  * with no game left on his hunting ground (authored). Under the experience gates the post outlasts the clock
  * while his kills still have a trade to open or fill ({@link huntOpensTrades}), and is re-filled after the
- * hunter was promoted into one: the owner's ruling keeps the hunter until the breeder and the sewer open.
+ * hunter was promoted into one: our rule keeps the hunter until the breeder and the sewer open.
  * Each hunter is judged by his own ground. While hunting opens a trade, one with no game left there moves:
  * his work flag goes to the nearest game the seat sees within {@link HUNT_FLAG_REACH_NODES} of the base
  * ({@link huntFlagSpot}), and he is retired only when none is in sight. An apprentice earning a discovery by

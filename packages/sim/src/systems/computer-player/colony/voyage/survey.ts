@@ -18,9 +18,8 @@ import { believedBuildings } from '../../knowledge/intel/index.js';
 import { colonyStoreType } from '../store-type.js';
 import { homesFitNear } from './room.js';
 
-// Where a seat could settle over the sea. The figures below are authored from a survey of the 65 free-play
-// maps' zones unless they say otherwise: on arabskie_wyspy_wolna_gra_mieszana every seat keeps a site 99-122
-// nodes from home, and only 7 maps pass these thresholds off a home land.
+// Where a seat could settle over the sea. The figures below are authored from a survey of the free-play maps'
+// zones unless they say otherwise.
 
 /** Zones the block reaches each way from its centre zone: 3x3, about a 96-node box. */
 const BLOCK_REACH_ZONES = 1;
@@ -36,7 +35,7 @@ const OPEN_ZONE_FREE_NODES = 64;
 const COAST_WATER_NODES = 32;
 
 /** Each part of a site's score runs to {@link PART_POINTS}: room, variety, grass and shore weigh most, and
- *  distance least. Owner ruling: fairly open with room to expand, varied resources close by, a patch of grass
+ *  distance least. Our rule: fairly open with room to expand, varied resources close by, a patch of grass
  *  for a farm, near the shore; the nearest no longer wins. */
 const PART_POINTS = 100;
 const ROOM_WEIGHT = 4;
@@ -70,7 +69,7 @@ const BLOCK_HOMES_FULL = 16;
  *  and the reach in map points a pack leader walks out from its stay point after a victim. */
 const PACK_REACH_NODES = BLOCK_HOMES_REACH_NODES + ANIMAL_ACQUIRE_RANGE_NODES;
 
-/** Owner ruling: a colony keeps clear of every seat it does not call friend. The figure is authored from the
+/** Our rule: a colony keeps clear of every seat it does not call friend. The figure is authored from the
  *  survey: hex nodes between a site's centre and the nearest start or believed building. */
 export const COLONY_RANGE_NODES = 96;
 /** The fewest spots for it the block must offer as the map stands now. */
@@ -95,7 +94,7 @@ function part(figure: number, full: number): number {
   return Math.floor((PART_POINTS * Math.min(figure, full)) / full);
 }
 
-/** A block's score (owner ruling): open ground to grow on, varied resources in gatherers' reach, grass for a
+/** A block's score (our rule): open ground to grow on, varied resources in gatherers' reach, grass for a
  *  farm and a well, a shore and its fish. Distance only breaks what is left. */
 function siteScore(tally: SiteTally): number {
   const goods = Object.keys(VARIETY_UNITS).length;
@@ -109,8 +108,8 @@ function siteScore(tally: SiteTally): number {
   );
 }
 
-/** What a site is for: the land goods home lacks, or, with room but no wood and stone, people (owner
- *  ruling): homes on fish whose sons sail home to fight. */
+/** What a site is for: the land goods home lacks, or, with room but no wood and stone, people (our
+ *  rule): homes on fish whose sons sail home to fight. */
 export type SiteUse = 'resources' | 'people';
 
 /** A 3x3 zone block on one land the seat's ships can reach. */

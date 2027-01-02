@@ -37,13 +37,13 @@ function workshopTarget(env: ColonyEnv, type: BuildingType): BuildingType | unde
 }
 
 /**
- * The colony's next lift (owner ruling: its workshops stand at the levels of home's build plan, its towers
+ * The colony's next lift (our rule: its workshops stand at the levels of home's build plan, its towers
  * go up to the upper tier over time, its homes to the top). Its workshops first, as their output is what
  * the colony is for, then its towers, then its homes, never one its map holds to its tier. One at a time,
  * each within its kind's site budget so a home or tower waiting holds back no workshop, and only while no
  * raider was seen lately: an upgrading building stands closed, an upgrading tower shoots no one. The
  * upgrade bill must already lie in the colony's stores, which the trader's building floor fills, and home's
- * sites may lack no good of it past what home's stores hold (owner ruling: home's lack wins), so a lift
+ * sites may lack no good of it past what home's stores hold (our rule: home's lack wins), so a lift
  * never draws materials home's own building waits on.
  */
 export function liftColony(env: ColonyEnv, colony: ColonyView, read: FoundingRead): PlayerCommand[] {
@@ -91,7 +91,7 @@ export function liftColony(env: ColonyEnv, colony: ColonyView, read: FoundingRea
   return lift === undefined ? [] : [liftCommand(lift.building, lift.target)];
 }
 
-/** Owner ruling: no warehouse stays below the top tier. A store placed lower, before the top tier was
+/** Our rule: no warehouse stays below the top tier. A store placed lower, before the top tier was
  *  enabled, goes straight up to it once the colony runs and the store's own pile holds the whole upgrade
  *  bill: it then stands closed only while its builders work, and never with raiders about, since a colony
  *  with no standing store is overrun by a band that outnumbers its men (`../abandon.ts`). */

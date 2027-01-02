@@ -9,8 +9,7 @@ import type { ColonyEnv, ColonyView } from '../env.js';
 import { dock } from './moorings.js';
 
 // Where the seat's own colony ships took fire. Only what a hull felt goes in, so nothing here reads what the
-// seat has not seen. Figures are authored from arabskie_wyspy_wolna_gra_mieszana, where colony ships went
-// down off a rival's coast.
+// seat has not seen. The figures are authored.
 
 /** How near a danger a course may pass, in Manhattan nodes: past the 30 of a tower's clearance. */
 const DANGER_NODES = 45;

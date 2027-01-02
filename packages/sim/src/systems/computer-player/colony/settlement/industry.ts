@@ -1,6 +1,6 @@
 import type { StepGround } from '../spot.js';
 
-// A colony's industries (owner ruling): chosen from what its site offers and what the seat needs, weighed
+// A colony's industries (our rule): chosen from what its site offers and what the seat needs, weighed
 // against its room, each chain raised at its own pace. Pure over the reads below; `./industry-read.ts` takes
 // them off the world.
 
@@ -24,7 +24,7 @@ export interface ChainStep {
   readonly after: readonly string[];
   /** The tier it is raised at: the top tier the tribe has enabled, which must be this one. */
   readonly tier?: string;
-  /** The highest tier it goes up to, the level home's build plan lifts it to (owner ruling: colony lines
+  /** The highest tier it goes up to, the level home's build plan lifts it to (our rule: colony lines
    *  match home's, levels included): placed at its base, whose bill is cheapest, and lifted there once its
    *  bill spares home's own sites (`./lifts.ts`). */
   readonly top?: string;
@@ -51,7 +51,7 @@ const MINT = 'work_coin_mint';
 const DRUID_HUT = 'work_druid_00';
 const TEMPLE = 'work_temple';
 const JOINERY = 'work_joinery_00';
-/** Owner ruling: the druid hut goes up to its top tier, which brews the big healing potion, and the
+/** Our rule: the druid hut goes up to its top tier, which brews the big healing potion, and the
  *  carpenter's is the level-4 joinery, which builds carts. */
 const DRUID_TOP = 'work_druid_01';
 const JOINERY_TOP = 'work_joinery_03';
@@ -69,7 +69,7 @@ interface IndustryPlan {
   readonly goods: readonly string[];
 }
 
-/** Owner ruling: the farm, mill, well and bakery on grass, the farm's fields first; and so on per industry.
+/** Our rule: the farm, mill, well and bakery on grass, the farm's fields first; and so on per industry.
  *  The well comes once the mill stands, as only the bakery drinks of it. */
 const INDUSTRIES: Readonly<Record<Exclude<Industry, 'temple'>, IndustryPlan>> = {
   baking: {
@@ -141,7 +141,7 @@ const INDUSTRIES: Readonly<Record<Exclude<Industry, 'temple'>, IndustryPlan>> = 
   },
 };
 
-/** Owner ruling: a nation that makes no mead makes spices of honey and herbs in the brewery's place, so its
+/** Our rule: a nation that makes no mead makes spices of honey and herbs in the brewery's place, so its
  *  brewing industry is the herb hut, the hive and the drying house, judged by spice. The herb hut's crew earns
  *  the dryer's trade; neither input takes water, so no well goes with them. */
 const SPICE_BREWING: IndustryPlan = {
@@ -155,7 +155,7 @@ const SPICE_BREWING: IndustryPlan = {
 
 /** The temple's chain where its holy oil sails in, or comes from the colony's own druids. */
 const TEMPLE_CHAIN: readonly ChainStep[] = [{ building: TEMPLE, ground: 'any', after: [], far: true }];
-/** Owner ruling: where home boils no holy oil, the colony raises a druid hut for the one unit the temple's
+/** Our rule: where home boils no holy oil, the colony raises a druid hut for the one unit the temple's
  *  bill takes. The oil's recipe takes mushrooms alone, so no herb hut goes with it. */
 const TEMPLE_OIL_CHAIN: readonly ChainStep[] = [
   { building: DRUID_HUT, ground: 'any', after: [], far: true },
@@ -178,7 +178,7 @@ export interface SiteFacts {
   readonly room: number;
 }
 
-/** Owner ruling: what each industry takes of the site. Iron, leather and crockery may sail in, so the
+/** Our rule: what each industry takes of the site. Iron, leather and crockery may sail in, so the
  *  joinery, the amulets and the druid ask for none of them. */
 const SITE_FITS: Readonly<Record<Exclude<Industry, 'temple'>, (site: SiteFacts) => boolean>> = {
   baking: (site) => site.field,
@@ -192,7 +192,7 @@ const SITE_FITS: Readonly<Record<Exclude<Industry, 'temple'>, (site: SiteFacts) 
 };
 
 /** What a good is worth to home: one it makes none of, one it makes, or one it makes and holds plenty of
- *  (owner ruling: a colony does not repeat what home makes plenty of). */
+ *  (our rule: a colony does not repeat what home makes plenty of). */
 export type Worth = 'lacking' | 'wanted' | 'plenty';
 
 const WORTH_POINTS: Readonly<Record<Worth, number>> = { lacking: 2, wanted: 1, plenty: 0 };
@@ -200,7 +200,7 @@ const WORTH_POINTS: Readonly<Record<Worth, number>> = { lacking: 2, wanted: 1, p
 /** How much an industry's goods weigh against the others' (authored): the army's weapons first, the armoury
  *  ahead of the smithy as its wooden spears feed the smithy's iron ones and its bill is wood and home's
  *  materials alone, then the settlers' goods. Food for the colony's own people weighs most of all, as no
- *  other industry runs on hungry men. Owner ruling: the potions and amulets are a colony's last phases, so
+ *  other industry runs on hungry men. Our rule: the potions and amulets are a colony's last phases, so
  *  they weigh least and come last on a tie. */
 const INDUSTRY_WEIGHT: Readonly<Record<Exclude<Industry, 'temple'>, number>> = {
   baking: 12,
@@ -225,7 +225,7 @@ const INDUSTRY_ORDER: readonly Exclude<Industry, 'temple'>[] = [
   'amulets',
 ];
 
-/** Owner ruling: the industries whose workers must pray, so a temple follows them: the smith, the armourer
+/** Our rule: the industries whose workers must pray, so a temple follows them: the smith, the armourer
  *  and the joiner need religion. */
 const PRAYING: ReadonlySet<Industry> = new Set<Industry>(['smithy', 'armoury', 'carpentry']);
 
@@ -278,7 +278,7 @@ const SHARED_STEPS: ReadonlySet<string> = new Set(
     .filter((building, i, all) => all.indexOf(building) !== i),
 );
 
-/** Owner ruling: an amulet takes a short sword, a leather armour or a long bow beside its gold and iron, so
+/** Our rule: an amulet takes a short sword, a leather armour or a long bow beside its gold and iron, so
  *  the mint makes them only where the colony's land could arm a smithy or a tailor, or home makes one. A
  *  potion takes crockery, which no colony makes, so the druid brews only while home makes it. */
 function fed(industry: Exclude<Industry, 'temple'>, site: SiteFacts, seat: SeatRead): boolean {
@@ -326,7 +326,7 @@ function templeSteps(
 }
 
 /**
- * The industries a colony runs, in the order it raises them (owner ruling): each one its site fits, whose
+ * The industries a colony runs, in the order it raises them (our rule): each one its site fits, whose
  * buildings its tribe has and its trades can staff, and whose goods home does not hold plenty of; by score,
  * so a cramped colony gets the most valuable first, while their buildings fit its room. An industry it has
  * started stays chosen. A temple follows the first whose workers pray. A site with room and nothing else
@@ -381,7 +381,7 @@ export interface StepRead {
 }
 
 /**
- * The next step of each chain of `chosen`, in order (owner ruling: a colony whose land fits a chain shows
+ * The next step of each chain of `chosen`, in order (our rule: a colony whose land fits a chain shows
  * it early, and every chain it has room for). Each chain goes its own pace from the moment the colony runs:
  * one whose site stands open waits for it, the others go on, so a site waiting on a good holds back its own
  * chain alone. A step its tribe or men cannot take yet is passed over. The colony's open-site budget picks

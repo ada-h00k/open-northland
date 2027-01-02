@@ -140,8 +140,8 @@ function outward(
   const wanted = handsWanted(env, colony);
   const room = colonyMenRoom(env);
   // Women sail for the colony's free home slots past the men's share, a wife with her husband: the share
-  // keeps home's hands, a married man is the last home drafts, and a roomy colony grows people (owner
-  // ruling). While wild animals keep attacking the colony only its garrison sails: anyone else would feed
+  // keeps home's hands, a married man is the last home drafts, and a roomy colony grows people (our
+  // rule). While wild animals keep attacking the colony only its garrison sails: anyone else would feed
   // the pack.
   const harried = underWildAttack(colony, ctx.tick);
   const lacking = harried

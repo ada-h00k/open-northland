@@ -43,8 +43,7 @@ import { colonyStoreType } from '../store-type.js';
 import { colonyShores, shoreWithStore } from './shore.js';
 import { type ColonySite, colonySiteClear, siteBlockHolds, surveyColonySite } from './survey.js';
 
-/** The civilians a seat grows by while its scout sails (authored: arabskie_wyspy_wolna_gra_mieszana seats
- *  grew by four to six in a scouting's five minutes). */
+/** The civilians a seat grows by while its scout sails (authored on what was observed). */
 const SCOUTING_GROWTH_CIVILIANS = 4;
 /** The civilians a seat holds before it looks for a site: so many that it spares a party
  *  ({@link PARTY_FROM_CIVILIANS}) about when the scout comes home, rather than starting the scouting only
@@ -63,8 +62,7 @@ const HELM_BOARD_TICKS = minutesToTicks(4);
 const RETURN_TIMEOUT_TICKS = SEA_SCOUT_TRIP_TIMEOUT_TICKS;
 /** How long the second ship may take once the first is home (authored). */
 const COLONY_FIT_OUT_TICKS = minutesToTicks(20);
-/** How long a party loads before it sails with what it has (authored): observed on
- *  arabskie_wyspy_wolna_gra_mieszana, a party's hands bring most of a hold in it. */
+/** How long a party loads before it sails with what it has (authored): its hands bring most of a hold in it. */
 const COLONY_LOAD_TICKS = minutesToTicks(6);
 /** How long a ship may sail out (authored: a landing's sail limit). */
 const COLONY_SAIL_TICKS = SHIP_SAIL_TIMEOUT_TICKS;
@@ -129,7 +127,7 @@ function settledOn(
 
 /** A seat with no colony under way and civilians enough takes the survey's best site, or stays as it is. A
  *  seat whose colonies were all lost waits out its retry and looks past their lands and the sites it gave up
- *  on (owner ruling: a seat is not limited to one colony). */
+ *  on (our rule: a seat is not limited to one colony). */
 export function chooseSite(env: SeatEnv): void {
   const { world, ctx, seat, carrier } = env;
   const state = world.tryGet(carrier, ComputerColony);
@@ -193,9 +191,8 @@ function rejectSite(env: ColonyEnv, colony: ColonyView): void {
   nextSite(env, colony);
 }
 
-/** The spare man on `home` hungry the least, the helm of a scout ship: it sails with an empty hold, and on
- *  arabskie_wyspy_wolna_gra_mieszana a helm boarding hungry was seen to starve at sea, its ship lost to the
- *  seat on a far shore. */
+/** The spare man on `home` hungry the least, the helm of a scout ship: it sails with an empty hold, so a helm
+ *  boarding hungry would starve at sea and lose the ship. */
 function fedHelm(env: ColonyEnv, home: number): Entity | undefined {
   const { world, ctx, terrain, seat } = env;
   const hunger = (e: Entity): number => hungerOf(world, ctx, e);
@@ -296,7 +293,7 @@ function splitParty(
  * carries the whole party at once, any other past {@link COLONY_FIT_OUT_TICKS} with none; with no ship at
  * all the voyage fails. The same span then runs for the ship to lie moored at home. Then it waits for a
  * party to be spared and for home to hold the store's bill where hands fetch it, the party at work, which
- * costs a moored ship and never fails the voyage. The party's food never holds it (owner ruling: its fishers
+ * costs a moored ship and never fails the voyage. The party's food never holds it (our rule: its fishers
  * catch their own): the hands load what home spares. Then the site is looked at once more and loading
  * starts. A scout ship the party does not need goes free here, and at the claim when the carrying ship is no
  * trade ship, which takes no scout ship along.

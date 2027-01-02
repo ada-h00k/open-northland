@@ -11,7 +11,7 @@ import type { SeatSupply } from './supply.js';
 /**
  * Mark the seat's focus `site` (`../build-order/steps/food-first.ts`) with the player's
  * `setConstructionPriority` order, so every builder with a task there works it before the other sites
- * (owner ruling: the other sites wait until the focus stands). A site short of a good draws nobody, so
+ * (our rule: the other sites wait until the focus stands). A site short of a good draws nobody, so
  * the builders raise the workshop that makes it meanwhile. With `spread` the mark is lifted instead and
  * the builders take the sites in their ordinary order. A mark an earlier focus left on another of the
  * `owned` sites is lifted too, or the builders would share themselves between both.
@@ -31,10 +31,9 @@ export function focusPriorityOrders(
   return orders;
 }
 
-/** The builders the seat keeps while the bread chain's focus site rises, ahead of every gatherer post
- *  and workshop hand (authored, the pair `BUILDERS_PER_OPEN_SITE` puts on one site): observed on
- *  battle_for_the_four_hills_multiplayer, a seat of few men had every man posted and no builder while its
- *  bakery site waited with its goods in store. */
+/** The builders the seat keeps while the bread chain's focus site rises, ahead of every gatherer post and
+ *  workshop hand (authored, the pair `BUILDERS_PER_OPEN_SITE` puts on one site), or a seat of few men would
+ *  post every man and leave the site waiting with its goods in store. */
 export const FOCUS_BUILDERS = 2;
 
 /**

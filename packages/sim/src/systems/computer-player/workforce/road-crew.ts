@@ -9,14 +9,14 @@ import type { SystemContext } from '../../context.js';
 import { type OwnedRoadSite, ownedRoadSites } from '../../roads/site-index.js';
 import { atomicHoldsSettler } from '../../settlers/atomics/busy.js';
 
-/** The builders the seat keeps on a road run while any of its road sites is pending (owner ruling: the
+/** The builders the seat keeps on a road run while any of its road sites is pending (our rule: the
  *  roads start once the settlement has grown, `../road-build.ts`, and a grown settlement spares two). */
 export const ROAD_CREW = 2;
 
 /** The road crew while the pending road sites pile up (authored: one over {@link ROAD_CREW}). */
 export const BACKLOG_ROAD_CREW = 3;
 
-/** The road crew's builders that come on top of the builder reserve rather than out of it (owner ruling:
+/** The road crew's builders that come on top of the builder reserve rather than out of it (our rule:
  *  the roads get an extra builder, so the building sites keep the hands they had). */
 export const ROAD_CREW_EXTRA_BUILDERS = 1;
 

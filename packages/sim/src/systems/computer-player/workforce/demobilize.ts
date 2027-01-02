@@ -17,7 +17,7 @@ import { gamePhase, minutesToTicks } from '../game-phase.js';
 import { BARRACKS_LEAD_TICKS } from '../military/deadline.js';
 
 /**
- * How long after the start the seat turns the soldiers it was placed with into builders (owner ruling: on
+ * How long after the start the seat turns the soldiers it was placed with into builders (our rule: on
  * a map that hands a seat soldiers, everybody becomes a civilian at the start, more useful building than
  * fighting, and still defending as hunters and through the defensive mode). A game minute covers the
  * seat's first workforce decisions and an order a running action defers.
@@ -26,7 +26,7 @@ export const DEMOBILIZE_UNTIL_TICK = minutesToTicks(1);
 
 /**
  * The trade changes turning `player`'s soldiers into builders while the seat raises no army: inside {@link
- * DEMOBILIZE_UNTIL_TICK}, or (owner ruling: soldiers a chest hands out early build far more than they
+ * DEMOBILIZE_UNTIL_TICK}, or (our rule: soldiers a chest hands out early build far more than they
  * guard, and the army comes much later) through the opening while the army still waits on its deadline
  * ({@link militaryWaits}), so never once the seat arms or is attacked. Only on a seat with no barracks,
  * standing or a site, whose military module runs, so it drafts an army again, and whose AI no map program

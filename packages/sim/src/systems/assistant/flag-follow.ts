@@ -66,11 +66,11 @@ import { workplaceStocksGood, workplaceStoredGoods } from '../stores/index.js';
  * of his goods. The moved flag stands on the side toward the owner's building nearest the old flag on foot, so the
  * yard lies between the work and the settlement. A computer seat keeps the switch on and adds its own pull
  * back toward its workshops. Source basis: authored, the switch is this project's addition; the band is
- * the owner's ruling.
+ * our rule.
  */
 
-/** How far from his resource the follow keeps a gatherer's flag: 3-5 tiles, 6-10 half-cell nodes (owner's
- *  ruling), and any legal node within 5 tiles when that band is blocked. */
+/** How far from his resource the follow keeps a gatherer's flag: 3-5 tiles, 6-10 half-cell nodes (our
+ *  rule), and any legal node within 5 tiles when that band is blocked. */
 export const FOLLOW_FLAG_BAND: FlagBand = { min: 6, max: 10, fallbackMax: 10 };
 
 /** How often one gatherer's flag is checked, in ticks (authored): a patch runs dry over minutes, not ticks.

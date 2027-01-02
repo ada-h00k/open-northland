@@ -23,7 +23,7 @@ const ORIGINAL_PLAYER_SLOTS = 20;
  * peace. The write goes past any lock, as the original's setter does. A lobby peace freezes the stances
  * between its members until it ends.
  *
- * Owner ruling: a seat playing the islands archetype also declares on every match player it holds
+ * Our rule: a seat playing the islands archetype also declares on every match player it holds
  * as neutral, since island seats that wait to be declared on never fight. Friends stay friends.
  *
  * Approximation: the original's cursor starts at slot 0 and moves once per turn the handler runs; it is

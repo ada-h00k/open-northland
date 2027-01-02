@@ -53,9 +53,9 @@ function seenHerdInReach(env: ColonyEnv, store: Entity): boolean {
 
 /**
  * Whether the colony posts hunters among `men` at its store: game is left on their ground, past it by the
- * chase's leash while one hunts (owner ruling: hunters kill the game quickly and then stand idle), and,
- * while the colony has `otherFood` (fish or a kitchen), no wild cattle stands within that chase (owner
- * ruling: a cow or sheep is worth far more caught by the scout, and a hunter feeds little beside fishers and
+ * chase's leash while one hunts (our rule: hunters kill the game quickly and then stand idle), and,
+ * while the colony has `otherFood` (fish or a kitchen), no wild cattle stands within that chase (our
+ * rule: a cow or sheep is worth far more caught by the scout, and a hunter feeds little beside fishers and
  * a bakery). A colony with no other food still hunts what it finds. Our own choice for the computer player;
  * the hunter's rule of what he may shoot stays every player's.
  */

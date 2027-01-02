@@ -45,12 +45,11 @@ export const COLONY_SPOT_NODES = 50;
  *  this rate, so a block of 300 free nodes takes about four level-0 homes and one of 2600 about forty. */
 const ROOM_PER_FOOTPRINT_NODE = 3;
 /** Plantable nodes within the spot search of a colony's store that a grain farm's fields want, and that a
- *  well, a hive or a herb hut wants under its body (authored, untuned: every colony site on
- *  arabskie_wyspy_wolna_gra_mieszana clears both). */
+ *  well, a hive or a herb hut wants under its body (authored, untuned). */
 const FIELD_NODES = 48;
 const GRASS_NODES = 6;
-/** The homes whose room a colony keeps from its industries (authored), at the top tier enabled: owner
- *  ruling, colony homes go straight to the top level. A site with no more grows people alone. */
+/** The homes whose room a colony keeps from its industries (authored), at the top tier enabled: our
+ *  rule, colony homes go straight to the top level. A site with no more grows people alone. */
 const HOMES_KEPT = 2;
 /** The units of a good home makes at which it holds plenty, and a colony makes none for it (authored: a
  *  wave's arms and more). */
@@ -74,7 +73,7 @@ function homeTeaches(env: ColonyEnv, job: number): boolean {
 }
 
 /** Whether each trade of `type` has its man: earned by one of the colony's, or one home's school can make.
- *  Owner ruling: people cross like goods, so a trade the colony lacks is no reason to go without its
+ *  Our rule: people cross like goods, so a trade the colony lacks is no reason to go without its
  *  building. */
 function crewInReach(env: ColonyEnv, men: readonly Entity[], type: BuildingType): boolean {
   const { world, ctx } = env;

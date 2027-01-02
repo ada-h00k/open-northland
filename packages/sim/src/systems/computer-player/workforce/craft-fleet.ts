@@ -18,14 +18,14 @@ import { militaryOrdersOf } from '../strategy/military.js';
 import { collectedGoods } from './collectors/wanted-goods.js';
 import { standsFree } from './hauling-carts.js';
 
-/** Owner ruling: a small ship carries 20 soldiers, its 19 passengers and the commander at the helm. */
+/** Our rule: a small ship carries 20 soldiers, its 19 passengers and the commander at the helm. */
 export const SOLDIERS_PER_SHIP = 20;
 
-/** Owner ruling: an island seat gathers a fleet of 2 to 10 ships for its landing. */
+/** Our rule: an island seat gathers a fleet of 2 to 10 ships for its landing. */
 export const LANDING_FLEET_MIN_SHIPS = 2;
 export const LANDING_FLEET_MAX_SHIPS = 10;
 
-/** Owner ruling: a big landing sails with at least 4 loaded ships, about 80 men, or with the seat's whole
+/** Our rule: a big landing sails with at least 4 loaded ships, about 80 men, or with the seat's whole
  *  landing fleet ({@link landingFleetShips}) when that is smaller, and never fewer than
  *  {@link LANDING_FLEET_MIN_SHIPS}. */
 export const LANDING_BIG_SHIPS = 4;
@@ -35,13 +35,13 @@ export function landingFewestShips(fleet: number): number {
   return Math.max(LANDING_FLEET_MIN_SHIPS, Math.min(LANDING_BIG_SHIPS, fleet));
 }
 
-/** Owner ruling: an island seat scouts its rival by sea. Its joinery builds enough ships that this many
+/** Our rule: an island seat scouts its rival by sea. Its joinery builds enough ships that this many
  *  can scout while the landing's fewest ({@link landingFewestShips}) lie free. */
 export const SEA_SCOUT_SHIPS = 1;
 
 /** The ships a seat's planned army fills: the army at which its barracks sends the whole band scaled by its
- *  plan's draft share (`strategy/military.ts`), in {@link SOLDIERS_PER_SHIP}, within the owner's fleet
- *  band. The pause between landings is measured against it. */
+ *  plan's draft share (`strategy/military.ts`), in {@link SOLDIERS_PER_SHIP}, within the fleet's bounds. The
+ *  pause between landings is measured against it. */
 export function plannedFleetShips(world: World, player: number, profile: ComputerProfile): number {
   const army = profile.army.cap ?? ARMY_CAP_SOLDIERS;
   return fleetFor(shareOf(army, militaryOrdersOf(world, player).draftCapShare));
@@ -49,10 +49,10 @@ export function plannedFleetShips(world: World, player: number, profile: Compute
 
 /**
  * The ships a seat's landing takes, and its joinery builds toward: its {@link plannedFleetShips}, and once
- * the seat may land (its peace over and its difficulty's first wave due) at least the fighters it holds
- * now, in {@link SOLDIERS_PER_SHIP}, within the owner's fleet band. So an army grown past its plan gets the
- * ships to land as a whole, at most {@link LANDING_FLEET_MAX_SHIPS}, and no seat builds for it while it may
- * not land. Costs the seat's fighters once it may land.
+ * the seat may land (its peace over and its difficulty's first wave due) at least the fighters it holds now,
+ * in {@link SOLDIERS_PER_SHIP}, within the fleet's bounds. So an army grown past its plan gets the ships to
+ * land as a whole, and no seat builds for it while it may not land. Costs the seat's fighters once it may
+ * land.
  */
 export function landingFleetShips(
   world: World,
@@ -180,10 +180,9 @@ function fleetOfType(
 
 /**
  * The units of each good the seat's crafts leave in stock for the ships its landing fleet and its colonies'
- * trade ships still lack, while its ship joinery stands: the missing ships' share of every line of their
- * bills that no collector gathers (the wood and the like come through the supply lines and their gatherers).
- * Authored: observed on arabskie_wyspy_wolna_gra_mieszana, a seat's tailors sewed the leather it started
- * with into shoes, and its ship yard then waited long on the leather of its bill.
+ * trade ships still lack, while its ship joinery stands (authored): the missing ships' share of every line of
+ * their bills that no collector gathers. Otherwise the tailors would sew the leather the ship yard waits on.
+ * The wood and the like come through the supply lines and their gatherers.
  */
 export function fleetReserve(
   world: World,

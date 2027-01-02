@@ -20,7 +20,7 @@ import {
 import { technologyTable } from './requirements.js';
 
 /**
- * One decision's promotions into gated trades (owner ruling): when no spare man qualifies for a slot whose
+ * One decision's promotions into gated trades (our rule): when no spare man qualifies for a slot whose
  * trade an experience row gates, the man who earned it moves up, the farmer to the mill or the clay
  * gatherer to the pottery, and the next allocation refills his old post with a fresh civilian. He may
  * hold an enabling trade or have left it for an open one since: the clay gatherer goes back to the

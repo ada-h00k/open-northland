@@ -691,9 +691,7 @@ function onlyGood(goods: readonly number[] | null | undefined, good: number): bo
 const ALL_SHORT_PCT = 100;
 
 /** From what percent of archers among the enemies' known fighters a blur potion does more for a man than the
- *  big healing one (measured: 30 mixed men hold a fifth more rivals under it against an army half of archers and
- *  two thirds more under the healing one, about as many against three quarters of archers). The arrow that
- *  starts the blur potion still landed then, so it is worth somewhat more now. */
+ *  big healing one (authored on trial battles): about even at three quarters of archers. */
 const ARCHER_ARMY_PCT = 70;
 
 /** The fewest archers that make an army of them (authored): fewer are a scouting band or a tower's crew. */

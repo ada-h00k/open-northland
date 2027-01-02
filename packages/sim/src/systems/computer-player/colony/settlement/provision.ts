@@ -35,10 +35,8 @@ function colonyFoodHeld(env: ColonyEnv, buildings: readonly Entity[]): number {
   return storedFoodUnits(env.ctx.content, { units: (good) => held.get(good) ?? 0 });
 }
 
-/** The mouths one food hand feeds (authored from arabskie_wyspy_wolna_gra_mieszana: six fishers and hunters
- *  brought 3.3 food a game minute and a mouth eats about 0.18, so three by the catch alone; at three no
- *  colony had the men for its mill and bakery, at six a third did and the seats' totals rose past no colony),
- *  and a hand at a kitchen, whose baker made 4.7. */
+/** The mouths one food hand feeds (authored). The catch alone feeds about half as many, but then no colony
+ *  has the men for its mill and bakery, whose baker feeds more. */
 export const MOUTHS_PER_FOOD_HAND = 6;
 const MOUTHS_PER_KITCHEN_HAND = 30;
 
@@ -90,7 +88,7 @@ export function workshopGoods(env: ColonyEnv, buildings: readonly Entity[]): Set
   return goods;
 }
 
-/** What never sails out to the colony (owner ruling): what its workshops make and what its land gives. A
+/** What never sails out to the colony (our rule): what its workshops make and what its land gives. A
  *  deposit its flags cannot reach yet gives nothing, or a site could wait for a good no ship brings. */
 export function colonyMakes(
   env: ColonyEnv,

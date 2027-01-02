@@ -46,7 +46,7 @@ function depositsOf(env: ColonyEnv, origin: HalfCellNode): HalfCellNode[] {
  *  pairs, so one lost leaves the farm breeding. */
 const COLONY_HERD = 2 * HERD_PAIR;
 
-/** The wild animal the colony's scout rounds up next (owner ruling: husbandry where the scout can capture
+/** The wild animal the colony's scout rounds up next (our rule: husbandry where the scout can capture
  *  animals), or null: while an animal farm stands there short of {@link COLONY_HERD}, the ownerless one of
  *  a species the seat keeps that he sees on its land within his catch reach of `read`'s origin, out of enemy
  *  reach and routable from the origin, nearest him, the lowest id on a tie. A claimed animal joins a farm

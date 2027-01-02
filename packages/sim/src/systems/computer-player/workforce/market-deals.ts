@@ -28,7 +28,7 @@ import { SHOES_STOCK_UNITS } from './craft-plans.js';
 import { FOOD_COMFORT_UNITS_PER_SETTLER, FOOD_SHORT_UNITS_PER_SETTLER, storedFoodUnits } from './food.js';
 import type { SeatSupply } from './supply.js';
 
-// Owner ruling: a computer seat sells what it has too much of at its market, the leather and wool of its herds
+// Our rule: a computer seat sells what it has too much of at its market, the leather and wool of its herds
 // above all, and buys the goods it needs most. The lines are authored.
 
 /** The units a seat keeps of a good no supply line sizes before it sells the rest, by stable content id: a shelf

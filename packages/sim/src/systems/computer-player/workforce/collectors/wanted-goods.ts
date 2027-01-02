@@ -101,11 +101,10 @@ export interface DiggingShare {
 }
 
 /**
- * Each archetype's {@link DiggingShare} (owner ruling: the cramped seat, as on mroczny_las, puts its free
- * men on wood and stone from the start and piling wood up is fine there; the standard seat of medium room,
- * as on krwawa_rzeka, digs some from the growth clock, when the opening's first sites stand; a rich seat
- * has room and digs only by the schedule, since its extra wood piled up on magiczny_las). The cramped
- * share is the schedule's first step, the standard one smaller (authored). Islands seats are left out.
+ * Each archetype's {@link DiggingShare} (our rule): the cramped seat puts its free men on wood and stone from
+ * the start, and piling wood up is fine there; the standard seat digs some from the growth clock, when the
+ * opening's first sites stand; a rich seat has room and digs only by the schedule. The cramped share is the
+ * schedule's first step, the standard one smaller (authored). Islands seats are left out.
  */
 const DIGGING_BY_ARCHETYPE: Readonly<Partial<Record<EconomicArchetype, DiggingShare>>> = {
   cramped: { fromTick: 0, posts: { wood: 3, stone: 2 }, whateverStock: true },
@@ -120,11 +119,11 @@ function seatDigging(world: World, player: number): DiggingShare | null {
 }
 
 /**
- * The extra posts over a good's row it keeps this decision (owner ruling: gatherers past the need piled
- * wood up on magiczny_las, mushrooms and clay elsewhere): dropped at the good's glut line and taken back
- * under its comfort line, `held` telling whether its men work them now. A good without supply lines keeps
- * them. The consuming workshops' posts and, unless the seat digs whatever the stock, the schedule's read it.
- * The surplus leaves out the `shelved` units ({@link shelvesTaking}).
+ * The extra posts over a good's row it keeps this decision (our rule: gatherers past the need only pile the
+ * good up): dropped at the good's glut line and taken back under its comfort line, `held` telling whether its
+ * men work them now. A good without supply lines keeps them. The consuming workshops' posts and, unless the
+ * seat digs whatever the stock, the schedule's read it. The surplus leaves out the `shelved` units ({@link
+ * shelvesTaking}).
  */
 function keptExtraPosts(
   supply: SeatSupply,
@@ -178,7 +177,7 @@ const ROAD_SITE_SHORTAGE_POSTS = 1;
  *  of a growing seat, so the first road sites find their stone in store. */
 const ROAD_STONE_LEAD_SETTLERS = 10;
 
-/** The stone posts the coming roads add (owner ruling: the roads take much stone, so the seat puts more
+/** The stone posts the coming roads add (our rule: the roads take much stone, so the seat puts more
  *  men on it ahead of them). */
 const ROAD_STONE_POSTS = 1;
 
@@ -277,12 +276,12 @@ export function farGroundExtras(
 }
 
 /**
- * The goods whose planned posts a seat of each side fills ahead of the builder reserve, by stable content
- * id (owner ruling: an iron-rich seat dresses its army in plate and chain from four to six upper smithies).
- * Behind the reserve those posts starve, since a best-effort top-up takes only spare men already practised
- * in the good (authored, from skirmish observation). As minimum posts they take a collect-anything
- * gatherer, a qualified spare or a stone or clay veteran, one per decision, and the
- * {@link SHORTAGE_BUILDER_FLOOR} still keeps the builders. The shortage posts stay best-effort.
+ * The goods whose planned posts a seat of each side fills ahead of the builder reserve, by stable content id
+ * (our rule: an iron-rich seat dresses its army in plate and chain from four to six upper smithies). Behind
+ * the reserve those posts starve, since a best-effort top-up takes only spare men already practised in the
+ * good. As minimum posts they take a collect-anything gatherer, a qualified spare or a stone or clay veteran,
+ * one per decision, and the {@link SHORTAGE_BUILDER_FLOOR} still keeps the builders. The shortage posts stay
+ * best-effort.
  */
 const FED_AHEAD_GOOD_IDS_BY_SIDE: Readonly<Partial<Record<EconomicSide, readonly string[]>>> = {
   ironArms: ['iron'],
@@ -317,11 +316,10 @@ export interface WantedGood {
 }
 
 /**
- * What a seat lacking `count` builders keeps of `wanted`: no post past those held or the good's
- * {@link WantedGood.row}, and `count` of the held ones past their rows given back, one at a time off the good
+ * What a seat lacking `count` builders keeps of `wanted`: no post past those held or the good's {@link
+ * WantedGood.row}, and `count` of the held ones past their rows given back, one at a time off the good
  * furthest over its row, ties to the later good, never an apprentice's. Giving every post past the rows back
- * for one missing builder and hiring them again as soon as he stood kept the wood and ore posts a fifth
- * filled on plytkie_brody and bogata_kotlina, each man two minutes at his flag.
+ * for one missing builder would leave the men walking between posts.
  */
 export function yieldedPosts(
   wanted: readonly WantedGood[],
@@ -354,10 +352,9 @@ export function yieldedPosts(
 }
 
 /**
- * `wanted` with the good holding the smallest part of its {@link WantedGood.min} posts first, in its own order
- * on a tie. A seat has a man or two a decision for its gatherers, and in plan order the stone its roads ask for
- * took every one while two of ten wood posts were held, each of its smiths and armourers waiting on wood
- * (plytkie_brody, bogata_kotlina).
+ * `wanted` with the good holding the smallest part of its {@link WantedGood.min} posts first, in its own
+ * order on a tie. A seat has a man or two a decision for its gatherers, and in plan order the first good
+ * would take every one.
  */
 export function emptiestFirst(
   wanted: readonly WantedGood[],

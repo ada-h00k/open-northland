@@ -33,18 +33,18 @@ import { colonists, colonyBuildings, colonyOrigin, standsOn } from '../roster.js
 import { colonySeats } from './posts.js';
 import { colonyFed } from './provision.js';
 
-/** The towers a garrisoned colony raises with no threat seen (owner ruling: two defence towers at once). */
+/** The towers a garrisoned colony raises with no threat seen (our rule: two defence towers at once). */
 export const COLONY_TOWERS_LEAST = 2;
-/** The fighters a running colony holds with no threat seen (owner ruling: a small garrison): its first
+/** The fighters a running colony holds with no threat seen (our rule: a small garrison): its first
  *  towers' archers, so each of them shoots. */
 const GARRISON_LEAST = COLONY_TOWERS_LEAST * TOWER_GARRISON_ARCHERS;
-/** A garrison man more per this many of the colony's own people (owner ruling: the garrison grows with the
+/** A garrison man more per this many of the colony's own people (our rule: the garrison grows with the
  *  colony; authored figure). */
 const PEOPLE_PER_GUARD = 4;
 /** A garrison man more per standing workshop of the colony (authored): its industries are what a raid
  *  takes. */
 const GUARDS_PER_WORKSHOP = 1;
-/** The most a colony holds for the raiders it has seen (owner ruling: a small garrison; authored figure: two
+/** The most a colony holds for the raiders it has seen (our rule: a small garrison; authored figure: two
  *  towers' archers and two men for the sortie). */
 const THREAT_MOST = 8;
 /** The most a colony holds however large it grows (authored: about a seat's whole army early in the game,

@@ -52,10 +52,9 @@ export interface WeaponVetoChange {
   readonly vetoed: boolean;
 }
 
-/** How many of a class's best weapons beyond its recruits waiting for one the seat holds before it vetoes
- *  the class's weaker ones (authored): a few in hand, so the next draft finds them. On magiczny_las a
- *  veto at the first long sword was lifted again as soon as a recruit took it, up to ten veto commands a
- *  seat in 83 game minutes. */
+/** How many of a class's best weapons beyond its recruits waiting for one the seat holds before it vetoes the
+ *  class's weaker ones (authored): a few in hand, so the next draft finds them and the first recruit to take
+ *  one does not lift the veto again. */
 export const WEAPON_VETO_STOCK_MARGIN = 3;
 
 /** Below this stock of a class's best weapon a standing veto on its weaker ones is lifted (authored): the
@@ -150,8 +149,8 @@ interface WeaponKind {
 }
 
 /**
- * The weapon orders that keep each mixed class near the share of short weapons its nation leans to (owner
- * ruling, `strategy/nation-lean.ts`): the recruits shop first for the kind the men in the `field` are short
+ * The weapon orders that keep each mixed class near the share of short weapons its nation leans to (our
+ * rule, `strategy/nation-lean.ts`): the recruits shop first for the kind the men in the `field` are short
  * of ({@link shortKindFirst}). Without its own order a class shops the strongest first, which is the long
  * weapon. The changes from the seat's standing orders; none while the military module is off.
  */

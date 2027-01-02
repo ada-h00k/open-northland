@@ -56,13 +56,13 @@ import {
   colonyStockReadsOf,
 } from './stock-policy.js';
 
-// A colony's goods go by a trader of the seat's (owner ruling): a home man takes the trade, a ship is pinned
+// A colony's goods go by a trader of the seat's (our rule): a home man takes the trade, a ship is pinned
 // to his route between a home warehouse and the colony's, both standing for their settlements, and the marks
 // follow the colony's stock policy. Everything is a player's command.
 
 /** A settler with no trade, which no job type matches. */
 const NO_JOB = -1;
-/** Owner ruling: a trader works from a level-3 warehouse, so the route waits for the colony's to stand. */
+/** Our rule: a trader works from a level-3 warehouse, so the route waits for the colony's to stand. */
 const ROUTE_STORE_ID = 'stock_02';
 /** The carriers seated on the route's ship to help load (authored: the trade-sea carriers scene's three). */
 const ROUTE_HELPERS = 3;
@@ -82,8 +82,7 @@ interface RouteDecision {
   readonly stockReads: () => ColonyStockReads;
 }
 
-/** One trader round on arabskie_wyspy_wolna_gra_mieszana, home to colony and back (measured: about 15
- *  game minutes, as the colony's food per mouth assumes). A route that unloaded within it is working. */
+/** One trader round from home to a colony and back (measured). A route that unloaded within it is working. */
 const ROUTE_ROUND_TICKS = minutesToTicks(15);
 /** How long the marks must ask more than one hold while the route works before a relief sails beside it
  *  (authored: two rounds, so one slow round or a burst of surplus raises none). */

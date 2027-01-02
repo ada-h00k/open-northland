@@ -51,7 +51,7 @@ export type AnchorGate = (hx: number, hy: number) => boolean;
  * The deposits `seat` may know of, or null when it knows every one: a seat whose computer controller runs
  * under a fog that hides anything accepts a deposit on ground its own sight has reached (a RECON map's known
  * terrain shows no entities, so it does not count), and elsewhere only one that stood at the map brief's
- * scan, since the start layout is static knowledge (owner ruling on what a computer seat knows). A
+ * scan, since the start layout is static knowledge (our rule on what a computer seat knows). A
  * deposit's remaining amount is still read live.
  */
 export function knownResourceTest(world: World, ctx: SystemContext, seat: number): WorkableTest | null {

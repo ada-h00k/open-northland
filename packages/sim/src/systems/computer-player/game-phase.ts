@@ -20,15 +20,14 @@ export function minutesToTicks(minutes: number): number {
 export const MID_GAME_FROM_TICKS = minutesToTicks(60);
 export const LATE_GAME_FROM_TICKS = minutesToTicks(90);
 
-/** The settlement from which the seat raises the late late game's buildings (owner ruling: the second
- *  armory and the catapult joinery come last). Authored figure: magiczny_las seats count 64-265 settlers
- *  at game minute 90 and krwawa_rzeka's 61-159, so only the larger ones reach it by then. */
+/** The settlement from which the seat raises the late late game's buildings (our rule: the second armory and
+ *  the catapult joinery come last). The figure is authored: only the larger seats reach it in the late game. */
 export const LATE_LATE_GAME_SETTLERS = 140;
 
-/** From when the headquarters and the warehouses run transport carriers (owner ruling): the late game. */
+/** From when the headquarters and the warehouses run transport carriers (our rule): the late game. */
 export const STORE_CARRIERS_FROM_TICKS = LATE_GAME_FROM_TICKS;
 
-/** From when a training building (the barracks) runs transport carriers (owner ruling): the late game. */
+/** From when a training building (the barracks) runs transport carriers (our rule): the late game. */
 export const TRAINING_CARRIERS_FROM_TICKS = LATE_GAME_FROM_TICKS;
 
 /** From when a core workshop (farm, mill, pottery, mason hut) never rests its first craftsman, whatever
@@ -50,9 +49,8 @@ export const BUILDING_GOODS_FOLLOW_SITES_FROM_TICKS = minutesToTicks(30);
  *  building goods carry more than the opening's two sites. */
 export const SITES_GROW_FROM_TICKS = minutesToTicks(45);
 
-/** From when a seat adds hands and houses for want of food (authored), with its third construction site: before,
- *  the first house of each kind takes every man and every good, and four matches gave 5 people fewer by game
- *  minute 50. */
+/** From when a seat adds hands and houses for want of food (authored), with its third construction site:
+ *  before, the first house of each kind takes every man and every good. */
 export const FOOD_GROWS_FROM_TICKS = SITES_GROW_FROM_TICKS;
 
 /** When the opening hunter goes back to the pool even while game remains near the base (authored): by

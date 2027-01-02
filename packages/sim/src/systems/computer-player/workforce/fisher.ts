@@ -31,18 +31,17 @@ import { claimFlagNode, type FlagGround, legalFlagNodeTest, type TakenFlagNodes 
  *  only as a top-up, unless the seat's economy leans on fishing. */
 const FISHERS_ON_ANY_WATER = 2;
 
-/** The fish within a trip of the nearest stand's store per fisher past the {@link FISHERS_ON_ANY_WATER}, up to
- *  the difficulty's `fisherCap` (authored). A fisher lands more food than any other hand and needs no
- *  workshop: a wyspa_egejska seat has some 300 fish within a trip and feeds four fishers for an hour and a
- *  half, a wyspa_lupiezcow one at most 90, where a third fisher catches nothing more. */
+/** The fish within a trip of the nearest stand's store per fisher past the {@link FISHERS_ON_ANY_WATER}, up
+ *  to the difficulty's `fisherCap` (authored). A fisher lands more food than any other hand and needs no
+ *  workshop, but on poor water one more catches nothing more. */
 const FISH_PER_FISHER = 50;
 
 /** The fish a shore's water holds before the seat posts a fisher there (authored): a full swarm feeds an
- *  emptied one a fish or two at a time, for which fishers were hired and handed back every few minutes. */
+ *  emptied one a fish or two at a time, which would hire a fisher and hand him back again and again. */
 const FISH_WORTH_A_POST = 5;
 
 /**
- * How many fishers the seat hires up to (`cap` at most), the far fisher among them (owner ruling: the homes
+ * How many fishers the seat hires up to (`cap` at most), the far fisher among them (our rule: the homes
  * go up first, so the women start children before the men go fishing, and one fisher comes before more):
  * none until its first wave of homes stands (`homesStand`), then one, and one more for each
  * {@link HOUSING_WOMEN_PER_FOOD_SOURCE} women and booked daughters past the first.
@@ -68,9 +67,8 @@ export const FISHING_TRIP_RADIUS_NODES = FISHING_WALK_NODES + FISH_SHORE_SEARCH_
 
 /**
  * How far from a store's door a seat with no fished water within a trip sends its one far fisher, in
- * Manhattan nodes: the seat brief's near band (owner ruling: fish is a quick, good food source, so a seat
- * fishes from the start also where its water lies far, as on specjalna_forteca, whose stores lie 64-135
- * nodes from their nearest fished shore).
+ * Manhattan nodes: the seat brief's near band (our rule: fish is a quick, good food source, so a seat fishes
+ * from the start also where its water lies far).
  */
 const FAR_FISHING_RADIUS_NODES = NEAR_BAND_NODES;
 
@@ -125,7 +123,7 @@ export interface FishingPlan {
    *  top-up phase fills it. */
   readonly target: number;
   /** How many fishers the first phase hires up to: the whole {@link target} for a seat with the `fishing`
-   *  side (owner ruling: where fish exist a fisher catches a lot), at most one otherwise. */
+   *  side (our rule: where fish exist a fisher catches a lot), at most one otherwise. */
   readonly firstHires: number;
   /** The water of the seat's far fisher while no swarm, fished out or not, lies within a trip of a store's
    *  door: the fished shore nearest a store's door within {@link FAR_FISHING_RADIUS_NODES}, or null. A seat

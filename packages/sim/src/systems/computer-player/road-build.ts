@@ -29,7 +29,7 @@ import {
 } from './traffic.js';
 import { walkSeedNear } from './walk-distance.js';
 
-/** The seat lays roads once it counts more settlers than this, children included (owner ruling): roads
+/** The seat lays roads once it counts more settlers than this, children included (our rule): roads
  *  take much stone and builders' work, which the opening's buildings need first. */
 export const ROADS_PAST_SETTLERS = 50;
 
@@ -111,8 +111,8 @@ function landAt(terrain: TerrainGraph, hx: number, hy: number): number {
   return terrain.componentOf(terrain.nodeAtClamped(hx, hy));
 }
 
-/** The seat's road hubs: home round its base, then each live colony round its first built store (owner
- *  ruling: once home lays roads, its colonies do too). */
+/** The seat's road hubs: home round its base, then each live colony round its first built store (our
+ *  rule: once home lays roads, its colonies do too). */
 function roadHubs(
   world: World,
   ctx: SystemContext,

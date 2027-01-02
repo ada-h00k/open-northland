@@ -32,11 +32,11 @@ export const PRACTICE_DISPATCH_EVERY_BEATS = 5;
 export const PRACTICE_SEATS_KEPT_FREE = 1;
 /** How long a worker must have stood idle ({@link IdleSince}) before the assistant counts him as free. Our rule. */
 export const PRACTICE_IDLE_TICKS = 30 * TICKS_PER_SECOND;
-/** The trade percent from which the assistant sends nobody any more: too little is left to learn faster.
- *  Owner's ruling. */
+/** The trade percent from which the assistant sends nobody any more: too little is left to learn faster. Our
+ *  rule. */
 export const PRACTICE_BELOW_PCT = 50;
 /** The assistant takes a man from his work only while fewer people of the seat than this are out practising.
- *  Owner's ruling. */
+ *  Our rule. */
 export const PRACTICE_FROM_WORK_AT_ONCE = 2;
 
 /**
@@ -61,7 +61,7 @@ export function dispatchPractice(world: World, ctx: SystemContext, beat: number)
 
 /** Whether the assistant holds the course worth `e`'s time: the `jobType` he holds is a workshop trade of his
  *  nation ({@link workshopTradesOf}) and he reads below {@link PRACTICE_BELOW_PCT} in it. The player may send
- *  the others himself. Owner's ruling: an extractor's course hardly pays for the time it takes. */
+ *  the others himself. Our rule: an extractor's course hardly pays for the time it takes. */
 export function practiceWorthwhile(world: World, ctx: SystemContext, e: Entity, jobType: number): boolean {
   return (
     workshopTradesOf(ctx.content, world.get(e, Settler).tribe).has(jobType) &&

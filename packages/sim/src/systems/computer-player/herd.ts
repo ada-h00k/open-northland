@@ -7,7 +7,7 @@ import { typeAllowed } from '../progression/availability.js';
 import { livestockGoodOfTribe } from '../readviews/index.js';
 import { seatHasSide } from './seat-side.js';
 
-/** Owner ruling: a seat keeps a species once it owns this many of it, a breeding pair. Under it the animal
+/** Our rule: a seat keeps a species once it owns this many of it, a breeding pair. Under it the animal
  *  farm cannot breed the species and the clothing made from it stops. */
 export const HERD_PAIR = 2;
 
@@ -17,7 +17,7 @@ export const LEATHER_SPECIES = ['cattle', 'goats', 'camels'] as const;
 /** The hunters' house, by content id. */
 export const HUNTER_HUT = 'work_hunter_hut';
 
-/** Whether `player`'s seat lives off hunters' houses, which its nation may raise. Owner ruling: such a seat
+/** Whether `player`'s seat lives off hunters' houses, which its nation may raise. Our rule: such a seat
  *  keeps no {@link LEATHER_SPECIES} at all, its huts giving the meat and the leather, and keeps sheep, for
  *  the wool of its army's tunics, only while it has no iron to dress the army in. */
 export function seatLivesOffHuts(world: World, ctx: SystemContext, player: number): boolean {

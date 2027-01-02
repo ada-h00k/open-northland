@@ -70,35 +70,33 @@ const GARRISON_INTENTS: readonly AssistantRecruitIntent[] = ['trainSoldiers', ..
  *  can march while another still holds the door. */
 export const ARMY_FLOOR_MIN = 2 * WAVE_MIN_SOLDIERS;
 
-/** The most men a seat with no weapon to give and no shop to make one keeps under arms bare-handed (authored):
- *  one floor's worth guards the doors, and every man past it is a worker the seat never gets back. Seats that
- *  build slowly turned 50 men into idle fists while their first smithy waited for hands. */
+/** The most men a seat with no weapon to give and no shop to make one keeps under arms bare-handed
+ *  (authored): one floor's worth guards the doors, and every man past it is a worker the seat never gets
+ *  back. */
 const BARE_ARMY_MAX = ARMY_FLOOR_MIN;
 
 /** The settlers at home per soldier of the {@link claimArmyCore}, up to {@link ARMY_FLOOR_MIN} soldiers
- *  (authored): seats of up to 150 settlers were seen without one soldier half an hour past the peace, tens of
- *  swords in store, as every grown man went to a workshop's crew or a site. */
+ *  (authored): without it the workshops' crews and the sites could take every grown man. */
 const CIVILIANS_PER_CORE_SOLDIER = 10;
 
 /** How long before the seat's military deadline the army floor starts drafting: from when its barracks
- *  stands (owner ruling: the army ready by the deadline). */
+ *  stands (our rule: the army ready by the deadline). */
 export const ARMY_FLOOR_LEAD_TICKS = BARRACKS_STANDS_BEFORE_TICKS;
 
-/** How long before the end of its peace a seat calls up its opening army (authored): time to drill, arm and form
- *  up, while the hour before goes into the economy. A scripted attack forecast sooner is the towers' and the
- *  army floor's to meet. */
+/** How long before the end of its peace a seat calls up its opening army (authored): time to drill, arm and
+ *  form up, while the hour before goes into the economy. A scripted attack forecast sooner is the towers' and
+ *  the army floor's to meet. */
 const CALL_UP_LEAD_TICKS = minutesToTicks(6);
 
-/** The soldiers a seat calls up more per hundred civilians every ten minutes past its peace, and the most of them
- *  (authored on what was measured: half an hour past it a seat had 57 of 100 grown men under arms, with half as many
- *  weapons again in store). */
+/** The soldiers a seat calls up more per hundred civilians every ten minutes past its peace, and the most of
+ *  them (authored). */
 const CALLED_PCT_PER_TEN_MINUTES = 8;
 const MOST_CALLED_PCT = 60;
 const PERCENT = 100;
 
-/** The soldiers a seat of `civilians` calls up from {@link CALL_UP_LEAD_TICKS} before the end of its peace on,
- *  by its military plan (`callUpPct`); 0 before that, and while no shop of its makes weapons: such a seat would
- *  drill its people to fight with their fists. */
+/** The soldiers a seat of `civilians` calls up from {@link CALL_UP_LEAD_TICKS} before the end of its peace
+ *  on, by its military plan (`callUpPct`); 0 before that, and while no shop of its makes weapons: such a seat
+ *  would drill its people to fight with their fists. */
 function calledArmy(
   world: World,
   ctx: SystemContext,
@@ -120,9 +118,9 @@ function callsUp(world: World, ctx: SystemContext, player: number): boolean {
 }
 
 /**
- * Whether the draft may take gatherers and the builders of open sites. It does until the peace ends, and past it only
- * while the settlement is raided or an attack is forecast: called for the whole war, they cost the seat a twentieth
- * of its wood and iron and a tenth of its weapons by game minute 90, and it had as many soldiers without them.
+ * Whether the draft may take gatherers and the builders of open sites: until the peace ends, and past it only
+ * while the settlement is raided or an attack is forecast. Called for the whole war they would cost the seat
+ * goods and weapons and bring it no more soldiers.
  */
 export function callsWorkers(world: World, ctx: SystemContext, player: number): boolean {
   if (ctx.tick < peaceDeadlineTick(world, player)) return true;
@@ -131,8 +129,8 @@ export function callsWorkers(world: World, ctx: SystemContext, player: number): 
 
 /** Whether the army floor still waits: the clock lies more than {@link ARMY_FLOOR_LEAD_TICKS} before the
  *  seat's military deadline, which counts a forecast scripted attack, and no raid is on the settlement. A
- *  defence put first by a forecast attack or a stronger enemy alone does not open the floor earlier (owner
- *  ruling: until then the seat defends through its towers, hunters and the defensive mode, so start
+ *  defence put first by a forecast attack or a stronger enemy alone does not open the floor earlier (our
+ *  rule: until then the seat defends through its towers, hunters and the defensive mode, so start
  *  soldiers turned builders are not drafted straight back). */
 function floorWaits(world: World, ctx: SystemContext, player: number): boolean {
   return !underAttack(world, player) && beforeDeadlineLead(world, ctx, player, ARMY_FLOOR_LEAD_TICKS);
@@ -341,7 +339,7 @@ export function claimArmyFloor(
  * The first soldiers of the army floor, one per {@link CIVILIANS_PER_CORE_SOLDIER} of the seat's `civilians`
  * up to {@link ARMY_FLOOR_MIN}, and the {@link calledArmy} once its peace runs out. Called ahead of the
  * target-tier posts, which take every man of a seat that grows slowly, so the army is there when the peace
- * ends (owner ruling: ready by the deadline). It opens with the floor and claims under the same limits.
+ * ends (our rule: ready by the deadline). It opens with the floor and claims under the same limits.
  */
 export function claimArmyCore(
   world: World,
@@ -533,7 +531,7 @@ function enemyInOwnMen(world: World, ctx: SystemContext, player: number): number
 }
 
 /** The seat's army as the floor counts it: its live armed fighters plus the booked recruits still in drill,
- *  who are no fighters yet. A bare soldier is no army (owner ruling, {@link isFitSoldier}); the draft arms
+ *  who are no fighters yet. A bare soldier is no army (our rule, {@link isFitSoldier}); the draft arms
  *  him first and claims a man past him only for a weapon past his ({@link armsToSpare}). Armour is not
  *  asked here: drafting men past the armour made would only add more waiting for it. */
 function armyOnHand(world: World, ctx: SystemContext, player: number, bookings: readonly Entity[]): number {
@@ -611,7 +609,7 @@ function standingOrder(
 
 /**
  * How many archers the seat lacks to put one on each standing tower an enemy is likely to come by
- * ({@link towersOnTheWay}), drafted ahead of the field army. Owner ruling: until the army floor opens the seat
+ * ({@link towersOnTheWay}), drafted ahead of the field army. Our rule: until the army floor opens the seat
  * defends through its towers, hunters and the defensive mode, so the few men it drafts meanwhile man the walls
  * first.
  */

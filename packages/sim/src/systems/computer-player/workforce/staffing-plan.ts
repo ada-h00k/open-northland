@@ -56,12 +56,12 @@ const EARLY_STORAGE_STAFFING: BuildingStaffing = {
 
 type CarrierTiers = Readonly<Record<'carrierMin' | 'carrierTarget' | 'carrierSurplus', number>>;
 
-/** The transport carriers the HQ and every warehouse run from {@link STORE_CARRIERS_FROM_TICKS} (owner
- *  ruling): one each, from the surplus tier, after every workshop's crew. */
+/** The transport carriers the HQ and every warehouse run from {@link STORE_CARRIERS_FROM_TICKS} (our
+ *  rule): one each, from the surplus tier, after every workshop's crew. */
 export const STORE_CARRIERS: CarrierTiers = { carrierMin: 0, carrierTarget: 0, carrierSurplus: 1 };
 
-/** The transport carriers a training building runs from {@link TRAINING_CARRIERS_FROM_TICKS} (owner
- *  ruling): two at the target tier, bringing the arms the drill hands out. */
+/** The transport carriers a training building runs from {@link TRAINING_CARRIERS_FROM_TICKS} (our
+ *  rule): two at the target tier, bringing the arms the drill hands out. */
 export const TRAINING_CARRIERS: CarrierTiers = { carrierMin: 0, carrierTarget: 2, carrierSurplus: 2 };
 
 const LATE_STORAGE_STAFFING: BuildingStaffing = { ...EARLY_STORAGE_STAFFING, ...STORE_CARRIERS };
@@ -256,7 +256,7 @@ const craftPlansBySeat = new WeakMap<SeatStaffing, Readonly<Record<string, Craft
 
 /** Whether `type` is the bread chain's supplier while the seat's chain is unfinished and holds none of
  *  its products: its craftsman works whatever the products' supply lines say, so the bakery's pillar is
- *  made before its site waits on it (owner ruling: the bakery is built the moment it unlocks). */
+ *  made before its site waits on it (our rule: the bakery is built the moment it unlocks). */
 function breadSupplyPending(ctx: SystemContext, seat: SeatStaffing, type: BuildingType): boolean {
   return (
     seat.breadChainOpen === true &&
@@ -266,8 +266,8 @@ function breadSupplyPending(ctx: SystemContext, seat: SeatStaffing, type: Buildi
 }
 
 /**
- * Whether `type` has a craft post: a slot neither a transport carrier nor a flag gatherer holds. Owner
- * ruling: such a workshop posts no carrier while no craftsman works there, as one a map's papers
+ * Whether `type` has a craft post: a slot neither a transport carrier nor a flag gatherer holds. Our
+ * rule: such a workshop posts no carrier while no craftsman works there, as one a map's papers
  * raise ahead of its trade, since they have nothing to do there without him; they follow him once he is in.
  * A carrier-only workplace (the well, the hive) has no craft post to wait on.
  */
@@ -401,11 +401,9 @@ function productsRest(
 }
 
 /**
- * Whether a recipe input of `type` that the sites build with ({@link collectedGoods}) runs short for
- * them: under its short line, or while the
- * workshop already rests (`resting`), under its comfort line, so the rest holds until the sites have
- * enough. Authored: observed on battle_for_the_four_hills_multiplayer, a seat's mason turned the little
- * stone its sites waited for into pillars nobody used.
+ * Whether a recipe input of `type` that the sites build with ({@link collectedGoods}) runs short for them
+ * (authored): under its short line, or while the workshop already rests (`resting`), under its comfort line,
+ * so the rest holds until the sites have enough.
  */
 function inputsShortForSites(
   ctx: SystemContext,

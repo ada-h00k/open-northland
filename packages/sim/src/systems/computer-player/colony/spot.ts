@@ -18,9 +18,8 @@ export type StepGround = 'field' | 'grass' | 'any';
  *  so a colony with no signpost still reaches its next site. */
 const COLONY_REACH_NODES = 50;
 
-/** How far from the store and what stands a workshop may go (authored): observed on
- *  arabskie_wyspy_wolna_gra_mieszana, a colony's forest left an armory no spot within half this of its store
- *  and many beyond, its footprint being far larger than a home's. */
+/** How far from the store and what stands a workshop may go (authored): an armoury's footprint is far larger
+ *  than a home's, and a forest can leave it no spot within half this. */
 const WORKSHOP_SPOT_NODES = 100;
 
 /** A search other than the walk range's: its reach of what stands, the signposts that make it walkable,
@@ -95,7 +94,7 @@ export function colonySpot(
         walled?.unroutable(from, terrain.nodeAt(x, y)) !== true,
     );
   };
-  // Owner ruling: the grass stays for a farm and a well where anything else can stand off it.
+  // Our rule: the grass stays for a farm and a well where anything else can stand off it.
   if (ground === 'any') return search(() => true, true) ?? search(() => true);
   if (ground === 'grass') return search(() => true);
   // A farm stands on its grass where it fits, else beside it, as the home search has it.

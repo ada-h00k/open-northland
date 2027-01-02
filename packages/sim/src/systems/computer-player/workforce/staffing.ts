@@ -41,10 +41,9 @@ import { incrementStaffing, type StaffingTally } from './tally.js';
  *  each food chain workplace ({@link firstHandFed}) within its minimum tier, carriers left out. */
 export type StaffingTier = 'food' | 'min' | 'target' | 'surplus';
 
-/** The operators the `food` tier posts per food chain workplace (owner ruling: food production outranks
- *  population and weapons). Authored: observed on battle_for_the_four_hills_multiplayer, small seats whose
- *  builders, gatherers, potter and mason came first left the farm, the animal farm and the bakery without
- *  a hand for long stretches, their stores empty of food and the homes closed. */
+/** The operators the `food` tier posts per food chain workplace (our rule: food production outranks
+ *  population and weapons), or on a small seat the builders, gatherers, potter and mason would leave the
+ *  farm, the animal farm and the bakery without a hand. */
 const FOOD_CHAIN_FIRST_HANDS = 1;
 
 /** The reserve's floor while a build-order placement finds no spot (authored): every man the open sites
@@ -52,8 +51,7 @@ const FOOD_CHAIN_FIRST_HANDS = 1;
 export const STALLED_BUILDER_CAP = 4;
 
 /** The builders each open construction site of the seat keeps out of the gatherer posts (authored): one
- *  carries the bill while another raises it. Basis: observed on mroczny_las, a seat with fewer builders than
- *  this left a site half raised for a long time with its wood and stone in stock. */
+ *  carries the bill while another raises it. */
 export const BUILDERS_PER_OPEN_SITE = 2;
 
 /** The builders the seat's open sites among `owned` call for, upgrades included, at most `cap`. A
@@ -69,11 +67,9 @@ export function siteBuilderFloor(
   return Math.min(cap, sites * BUILDERS_PER_OPEN_SITE);
 }
 
-/** The builder reserve while a placement is stalled, out of the seat's `cap`: {@link STALLED_BUILDER_CAP},
- *  or the open sites' pairs ({@link siteBuilderFloor}) when they call for more, so the sites already standing
- *  still rise while the clearing posts take the rest. Authored: observed on the cramped seats of
- *  ciezka_wspolpraca and smocza_kraina, seats whose steps found no spot kept few builders for many open
- *  sites, homes and the bakery left open, while their gatherers piled wood and stone. */
+/** The builder reserve while a placement is stalled, out of the seat's `cap` (authored): {@link
+ *  STALLED_BUILDER_CAP}, or the open sites' pairs ({@link siteBuilderFloor}) when they call for more, so the
+ *  sites already standing still rise while the clearing posts take the rest. */
 export function stalledBuilderLimit(
   world: World,
   ctx: SystemContext,
@@ -83,9 +79,8 @@ export function stalledBuilderLimit(
   return Math.min(cap, Math.max(STALLED_BUILDER_CAP, siteBuilderFloor(world, ctx, owned, cap)));
 }
 
-/** The builders a seat with open sites keeps ahead of its scout and its generic posts (authored, the
- *  pair {@link BUILDERS_PER_OPEN_SITE} puts on one site). Basis: observed on specjalna_forteca, a seat of
- *  few men posted its gatherers, hunter, scout and farmer and kept no builder for the whole game. */
+/** The builders a seat with open sites keeps ahead of its scout and its generic posts (authored, the pair
+ *  {@link BUILDERS_PER_OPEN_SITE} puts on one site), or a seat of few men would keep none. */
 export const CORE_BUILDERS = 2;
 
 /** The core of the open sites' `builderFloor` ({@link siteBuilderFloor}): none while no site is open. */
@@ -134,9 +129,9 @@ export interface GatedSlotSources {
  * operator is a non-carrier, non-gatherer slot. Each post goes to the spare man whose experience it uses
  * best ({@link postingRank}) among those who qualify for it (`settlerMeetsNeed`). A slot no spare man
  * qualifies for takes a pupil of the trade's school lesson ({@link Schooling}), counted as filling it until
- * he graduates (owner ruling: once the school stands, a new man learns the trade and the miller of many
+ * he graduates (our rule: once the school stands, a new man learns the trade and the miller of many
  * hours stays at his mill), or with no school teaching the trade a promotion ({@link Promotions}). Gatherer
- * slots stay open (owner ruling: a gatherer always works a flag in the field, where every building takes
+ * slots stay open (our rule: a gatherer always works a flag in the field, where every building takes
  * from his pile), and a carrier-only workplace (the well, the hive) fills itself, so it needs no staff.
  * Workplaces fill before training buildings and those before storage within a tier, and all tiers advance
  * one shared {@link StaffingTally} because the commands apply only next tick.

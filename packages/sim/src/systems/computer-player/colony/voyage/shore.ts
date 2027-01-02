@@ -46,7 +46,7 @@ const SHORE_LOOK_STEP = 3;
  *  sampled: a good nobody can reach costs a colony more than a corner of room (authored). */
 const SHORE_GOOD_POINTS = 60;
 
-/** A shore's score per home that fits in its look (owner ruling: free room for homes, workshops and towers
+/** A shore's score per home that fits in its look (our rule: free room for homes, workshops and towers
  *  weighs heavily): worth more than a good in reach, so a cramped cove loses to a roomy shore (authored). */
 const SHORE_HOME_POINTS = 100;
 
@@ -58,14 +58,14 @@ const SHORE_FISH_POINTS = 20;
 
 const SHORE_GRASS_DIVISOR = 8;
 
-/** How far from its landing shore a colony's first warehouse may stand, in Manhattan nodes (owner ruling:
+/** How far from its landing shore a colony's first warehouse may stand, in Manhattan nodes (our rule:
  *  fairly close, so the trader's helpers and the unloading walk little): the reach of a hold's hands, who
  *  carry cargo into a warehouse only that near the door. */
 const STORE_SHORE_NODES = VEHICLE_CARGO_SEARCH_RADIUS;
 
 const AHEAD_OF_LANDING: FarGround = { ahead: true };
 
-/** How a shore serves a colony (owner ruling): room for homes round the warehouse spot it gives first, then
+/** How a shore serves a colony (our rule): room for homes round the warehouse spot it gives first, then
  *  open ground, resources in gatherers' reach, grass and fish round the shore. */
 export function shoreScore(
   env: ColonyEnv,

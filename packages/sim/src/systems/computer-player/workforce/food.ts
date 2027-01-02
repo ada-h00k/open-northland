@@ -14,17 +14,17 @@ import { homeStockOf } from '../home-stock.js';
 import type { SeatSupply } from './supply.js';
 import type { StaffingTally } from './tally.js';
 
-/** Owner ruling: a seat short of food before its animal farm and bakery produce sends a second and a
+/** Our rule: a seat short of food before its animal farm and bakery produce sends a second and a
  *  third hunter out. */
 export const FOOD_SHORTAGE_HUNTERS = 2;
 
-/** The base hunters a seat putting its hands on food first (`foodHandsFirst`) keeps standing (authored): a
- *  third brought no more meat on magiczny_las, where the game near the base runs out. */
+/** The base hunters a seat putting its hands on food first (`foodHandsFirst`) keeps standing (authored): the
+ *  game near the base feeds no third. */
 export const FOOD_FIRST_HUNTERS = 2;
 
 /** The farmers of such a seat once its mill stands (authored): the second a minimum post, the third at the
  *  target tier until every seat's are minimum posts (`./staffing-rows.ts`), both only while the grain runs
- *  short. Its mill, animal farm and building sites waited on 2-5 wheat from game minute 20 to 35. */
+ *  short. */
 export const FOOD_FIRST_FARMERS = { min: 2, target: 3 } as const;
 
 /** The seat runs short of food below this many edible units in store per settler, women and children
@@ -34,7 +34,7 @@ export const FOOD_SHORT_UNITS_PER_SETTLER = 1;
 export const FOOD_COMFORT_UNITS_PER_SETTLER = 2;
 
 /**
- * The food-shortage hunters the seat keeps beside its opening hunter (owner ruling): up to
+ * The food-shortage hunters the seat keeps beside its opening hunter (our rule): up to
  * {@link FOOD_SHORTAGE_HUNTERS} while its store runs short of food, none once a workshop making food (the
  * animal farm, a bakery) has a worker, since the farms feed the seat from then on. A seat `fishing`
  * (`fishersWanted`) gets none: its fishers catch more than a hunter. `held` is how many it keeps

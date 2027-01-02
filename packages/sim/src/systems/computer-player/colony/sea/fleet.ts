@@ -17,8 +17,7 @@ export function mayBuildTradeShip(world: World, ctx: SystemContext, seat: number
 }
 
 /** The phases a colony is owed its carrying ship in before the party has it: from the site's choice, so the
- *  joinery builds it while the scout sails rather than after (the trade ship took longer than the scouting
- *  on arabskie_wyspy_wolna_gra_mieszana). */
+ *  joinery builds it while the scout sails, as the trade ship takes longer than the scouting. */
 const SHIP_AHEAD_PHASES: ReadonlySet<ColonyState['phase']> = new Set(['siteChosen', 'scouting']);
 
 /** Whether `colony` lacks a carrying ship: from the site's choice until it claims one, and for a trade
@@ -40,10 +39,9 @@ function shipsOwed(world: World, ctx: SystemContext, seat: number): number {
   return seatColonies(world, seat).filter((colony) => shipOwed(ctx, colony)).length;
 }
 
-/** Whether a seat that looks for colonies but holds none yet owes the first one's trade ship (authored: on
- *  arabskie_wyspy_wolna_gra_mieszana the trade ship, raised only once the scout came home, held the voyage
- *  longer than the scouting did). The seat's first ship is then the trade ship, which scouts the site and
- *  carries the party. */
+/** Whether a seat that looks for colonies but holds none yet owes the first one's trade ship (authored),
+ *  which takes longer to build than the scouting. The seat's first ship is then the trade ship, which scouts
+ *  the site and carries the party. */
 function firstTradeShipOwed(world: World, seat: number): boolean {
   return (
     seatColonies(world, seat).length === 0 &&

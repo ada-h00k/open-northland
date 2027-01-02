@@ -41,7 +41,7 @@ const COLLECTOR_FLAG_BAND: FlagBand = {
   max: FLAG_MAX_DISTANCE_NODES,
   fallbackMax: 12,
 };
-/** The band of a good's first gatherer the seat posts (owner ruling: his flag stands as close to the
+/** The band of a good's first gatherer the seat posts (our rule: his flag stands as close to the
  *  resource as a legal node allows, so he walks least). Any ring may serve; the walk cost, which weighs the
  *  gatherer's own leg above the carriers', picks the node nearest the resource on the base side. */
 export const FIRST_POST_FLAG_BAND: FlagBand = {

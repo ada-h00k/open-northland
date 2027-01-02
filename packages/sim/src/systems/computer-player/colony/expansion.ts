@@ -29,8 +29,8 @@ import {
 } from './voyage/survey.js';
 import { openColony } from './voyage/voyage.js';
 
-// When a seat opens one more colony (owner ruling: it is not limited to one as time goes on). Every figure is
-// authored from games observed on arabskie_wyspy_wolna_gra_mieszana with one colony and with none.
+// When a seat opens one more colony (our rule: it is not limited to one as time goes on). Every figure is
+// authored from observed games with one colony and with none.
 
 /** First colonies open in the middle game, so the late game is when the earliest has shown what it brings. */
 const NEXT_COLONY_FROM_TICKS = LATE_GAME_FROM_TICKS;
@@ -46,11 +46,10 @@ const DELIVERY_FRESH_TICKS = minutesToTicks(30);
 /** The free ships at home that spare one for a scout and still leave the next landing a hull. */
 const FREE_SHIPS_LEAST = 2;
 /** A colony counts as fed while at most one mouth in this many is past the hunger that sends a settler to eat
- *  at any cost. Its stores say little: food passes straight through them, and a colony that held its people
- *  was seen with almost nothing in store. */
+ *  at any cost. Its stores say little, as food passes straight through them. */
 const MOUTHS_PER_HUNGRY = 10;
-/** A later site is looked for over the whole survey: by then the rivals' colonies rule out the first ones,
- *  and a seat was seen to find none of its best few clear with many more on offer. */
+/** A later site is looked for over the whole survey: by then the rivals' colonies may rule out every one of
+ *  the first few. */
 const NEXT_SITE_CANDIDATES = Number.POSITIVE_INFINITY;
 
 /** The cheap reads of whether a seat may look for one more site. */
@@ -155,7 +154,7 @@ function lackedGoods(env: SeatEnv, colonies: readonly ColonyEnv[]): LandGood[] {
 /**
  * The minute's look past the colonies a seat holds. It opens one more once {@link mayLookFurther} holds, the
  * home can spare a party, and a site on a land of no colony of its gives home a good it lacks or room for
- * homes, whose people sail home to fight (owner ruling); the survey ranks the sites it offers.
+ * homes, whose people sail home to fight (our rule); the survey ranks the sites it offers.
  */
 export function openNextColony(env: SeatEnv): void {
   const { world, ctx, seat, carrier } = env;
