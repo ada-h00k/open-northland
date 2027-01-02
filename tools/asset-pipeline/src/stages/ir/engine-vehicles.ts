@@ -215,24 +215,13 @@ function withEngineVehicle(tables: EngineVehicleLanes, added: EngineVehicle): En
   };
 }
 
-/** `building`, which makes good `like`, making `made` beside it: a shelf and any recipe of `like`'s. */
+/** `building`, which makes good `like`, making `made` beside it, on a shelf of its own. */
 function withMadeLike(building: BuildingType, like: number, made: number): BuildingType {
   const slot = building.stock.find((s) => s.goodType === like);
   return {
     ...building,
     produces: [...building.produces, made],
     stock: slot === undefined ? building.stock : [...building.stock, { ...slot, goodType: made }],
-    recipes: [
-      ...building.recipes,
-      ...building.recipes
-        .filter((recipe) => recipe.outputs.some((output) => output.goodType === like))
-        .map((recipe) => ({
-          ...recipe,
-          outputs: recipe.outputs.map((output) =>
-            output.goodType === like ? { ...output, goodType: made } : output,
-          ),
-        })),
-    ],
   };
 }
 
