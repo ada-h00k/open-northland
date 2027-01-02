@@ -182,7 +182,7 @@ export { startTreeGrowth, TREE_GROWTH_PERIOD_TICKS } from './economy/tree-growth
 export { jobCanHarvestGood, jobUsesWorkFlag } from './economy/work-flag.js';
 // `packBag` packs a bag a scene fills past the commands as one filled in play is.
 export { isBundleGood, packBag } from './equipment/bundle.js';
-export { mendedHitpoints } from './equipment/draughts.js';
+export { isCarriedMeal, mendedHitpoints } from './equipment/draughts.js';
 // The goods that meet a drink's want.
 export { drinkEquivalents } from './equipment/drink-equivalents.js';
 export { BARE_HANDS_WORK_FACTOR_PCT, scaledTakenDamage } from './equipment/effects.js';
@@ -310,6 +310,7 @@ export {
   FIGHT_EXPERIENCE_DEALT_PCT_AT_FULL,
   FIGHT_EXPERIENCE_TAKEN_PCT_AT_FULL,
   FIRST_WORK_WEIGHT,
+  fightPercent,
   LAST_WORK_WEIGHT,
   personalFightPoints,
   shelterAimPoints,
@@ -604,7 +605,7 @@ export {
   SOLDIER_VISION_NODES,
   visionRadiusForJob,
 } from './vision/system.js';
-export { gameFoundPct } from './wildlife/house-game.js';
+export { gameFoundPct, signSkillPct } from './wildlife/house-game.js';
 export { BREEDING_SPAN_TICKS, BREEDING_SPANS_PER_ROUND } from './wildlife/index.js';
 export {
   TOWN_SIGN_PCT,

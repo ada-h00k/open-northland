@@ -1329,7 +1329,6 @@ export const enGame = {
       fullExperienceBonus: 'At full experience like a tool: work ×{factor}, +{amount} piece per cycle',
       applications: '{count} uses',
       lasting: 'Never wears out',
-      portions: '{count} portions',
       pinches: '{count} pinches',
       soldierOnly: "In a soldier's bag: {effect}",
     },

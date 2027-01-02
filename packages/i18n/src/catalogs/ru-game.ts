@@ -1396,7 +1396,6 @@ export const ruGame = {
       fullExperienceBonus: 'При полном опыте как инструмент: работа ×{factor}, +{amount} шт. за цикл',
       applications: 'Применений: {count}',
       lasting: 'Не изнашивается',
-      portions: 'Порций: {count}',
       pinches: 'Щепоток: {count}',
       soldierOnly: 'В сумке солдата: {effect}',
     },

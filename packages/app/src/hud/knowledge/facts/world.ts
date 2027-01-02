@@ -96,7 +96,7 @@ const hutSigns =
   (base) => {
     const game = hunterHutOf(base)?.game;
     if (game === undefined) return undefined;
-    return Math.ceil((game.signsPerAnimal * PERCENT) / (PERCENT + (game.skillPct * experiencePct) / PERCENT));
+    return Math.ceil((game.signsPerAnimal * PERCENT) / systems.signSkillPct(game, experiencePct));
   };
 
 const produceAtomic = (base: KnowledgeBase, good: string): FactValue =>

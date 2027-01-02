@@ -1263,7 +1263,6 @@ export const chtGame = {
       fullExperienceBonus: '經驗滿時相當於工具：工作×{factor}，每輪多得{amount}份',
       applications: '可用{count}次',
       lasting: '永不耗損',
-      portions: '{count} 份',
       pinches: '{count} 撮',
       soldierOnly: '士兵攜帶時：{effect}',
     },

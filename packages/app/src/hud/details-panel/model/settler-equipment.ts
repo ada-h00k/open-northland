@@ -4,7 +4,7 @@ import { components, type Fixed, systems, TICKS_PER_SECOND } from '@open-northla
 import { type BagUnit, bagUnitsAt, heldJobType, num } from '@open-northland/world/game/snapshot/index';
 import { remainingPct } from './bars.js';
 import { type Comp, goodDef, goodLabel, type UnitPanelModelContext } from './context.js';
-import { countedUsesOf, eatenInPortions, goodEffectText, weaponEffectText } from './good-effect.js';
+import { countedUsesOf, goodEffectText, weaponEffectText } from './good-effect.js';
 
 /** A good of one use says no count: it is gone once used. */
 const SINGLE_USE = 1;
@@ -77,7 +77,7 @@ export type UseUnit = 'sips' | 'portions' | 'throws' | 'pinches';
 function useUnitOf(equip: EquipClass): UseUnit {
   if (equip.thrown !== undefined) return 'throws';
   if (equip.mealBonusPct !== undefined) return 'pinches';
-  return eatenInPortions(equip) ? 'portions' : 'sips';
+  return systems.isCarriedMeal(equip) ? 'portions' : 'sips';
 }
 
 /** One labeled equipment row. The base rows carry one slot; the misc row carries

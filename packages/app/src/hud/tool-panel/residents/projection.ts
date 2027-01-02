@@ -62,8 +62,6 @@ export interface ResidentsProjectionContext {
   readonly experienceLimit?: number | undefined;
 }
 
-const PERCENT = 100;
-
 interface WornSlots {
   readonly boots: boolean;
   readonly tool: boolean;
@@ -234,9 +232,8 @@ function experienceOf(
   rules: Pick<ExperienceStarInputs, 'tradeTracksOf' | 'maxPctOf'>,
 ): ResidentExperience | null {
   if (kind === 'soldier' || kind === 'hero') {
-    const points = systems.personalFightPoints(settlerExperienceOf(ent.components));
     return {
-      percent: Math.trunc((points * PERCENT) / systems.FIGHT_EXPERIENCE_FULL),
+      percent: systems.fightPercent(settlerExperienceOf(ent.components)),
       skill: messages().hud.weaponXp.fight,
     };
   }

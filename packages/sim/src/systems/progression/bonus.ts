@@ -10,6 +10,7 @@ import {
   DEFENCE_EXPERIENCE_FULL,
   EXPERIENCE_MASTERY_XP,
   FIGHT_EXPERIENCE_FACTOR_SCALE,
+  FIGHT_EXPERIENCE_FULL,
   FIGHT_EXPERIENCE_FULL_UNITS,
   FIGHT_EXPERIENCE_TYPE,
   FIGHT_EXPERIENCE_UNITS_PER_POINT,
@@ -172,6 +173,11 @@ export function personalFightUnits(experience: ReadonlyMap<number, number>): num
 /** A person's personal fight counter in whole points, a part of a point truncated. */
 export function personalFightPoints(experience: ReadonlyMap<number, number>): number {
   return Math.trunc(personalFightUnits(experience) / FIGHT_EXPERIENCE_UNITS_PER_POINT);
+}
+
+/** {@link personalFightPoints} in whole percent of full. */
+export function fightPercent(experience: ReadonlyMap<number, number>): number {
+  return Math.trunc((personalFightPoints(experience) * PERCENT) / FIGHT_EXPERIENCE_FULL);
 }
 
 /** A person's defence counter in whole points, a part of a point truncated, at most full. */

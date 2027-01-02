@@ -1414,7 +1414,6 @@ export const deGame = {
         'Bei voller Erfahrung wie Werkzeug: Arbeit ×{factor}, +{amount} Stück je Durchlauf',
       applications: 'Anwendungen: {count}',
       lasting: 'Nutzt sich nie ab',
-      portions: 'Portionen: {count}',
       pinches: 'Prisen: {count}',
       soldierOnly: 'Im Gepäck eines Soldaten: {effect}',
     },

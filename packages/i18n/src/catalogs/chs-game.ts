@@ -1262,7 +1262,6 @@ export const chsGame = {
       fullExperienceBonus: '经验满时相当于工具：工作×{factor}，每轮多得{amount}份',
       applications: '可用{count}次',
       lasting: '永不损耗',
-      portions: '{count} 份',
       pinches: '{count} 撮',
       soldierOnly: '士兵携带时：{effect}',
     },

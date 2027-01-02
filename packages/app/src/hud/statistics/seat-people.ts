@@ -19,7 +19,6 @@ import {
 } from '@open-northland/world/game/snapshot/index';
 import { residentKindOf } from '../tool-panel/residents/projection.js';
 import type { ResidentKind } from '../tool-panel/residents/rows.js';
-import { PERCENT } from './percent.js';
 
 /** A good in one of a person's equipment slots. */
 export interface HeldGood {
@@ -64,11 +63,6 @@ export interface StatisticsPeople {
 }
 
 const SINGLE_SLOTS = ['boots', 'tool', 'weapon', 'armor'] as const;
-
-function fightPctOf(ent: SnapshotEntity): number {
-  const points = systems.personalFightPoints(settlerExperienceOf(ent.components));
-  return Math.trunc((points * PERCENT) / systems.FIGHT_EXPERIENCE_FULL);
-}
 
 /** Off the bars as last stored, which stand on the same side of both levels as the current ones. */
 function hungerOf(ent: SnapshotEntity): PersonHunger {
@@ -118,7 +112,7 @@ export function snapshotPeople(
           jobType,
           housed: residenceHomeOf(ent) !== undefined,
           held: heldGoods(ent),
-          fightPct: fights ? fightPctOf(ent) : null,
+          fightPct: fights ? systems.fightPercent(settlerExperienceOf(ent.components)) : null,
           hunger: hungerOf(ent),
           tribe: settlerTribeOf(ent) ?? null,
           skill: settlerSkillOf(ent.components),

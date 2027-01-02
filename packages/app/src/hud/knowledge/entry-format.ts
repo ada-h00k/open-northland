@@ -11,7 +11,6 @@ import type {
 import {
   agilityEffectClauses,
   burningShotsClause,
-  eatenInPortions,
   fireClauses,
   frostClause,
   rageEffectClauses,
@@ -263,7 +262,7 @@ export function equipDurability(equip: EquipClass): string | null {
   // Its uses are the raw experience it adds; the experience article counts them in works.
   if (equip.experienceGainPct !== undefined) return text.usesExperience;
   if (equip.mend?.kind === 'balm') return countText(text.usesBalm, equip.uses);
-  return countText(eatenInPortions(equip) ? text.usesPortion : text.usesSip, equip.uses);
+  return countText(systems.isCarriedMeal(equip) ? text.usesPortion : text.usesSip, equip.uses);
 }
 
 /** A meal away from home and at home. */

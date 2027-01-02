@@ -1342,7 +1342,6 @@ export const itGame = {
       fullExperienceBonus: 'A piena esperienza come un attrezzo: lavoro ×{factor}, +{amount} pezzi per ciclo',
       applications: 'Usi: {count}',
       lasting: 'Non si consuma mai',
-      portions: '{count} porzioni',
       pinches: '{count} pizzichi',
       soldierOnly: 'Nella bisaccia di un soldato: {effect}',
     },

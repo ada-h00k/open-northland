@@ -10,7 +10,6 @@ import { currentLocale, formatMessage, formatNumber, type Locale, messages } fro
 import { components, systems, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
 
 const WHOLE_PCT = 100;
-const SINGLE_USE = 1;
 /** Between the clauses of one line. */
 const CLAUSE_SEPARATOR = ' · ';
 /** Decimals a relief's minutes show at most. */
@@ -74,11 +73,6 @@ export function weaponEffectClauses(weapon: {
  *  condition shows instead. */
 export function countedUsesOf(equip: EquipClass | undefined): number | undefined {
   return equip?.experienceGainPct === undefined ? equip?.uses : undefined;
-}
-
-/** Whether a carried good is eaten on a stop, so its uses are portions rather than sips. */
-export function eatenInPortions(equip: EquipClass): boolean {
-  return equip.stopsToDrink === true && equip.restorePct?.hunger !== undefined;
 }
 
 /** What a rage draught does, one clause each: the rage, the spent spell after it and who drinks it. */
@@ -236,15 +230,14 @@ function effectLine(equip: EquipClass, counted: boolean): string {
   const uses = countedUsesOf(equip);
   if (!equip.wears) parts.push(copy.lasting);
   else if (counted && uses !== undefined) {
-    // A burning-shots good wears one use per shot, a seasoning one per pinch; a good eaten on a stop comes
-    // in portions, and a single one needs no count.
+    // A burning-shots good wears one use per shot, a seasoning one per pinch; a meal is one portion, which
+    // needs no count.
     const usesCopy = equip.mend?.kind === 'balm' ? copy.applications : copy.uses;
     if (equip.thrown !== undefined) parts.push(formatMessage(copy.throws, { count: uses }));
     else if (meal !== undefined) parts.push(formatMessage(copy.pinches, { count: uses }));
     else if (poison !== undefined) parts.push(formatMessage(copy.doses, { count: uses }));
     else if (equip.burningShots === true) parts.push(formatMessage(copy.shots, { count: uses }));
-    else if (!eatenInPortions(equip)) parts.push(formatMessage(usesCopy, { count: uses }));
-    else if (uses > SINGLE_USE) parts.push(formatMessage(copy.portions, { count: uses }));
+    else if (!systems.isCarriedMeal(equip)) parts.push(formatMessage(usesCopy, { count: uses }));
   }
   const effect = parts.join(CLAUSE_SEPARATOR);
   return equip.soldierOnly === true ? formatMessage(copy.soldierOnly, { effect }) : effect;

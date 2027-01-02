@@ -111,6 +111,11 @@ export function gameFoundPct(game: HouseGame, hunters: number): number {
   return pct;
 }
 
+/** How much a sign tells a hunter of `experiencePct`, in percent of what it tells one of none. */
+export function signSkillPct(game: HouseGame, experiencePct: number): number {
+  return PERCENT + Math.floor((game.skillPct * experiencePct) / PERCENT);
+}
+
 /** The part of {@link FULL_GAME_BAR} a sign `hunter` set on `spot` fills: all the hunters of his player share
  *  the game evenly, the town takes its toll, and his experience tells him more from the same sign. */
 function signFills(
@@ -127,8 +132,7 @@ function signFills(
     if (ownerOf(world, house) === player) hunters += postedHunters(world, ctx, house);
   const share = Math.floor(gameFoundPct(game, hunters) / Math.max(1, hunters));
   const worth = signWorthPct(world, terrain, spot);
-  const skill =
-    PERCENT + Math.floor((game.skillPct * jobExperiencePercent(world, ctx, hunter, game.good)) / PERCENT);
+  const skill = signSkillPct(game, jobExperiencePercent(world, ctx, hunter, game.good));
   const whole = PERCENT * PERCENT * PERCENT * game.signsPerAnimal * workSlowdownFactor(world);
   // Rounded up, or the last of a dozen signs would leave the bar a sliver short.
   return Math.ceil((FULL_GAME_BAR * share * worth * skill) / whole);

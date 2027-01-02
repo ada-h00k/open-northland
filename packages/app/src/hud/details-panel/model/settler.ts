@@ -162,9 +162,7 @@ function fightRow(
   comps: Comp,
   experience: ReadonlyMap<number, number>,
 ): FightRowModel {
-  const sharePct = Math.trunc(
-    (systems.personalFightPoints(experience) * PERCENT) / systems.FIGHT_EXPERIENCE_FULL,
-  );
+  const sharePct = systems.fightPercent(experience);
   const settler = ctx.identityOf(comps);
   const effects =
     ctx.fightEffects === undefined || settler === undefined

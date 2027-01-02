@@ -1308,7 +1308,6 @@ export const plGame = {
         'Przy pełnym doświadczeniu jak narzędzie: praca ×{factor}, +{amount} sztuki na cykl',
       applications: 'Użyć: {count}',
       lasting: 'Nie zużywa się',
-      portions: 'Porcji: {count}',
       pinches: 'Szczypt: {count}',
       soldierOnly: 'W torbie żołnierza: {effect}',
     },
