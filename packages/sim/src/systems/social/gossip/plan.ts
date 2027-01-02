@@ -24,6 +24,7 @@ import {
   Wedding,
   waitsForCustomer,
 } from '../../../components/index.js';
+import { NEED_RESERVE_UNITS, needBar } from '../../../components/need-scale.js';
 import { type Fixed, fx, ONE, ZERO } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { nodeHxOfPosition, nodeHyOfPosition, type nodesAdjacent } from '../../../nav/halfcell.js';
@@ -36,7 +37,6 @@ import {
   NEED_DRIVE_THRESHOLD,
   needLevel,
 } from '../../lifecycle/needs/index.js';
-import { NEED_RESERVE_UNITS, needBar } from '../../lifecycle/needs/scale.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { REFERENCE_STEP_TICKS } from '../../movement/reference-pace.js';
 import { atomicDuration } from '../../readviews/animations.js';

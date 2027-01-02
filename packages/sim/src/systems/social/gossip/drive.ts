@@ -19,6 +19,7 @@ import {
   TALK_ATOMIC_ID,
   Wedding,
 } from '../../../components/index.js';
+import { NEED_DRIVE_THRESHOLD } from '../../../components/need-scale.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { ChangeFeed, Entity, World } from '../../../ecs/world.js';
 import { nodeOfPosition } from '../../../nav/halfcell.js';
@@ -26,7 +27,6 @@ import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import type { System, SystemContext } from '../../context.js';
 import { carriesNeeds } from '../../lifecycle/needs/drain-class.js';
 import { bodyNeedAtOrPast, needLevel, nextBandTick } from '../../lifecycle/needs/levels.js';
-import { NEED_DRIVE_THRESHOLD } from '../../lifecycle/needs/scale.js';
 import { agreeByTalk } from '../../market/index.js';
 import { stopAtNextNode } from '../../movement/nav-state.js';
 import { atomicDuration } from '../../readviews/animations.js';

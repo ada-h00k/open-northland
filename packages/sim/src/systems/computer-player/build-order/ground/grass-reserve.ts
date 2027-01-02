@@ -1,10 +1,10 @@
 import type { BuildingType, ContentSet } from '@open-northland/data';
+import { houseOnAnyGround } from '../../../../core/content-index/nation-traits.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import type { NodeId, TerrainGraph } from '../../../../nav/terrain/index.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import type { SystemContext } from '../../../context.js';
 import { houseNationOf, placingHouse } from '../../../readviews/house.js';
-import { houseOnAnyGround } from '../../../readviews/tribes/nation-traits.js';
 import type { BuildOrder, BuildOrderEntry, LineStatuses, PlaceEntry } from '../order/entries.js';
 import { BUILD_SEARCH_MAX_RADIUS_NODES } from '../order/limits.js';
 

@@ -18,6 +18,14 @@ import {
   SettlerNeeds,
   Sheltering,
 } from '../../../components/index.js';
+import {
+  applyNeedUnits,
+  COMPANY_DRINK_THRESHOLD,
+  NEED_DRIVE_THRESHOLD,
+  NEED_OVERFILL_FLOOR,
+  NEED_RESERVE_UNITS,
+  needBar,
+} from '../../../components/need-scale.js';
 import { contentIndex } from '../../../core/content-index.js';
 import { type Fixed, fx, ZERO } from '../../../core/fixed.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
@@ -44,14 +52,6 @@ import {
   needLevel,
   startDrainRelief,
 } from './levels.js';
-import {
-  applyNeedUnits,
-  COMPANY_DRINK_THRESHOLD,
-  NEED_DRIVE_THRESHOLD,
-  NEED_OVERFILL_FLOOR,
-  NEED_RESERVE_UNITS,
-  needBar,
-} from './scale.js';
 
 /** A restore percent in need reserve units. */
 const reserveUnits = (pct: number): number => (pct * NEED_RESERVE_UNITS) / 100;

@@ -4,13 +4,13 @@ import {
   mapBriefOf,
   SettlerNeeds,
 } from '../../../components/index.js';
+import { NEED_CRITICAL_THRESHOLD } from '../../../components/need-scale.js';
 import type { DeepReadonly } from '../../../ecs/world.js';
 import { goodTypeByContentId } from '../../ai-shared/content-lookup.js';
 import { everySettlerOf, homeSettlers } from '../../ai-shared/home-roster.js';
 import { anchorNodeOf } from '../../ai-shared/node-geometry.js';
 import { civilianCount } from '../../ai-shared/workforce/pool.js';
 import { needLevel } from '../../lifecycle/needs/index.js';
-import { NEED_CRITICAL_THRESHOLD } from '../../lifecycle/needs/scale.js';
 import { seatBaseOf } from '../base.js';
 import { LATE_GAME_FROM_TICKS, minutesToTicks } from '../game-phase.js';
 import { freeShips } from '../sea-ships.js';

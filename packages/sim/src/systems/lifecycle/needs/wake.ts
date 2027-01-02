@@ -1,10 +1,10 @@
 import type { ContentSet } from '@open-northland/data';
 import { Person, SettlerNeeds, type SettlerNeedsView } from '../../../components/index.js';
+import { NEED_CRITICAL_THRESHOLD } from '../../../components/need-scale.js';
 import { ONE } from '../../../core/fixed.js';
 import type { ChangeFeed, Entity, World } from '../../../ecs/world.js';
 import { DRAIN_CLASS_MEMBERSHIP, DRAIN_CLASS_VALUES, drainClassOf } from './drain-class.js';
 import { nextBandTick } from './levels.js';
-import { NEED_CRITICAL_THRESHOLD } from './scale.js';
 import { woundedPersonsOf } from './wounded.js';
 
 const NEVER = Number.POSITIVE_INFINITY;

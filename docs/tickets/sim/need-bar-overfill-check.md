@@ -7,7 +7,7 @@ A need event can push a bar past 100%. Since the at-home rules, a candy meal at 
 the original's nap at a furnished home pays its clip's 8000 rest twice (16000), where ours, whose
 furniture houses families instead, pays it once. The sim stores up to half a
 bar above full and clamps the rest away (`NEED_OVERFILL_UNITS`, `clampNeed` in
-`packages/sim/src/systems/lifecycle/needs/scale.ts`). The settler panel shows the banked reserve.
+`packages/sim/src/components/need-scale.ts`). The settler panel shows the banked reserve.
 
 Original behavior, from the original's per-tick need update: every bar caps at 15000 against a
 10000 maximum, so a settler may bank 150%. This is unconfirmed against the running original. A

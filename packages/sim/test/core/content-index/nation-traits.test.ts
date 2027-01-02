@@ -11,8 +11,8 @@ import {
   slaughterYieldPctOf,
   soldierDrillLimitOf,
   workPacePctOf,
-} from '../../../../src/systems/readviews/index.js';
-import { TEST_MANIFEST } from '../../../fixtures/content.js';
+} from '../../../src/systems/readviews/index.js';
+import { TEST_MANIFEST } from '../../fixtures/content.js';
 
 const VIKING = 1;
 const EGYPT = 7;

@@ -1,6 +1,6 @@
 import { ONE } from '../core/fixed.js';
 import type { Entity, World } from '../ecs/world.js';
-import { NEED_DRIVE_THRESHOLD } from '../systems/lifecycle/needs/scale.js';
+import { NEED_DRIVE_THRESHOLD } from './need-scale.js';
 import { SettlerNeeds, type SettlerNeedsView } from './settler.js';
 
 /** How tired a body fights: Stamina at the drive level or below, or none left at all. */

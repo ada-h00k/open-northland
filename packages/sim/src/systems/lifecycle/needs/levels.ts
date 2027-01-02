@@ -11,9 +11,6 @@ import {
   STANDARD_RULE_PCT,
   WalkToll,
 } from '../../../components/index.js';
-import { type Fixed, fx, ONE, ULP, ZERO } from '../../../core/fixed.js';
-import { TICKS_PER_MINUTE } from '../../../core/loop.js';
-import type { Entity, World } from '../../../ecs/world.js';
 import {
   clampNeed,
   type DrainedBar,
@@ -21,7 +18,10 @@ import {
   NEED_DRAIN_PCT_PER_MINUTE,
   NEED_DRIVE_THRESHOLD,
   NEED_SATED_THRESHOLD,
-} from './scale.js';
+} from '../../../components/need-scale.js';
+import { type Fixed, fx, ONE, ULP, ZERO } from '../../../core/fixed.js';
+import { TICKS_PER_MINUTE } from '../../../core/loop.js';
+import type { Entity, World } from '../../../ecs/world.js';
 
 // A draining bar is stored as its level at `asOf` and derived on read: through tick t it reads
 // min(ONE, level + rise(t) - rise(asOf)), where rise(t) is the drain from tick zero through t at the

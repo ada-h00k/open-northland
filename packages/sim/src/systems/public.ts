@@ -3,6 +3,20 @@
 // The Knowledge window reads balance figures, radii and pure rules here, so its articles and calculator
 // follow the sim instead of copying it; those exports carry no note of their own.
 
+// The nation traits the HUD states for a given settler or seat, read off the same records the sim plays by.
+export {
+  carriesFree,
+  carriesPairs,
+  experienceMaxPctIn,
+  experienceMaxPctOf,
+  fightExperiencePctOf,
+  houseOnAnyGround,
+  huntCadaverPctOf,
+  jobSightNodesOf,
+  slaughterYieldPctOf,
+  soldierDrillLimitOf,
+  workPacePctOf,
+} from '../core/content-index/nation-traits.js';
 // The scripted handlers' round, so a real-content probe can step to a seat's turn, and the turns between
 // two scans of a range condition, which the map editor's plan states; and a seat's decision interval, so a
 // real-content scenario steps whole decisions.
@@ -467,20 +481,6 @@ export {
   nationKeepsSpecies,
   slayAtomicOfSpecies,
 } from './readviews/tribes/livestock.js';
-// The nation traits the HUD states for a given settler or seat, read off the same records the sim plays by.
-export {
-  carriesFree,
-  carriesPairs,
-  experienceMaxPctIn,
-  experienceMaxPctOf,
-  fightExperiencePctOf,
-  houseOnAnyGround,
-  huntCadaverPctOf,
-  jobSightNodesOf,
-  slaughterYieldPctOf,
-  soldierDrillLimitOf,
-  workPacePctOf,
-} from './readviews/tribes/nation-traits.js';
 export {
   awaitsDraughtAnimal,
   isShipVehicle,

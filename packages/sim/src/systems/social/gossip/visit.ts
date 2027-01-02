@@ -21,13 +21,13 @@ import {
   VisitRest,
   WorkFlag,
 } from '../../../components/index.js';
+import { NEED_RESERVE_UNITS, needBar } from '../../../components/need-scale.js';
 import type { Fixed } from '../../../core/fixed.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { nodeOfPosition } from '../../../nav/halfcell.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
-import { NEED_RESERVE_UNITS, needBar } from '../../lifecycle/needs/scale.js';
 import { isTravelling, redirectRoute } from '../../movement/nav-state.js';
 import { atomicHoldsSettler } from '../../settlers/atomics/busy.js';
 import { anyNeedPressing } from '../../settlers/drives/needs.js';

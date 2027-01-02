@@ -1,10 +1,10 @@
 import { Position, Resource, STANDARD_RULE_PCT } from '../../src/components/index.js';
+import { NEED_DRAIN_PCT_PER_MINUTE } from '../../src/components/need-scale.js';
 import { ULP } from '../../src/core/fixed.js';
 import type { Entity } from '../../src/ecs/world.js';
 import { cellAnchorNode, type Fixed, fx, type NodeId, type Simulation } from '../../src/index.js';
 import { anchorOnlyFootprint, stampResourceFootprintData } from '../../src/systems/index.js';
 import { riseThrough } from '../../src/systems/lifecycle/needs/levels.js';
-import { NEED_DRAIN_PCT_PER_MINUTE } from '../../src/systems/lifecycle/needs/scale.js';
 import { ctxOf } from './context.js';
 import { settlerAt } from './settler.js';
 import { grassCellMap as grassMap } from './terrain.js';

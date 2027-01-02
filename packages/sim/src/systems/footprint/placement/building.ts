@@ -7,12 +7,12 @@ import {
 import { landscapeEditState } from '../../../components/landscape.js';
 import { bioGroundWaived } from '../../../components/rules.js';
 import type { LookEntry } from '../../../core/content-index/looks.js';
+import { houseOnAnyGround } from '../../../core/content-index/nation-traits.js';
 import { contentIndex } from '../../../core/content-index.js';
 import type { World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { type HouseKey, houseLookOf } from '../../readviews/house.js';
-import { houseOnAnyGround } from '../../readviews/tribes/nation-traits.js';
 import { levelBodyOf, levelGroundOf } from '../geometry.js';
 import { type PlacementGrid, placementBlockerGrid } from './blocker-grid.js';
 import { keepsWayRound, wallsInDoor } from './door-room.js';

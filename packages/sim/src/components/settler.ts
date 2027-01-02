@@ -1,11 +1,11 @@
 import type { MapNode, Membership, PersonStage } from '@open-northland/data';
 import type { AtomicEffect } from '../core/atomic-effect.js';
 import type { Command } from '../core/commands/index.js';
+import { workPacePctOf } from '../core/content-index/nation-traits.js';
 import { type Fixed, fx } from '../core/fixed.js';
 import { worldContent } from '../core/world-content.js';
 import { type DeepReadonly, defineComponent, type Entity, type World } from '../ecs/world.js';
 import type { NodeId } from '../nav/terrain/index.js';
-import { workPacePctOf } from '../systems/readviews/tribes/nation-traits.js';
 import type { AiOrderOrigin } from './ai/order.js';
 import { ROUTE_LEG_BOOKKEEPING, type RouteLegs } from './movement.js';
 import { actionPacePct, atomicActivity, FULL_PACE_PCT, pacedTicks } from './pace.js';

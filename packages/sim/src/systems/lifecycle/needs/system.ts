@@ -12,6 +12,7 @@ import {
   type SettlerNeedsView,
   type SettlerView,
 } from '../../../components/index.js';
+import { NEED_CRITICAL_THRESHOLD, NEED_RESERVE_UNITS, needBar } from '../../../components/need-scale.js';
 import { type Fixed, ONE, ZERO } from '../../../core/fixed.js';
 import type { Rng } from '../../../core/rng.js';
 import type { Entity, World } from '../../../ecs/world.js';
@@ -23,7 +24,6 @@ import { isFighter, trySettlerIdentity } from '../../readviews/index.js';
 import { wakeHumanIdler } from '../../settlers/planner/idle-replan.js';
 import { carriedDrain, frozenInCart, settlerCarriesNeeds } from './drain-class.js';
 import { drainReachesBand, mutNeeds, needLevel, storedDrainPct } from './levels.js';
-import { NEED_CRITICAL_THRESHOLD, NEED_RESERVE_UNITS, needBar } from './scale.js';
 import { type NeedsWake, needsWakeOf } from './wake.js';
 import { woundedPersonsOf } from './wounded.js';
 

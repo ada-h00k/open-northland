@@ -10,10 +10,10 @@ import {
   Settler,
   SettlerNeeds,
 } from '../../components/index.js';
+import { NEED_DRIVE_THRESHOLD } from '../../components/need-scale.js';
 import { ONE } from '../../core/fixed.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { AgeClass } from '../lifecycle/ageclass.js';
-import { NEED_DRIVE_THRESHOLD } from '../lifecycle/needs/scale.js';
 import { carriesFree } from '../readviews/index.js';
 import { cartDragTicks } from '../vehicles/drag.js';
 import { haulingCartSpeedLossPercent } from '../vehicles/hauling-cart.js';

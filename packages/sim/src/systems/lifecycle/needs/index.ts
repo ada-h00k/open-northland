@@ -1,3 +1,20 @@
+export {
+  applyNeedUnits,
+  COMPANY_DRINK_THRESHOLD,
+  COMPANY_DRINK_UNITS,
+  clampNeed,
+  NEED_CRITICAL_THRESHOLD,
+  NEED_CRITICAL_UNITS,
+  NEED_DRAIN_PCT_PER_MINUTE,
+  NEED_DRIVE_THRESHOLD,
+  NEED_DRIVE_UNITS,
+  NEED_OVERFILL_FLOOR,
+  NEED_OVERFILL_UNITS,
+  NEED_RESERVE_UNITS,
+  NEED_SATED_THRESHOLD,
+  NEED_SATED_UNITS,
+  needBar,
+} from '../../../components/need-scale.js';
 export { carriesNeeds, settlerCarriesNeeds } from './drain-class.js';
 export {
   beginDrink,
@@ -26,23 +43,6 @@ export {
   needLevel,
   needLevels,
 } from './levels.js';
-export {
-  applyNeedUnits,
-  COMPANY_DRINK_THRESHOLD,
-  COMPANY_DRINK_UNITS,
-  clampNeed,
-  NEED_CRITICAL_THRESHOLD,
-  NEED_CRITICAL_UNITS,
-  NEED_DRAIN_PCT_PER_MINUTE,
-  NEED_DRIVE_THRESHOLD,
-  NEED_DRIVE_UNITS,
-  NEED_OVERFILL_FLOOR,
-  NEED_OVERFILL_UNITS,
-  NEED_RESERVE_UNITS,
-  NEED_SATED_THRESHOLD,
-  NEED_SATED_UNITS,
-  needBar,
-} from './scale.js';
 export {
   AI_NEED_REFILL_TURNS,
   isNearDeath,

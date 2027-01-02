@@ -12,11 +12,11 @@ import {
   Settler,
   SettlerNeeds,
 } from '../../../components/index.js';
+import { applyNeedUnits } from '../../../components/need-scale.js';
 import { CIVILIST_JOB } from '../../../core/content-index/jobs.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import { carriesNeeds, mutNeeds } from '../../lifecycle/needs/index.js';
-import { applyNeedUnits } from '../../lifecycle/needs/scale.js';
 import {
   atomicDurationForName,
   atomicEventChannelDelta,

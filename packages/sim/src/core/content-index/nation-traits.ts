@@ -1,5 +1,5 @@
 import type { ContentSet, NationTraits } from '@open-northland/data';
-import { contentIndex } from '../../../core/content-index.js';
+import { contentIndex } from '../content-index.js';
 
 /** The neutral percent of a pace, experience, gain or drain trait. */
 const FULL_PCT = 100;

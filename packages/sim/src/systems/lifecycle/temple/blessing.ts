@@ -22,6 +22,7 @@ import {
   setStockAmount,
   TempleFire,
 } from '../../../components/index.js';
+import { applyNeedUnits, NEED_SATED_THRESHOLD } from '../../../components/need-scale.js';
 import { ONE } from '../../../core/fixed.js';
 import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { Entity, World } from '../../../ecs/world.js';
@@ -35,7 +36,6 @@ import { isFighter, isMonster, isPriestJob, personJobOf } from '../../readviews/
 import { assignedWorkers } from '../../stores/assigned-workers.js';
 import { carriesNeeds } from '../needs/drain-class.js';
 import { needLevel } from '../needs/levels.js';
-import { applyNeedUnits, NEED_SATED_THRESHOLD } from '../needs/scale.js';
 import { finishedTemples } from './finished.js';
 import { doesPriestTask } from './rites.js';
 

@@ -1,10 +1,10 @@
 import type { ContentSet } from '@open-northland/data';
 import { CARRY_CAPACITY, Carrying, Settler } from '../../components/index.js';
+import { carriesPairs } from '../../core/content-index/nation-traits.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { isTraderJob } from '../readviews/jobs.js';
 import { personJobOf } from '../readviews/people/stage.js';
-import { carriesPairs } from '../../core/content-index/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
 import { tradeExperiencePercent } from './bonus.js';
 import { creditOf, keepCredit } from './credit.js';

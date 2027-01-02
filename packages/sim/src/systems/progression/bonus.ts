@@ -1,10 +1,10 @@
 import { DEFENCE_TRACK, type HumanJobExperienceType } from '@open-northland/data';
 import { Settler, SettlerProgress } from '../../components/index.js';
+import { experienceMaxPctOf } from '../../core/content-index/nation-traits.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { carriedExperienceRaise } from '../equipment/experience-raise.js';
 import { personJobOf } from '../readviews/people/stage.js';
-import { experienceMaxPctOf } from '../../core/content-index/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
 import {
   DEFENCE_EXPERIENCE_FULL,
