@@ -1319,16 +1319,19 @@ MISSIONS.md's goal and result tables give.
     the first pass at or after its end, and never holds in a match without one. A match has one peace, so
     the answer is the same in every seat's run of a rule, a seat the peace does not bind included. It
     reads no stance, and a stance a rule or a player changes does not end the peace.
-50. **An original tower** a nation only keeps because it raises one of its own in that one's place
-    ([progression](PROGRESSION.md#rules-and-data); the Saracens in the standard content). Where a line counts
-    or looks for buildings of such a `houseType` (`buildingCount`, `buildingCountInArea`,
-    `buildingOnLand`, the counting info lines, a plan's `buildingInArea` and `build`), the
-    nation's own tower counts beside the original ones that stand, for any level the line names. A ban of
-    the lowest original tower, `allowHouseType` and `discoverHouseType` for it speak for the nation's own as
-    well, unless a line names that one. `highlightBuilding` marks the one the seat is offered. A line that
-    places a building places the one it names.
-51. **A level one nation alone has** above the levels all share (a third smithy, a second mint). A ban of the
-    level under it bans it as well, unless a line names it.
+50. **The Saracens' tower** stands in for the towers of the other nations. Those raise `tower_00` (house
+    type 40) and then `tower_01` (41); the Saracens raise `tower` (68) and have the other two only where a
+    map places them. A map written for `tower_00` and `tower_01` works for a Saracen seat all the same:
+    - A line that counts or looks for either of them also takes a `tower`: `buildingCount`,
+      `buildingCountInArea`, `buildingOnLand`, the counting info lines, and a plan's `buildingInArea` and
+      `build`. A line that names `tower` takes nothing else.
+    - For a Saracen seat a ban, `allowHouseType` or `discoverHouseType` of `tower_00` holds for its `tower`
+      as well, unless a line names `tower` itself. One of `tower_01` does not.
+    - `highlightBuilding` of either marks the one the seat can build.
+    - A line that places a building places the very type it names.
+51. **A level only one nation has**, above one that others have too, such as the third smithy
+    `work_smithy_02` or the second mint `work_coin_mint_01`. A ban of the level below bans it as well, unless
+    a line names it.
 
 ### Computer seats
 

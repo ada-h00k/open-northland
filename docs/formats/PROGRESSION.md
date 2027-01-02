@@ -54,15 +54,13 @@ profession-general and product-specific experience tracks. `DataCnmd/types/house
   leaves the producing job alone (reading; only a chest reward enables it in the original). House
   discovery enables water for wells, honey for beehives, and meat, leather and wool for animal farms
   (reading of `EnableHouse`). These bindings use owned catalog names at the data boundary.
-- A house a nation's technology table names (`toBuildHouseNeedJob`, `toBuildHouseNeedGood`) but its
-  `allowhouse` lines leave out is one it only keeps (our rule): no player or strategic AI starts it, while a
-  standing house still rises to it once the table's rows are met, and the map's scripted AI puts up one it
-  lost or was told to build. A map line that allows or forbids the house decides instead.
-- A tower the nation raises instead answers for the towers it only keeps: a map's counts and searches take it
-  for them, and the map's lines for the lowest of them hold for it too
-  ([Rule semantics](MAP-FORMAT.md#rule-semantics) 50). The computer measures how much defence its settlement
-  wants by the garrison of the tower its nation raises in place of the upper one, so it needs as many towers as
-  another seat.
+- The Saracens raise tower 68, which stands in for towers 40 and 41 (`standsInFor`, our rule). Those two they
+  only keep: no player or strategic AI starts one, while a standing one still rises once its technology rows
+  are met, and the map's scripted AI puts up one it lost or was told to build. A map line that allows or
+  forbids 40 or 41 decides instead. What a map's lines about the towers mean for the Saracens:
+  [Rule semantics](MAP-FORMAT.md#rule-semantics) 50.
+- The computer measures how much defence a Saracen settlement wants by the garrison of tower 68 in place of
+  41's, so it needs as many towers as another seat.
 
 ## Experience and school
 

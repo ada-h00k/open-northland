@@ -80,9 +80,9 @@ repository's `ita` overlays per map, per object-table id, for the history book a
 - An attack clip wounds on the tick that draws the weapon at the target and looses on the tick that draws the
   string let go, the same ticks in every nation. An event of tick N comes with the picture of tick N + 1. The
   catapult's stone leaves at tick 1, and the renderer raises the arm with it.
-- The original Saracen tower stays for the maps that place it: the Saracen `[tribetype]` has no `allowhouse`
-  line for types 40 and 41 but keeps their technology rows, by which a standing one still rises and the new
-  tower answers for them in map rules ([progression](formats/PROGRESSION.md#rules-and-data)).
+- The Saracens' tower is house type 68, which stands in for 40 and 41 (`logicstandsinfor`, below). The Saracen
+  `[tribetype]` has no `allowhouse` line for those two but keeps their technology rows, by which one that a map
+  places still rises.
 
 ## Keys of the pack's own
 
@@ -143,6 +143,7 @@ what they pay.
 | Key | Holds |
 | --- | --- |
 | `logicmaxperplayer <n>` | the most houses of the type a seat owns at once, sites included |
+| `logicstandsinfor <type>`, one line a type | a house type this one stands in for: where a map's line names that one, this one counts too, and it follows the bans and permissions of the first ([Rule semantics](formats/MAP-FORMAT.md#rule-semantics) 50). A nation with an `allowhouse` line for this type has none for those |
 | `logicmarket <purse> <purse a person> <buy %> <sell floor %> <buy ceiling %> <recovery seconds> <talk value> <deal seconds>` | makes the house a market. Its traders stand on the house's `LogicConstructionWorkArea`; a stall is a part of the walk block at most three rows deep with open ground above and below it |
 | `logicmarketgood <good> <value> <depth> <sellable>` | a good it trades, which also needs a `logicstock` line; `depth` units sold past the balance halve the price; with 0 for `sellable` it is only bought |
 | `logicmarketspoils <soldier> <civilian> <building> <depth>` | the trade value for an enemy killed or 10000 hit points of a building razed; `depth` points of spoils halve the rate of the next ones |
