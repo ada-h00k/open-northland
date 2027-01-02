@@ -235,14 +235,13 @@ function dispatchBirths(
  * Book men for the four `train*` counters. Original behavior: every thirty seconds an armed class's counter
  * sends up to six of the player's bare-handed Viking soldiers, chosen at random, for the strongest weapon of
  * the class within his reach, with armour when he wears none, and each unit of the counter also drafts a
- * civilian as `trainSoldiers` does. Departures: every tribe's bare soldiers are armed with their own
- * tribe's weapons, a counter acts only while a barracks stands to gather the armed at, (owner's ruling)
- * while a bare soldier waits, armed now or not, the counter drafts no man in his place, and (owner's
- * request) no recruit waits bare for a weapon the village lacks: a class drafts a civilian only for a
- * weapon in store, and a drilled recruit whose weapon is out moves to an order that can arm him. Authored
- * rules: "free" is an unmarried, trade-less civilian with no workplace that no
- * other drive owns, so nobody is pulled off a job or out of a household, and intents take turns through a
- * beat-rotated round robin, so an infinite counter cannot starve a finite one.
+ * civilian as `trainSoldiers` does.
+ * Our rules: every tribe's bare soldiers are armed, with their own tribe's weapons, and only while a barracks
+ * stands to gather the armed at. While a bare soldier waits, the counter drafts no man in his place, and a
+ * class drafts a civilian only for a weapon in store; a drilled recruit whose weapon is out moves to an order
+ * that can arm him. Only an unmarried, trade-less civilian with no workplace that no other drive owns is
+ * drafted. Intents take turns through a beat-rotated round robin, so an infinite counter cannot starve a
+ * finite one.
  */
 function dispatchTraining(
   world: World,
@@ -407,7 +406,7 @@ interface TrainingBeat {
 /**
  * Hand each class recruit out of drill whose class's weapon is gone or out of his reach to the first other
  * class in turn with headroom whose weapon he can fetch, so a sword shortage idles no man a bow order could
- * arm (owner's request). His own class keeps him while its stock covers him past its other unpaid bookings
+ * arm (our rule). His own class keeps him while its stock covers him past its other unpaid bookings
  * and lies in his reach; with no class to take him he waits for his own. One on his errand already holds a
  * unit and keeps his class.
  */
