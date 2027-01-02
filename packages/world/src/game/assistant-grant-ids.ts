@@ -1,40 +1,70 @@
 import { systems } from '@open-northland/sim';
 
-/** The give switches in the order the assistant lists them. */
-const GIVE_SWITCHES = {
-  giveBoots: ['shoes'],
-  giveWoodenTools: ['tool_wooden'],
-  giveIronTools: ['tool_iron'],
-  giveParchment: ['parchment'],
-  giveFood: ['food_simple'],
-  giveMead: ['mead'],
-  giveBeer: ['beer'],
-  giveSpice: ['spice'],
-  giveHealingPotions: ['potion_heal_big', 'potion_heal_small'],
-  giveBerserkerBrew: ['potion_berserker'],
-  giveAgility: ['potion_agility'],
-  giveGreekFire: ['greek_fire'],
-  giveHealingBalm: ['balm_heal'],
-  giveStrengthAmulet: ['amulet_strength'],
-  giveDefenseAmulet: ['amulet_defense'],
-  giveCriticalHitAmulet: ['amulet_crithit'],
-  giveSpeedAmulet: ['amulet_speed'],
-  giveWandererAmulet: ['amulet_wanderer'],
-  giveDesertCloak: ['desert_cloak'],
-  giveJavelins: ['javelin'],
-  giveThrowingAxes: ['throwing_axe'],
-  givePoison: ['poison'],
-} satisfies Record<string, [string, ...string[]]>;
+/** The parts of the assistant window a give switch's row can stand in. */
+type GiveSection = 'gear' | 'supply' | 'charm';
 
-export type GiveSwitchId = keyof typeof GIVE_SWITCHES;
+interface GiveSwitch {
+  /** The goods it grants, by catalog slug, because the sandbox catalog and real content number the same goods
+   *  differently. A potion switch grants both bottle sizes, the big one first: the sim hands out the big one
+   *  while it lasts and treats either as the same drink. */
+  readonly goods: readonly [string, ...string[]];
+  readonly section: GiveSection;
+  /** Where its row stands in the section, lowest first: iron tools before wooden ones, as the assistant hands
+   *  them out. */
+  readonly place: number;
+  /** What the player chooses beside on and off: the audience, as any set of the three groups, or the weapon
+   *  line of a good that goes to soldiers alone. Null for boots and tools, as a tool already goes only to the
+   *  trades it helps, and for food, which only a soldier carries. */
+  readonly choice: 'audience' | 'line' | null;
+}
 
-/** The goods each give switch grants, by catalog slug, because the sandbox catalog and real content number
- *  the same goods differently. A potion switch grants both bottle sizes, the big one first: the sim hands
- *  out the big one while it lasts and treats either as the same drink. */
-export const GIVE_SWITCH_GOODS: Readonly<Record<GiveSwitchId, readonly [string, ...string[]]>> =
-  GIVE_SWITCHES;
+/** The give switches in the order messages and lists name them. */
+const SWITCHES = {
+  giveBoots: { goods: ['shoes'], section: 'gear', place: 1, choice: null },
+  giveWoodenTools: { goods: ['tool_wooden'], section: 'gear', place: 3, choice: null },
+  giveIronTools: { goods: ['tool_iron'], section: 'gear', place: 2, choice: null },
+  giveParchment: { goods: ['parchment'], section: 'supply', place: 7, choice: 'audience' },
+  giveFood: { goods: ['food_simple'], section: 'supply', place: 1, choice: null },
+  giveMead: { goods: ['mead'], section: 'supply', place: 2, choice: 'audience' },
+  giveBeer: { goods: ['beer'], section: 'supply', place: 3, choice: 'audience' },
+  giveSpice: { goods: ['spice'], section: 'supply', place: 4, choice: 'audience' },
+  giveHealingPotions: {
+    goods: ['potion_heal_big', 'potion_heal_small'],
+    section: 'supply',
+    place: 5,
+    choice: 'audience',
+  },
+  giveBerserkerBrew: { goods: ['potion_berserker'], section: 'supply', place: 8, choice: 'line' },
+  giveAgility: { goods: ['potion_agility'], section: 'supply', place: 9, choice: 'line' },
+  giveGreekFire: { goods: ['greek_fire'], section: 'supply', place: 10, choice: 'line' },
+  giveHealingBalm: { goods: ['balm_heal'], section: 'supply', place: 6, choice: 'audience' },
+  giveStrengthAmulet: { goods: ['amulet_strength'], section: 'charm', place: 2, choice: 'audience' },
+  giveDefenseAmulet: { goods: ['amulet_defense'], section: 'charm', place: 3, choice: 'audience' },
+  giveCriticalHitAmulet: { goods: ['amulet_crithit'], section: 'charm', place: 4, choice: 'audience' },
+  giveSpeedAmulet: { goods: ['amulet_speed'], section: 'charm', place: 5, choice: 'audience' },
+  giveWandererAmulet: { goods: ['amulet_wanderer'], section: 'charm', place: 1, choice: 'audience' },
+  giveDesertCloak: { goods: ['desert_cloak'], section: 'supply', place: 12, choice: 'line' },
+  giveJavelins: { goods: ['javelin'], section: 'gear', place: 4, choice: 'line' },
+  giveThrowingAxes: { goods: ['throwing_axe'], section: 'gear', place: 5, choice: 'line' },
+  givePoison: { goods: ['poison'], section: 'supply', place: 11, choice: 'line' },
+} satisfies Record<string, GiveSwitch>;
+
+export type GiveSwitchId = keyof typeof SWITCHES;
+const GIVE_SWITCHES: Readonly<Record<GiveSwitchId, GiveSwitch>> = SWITCHES;
 
 export const GIVE_SWITCH_IDS = Object.keys(GIVE_SWITCHES) as readonly GiveSwitchId[];
+
+/** The goods each give switch grants ({@link GiveSwitch.goods}). */
+export const GIVE_SWITCH_GOODS = Object.fromEntries(
+  GIVE_SWITCH_IDS.map((id) => [id, GIVE_SWITCHES[id].goods]),
+) as Readonly<Record<GiveSwitchId, GiveSwitch['goods']>>;
+
+/** The give switches of one section of the assistant window, as their rows stand. */
+export function giveSwitchesIn(section: GiveSection): readonly GiveSwitchId[] {
+  return GIVE_SWITCH_IDS.filter((id) => GIVE_SWITCHES[id].section === section).sort(
+    (a, b) => GIVE_SWITCHES[a].place - GIVE_SWITCHES[b].place,
+  );
+}
 
 export const isGiveSwitch = (id: AssistantGrantId): id is GiveSwitchId => id in GIVE_SWITCHES;
 
@@ -72,29 +102,11 @@ export function giveSwitchStock(id: GiveSwitchId, stockOf: (goodId: string) => n
 
 /** The give switches of the battle draughts, the poison, the thrown goods and the cloak, which go to soldiers
  *  alone, by a weapon line of their own. */
-export const WEAPON_LINE_SWITCH_IDS: readonly GiveSwitchId[] = [
-  'giveBerserkerBrew',
-  'giveAgility',
-  'giveGreekFire',
-  'givePoison',
-  'giveJavelins',
-  'giveThrowingAxes',
-  'giveDesertCloak',
-];
+export const WEAPON_LINE_SWITCH_IDS: readonly GiveSwitchId[] = GIVE_SWITCH_IDS.filter(
+  (id) => GIVE_SWITCHES[id].choice === 'line',
+);
 
-/** The give switches that choose their audience as well: any set of the three groups, none being off.
- *  Gear has no audience, since a tool already goes only to the trades it helps, and nor has
- *  food, which only a soldier carries, or a battle draught, which only a soldier takes. */
-export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = [
-  'giveMead',
-  'giveBeer',
-  'giveSpice',
-  'giveHealingPotions',
-  'giveHealingBalm',
-  'giveParchment',
-  'giveStrengthAmulet',
-  'giveDefenseAmulet',
-  'giveCriticalHitAmulet',
-  'giveSpeedAmulet',
-  'giveWandererAmulet',
-];
+/** The give switches that choose their audience as well: any set of the three groups, none being off. */
+export const AUDIENCE_SWITCH_IDS: readonly GiveSwitchId[] = GIVE_SWITCH_IDS.filter(
+  (id) => GIVE_SWITCHES[id].choice === 'audience',
+);
