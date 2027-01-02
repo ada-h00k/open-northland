@@ -814,7 +814,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Zona vietata',
         },
         {
-          p: 'Il pulsante accanto al livello "Cartelli" presso la minimappa attiva un pennello: con il tasto sinistro chiudi il terreno, con il destro lo riapri. I coloni non entrano nella zona e le girano attorno. Il lavoro al suo interno si ferma e chi era lì esce.',
+          p: 'Il pulsante accanto alla sovrapposizione «Cartelli» presso la minimappa attiva un pennello: con il tasto sinistro chiudi il terreno, con il destro lo riapri. I coloni non entrano nella zona e le girano attorno. Il lavoro al suo interno si ferma e chi era lì esce.',
         },
         {
           p: "Soldati ed eroi camminano e combattono nella zona come altrove, ma l'[[article:assistant|Assistente]] non li manda lì a prendere equipaggiamento. Su tuo ordine può entrarci chiunque. Solo tu vedi la zona.",

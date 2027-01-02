@@ -781,7 +781,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Verbotene Zone',
         },
         {
-          p: 'Die Schaltfläche neben der Einblendung "Wegweiser" an der Minikarte nimmt einen Pinsel auf: Mit der linken Maustaste sperrst du Gelände, mit der rechten gibst du es frei. Siedler betreten die Zone nicht und gehen um sie herum. Die Arbeit darin ruht, und wer dort war, geht hinaus.',
+          p: 'Die Schaltfläche neben der Kartenansicht „Wegweiser“ an der Minikarte nimmt einen Pinsel auf: Mit der linken Maustaste sperrst du Gelände, mit der rechten gibst du es frei. Siedler betreten die Zone nicht und gehen um sie herum. Die Arbeit darin ruht, und wer dort war, geht hinaus.',
         },
         {
           p: 'Soldaten und Helden gehen und kämpfen in der Zone wie überall, nur schickt der [[article:assistant|Assistent]] sie nicht wegen Ausrüstung dorthin. Auf deinen Befehl betritt sie jeder. Nur du siehst die Zone.',
