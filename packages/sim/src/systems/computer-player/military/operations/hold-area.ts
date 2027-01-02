@@ -71,8 +71,8 @@ const HOLD_MEMORY_TICKS = 10 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
  * The points of the strongest side `seat` believes at `area`, allies counted together: sides that war on each
  * other there wear each other down, so a band need beat only the one that is left. Counted are the enemies it
  * sees within {@link HOLD_WATCH_MARGIN_POINTS} of the area, one it sees no man of there but last saw there
- * within {@link HOLD_MEMORY_TICKS} as it remembers him, the men it last saw posted in towers there, weighed as
- * strongly as the wave launch weighs them, and for an enemy whose start lies in the area
+ * within {@link HOLD_MEMORY_TICKS} as it remembers him, the men it last saw posted in towers there, each weighed
+ * {@link TOWER_POST_STRENGTH} times, and for an enemy whose start lies in the area
  * ({@link HOLD_GUARD_MARGIN_POINTS}) his whole army as the seat believes it, or only what it sees of it once
  * the guard is broken (`guardBroken`).
  * Approximation: a guardian's men away from the area still count. An enemy the seat knows nothing of adds

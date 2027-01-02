@@ -40,8 +40,8 @@ const LOOKOUT_PEOPLE_MARGIN = 10;
 const EVERY_HOUSE_PCT = 100;
 
 /** How far past the outermost house on the road a lookout stands, how near the town's edge he still serves, and the
- *  steps between the depths looked at (authored). A wave gathers 48 nodes off the houses, the town sees 20, and his 30
- *  nodes of sight join the two. */
+ *  steps between the depths looked at (authored). A wave gathers 48 nodes off the houses, where he sees it
+ *  (`SCOUT_VISION_NODES`) and the town does not (`BUILDING_VISION_NODES`). */
 const AHEAD_OF_HOUSES = 50 * NODE_UNITS;
 const LEAST_AHEAD = 12 * NODE_UNITS;
 const DEPTH_STEP = 8 * NODE_UNITS;
@@ -53,7 +53,7 @@ const MOST_OF_ROAD_PCT = 50;
 /** How far off the road he stands, in hex nodes, the first the ground allows (authored): an army walks some ten
  *  nodes either side of it, and a fighter sees 18. */
 const OFF_ROAD_NODES: readonly number[] = [32, 27, 22];
-/** How far from him the road runs at most, in world-metric nodes (authored): well inside his sight of 30. */
+/** How far from him the road runs at most, in world-metric nodes (authored): just inside his sight, `SCOUT_VISION_NODES`. */
 const SEES_ROAD_NODES = 24;
 /** How much of the road either side of his place counts as passing him, in nodes of it (authored). */
 const ROAD_BESIDE_NODES = 60;

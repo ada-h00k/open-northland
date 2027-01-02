@@ -213,9 +213,8 @@ function nextRallyPass(scratch: RallyScratch): number {
 }
 
 /**
- * Gather `units` at the seat's own door, each man called in onto a free standing place of the rally, on the
- * fighter default ATTACK. This door is the army's only rally: waiting short of the objective instead puts
- * the band inside its fire.
+ * Gather `units` at `rally`, one of the seat's stands at home, each man called in onto a free standing place of it,
+ * on the fighter default ATTACK.
  *
  * The walk is an attack-move because a plain move order benches the engage rung for its whole length
  * (`conflict/engage-combatant.ts`, `suppressedByMoveOrder`), leaving every man called in across contested ground a

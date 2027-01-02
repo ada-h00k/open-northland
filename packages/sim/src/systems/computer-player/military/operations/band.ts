@@ -90,7 +90,7 @@ export function walkTo(
   return commands;
 }
 
-/** The operation's home node: the barracks door, else the seat's start. */
+/** {@link OperationEnv.home} as a half-cell node. */
 export function homeOf(env: OperationEnv): HalfCellNode {
   const { x, y } = env.terrain.coordsOf(env.home);
   return { hx: x, hy: y };

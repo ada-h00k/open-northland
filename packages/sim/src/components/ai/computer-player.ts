@@ -40,10 +40,9 @@ export interface MusterPlanState {
 }
 
 /**
- * The wave one seat's barracks is gathering, held between decisions on the muster barracks itself, so it
- * dies with the door. The military decision mints it when a worthy band first stands there and retires it
- * when the wave marches, the army falls under a wave, or the campaign has no objective; a disabled military
- * leaves it in place, window and all.
+ * The wave one seat's barracks is gathering, held on the barracks itself, so it dies with the door. Minted once a
+ * wave-sized army can afford an objective; removed when the wave marches, no objective is left or affordable, or the
+ * seat's military is switched off. An army that falls under a wave keeps it.
  */
 export const MusterPlan = defineComponent<MusterPlanState>('MusterPlan', 'players', { simOnly: true });
 

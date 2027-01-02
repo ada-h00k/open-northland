@@ -15,7 +15,7 @@ export interface OperationEnv {
   readonly ctx: SystemContext;
   readonly terrain: TerrainGraph;
   readonly seat: number;
-  /** The seat's barracks door: where bands form and come home to. */
+  /** Where bands form and come home to: the door the army gathers at, else the base's, else the seat's start. */
   readonly home: NodeId;
   readonly orders: MilitaryOrders;
 }
