@@ -24,6 +24,7 @@ import {
   type Paper,
   PathFollow,
   PathRequest,
+  PlayerOrder,
   PRIEST_TASK_ORDERS,
   PRIEST_TASKS,
   PRODUCTION_UNLIMITED,
@@ -522,6 +523,10 @@ const CHEST_REORDER_EVERY = 100;
 const WEAPON_VETO_EVERY = 150;
 /** Group orders carry up to one fewer than this many members, an empty group included. */
 const GROUP_SIZE_RANGE = 6;
+/** A group walk names two to nine members, each with a place on a square this many nodes a side. */
+const BAND_MIN = 2;
+const BAND_SPREAD = 8;
+const BAND_PLACES_NODES = 5;
 /** ~1 command every this-many ticks keeps the stream busy without swamping the map. */
 const COMMAND_EVERY = 4;
 /** Hash checkpoint cadence - a run-twice divergence is localized to a 50-tick window. The save
@@ -696,6 +701,14 @@ const PREAMBLE_ORDER_PEOPLE = [
   { jobType: TRADER_JOB, x: 16, y: 10, workplace: PREAMBLE_MARKET_NODE },
   { jobType: ATTACH_TRADE, x: 14, y: 6 },
 ] as const;
+/** The preamble's squad of soldiers, minted last, and the two corners of the land the harness marches it between,
+ *  farther apart than the shortest way a band lays lanes along. */
+const PREAMBLE_SQUAD = Array.from({ length: 5 }, (_, i) => (PREAMBLE_PUPIL + 1 + i) as Entity);
+const SQUAD_CORNERS = [
+  { x: 2, y: 21 },
+  { x: 17, y: 2 },
+] as const;
+const SQUAD_MARCH_EVERY = 100;
 /** The harness refills the temple and the storm house and repeats its rite, storm, deal, priest and practice
  *  orders on this cadence, so each is carried out on every seed whatever the stream does between. */
 const HOUSE_ORDERS_EVERY = 40;
@@ -754,7 +767,7 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
   const y = rng.int(NODE_H);
   // Every roll is an explicit case, so a modulus that drifts past the case list throws below instead
   // of silently dropping a command kind from the stream.
-  const roll = rng.int(100);
+  const roll = rng.int(101);
   switch (roll) {
     case 31:
       // An AI-seat flip: valid players (the AiControl carrier created/updated/destroyed - the
@@ -1576,6 +1589,20 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
         task: pick(rng, PRIEST_TASKS),
         order: pick(rng, PRIEST_TASK_ORDERS),
       };
+    case 100:
+      // What a player sends for any selection: a group walk or attack-move, each member to a place of his own
+      // about one point. The men march as a band, in lanes side by side, under the stream's fights and deaths.
+      return {
+        kind: pick(rng, ['moveUnitGroup', 'attackMoveUnitGroup'] as const),
+        members: firstOfEachEntity(
+          Array.from({ length: BAND_MIN + rng.int(BAND_SPREAD) }, () => ({
+            entity: aimedTarget(rng, pick(rng, PREAMBLE_SQUAD)),
+            x: x + rng.int(BAND_PLACES_NODES),
+            y: y + rng.int(BAND_PLACES_NODES),
+          })),
+        ),
+        ...queuedOr(rng),
+      };
     default:
       throw new Error(`fuzz roll ${roll} has no case: widen the switch or the modulus above`);
   }
@@ -1674,6 +1701,8 @@ interface FuzzRun {
   readonly pinnedShipSailed: boolean;
   /** The {@link HouseOrder}s carried out, so a gate change cannot quietly turn them all into refusals. */
   readonly houseOrders: ReadonlySet<HouseOrder>;
+  /** Whether fighters marched as one band - pinned so a gate change cannot leave the march out of the stream. */
+  readonly bandMarched: boolean;
 }
 
 /** Export → parse → restore at a live checkpoint: the restored sim must hash exactly like the live
@@ -1849,6 +1878,18 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
   for (const person of PREAMBLE_ORDER_PEOPLE) {
     sim.enqueueSetup({ kind: 'spawnSettler', tribe: VIKING, owner: FUZZ_SEAT, ...person });
   }
+  // A squad of soldiers for the group walks; placed last so the pinned ids above hold.
+  const [squadStart] = SQUAD_CORNERS;
+  for (const [index] of PREAMBLE_SQUAD.entries()) {
+    sim.enqueueSetup({
+      kind: 'spawnSettler',
+      jobType: SOLDIER_JOB,
+      x: squadStart.x + index,
+      y: squadStart.y,
+      tribe: VIKING,
+      owner: FUZZ_SEAT,
+    });
+  }
   // An independent generator stream (any fixed derivation of the fuzz seed works - it only must
   // differ from the sim's seed so the two streams aren't trivially correlated).
   const gen = new Rng(fuzzSeed ^ 0x5eed);
@@ -1868,6 +1909,7 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
   let pinnedShipSailed = false;
   const shapes = new Set<PersonShape>();
   const houseOrders = new Set<HouseOrder>();
+  let bandMarched = false;
   /** The job each soldier was played as at the last tick, so a change of class while he lives shows. */
   const soldierClasses = new Map<Entity, number | null>();
   let rearmed = false;
@@ -1994,6 +2036,14 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
       sim.enqueueSetup({ kind: 'practiseTrade', entity: PREAMBLE_PUPIL, house: PREAMBLE_SCHOOL });
       sim.enqueueSetup({ kind: 'setAssistantPractice', player: FUZZ_SEAT, enabled: true });
     }
+    // March the squad to the other corner and back, so a band walks on every seed. Fixed input, logged like
+    // every command.
+    if (t % SQUAD_MARCH_EVERY === 1) {
+      const { x, y } =
+        SQUAD_CORNERS[(Math.floor(t / SQUAD_MARCH_EVERY) + 1) % SQUAD_CORNERS.length] ?? squadStart;
+      const members = PREAMBLE_SQUAD.map((entity, i) => ({ entity, x: x + i, y }));
+      sim.enqueueSetup({ kind: 'moveUnitGroup', members });
+    }
     if (gen.int(COMMAND_EVERY) === 0) submit(sim, gen, nextCommand(gen, sim.content));
     sim.step();
     if (t === 0) {
@@ -2011,6 +2061,9 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
       const school = sim.world.tryGet(PREAMBLE_SCHOOL, Building)?.buildingType;
       if (school !== SCHOOL_TYPE || sim.world.tryGet(PREAMBLE_PUPIL, Settler)?.jobType !== ATTACH_TRADE) {
         throw new Error('preamble school or pupil id drifted');
+      }
+      if (PREAMBLE_SQUAD.some((e) => sim.world.tryGet(e, Settler)?.jobType !== SOLDIER_JOB)) {
+        throw new Error('preamble squad ids drifted');
       }
     }
     // A per-tick snapshot populates the clone cache, arming the cachesCoherent invariant's stale-clone
@@ -2057,6 +2110,12 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
     for (const e of sim.world.query(TrainingOrder)) {
       if (sim.world.get(e, TrainingOrder).lesson?.kind === 'practice') houseOrders.add('practice');
     }
+    if (!bandMarched) {
+      const bands = [...sim.world.query(PlayerOrder)].flatMap(
+        (e) => sim.world.get(e, PlayerOrder).march?.band ?? [],
+      );
+      bandMarched = new Set(bands).size < bands.length;
+    }
     if (!gateSwung)
       gateSwung = PREAMBLE_WALL_IDS.some((id) => sim.world.tryGet(id, Palisade)?.gate?.open === true);
     for (const e of sim.world.query(Settler)) {
@@ -2101,6 +2160,7 @@ function runFuzz(fuzzSeed: number, ticks: number, opts: { saveRoundTrip?: boolea
     pinnedShipSailed,
     shapes,
     houseOrders,
+    bandMarched,
     rearmed,
     log: [...sim.commands.log],
   };
@@ -2135,6 +2195,7 @@ describe('fuzz: randomized command streams stay deterministic, replayable, and i
       expect(a.pinnedShipSailed).toBe(true); // and a pinned ship really sailed, its trader aboard
       expect([...a.shapes].sort()).toEqual([...PERSON_SHAPES].sort()); // every kind of person stood
       expect([...a.houseOrders].sort()).toEqual([...HOUSE_ORDERS].sort()); // each order was carried out once
+      expect(a.bandMarched).toBe(true); // and fighters marched as a band
       expect(a.rearmed).toBe(true); // and a soldier changed class, the rearm path
       expect(a.violations).toEqual([]);
       expect(b.violations).toEqual([]);
