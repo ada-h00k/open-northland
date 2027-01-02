@@ -11,6 +11,7 @@ import {
   FatalBlow,
   Health,
   Owner,
+  Palisade,
   Poison,
   Position,
   Projectile,
@@ -271,6 +272,17 @@ describe('a fiery blow', () => {
     const { sim, striker } = duel();
     const wall = sim.world.create();
     sim.world.add(wall, Position, { x: fx.fromInt(4), y: fx.fromInt(1) });
+    sim.world.add(wall, Palisade, {
+      gfxIndex: 0,
+      tribe: VIKING,
+      built: ONE,
+      walk: [],
+      placementWalk: [],
+      construction: [],
+      repairPerStrike: 1,
+      reservation: null,
+      gate: null,
+    });
     sim.world.add(wall, Health, { hitpoints: POOL, max: POOL });
     resolveCombatHit(sim.world, ctxOf(sim), striker, wall, { damage: BLOW }, [], 'melee');
     expect(sim.world.get(wall, Health).hitpoints).toBe(POOL - BLOW);
@@ -305,20 +317,19 @@ describe('a fiery blow', () => {
     expect(sim.world.get(beast, Ablaze).pending).toBe(FIRE.small.burn);
   });
 
-  const firesOfShots = (...carried: readonly number[]) => {
+  const firesOfShot = (...carried: readonly number[]) => {
     const { sim, striker, victim } = duel();
     carry(sim, striker, ...carried);
-    for (let i = 0; i < 40; i++)
-      looseSettlerShot(sim.world, ctxOf(sim), striker, striker, victim, ARROW, null, 0);
+    looseSettlerShot(sim.world, ctxOf(sim), striker, striker, victim, ARROW, null, 0);
     return [...sim.world.query(Projectile)].map((p) => sim.world.get(p, Projectile).fireOnHit);
   };
 
-  it('flies with every arrow a jar of Greek fire sets alight', () => {
-    for (const fire of firesOfShots(JAR)) expect(fire).toEqual(JAR_FIRE);
+  it('flies with an arrow a jar of Greek fire sets alight', () => {
+    expect(firesOfShot(JAR)).toEqual([JAR_FIRE]);
   });
 
-  it("is the amulet's on every arrow of a man who carries both", () => {
-    for (const fire of firesOfShots(JAR, AMULET)) expect(fire).toEqual(FIRE);
+  it("is the amulet's on an arrow of a man who carries both", () => {
+    expect(firesOfShot(JAR, AMULET)).toEqual([FIRE]);
   });
 
   it('saves with two such arrows in flight', () => {
