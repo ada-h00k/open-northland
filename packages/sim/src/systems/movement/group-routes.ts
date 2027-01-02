@@ -12,15 +12,15 @@ import { type NodeId, nodeLatticeDistance, type TerrainGraph } from '../../nav/t
 import { GroupLanes } from './group-lanes.js';
 
 /**
- * How far (Manhattan half-cell nodes) a group member may start and end from the route it borrows.
- * Authored: wide enough that a hundred men, spread over the player's formation or an AI assault ring,
- * reach one route from its far corner.
+ * How far (Manhattan half-cell nodes) a goal may lie from a shared route that leads to it, and from a
+ * vehicle's route its start as well (`vehicles/order-routes.ts`). Authored: wide enough that a hundred
+ * men, spread over the player's formation or an AI assault ring, share one route from its far corner.
  */
 export const GROUP_AREA_RADIUS_NODES = 48;
 
 /**
- * The shortest route, in nodes, another group member may borrow. Below it a member's own search costs
- * about what the hops on and off the corridor would, so it routes alone. Authored.
+ * The least length, in nodes, of a route worth sharing. Below it a member's own search costs about what
+ * the hops on and off the corridor would, so it routes alone. Authored.
  */
 export const SHARED_ROUTE_MIN_NODES = 96;
 
@@ -112,9 +112,9 @@ export class GroupRoutes {
 
   /**
    * The nodes of every route under `blocked` that passes within the group's area of `goal`, with `walkers`
-   * the live ones of that key too, for a member no route served: its own search ends on the first of them it
-   * settles, and {@link followMeeting} takes the route up from there. Null when no route qualifies. Valid
-   * until the next call.
+   * the live ones of that key too: a member's own search ends on the first of them it settles, and
+   * {@link followMeeting} takes the route up from there. Null when no route qualifies. Valid until the
+   * next call.
    */
   meetingStops(blocked: BlockOverlay, goal: NodeId, walkers: number | undefined): NodeStops | null {
     let stops: StopStamps | undefined;
