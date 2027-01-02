@@ -4,14 +4,12 @@ export const plGame = {
     returnTitle: 'Powrót do misji',
     stay: 'Pozostań na tej mapie',
     loading: 'Wczytywanie misji…',
-    failed:
-      'Nie udało się wczytać misji. Obecny świat jest zatrzymany i zachowany. Możesz ponowić wczytywanie albo pozostać na tej mapie bez wykonania przejścia.',
+    failed: 'Nie udało się wczytać misji. Spróbuj ponownie albo zostań na tej mapie.',
     retry: 'Spróbuj ponownie',
   },
   hud: {
     modeMark: 'Tryb {mode}',
-    armyOrderLimit:
-      'Zaznacz najwyżej {limit} jednostek do jednego rozkazu. Żadna jednostka nie otrzymała tego rozkazu.',
+    armyOrderLimit: 'Rozkaz możesz wydać najwyżej {limit} jednostkom naraz. Nikt go nie dostał.',
     diplomacyMap: {
       title: 'Mapa Dyplomacji',
       own: 'Twoje plemię',
@@ -44,7 +42,7 @@ export const plGame = {
       zoom: 'Powiększenie minimapy: {zoom}×',
       reset: 'Pokaż całą',
       minimumZoom: 'Cała mapa jest już widoczna (1×).',
-      maximumZoom: 'Osiągnięto maksymalne powiększenie minimapy (4×).',
+      maximumZoom: 'Bardziej się nie da przybliżyć (4×).',
       size: 'Zmień rozmiar',
       sizeState: 'Rozmiar minimapy: {size}. Zmień rozmiar',
       sizes: { s: 'Mała', m: 'Średnia', l: 'Duża', xl: 'Bardzo duża', xxl: 'Ogromna' },
@@ -64,19 +62,19 @@ export const plGame = {
         selection: 'Zaznaczone jednostki',
       },
       layerTips: {
-        civilians: 'Osadnicy jako małe kwadraty.',
-        soldiers: 'Żołnierze jako romby rysowane nad osadnikami.',
-        heroes: 'Bohaterowie jako duże koła w złotej obwódce, rysowane nad wszystkim innym.',
-        buildings: 'Budynki i place budowy jako większe kwadraty.',
-        vehicles: 'Wozy, katapulty i statki jako kwadraty z jasną obwódką.',
-        animals: 'Dzikie zwierzęta i zwierzęta hodowlane jako jasne kropki.',
-        roads: 'Ułożone drogi, a ciemniejszym odcieniem odcinki jeszcze do zbudowania.',
-        signposts: 'Drogowskazy i flagi robocze zbieraczy.',
-        chests: 'Nieotwarte skrzynie na odkrytym terenie jako złote skrzynki.',
-        selection: 'Delikatna jasna obwódka wokół zaznaczonych osadników i wehikułów.',
+        civilians: 'Małe kwadraty.',
+        soldiers: 'Romby, rysowane nad cywilami.',
+        heroes: 'Duże koła w złotej obwódce, zawsze na wierzchu.',
+        buildings: 'Większe kwadraty, także place budowy.',
+        vehicles: 'Wozy, katapulty i statki: kwadraty z jasną obwódką.',
+        animals: 'Dzikie i hodowlane: jasne kropki.',
+        roads: 'Ciemniejszy odcień to odcinki, które czekają na budowę.',
+        signposts: 'Także flagi robocze zbieraczy.',
+        chests: 'Nieotwarte skrzynie na odkrytym terenie.',
+        selection: 'Jasna obwódka wokół zaznaczonych.',
       },
       scope: 'Właściciele',
-      scopeNote: 'Dzikie zwierzęta i ułożone drogi nie należą do żadnego plemienia i są zawsze widoczne.',
+      scopeNote: 'Dzikie zwierzęta i drogi widać zawsze.',
       scopeNoSeat: 'Bez miejsca gracza widać wszystkich',
       scopes: { everyone: 'Wszystkie', mine: 'Moje', friendly: 'Przyjazne', hostile: 'Wrogie' },
       scopeTips: {
@@ -88,17 +86,17 @@ export const plGame = {
       ground: 'Teren',
       grounds: { natural: 'Naturalny', muted: 'Stonowany', dark: 'Ciemny', hidden: 'Ukryty' },
       groundTips: {
-        natural: 'Pełny obraz terenu.',
-        muted: 'Przygaszony teren, znaczniki wyraźniejsze.',
-        dark: 'Teren ledwo widoczny, znaczniki na pierwszym planie.',
-        hidden: 'Bez terenu: same znaczniki na ciemnym tle.',
+        natural: 'Teren jak w grze.',
+        muted: 'Przygaszony teren, lepiej widać znaczniki.',
+        dark: 'Teren ledwo widać.',
+        hidden: 'Same znaczniki na ciemnym tle.',
       },
       markerSize: 'Znaczniki',
       markerSizes: { small: 'Małe', medium: 'Średnie', large: 'Duże' },
       markerSizeTips: {
-        small: 'Małe znaczniki, więcej widocznego terenu.',
-        medium: 'Zwykły rozmiar znaczników.',
-        large: 'Duże znaczniki, czytelne na pierwszy rzut oka.',
+        small: 'Zasłaniają mniej terenu.',
+        medium: 'Zwykły rozmiar.',
+        large: 'Najlepiej widoczne.',
       },
       colours: 'Kolory',
       colourModes: { players: 'Gracze', stance: 'Stosunek' },
@@ -173,9 +171,9 @@ export const plGame = {
     schoolOwnTrade: 'Obecny zawód',
     schoolPractise: 'Kurs mistrzowski',
     schoolPractiseTip:
-      'Kurs trwa około {seconds} s i każdy przechodzi go raz w swoim obecnym zawodzie. Potem na stałe uczy się tego zawodu ×{times} i wraca do pracy.',
+      'Trwa około {seconds} s, każdy przechodzi go raz w swoim zawodzie. Potem na stałe zdobywa w nim doświadczenie ×{times}.',
     practiceTaken: 'Ma już Kurs mistrzowski w tym zawodzie',
-    practiceMastered: 'Już mistrz w fachu',
+    practiceMastered: 'Ma już pełne doświadczenie',
     practiceUnderway: 'Już jest na Kursie mistrzowskim',
     practiceNoTrade: 'Ten zawód nic nie zyska w szkole',
     practiceProgress: 'Kurs mistrzowski: {target}, pozostało {seconds} s',
@@ -249,7 +247,7 @@ export const plGame = {
       cost: 'Koszt',
       available: 'Dostępne',
       missing: 'Brakuje',
-      stockScope: 'Zapasy dostępne do pobrania z magazynów i zakładów pracy.',
+      stockScope: 'Liczą się zapasy z magazynów i zakładów pracy.',
       pay: 'Zapłać',
       paying: 'Przekazywanie…',
       payLabel: 'Zapłać: {tribute}',
@@ -269,7 +267,7 @@ export const plGame = {
     tribute: 'Trybut',
     trade: 'Handel',
     tradeAttachHouseHint:
-      'Kliknij, a potem wskaż podświetlony dom. We własnej osadzie kupiec wozi między dwoma domami z zapasami towary oznaczone w oknie handlu. U innego plemienia handluje tylko w domu z ofertami handlowymi.',
+      'Kliknij i wskaż podświetlony dom. Między twoimi domami kupiec wozi towary oznaczone w oknie handlu. U innego plemienia handluje tylko tam, gdzie są oferty handlowe.',
     tradeDetachHouse: 'Zdejmij ten dom z trasy',
     tradeForeignHouse: '{house} (gracz {player})',
     tradeOffer: 'Oferujesz {giveAmount} {give}, dostajesz {takeAmount} {take}',
@@ -364,9 +362,9 @@ export const plGame = {
         chatTime: 'Godzina wysłania; w nawiasie czas gry od jej startu',
         ping: 'Czas obiegu do serwera i z powrotem',
         delay: 'O ile kroków później wykonuje się rozkaz; wynika z pingu i jego wahań',
-        cost: 'Ile budżetu jednego kroku przy obecnym tempie zużywa ta maszyna; ponad 100% znaczy, że nie nadąża',
+        cost: 'Jak bardzo obciążony jest komputer gracza. Powyżej 100% nie nadąża.',
         behind: 'O ile sekund gracz jest za zegarem pokoju',
-        vote: 'Z gry wyrzuca ponad połowa grających; gdy gra czeka na gracza od minuty, wystarczy ponad połowa pozostałych połączonych',
+        vote: 'Do wyrzucenia trzeba głosów ponad połowy grających. Gdy gra czeka na gracza od minuty, liczą się tylko pozostali połączeni.',
         requested: 'Tempo wybrane w pokoju',
         running: 'Tempo, w jakim naprawdę idzie zegar pokoju; niższe od ustawionego, gdy ktoś spowalnia grę',
         history:
@@ -397,11 +395,10 @@ export const plGame = {
         title: 'Reakcja na rozkazy',
         options: { auto: 'Auto', responsive: 'Szybka', balanced: 'Standardowa', smooth: 'Płynna' },
         hints: {
-          auto: 'Dla całego pokoju. Automatycznie dopasowuje rezerwę do połączeń graczy i tempa gry.',
-          responsive:
-            'Dla całego pokoju. Szybsza reakcja, ale większe ryzyko przycięć przy niestabilnym łączu.',
-          balanced: 'Dla całego pokoju. Umiarkowana rezerwa na wahania połączenia.',
-          smooth: 'Dla całego pokoju. Większa rezerwa na wahania połączenia kosztem późniejszej reakcji.',
+          auto: 'Dla całego pokoju. Dobiera się do połączeń graczy i tempa gry.',
+          responsive: 'Dla całego pokoju. Szybsza reakcja, ale słabe łącze może przycinać.',
+          balanced: 'Dla całego pokoju. Znosi niewielkie wahania łącza.',
+          smooth: 'Dla całego pokoju. Najpłynniej przy słabym łączu, ale rozkazy działają później.',
         },
         reserve: 'Rezerwa wygładzania: około {ms} ms',
         observerOnly: 'Zmienić to mogą tylko gracze zajmujący miejsca',
@@ -599,7 +596,7 @@ export const plGame = {
         title: 'Ukryty',
         text: 'Wrogowie go nie widzą.',
         blow: 'Jego pierwszy cios z ukrycia zada ×{factor} obrażeń.',
-        until: 'Mija, gdy się ruszy, uderzy albo oberwie.',
+        until: 'Mija po ruchu, ataku albo trafieniu.',
       },
       ambush: {
         title: 'Cios z ukrycia',
@@ -640,7 +637,7 @@ export const plGame = {
       },
       relief: {
         title: 'Pokrzepiony',
-        text: 'Po Miodzie pitnym Energia i Wytrzymałość spadają o {pct}% wolniej.',
+        text: 'Po Miodzie Pitnym Energia i Wytrzymałość spadają o {pct}% wolniej.',
       },
       merry: {
         title: 'Rozweselony',
@@ -648,7 +645,7 @@ export const plGame = {
       },
       practised: {
         title: 'Kurs mistrzowski',
-        text: 'Uczy się zawodu ×{times}: {trade}.',
+        text: 'Zdobywa doświadczenie ×{times} w zawodzie: {trade}.',
       },
       byMap: {
         frostBlows: {
@@ -720,7 +717,7 @@ export const plGame = {
       paperEffect: {
         placeAny: 'Wybierz w katalogu; stanie od razu',
         placeHouse: 'Stanie od razu, bez budowy i materiałów',
-        placeStockedHouse: 'Stanie od razu, z towarami, które zużywa, po brzegi',
+        placeStockedHouse: 'Stanie od razu, z pełnym zapasem towarów, które zużywa',
       },
       papersEmptyTitle: 'Brak papierów',
       papersEmptyText: 'Papiery znajdziesz w skrzyniach na mapie.',
@@ -844,20 +841,20 @@ export const plGame = {
       },
       packed: '{good}: {left}',
       packedNone: 'brak',
-      takeOffUnpacks: 'Odłożony rozkłada się: każda rzecz leży na ziemi osobno.',
+      takeOffUnpacks: 'Po zdjęciu każda rzecz leży na ziemi osobno.',
       carrying: 'niesie',
       towards: 'do {place}',
       tracking: 'tropi zwierzynę: {pct}%',
       idleReasons: {
         awaitingOrders: 'Czeka na rozkazy',
         outputDestination: {
-          noStorage: 'Brak miejsca przyjmującego towar: {good}',
+          noStorage: 'Żaden magazyn nie przyjmie towaru: {good}',
           outOfReach: 'Brak magazynu w zasięgu drogowskazów: {good}. Połącz drogowskazami z magazynem',
-          unknown: 'Nie ustalono miejsca oddania towaru: {good}',
+          unknown: 'Nie wiadomo, gdzie oddać towar: {good}',
         },
-        noResourceInArea: 'Nie znaleziono zasobów do zebrania w obszarze pracy: {goods}',
-        noEligibleResource: 'Nie znaleziono zasobów do zebrania: {goods}',
-        resourceRouteBlocked: 'Brak dostępnego dojścia do zasobów: {goods}',
+        noResourceInArea: 'Nie ma czego zbierać w obszarze pracy: {goods}',
+        noEligibleResource: 'Nie ma czego zbierać: {goods}',
+        resourceRouteBlocked: 'Brak dojścia do zasobów: {goods}',
         waitingInput: '{product}: brakuje w warsztacie {inputs}',
         inputOutOfReach: 'Poza zasięgiem drogowskazów: {goods} ({product}). Połącz drogowskazami z magazynem',
         outputFull: 'Brak miejsca na produkt: {outputs}',
@@ -869,9 +866,9 @@ export const plGame = {
         graceFull: 'Zapas łaski jest pełny',
         noGraceOffering: 'Brakuje towaru na ofiarę: {good}',
         noPriestTask: 'Wszystkie zadania wyłączone',
-        marketNoOrders: 'Brak towarów wybranych do sprzedaży i kupna',
+        marketNoOrders: 'Nie wybrano towarów do sprzedaży ani kupna',
         marketQuiet: 'Czeka na towar albo lepszą cenę',
-        marketPurseFull: 'Pełna wartość handlu. Do dalszej sprzedaży potrzebne kupno',
+        marketPurseFull: 'Pełna wartość handlu: najpierw trzeba coś kupić',
         noGame: 'Brak wolnej zwierzyny w terenie łowieckim',
         noConstructionSite: 'Brak placu budowy',
         constructionShort: 'Budowy czekają na: {goods}',
@@ -892,7 +889,7 @@ export const plGame = {
           youngGrowing: 'Młode dorastają: {good}. Hodowla ruszy, gdy para dorośnie',
           herdFull: 'Stado pełne: {good}. Hodowca czeka, aż młode dorosną',
         },
-        unknown: 'Nie ustalono przyczyny bezczynności',
+        unknown: 'Nie wiadomo, dlaczego nic nie robi',
       },
       needs: 'Samopoczucie',
       orderTooltip: '{value} · Rozkaz: {order}',
@@ -954,10 +951,9 @@ export const plGame = {
       onlyThis: 'Tylko ten produkt',
       onlyThisLabel: 'Tylko {good}',
       loneSpeciesTitle: 'Tylko jeden gatunek?',
-      loneSpeciesQuestion:
-        'Na pewno? Saraceni potrafią hodować kilka gatunków naraz i są wtedy znacznie skuteczniejsi: jedno karmienie może dać młode kilku gatunkom.',
+      loneSpeciesQuestion: 'Przy kilku gatunkach jedno karmienie może dać młode każdemu z nich.',
       loneSpeciesKeep: 'Zostaw kilka gatunków',
-      gatherOnly: 'Tylko to dobro',
+      gatherOnly: 'Tylko ten towar',
       addProduct: 'Ctrl: dodaj',
       removeProduct: 'Ctrl: usuń',
       less: 'Mniej: {good}',
@@ -976,7 +972,7 @@ export const plGame = {
       tradeConfigure: 'Konfiguruj handel',
       tradePinShip: 'Przypnij statek',
       tradePinShipHint:
-        'Kliknij, potem wskaż podświetlony własny statek przy tym brzegu, bez załogi, albo kliknij statek prawym przyciskiem myszy przy wybranym kupcu. Kupiec popłynie nim swoją trasą.',
+        'Kliknij i wskaż podświetlony statek: twój, bez załogi, przy tym brzegu. Możesz też zaznaczyć kupca i kliknąć statek prawym przyciskiem myszy.',
       tradeUnpinShip: 'Odepnij statek',
       tradeShipNeeded: 'przez morze',
       tradeShipNeededTooltip:
@@ -986,9 +982,9 @@ export const plGame = {
         'Ten statek nie obsłuży trasy: pływa po innym morzu albo stoi przy innym brzegu niż kupiec',
       tradeSettlement: 'osada',
       tradeSettlementOn:
-        'Liczy całą osadę: magazyny i warsztaty w zasięgu jego sieci drogowskazów. Ładuje z nich, najpierw z tego magazynu, a limity „do” i „zostaw” liczą ich zapasy. Co przywiezie, trafia do tego magazynu · kliknij: tylko ten magazyn',
+        'Liczy się cała osada w zasięgu drogowskazów. Kupiec bierze towar z jej magazynów i warsztatów, najpierw z tego magazynu, i tu przywozi nowy. Limity „do” i „zostaw” liczą zapas całej osady · kliknij: tylko ten magazyn',
       tradeSettlementOff:
-        'Kliknij: licz całą osadę. Ładuje z każdego magazynu i warsztatu w zasięgu sieci drogowskazów, a limity „do” i „zostaw” liczą ich zapasy',
+        'Kliknij: licz całą osadę. Kupiec weźmie towar z każdego magazynu i warsztatu w zasięgu drogowskazów, a limity „do” i „zostaw” policzą ich zapasy',
       tradeSettlementShared:
         'Ta osada ma wspólny budynek z osadą drugiego punktu, a tamten punkt już liczy całą osadę',
       tradeSettlementSuspended:
@@ -1038,7 +1034,7 @@ export const plGame = {
       nextTooltip: 'Następny wehikuł tej klasy',
       selectClass: 'Dwuklik: zaznacz wszystkie ({kind})',
       centre: 'Centruj widok na wehikule',
-      health: 'Wytrzymałość {hitpoints} / {max}',
+      health: 'Zdrowie {hitpoints} / {max}',
       carrierTooltip: 'Zaznacz statek',
       tradeMerchant: 'Kupiec',
       tradeMerchantSelect: 'Zaznacz kupca, którego trasą płynie ten statek',
@@ -1350,7 +1346,7 @@ export const plGame = {
       alarmOnEverywhereTooltip: 'Bij na alarm we wszystkich budynkach obronnych · {key}',
       alarmOffEverywhereTooltip: 'Odwołaj alarm we wszystkich budynkach obronnych · {key}',
       rallySetTooltip:
-        'Postaw flagę: żołnierze wyszkoleni tutaj pójdą w to miejsce. Prawy przycisk na ziemi też ją stawia, dopóki koszary są wybrane',
+        'Nowi żołnierze pójdą do flagi. Przy zaznaczonych koszarach postawisz ją też prawym przyciskiem na ziemi',
       rallyClearTooltip: 'Zabierz flagę zbiórki: nowi żołnierze zostają przy drzwiach',
       demolishTitle: 'Zburz budynek',
       demolishQuestion: 'Zburzyć budynek „{name}”?',
@@ -1469,10 +1465,10 @@ export const plGame = {
         next: 'za {minutes} min',
         nobodyPays: 'nikt nie płaci',
         tooltip:
-          'Płaci tu rodzin: {payers} z {families}. Płaci małżeństwo, w którym mąż ma zawód i nie jest żołnierzem.\nIm więcej rodzin płaci w jednym domu, tym szybciej wpada moneta. Dom mieści jedną. Odliczanie do następnej rusza dopiero, gdy tragarz ją zabierze.',
+          'Rodziny, które płacą: {payers} z {families}. Mąż musi mieć zawód i nie być żołnierzem.\nIm więcej rodzin płaci, tym szybciej wpada moneta. Dom mieści jedną, a czas do następnej rusza, gdy tragarz ją zabierze.',
       },
       furnitureTip:
-        'Jedna sztuka Mebli to miejsce dla jednej dodatkowej rodziny. Każda taka rodzina zużywa swoją sztukę, a gdy ta się skończy, bierze następną z zapasu domu. Bez zapasu rodzina się wyprowadza.',
+        'Jedna sztuka Mebli daje miejsce jednej dodatkowej rodzinie. Rodzina ją zużywa i bierze następną z zapasu domu, a gdy zapasu nie ma, wyprowadza się.',
       allowed: '{good} · dozwolone we wszystkich domach · kliknij: zabroń',
       forbidden: '{good} · zabronione we wszystkich domach · kliknij: pozwól',
       policyForeign: 'Zasady ustala właściciel',
@@ -1486,7 +1482,7 @@ export const plGame = {
       market: 'Handel',
       marketValue: 'Wartość handlu',
       marketValueTooltip:
-        'Zysk ze sprzedaży, z rozmów kupców i z łupów. Za niego kupcy kupują towary. Bazar mieści teraz najwyżej {purse}, tym więcej, im większa osada.',
+        'Kupcy płacą nią za towary. Rośnie ze sprzedaży, z rozmów kupców i z łupów. Bazar mieści teraz najwyżej {purse}, w większej osadzie więcej.',
       marketSpoils: 'Łup z walki',
       marketSpoilsRate: 'stawka {pct}%',
       marketSpoilsMinute: '/min',
@@ -1521,7 +1517,7 @@ export const plGame = {
       minimumAside: 'min {amount}',
       priority: 'Priorytet',
       priorityTooltip:
-        'Tragarze tego budynku zwożą zaznaczone towary z Twoich innych magazynów, dopóki jest na nie miejsce.',
+        'Tragarze tego budynku zwożą zaznaczone towary z twoich innych magazynów, dopóki jest na nie miejsce.',
       priorityPick: 'Kliknij towar na liście, aby nadać mu priorytet',
       priorityOn: '{good} · priorytet · kliknij: zdejmij',
       priorityOff: '{good} · bez priorytetu · kliknij: nadaj',
@@ -3211,7 +3207,7 @@ export const plGame = {
       peaceRefused: 'Dopóki trwa pokój, nie możesz wysyłać ludzi pod osadę gracza, z którym łączy cię pokój.',
       peaceRefusedBuild: 'Dopóki trwa pokój, nie możesz budować pod osadą gracza, z którym łączy cię pokój.',
       assistantSwitchOff:
-        'Asystent nie rozdaje: {good}. Towar leży w magazynie, a twoi ludzie po niego nie idą. Włącz to w oknie asystenta albo odrzuć powiadomienie, żeby zostało wyłączone.',
+        'Asystent nie rozdaje: {good}, a towar leży w magazynie. Włącz to w oknie asystenta albo odrzuć powiadomienie, żeby zostało wyłączone.',
       assistantFlagsOff:
         'Zbieracz nie ma już czego zbierać przy swojej fladze. Asystent może sam przenosić flagi zbieraczy za surowcem: włącz to w jego oknie albo odrzuć powiadomienie, żeby zostało wyłączone.',
       divineCareReady: 'Łaski wystarczy na Boską Opiekę. Udzielisz jej w Akcjach.',
@@ -3224,7 +3220,7 @@ export const plGame = {
       vehicleNoPassengerRoom:
         '{vehicle}: brak wolnych miejsc na pokładzie. Zwolnij miejsce albo użyj innego wehikułu.',
       cannotAttachVehicle:
-        '{vehicle}: statek nie zabierze tego wehikułu. Ten statek nie przewozi takich wehikułów albo nie ma już wolnego miejsca.',
+        '{vehicle}: statek nie zabierze tego wehikułu. Nie przewozi takich albo nie ma już miejsca.',
       vehicleCannotNearShip:
         '{vehicle}: nie dojedzie do statku. Przybij statkiem do brzegu, do którego wehikuł ma dojazd.',
       vehicleNoCarrier:

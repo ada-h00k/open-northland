@@ -4,8 +4,7 @@ export const deGame = {
     returnTitle: 'Zurück zur Mission',
     stay: 'Auf dieser Karte bleiben',
     loading: 'Mission wird geladen…',
-    failed:
-      'Die Mission konnte nicht geladen werden. Deine aktuelle Welt ist angehalten und bleibt erhalten. Du kannst das Laden erneut versuchen oder auf dieser Karte bleiben, ohne den Wechsel abzuschließen.',
+    failed: 'Die Mission konnte nicht geladen werden. Versuche es erneut oder bleib auf dieser Karte.',
     retry: 'Erneut versuchen',
   },
   hud: {
@@ -82,7 +81,7 @@ export const deGame = {
         selection: 'Ein dezenter heller Rand um die ausgewählten Siedler und Fahrzeuge.',
       },
       scope: 'Besitzer',
-      scopeNote: 'Wildtiere und fertige Straßen gehören zu keinem Stamm und werden immer angezeigt.',
+      scopeNote: 'Wildtiere und Straßen werden immer angezeigt.',
       scopeNoSeat: 'Ohne Spielerplatz werden alle angezeigt',
       scopes: {
         everyone: 'Alle',
@@ -196,9 +195,9 @@ export const deGame = {
     schoolOwnTrade: 'Aktueller Beruf',
     schoolPractise: 'Meisterkurs',
     schoolPractiseTip:
-      'Der Kurs dauert etwa {seconds} s, und jeder besucht ihn einmal in seinem jetzigen Beruf. Danach lernt er diesen Beruf dauerhaft ×{times} und geht zurück an die Arbeit.',
+      'Dauert etwa {seconds} s, jeder besucht ihn einmal in seinem Beruf. Danach gewinnt er darin dauerhaft Erfahrung ×{times}.',
     practiceTaken: 'Hat den Meisterkurs in diesem Beruf schon',
-    practiceMastered: 'Schon Meister im Handwerk',
+    practiceMastered: 'Hat schon volle Erfahrung',
     practiceUnderway: 'Schon im Meisterkurs',
     practiceNoTrade: 'Dieser Beruf gewinnt in der Schule nichts',
     practiceProgress: 'Meisterkurs: {target} · noch {seconds} s',
@@ -928,7 +927,7 @@ export const deGame = {
         noPriestTask: 'Alle Aufgaben sind ausgeschaltet',
         marketNoOrders: 'Keine Ware zum Verkauf oder Kauf gewählt',
         marketQuiet: 'Wartet auf Ware oder einen besseren Preis',
-        marketPurseFull: 'Handelswert voll. Ein Kauf schafft Platz für weitere Verkäufe',
+        marketPurseFull: 'Handelswert voll: erst etwas kaufen',
         noGame: 'Kein verfügbares Wild im Jagdgebiet',
         noConstructionSite: 'Keine Baustelle',
         constructionShort: 'Baustellen warten auf: {goods}',
@@ -1017,8 +1016,7 @@ export const deGame = {
       onlyThis: 'Nur dieses Produkt',
       onlyThisLabel: 'Nur {good}',
       loneSpeciesTitle: 'Nur eine Art?',
-      loneSpeciesQuestion:
-        'Sicher? Sarazenen können mehrere Arten zugleich züchten und erzeugen so weitaus mehr: Eine Fütterung kann mehreren Arten Jungtiere bringen.',
+      loneSpeciesQuestion: 'Bei mehreren Arten kann eine Fütterung jeder davon Jungtiere bringen.',
       loneSpeciesKeep: 'Mehrere Arten behalten',
       gatherOnly: 'Nur diese Ware',
       addProduct: 'Ctrl: hinzufügen',

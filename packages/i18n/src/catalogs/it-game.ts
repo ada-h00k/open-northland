@@ -4,8 +4,7 @@ export const itGame = {
     returnTitle: 'Torna alla missione',
     stay: 'Resta su questa mappa',
     loading: 'Caricamento della missione…',
-    failed:
-      'Impossibile caricare la missione. Il tuo mondo attuale è in pausa e viene conservato. Puoi riprovare il caricamento o restare su questa mappa senza completare il passaggio.',
+    failed: 'Impossibile caricare la missione. Riprova o resta su questa mappa.',
     retry: 'Riprova',
   },
   hud: {
@@ -76,8 +75,7 @@ export const itGame = {
         selection: 'Un leggero alone di luce intorno ai coloni e ai veicoli selezionati.',
       },
       scope: 'Proprietari',
-      scopeNote:
-        'Gli animali selvatici e le strade posate non appartengono a nessuna tribù e sono sempre visibili.',
+      scopeNote: 'Gli animali selvatici e le strade sono sempre visibili.',
       scopeNoSeat: 'Senza un posto si vedono tutti',
       scopes: { everyone: 'Tutti', mine: 'Miei', friendly: 'Amici', hostile: 'Ostili' },
       scopeTips: {
@@ -174,9 +172,9 @@ export const itGame = {
     schoolOwnTrade: 'Mestiere attuale',
     schoolPractise: 'Corso da maestro',
     schoolPractiseTip:
-      'Il corso dura circa {seconds} s e ognuno lo segue una volta nel mestiere che ha. Da allora impara quel mestiere ×{times}, e torna al lavoro.',
+      'Dura circa {seconds} s, ognuno lo segue una volta nel suo mestiere. Da allora vi guadagna esperienza ×{times}.',
     practiceTaken: 'Ha già seguito il Corso da maestro in questo mestiere',
-    practiceMastered: 'Già maestro nel mestiere',
+    practiceMastered: "Ha già l'esperienza piena",
     practiceUnderway: 'È già al Corso da maestro',
     practiceNoTrade: 'Questo mestiere non guadagna nulla a scuola',
     practiceProgress: 'Corso da maestro: {target}, mancano {seconds} s',
@@ -892,7 +890,7 @@ export const itGame = {
         noPriestTask: 'Tutti i compiti sono disattivati',
         marketNoOrders: 'Nessuna merce scelta da vendere o comprare',
         marketQuiet: 'In attesa di merce o di un prezzo migliore',
-        marketPurseFull: 'Valore di scambio al massimo. Un acquisto libera spazio per altre vendite',
+        marketPurseFull: 'Valore di scambio al massimo: prima compra qualcosa',
         noGame: 'Nessuna preda libera nel territorio di caccia',
         noConstructionSite: 'Nessun cantiere',
         constructionShort: 'I cantieri attendono: {goods}',
@@ -976,8 +974,7 @@ export const itGame = {
       onlyThis: 'Solo questo prodotto',
       onlyThisLabel: 'Solo {good}',
       loneSpeciesTitle: 'Una sola specie?',
-      loneSpeciesQuestion:
-        'Confermi? I Saraceni sanno allevare più specie insieme e così rendono molto di più: un solo foraggiamento può dare piccoli a più specie.',
+      loneSpeciesQuestion: 'Con più specie un solo foraggiamento può dare piccoli a ognuna.',
       loneSpeciesKeep: 'Mantieni più specie',
       gatherOnly: 'Solo questa merce',
       addProduct: 'Ctrl: aggiungi',

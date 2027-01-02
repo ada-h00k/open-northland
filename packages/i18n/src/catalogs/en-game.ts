@@ -4,8 +4,7 @@ export const enGame = {
     returnTitle: 'Back to the mission',
     stay: 'Stay on this map',
     loading: 'Loading mission…',
-    failed:
-      'The mission could not be loaded. Your current world is paused and retained. You can retry loading or stay on this map without completing the transition.',
+    failed: 'The mission could not be loaded. Try again or stay on this map.',
     retry: 'Try again',
   },
   hud: {
@@ -63,7 +62,7 @@ export const enGame = {
         selection: 'Selected units',
       },
       layerTips: {
-        civilians: 'Settlers, as small squares.',
+        civilians: 'Small squares.',
         soldiers: 'Soldiers, as diamonds drawn over the settlers.',
         heroes: 'Heroes, as large discs in a gold ring, drawn above everything else.',
         buildings: 'Buildings and construction sites, as larger squares.',
@@ -75,7 +74,7 @@ export const enGame = {
         selection: 'A faint light halo around the selected settlers and vehicles.',
       },
       scope: 'Owners',
-      scopeNote: 'Wild animals and laid roads belong to no tribe and always show.',
+      scopeNote: 'Wild animals and roads always show.',
       scopeNoSeat: 'Without a seat everyone shows',
       scopes: { everyone: 'All', mine: 'Mine', friendly: 'Friendly', hostile: 'Hostile' },
       scopeTips: {
@@ -177,9 +176,9 @@ export const enGame = {
     schoolOwnTrade: 'Current trade',
     schoolPractise: 'Master course',
     schoolPractiseTip:
-      'The course takes about {seconds} s and each worker takes it once in the trade he holds. From then on he learns that trade ×{times}, and he goes back to work.',
+      'Takes about {seconds} s, once for each worker in his trade. From then on he gains experience in it ×{times}.',
     practiceTaken: 'Already took the Master course in this trade',
-    practiceMastered: 'Already a master of the craft',
+    practiceMastered: 'Already has full experience',
     practiceUnderway: 'Already at the Master course',
     practiceNoTrade: 'This trade gains nothing at school',
     practiceProgress: 'Master course: {target}, {seconds}s left',
@@ -274,7 +273,7 @@ export const enGame = {
     tribute: 'Tribute',
     trade: 'Trade',
     tradeAttachHouseHint:
-      'Click, then pick a lit house. In your settlement a merchant carts the goods marked in the trade window between two houses that keep a stock. With another tribe it trades only at a house with trade offers.',
+      'Click, then pick a lit house. Between your own houses a merchant carries the goods marked in the trade window. With another tribe he trades only where a trade offer stands.',
     tradeDetachHouse: 'Take this house off the route',
     tradeForeignHouse: '{house} (player {player})',
     tradeOffer: 'You give {giveAmount} {give}, you get {takeAmount} {take}',
@@ -887,7 +886,7 @@ export const enGame = {
         noPriestTask: 'Every task is turned off',
         marketNoOrders: 'No good chosen to sell or buy',
         marketQuiet: 'Waiting for goods or a better price',
-        marketPurseFull: 'Trade value full. Buying makes room for more sales',
+        marketPurseFull: 'Trade value full: buy something first',
         noGame: 'No free prey in the hunting ground',
         noConstructionSite: 'No construction site',
         constructionShort: 'Sites wait for: {goods}',
@@ -970,8 +969,7 @@ export const enGame = {
       onlyThis: 'Only this product',
       onlyThisLabel: 'Only {good}',
       loneSpeciesTitle: 'Only one species?',
-      loneSpeciesQuestion:
-        'Are you sure? Saracens can breed several species at once and are far more productive that way: one feeding can give young to several species.',
+      loneSpeciesQuestion: 'With several species one feeding can give young to each of them.',
       loneSpeciesKeep: 'Keep several species',
       gatherOnly: 'Only this good',
       addProduct: 'Ctrl: add',
@@ -992,7 +990,7 @@ export const enGame = {
       tradeConfigure: 'Set up trade',
       tradePinShip: 'Pin a ship',
       tradePinShipHint:
-        'Click, then pick a lit ship of yours lying at this shore, empty of crew, or right click the ship with the merchant selected. The merchant sails its route on it.',
+        'Click, then pick a lit ship: yours, empty of crew, lying at this shore. Or select the merchant and right click the ship.',
       tradeUnpinShip: 'Unpin the ship',
       tradeShipNeeded: 'across the sea',
       tradeShipNeededTooltip: 'The stops lie on different shores: pin a ship so the merchant can cross',
