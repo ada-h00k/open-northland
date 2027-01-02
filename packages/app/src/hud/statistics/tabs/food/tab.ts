@@ -2,7 +2,7 @@ import { BUILDING_KIND } from '@open-northland/data';
 import { formatDuration, formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import { button, element, onPress, setClass, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
-import { gestureOf } from '../../../dom/residents-window.js';
+import { showsPick } from '../../../pick-gesture.js';
 import type { StatChartData } from '../../chart/stat-chart.js';
 import { createChartSection } from '../../chart-section.js';
 import { formatBalance, formatRate, lastsDashTip, lastsText, NO_FIGURE } from '../../format.js';
@@ -140,7 +140,7 @@ export const createFoodTab: StatisticsTabFactory = (deps): StatisticsTab => {
     const ids = people.filter((person) => person.hunger !== 'fed').map((person) => person.id);
     if (ids.length === 0) return;
     deps.cue('confirm');
-    deps.select(ids, !(event instanceof MouseEvent) || gestureOf(event) === 'show');
+    deps.select(ids, showsPick(event));
   });
 
   const crockery = systems.cookingWareOf(content);

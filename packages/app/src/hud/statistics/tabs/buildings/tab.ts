@@ -2,7 +2,7 @@ import type { ContentSet } from '@open-northland/data';
 import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import type { PlayerBuildingsView } from '@open-northland/sim';
 import { element, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
-import { gestureOf } from '../../../dom/residents-window.js';
+import { showsPick } from '../../../pick-gesture.js';
 import { createLiveBuildingsRead } from '../../buildings-read.js';
 import { createRangePicker } from '../../range-picker.js';
 import { sectionHead } from '../../section-head.js';
@@ -84,7 +84,7 @@ export const createBuildingsTab: StatisticsTabFactory = (deps): StatisticsTab =>
   };
   const select = (id: number, event: MouseEvent | KeyboardEvent): void => {
     deps.cue('confirm');
-    deps.select([id], !(event instanceof MouseEvent) || gestureOf(event) === 'show');
+    deps.select([id], showsPick(event));
   };
 
   const table = createBuildingsTable({

@@ -1,6 +1,6 @@
 import { formatNumber, messages } from '@open-northland/i18n';
 import { element, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
-import { gestureOf } from '../../../dom/residents-window.js';
+import { showsPick } from '../../../pick-gesture.js';
 import type { StatChartData } from '../../chart/stat-chart.js';
 import { createChartSection } from '../../chart-section.js';
 import { ROUND_CELL_CLASS } from '../../round-cell.js';
@@ -93,7 +93,7 @@ export const createMilitaryTab: StatisticsTabFactory = (deps): StatisticsTab => 
       }
       if (own.alive.length === 0) return;
       deps.cue('confirm');
-      deps.select(own.alive, !(event instanceof MouseEvent) || gestureOf(event) === 'show');
+      deps.select(own.alive, showsPick(event));
     },
     onExpand: ({ line }) => toggle(openArmy, line.key, drawArmy),
   });

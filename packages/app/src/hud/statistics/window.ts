@@ -10,7 +10,7 @@ import { button, element, setHidden, setTip, write } from '@open-northland/ui/pa
 import { selectTextTab, type TextTab, textTab, textTabStrip } from '@open-northland/ui/parts/text-tabs';
 import { attachTipLayer, type TipChip } from '@open-northland/ui/parts/tip-layer';
 import { centralWindowPlacer, createHudWindow } from '@open-northland/ui/window';
-import { gestureOf } from '../dom/residents-window.js';
+import { showsPick } from '../pick-gesture.js';
 import type { ToolWindow } from '../tool-panel/window-shell.js';
 import type { StatisticsBuildings } from './buildings.js';
 import { createFilterChips } from './chips.js';
@@ -194,7 +194,7 @@ export function createStatisticsWindow(deps: StatisticsWindowDeps): StatisticsWi
         return;
       }
       deps.cue('confirm');
-      if (gestureOf(event) === 'show') seam.onSelect(ids, true, mapFocus());
+      if (showsPick(event)) seam.onSelect(ids, true, mapFocus());
       else seam.onSelect([...new Set([...seam.selection(), ...ids])], false, null);
     },
     onSoldiers: () => {

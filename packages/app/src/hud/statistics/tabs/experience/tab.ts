@@ -1,7 +1,7 @@
 import { formatMessage, formatNumber, messages } from '@open-northland/i18n';
 import type { PlayerBuildingsView } from '@open-northland/sim';
 import { element, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
-import { gestureOf } from '../../../dom/residents-window.js';
+import { showsPick } from '../../../pick-gesture.js';
 import { createLiveBuildingsRead } from '../../buildings-read.js';
 import { createChartSection } from '../../chart-section.js';
 import { percentOf } from '../../percent.js';
@@ -91,7 +91,7 @@ export const createExperienceTab: StatisticsTabFactory = (deps): StatisticsTab =
   const pick = (ids: readonly number[], event: MouseEvent | KeyboardEvent): void => {
     if (ids.length === 0) return;
     deps.cue('confirm');
-    deps.select(ids, !(event instanceof MouseEvent) || gestureOf(event) === 'show');
+    deps.select(ids, showsPick(event));
   };
   const activate = (line: ExperienceLine, event: MouseEvent | KeyboardEvent): void => {
     if (line.line === 'building') {

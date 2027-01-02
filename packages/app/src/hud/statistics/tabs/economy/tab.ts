@@ -5,7 +5,7 @@ import { STOCK_OVERVIEW_GLYPH } from '@open-northland/ui/icons';
 import { createCategoryTabs } from '@open-northland/ui/parts/category-tabs';
 import { element, setClass, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
 import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
-import { gestureOf } from '../../../dom/residents-window.js';
+import { showsPick } from '../../../pick-gesture.js';
 import { formatBalance, lastsPhrase, NO_FIGURE } from '../../format.js';
 import { createRangePicker } from '../../range-picker.js';
 import { asStockedForms, foodTotal, perMinute, RECENT_MINUTES } from '../../rates.js';
@@ -143,7 +143,7 @@ export const createEconomyTab: StatisticsTabFactory = (deps): StatisticsTab => {
       select(goodType);
       table.reveal(goodType);
     },
-    onBuilding: (id, event) => deps.select([id], gestureOf(event) === 'show'),
+    onBuilding: (id, event) => deps.select([id], showsPick(event)),
     flat: copy.flowNone,
   });
   // The panel's place stays taken while no good is chosen, so the list never changes its width.

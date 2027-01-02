@@ -27,6 +27,7 @@ import { attachTipLayer, type TipChip } from '@open-northland/ui/parts/tip-layer
 import { centralWindowPlacer, createHudWindow } from '@open-northland/ui/window';
 import { productSelectionLabel } from '../details-panel/model/settler-work.js';
 import { type FigureBox, type FigureSlot, NO_FIGURE_SLOTS } from '../figures/live-figures.js';
+import { gestureOf } from '../pick-gesture.js';
 import type { CanBecomeOption } from '../tool-panel/residents/can-become.js';
 import {
   filtersActive,
@@ -37,9 +38,7 @@ import {
   listResidents,
   MOST_FIRST,
   NO_RESIDENT_FILTERS,
-  type PickGesture,
   pickedGroup,
-  pickGestureOf,
   RESIDENT_GROUPS,
   RESIDENT_ITEMS,
   RESIDENT_LACKS,
@@ -154,10 +153,6 @@ interface RowView {
   readonly goods: HTMLElement;
   shown: string;
 }
-
-/** Ctrl and Cmd both toggle; onPress also takes the context-menu event macOS sends for Ctrl click. */
-export const gestureOf = (event: MouseEvent): PickGesture =>
-  pickGestureOf({ range: event.shiftKey, toggle: event.ctrlKey || event.metaKey });
 
 /** A chip caption: every word opens with a capital, as the panel's "Workplace" labels do. */
 function capitalized(text: string, locale: string): string {

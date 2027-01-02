@@ -2,7 +2,7 @@ import { compareLabels, formatMessage, formatNumber, messages } from '@open-nort
 import { IDLE_JOB } from '@open-northland/sim';
 import { button, element, onPress, setHidden, setTip, write } from '@open-northland/ui/parts/dom';
 import { createSegmented } from '@open-northland/ui/parts/segmented';
-import { gestureOf } from '../../../dom/residents-window.js';
+import { showsPick } from '../../../pick-gesture.js';
 import { createChartSection } from '../../chart-section.js';
 import { createScrollColumn } from '../../scroll-column.js';
 import type { SeatPerson } from '../../seat-people.js';
@@ -109,8 +109,7 @@ export const createPeopleTab: StatisticsTabFactory = (deps): StatisticsTab => {
   const pick = (ids: readonly number[], event: MouseEvent | KeyboardEvent): void => {
     if (ids.length === 0) return;
     deps.cue('confirm');
-    const show = !(event instanceof MouseEvent) || gestureOf(event) === 'show';
-    deps.select(ids, show);
+    deps.select(ids, showsPick(event));
   };
 
   const jobsTable = createJobsTable({
