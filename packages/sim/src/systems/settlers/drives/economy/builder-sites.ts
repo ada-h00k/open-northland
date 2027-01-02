@@ -95,7 +95,7 @@ export class BuilderSiteSearch {
     const { crewSite, crewBuilding, claims, materials, plan } = this;
     if (crewSite !== null && crewBuilding === null && this.hasTask(crewSite)) {
       // The material is on site and one strike uses it up, so the builder lands it before he turns to a
-      // house (owner ruling).
+      // house.
       if (claims.hasHammerWork(crewSite) || this.inTurn(crewSite)) return crewSite;
     }
     return (
@@ -294,16 +294,12 @@ function givenUpStands(plan: PlannerContext): ((site: Entity) => boolean) | unde
 }
 
 /**
- * The stand the signposts keep a builder from: no site within its confinement gives it a task, but a
- * site beyond the confinement would if none held it. The stand is at that site, so the mark points where
- * the builder cannot get to. Null when no such site waits, when some site in reach has a task, whoever
- * holds it, or when every site in reach only lacks material: a builder minds its own signpost network
- * alone, and material it holds nowhere in that network is the site's shortage note to report, never a
- * lost builder (owner ruling). A source on another landmass is no source: no signpost reaches across
- * water. Original behavior, unconfirmed against the running original: the builder plans the walk to a
- * site beyond its posts anyway and stands lost once its guided pathfinder has failed. Approximation: this
- * planner never plans past the confinement, so the cut-off check asks a pick past the signpost and
- * goods-search gates instead, on its cadence, once per builder and pass.
+ * The stand the signposts keep a builder from: a site beyond the confinement that would give it a task, when
+ * none within does. Null when some site in reach has a task, whoever holds it, or only lacks material: a
+ * shortage is the site's note to report, never a lost builder (our rule). A source on another landmass is no
+ * source. Original behavior, unconfirmed: the builder plans the walk beyond its posts anyway and stands lost
+ * once it has failed. Approximation: this planner never plans past the confinement, so the cut-off check asks
+ * for such a pick on its cadence, once per builder and pass.
  */
 export function builderWorkBeyondReach(
   plan: PlannerContext,

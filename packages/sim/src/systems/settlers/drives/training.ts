@@ -174,8 +174,11 @@ function settleEnlistment(plan: PlannerContext, barracks: Entity): void {
   });
 }
 
-/** Bank what the finished school `lesson` teaches and put the graduate into its trade. Of the {@link courseReach}
- *  beside the lesson itself he learns only what his owner has discovered, as a school discovers nothing (owner's rule). */
+/**
+ * Bank what the finished school `lesson` teaches and put the graduate into its trade. Of the
+ * {@link courseReach} beside the lesson itself he learns only what his owner has discovered, as a school
+ * discovers nothing (our rule).
+ */
 function settleLesson(plan: PlannerContext, school: Entity, lesson: TradeLesson): void {
   const { world, ctx, terrain, entity: e, here, limit } = plan;
   const s = world.get(e, Settler);
@@ -255,9 +258,9 @@ function learn(known: number[], ids: ReadonlySet<number>, open: (id: number) => 
 }
 
 /**
- * Help raise the school or barracks the settler is enrolled at while it is a foundation: fetch a load of
- * its missing material and carry it to the site, as a worker posted to a house still going up does. A
- * load the site has no use for is held through the wait. Owner ruling, not observed in the original.
+ * Help raise the school or barracks the settler is enrolled at while it is a foundation: fetch a load of its
+ * missing material and carry it to the site, as a worker posted to a house still going up does. A load the
+ * site has no use for is held through the wait. Our rule.
  */
 function supplyFoundation(
   plan: PlannerContext,
@@ -332,9 +335,9 @@ function abandonDrill(world: World, e: Entity): boolean {
 
 /**
  * Post a fresh soldier at its barracks' rally point: his own place there becomes his guard anchor and he
- * walks to it from the door, armed or not (owner's ruling). A barracks with no rally point leaves him
- * anchored at his feet. So does a booking: an assistant recruit keeps the door until the arming pass posts
- * him, with the weapon in hand or on the outing that fetches it (`recruit-arming.ts`).
+ * walks to it from the door, armed or not (our rule). A barracks with no rally point leaves him anchored at
+ * his feet. So does a booking: an assistant recruit keeps the door until the arming pass posts him, with the
+ * weapon in hand or on the outing that fetches it (`recruit-arming.ts`).
  */
 function sendToRallyPoint(world: World, ctx: SystemContext, e: Entity, barracks: Entity): void {
   if (ctx.terrain === undefined || world.has(e, AssistantRecruit)) return;

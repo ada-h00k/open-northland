@@ -16,10 +16,10 @@ interface TurnLine {
 }
 
 /**
- * Whose turn it is for a good with a weapon line the assistant hands out: a fighter takes a unit from a store
- * only once the stock also covers every fighter of an earlier place who still awaits one and could fetch it
- * there. Valid for one tick. The count walks the player's fighters, once per good and store, and only when a
- * fighter of a later place has found that store.
+ * Whose turn it is for a good with a weapon line the assistant hands out: a fighter takes a unit only once
+ * the stock also covers every fighter of an earlier place who still awaits one and could fetch it there.
+ * Valid for one tick. The count walks the player's fighters only when one of a later place has found that
+ * store.
  */
 export class DraughtTurns<Spec extends { readonly goodType: number }> {
   private readonly lines = new Map<number, Map<number, TurnLine>>();

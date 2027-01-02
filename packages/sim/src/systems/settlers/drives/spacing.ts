@@ -48,11 +48,10 @@ export function deStackIdle(
 }
 
 /**
- * {@link deStackIdle} for a DEFEND guard, whose hold ends the ladder before the idle tail. Recruits leaving
- * one barracks door fan out this way. A guard off its anchor is left to the combat walk-back, unless it
- * stands where routing stood it in for an anchor others hold: that is its post, and two may be sent to one.
- * There it makes room for another body alone, as routing does, or it would be dealt the node again.
- * Source basis: authored.
+ * {@link deStackIdle} for a DEFEND guard, whose hold ends the ladder before the idle tail, so recruits
+ * leaving one barracks door fan out. A guard off its anchor is left to the combat walk-back, unless routing
+ * stood it in there for an anchor others hold. There it makes room for another body alone, as routing does,
+ * or it would be dealt the node again. Authored.
  */
 export function deStackGuard(
   world: World,

@@ -144,12 +144,12 @@ function bringLoad(
 }
 
 /**
- * A unit the hold will not take, a flushed one among them, goes into the nearest warehouse or
- * headquarters within {@link VEHICLE_CARGO_SEARCH_RADIUS} of the door that has room for it; with none
- * that near it is set down where the hand stands, so a crew unloading on a far shore empties the hold
- * onto the ground there (owner's choice: never into a workplace's shelves, where the original carries it
- * to a consumer or a pile point near the carrier). The rung places it itself, so no stance or errand
- * below it holds a hand with a load at the door.
+ * A unit the hold will not take, a flushed one among them, goes into the nearest warehouse or headquarters
+ * within {@link VEHICLE_CARGO_SEARCH_RADIUS} of the door that has room for it; with none that near it is set
+ * down where the hand stands, so a crew unloading on a far shore empties the hold onto the ground there (our
+ * rule: never into a workplace's shelves, where the original carries it to a consumer or a pile point near
+ * the carrier). The rung places it itself, so no stance or errand below it holds a hand with a load at the
+ * door.
  */
 export function placeRefusedLoad(
   plan: PlannerContext,

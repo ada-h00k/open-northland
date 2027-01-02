@@ -128,19 +128,12 @@ export interface InputShortfall {
 }
 
 /**
- * The source for the input `workplace` lacks most, or null when every input is stocked and nothing
- * reachable holds a short one: the store nearest the workplace's door that holds the good. Short inputs
- * rank by how full they are against their target, emptiest first, ties in recipe order; an input no
- * reachable store holds falls through to the next. The trip brings one unit, so a shortfall of two is two
- * trips. Never from another player's store he did not open to the seeker, which a market takes nothing from,
- * nor a cell the worker failed to reach, nor a source whose units of the good are all claimed by settlers
- * already walking to it, nor a pile under an enemy tower.
- *
- * Original behavior: the source search starts from the work centre, here the door, not the worker. A
- * self-filling house of the good qualifies whoever else walks to it, so a fetcher always uses the nearest
- * well or hive (owner ruling).
- *
- * Approximation: the original's pick order between short inputs is unobserved; emptiest-first is authored.
+ * The source for the input `workplace` lacks most, or null: the store nearest the workplace's door (original
+ * behavior; not the worker) that holds the good. Short inputs rank emptiest first against their target, ties
+ * in recipe order (authored; the original's order is unobserved); one no reachable store holds falls through
+ * to the next. Never another player's store he did not open to the seeker, a cell the worker failed to reach,
+ * units all claimed by others, or a pile under an enemy tower. Our rule: a self-filling house qualifies
+ * whoever else walks to it.
  */
 export function nearestMissingInputSource(
   plan: PlannerContext,

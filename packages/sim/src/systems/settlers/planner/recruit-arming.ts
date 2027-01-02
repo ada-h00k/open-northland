@@ -67,12 +67,11 @@ import type { PlannerPass } from './pass.js';
 
 /**
  * The assistant's arming pass: dress each enlisted weapon-class recruit, a drilled one or a bare-handed
- * soldier its counter booked, from any reachable store. Authored: one outing, so the weapon is fetched
- * first and the equip drive chains the armor want at the store before the single walk back to the
- * recruit's barracks - its rally post when one stands, else the door (owner's ruling: armed soldiers
- * gather there, not at the store). Runs on the grants
- * pass's stride beat with the same one-errand rule. A dispatch claims its unit at once, so a recruit on the same beat shops for
- * another; the recruit's own plan re-claims it.
+ * soldier its counter booked, from any reachable store. Authored: one outing, so the weapon is fetched first
+ * and the equip drive chains the armor want at the store before the single walk back to the recruit's
+ * barracks - its rally post when one stands, else the door, since armed soldiers gather there, not at the
+ * store. Runs on the grants pass's stride beat with the same one-errand rule. A dispatch claims its unit at
+ * once, so a recruit on the same beat shops for another; the recruit's own plan re-claims it.
  */
 export function dispatchRecruitArming(pass: PlannerPass): void {
   const { world, ctx } = pass;
@@ -531,10 +530,10 @@ function lendsGood(
 }
 
 /**
- * Dress a weapon-class recruit stepping out of its drill from the barracks' own stock, each slot on its
- * own: the weapon, and the armor, the arming pass would send him for, when the barracks holds that good.
- * A better-ranked good another reachable store holds still wins, and that slot is left to the pass's
- * errand. Owner's ruling, authored. A recruit the player drilled by hand has no booking and is not armed.
+ * Dress a weapon-class recruit stepping out of its drill from the barracks' own stock, each slot on its own:
+ * the weapon, and the armor, the arming pass would send him for, when the barracks holds that good. A
+ * better-ranked good another reachable store holds still wins, and that slot is left to the pass's errand.
+ * Authored. A recruit the player drilled by hand has no booking and is not armed.
  */
 export function armRecruitInPlace(search: ArmingSearch, e: Entity, barracks: Entity): void {
   const { world, ctx, targets, supply } = search;
@@ -582,11 +581,11 @@ const BARE_TARGET = 0;
 
 /**
  * Where an arming outing ends: the recruit's own place at the booking barracks' rally point when its owner
- * planted one on his land, else the door (owner's ruling: armed soldiers gather at the barracks). That node
- * becomes the recruit's guard anchor here, read once with the walk's end, so a flag moved or taken away
- * later cannot part the two; men arriving at the door fan out from it as they do from a drill. `null` when
- * that barracks is gone or another side's at dispatch; a barracks lost later still draws him to the node
- * stamped here. A rally post only stands at a finished barracks, so a foundation's outing ends at its door.
+ * planted one on his land, else the door. That node becomes the recruit's guard anchor here, read once with
+ * the walk's end, so a flag moved or taken away later cannot part the two; men arriving at the door fan out
+ * from it as they do from a drill. `null` when that barracks is gone or another side's at dispatch; a
+ * barracks lost later still draws him to the node stamped here. A rally post only stands at a finished
+ * barracks, so a foundation's outing ends at its door.
  */
 function takeBarracksPost(search: ArmingSearch, e: Entity, barracks: Entity, here: NodeId): NodeId | null {
   const { world, ctx, terrain } = search;

@@ -24,9 +24,9 @@ import {
 import { atomicHoldsSettler } from '../../atomics/busy.js';
 
 /**
- * A building site's standing with the builders, weighed ahead of its distance; a higher tier draws a
- * builder off a lower one, up to {@link PRIORITY_CREW} builders. Within a tier the nearest site wins, so
- * the ordinary work spreads over the sites by distance. Owner ruling.
+ * A building site's standing with the builders, weighed ahead of its distance; a higher tier draws a builder
+ * off a lower one, up to {@link PRIORITY_CREW} builders. Within a tier the nearest site wins, so the ordinary
+ * work spreads over the sites by distance.
  *
  * A site its owner prioritized ranks above every unmarked one, in the same tiers among the marked: the
  * ranking holds the tiers twice, the marked sites in the upper half. Our rule, not the original's.
@@ -52,15 +52,19 @@ export function isPrioritizedSite(world: World, site: Entity): boolean {
   return world.tryGet(site, UnderConstruction)?.prioritized === true;
 }
 
-/** Builders a ready or nearly done site draws before it ranks like any other: enough to finish it fast
- *  without emptying the other sites. Owner ruling. */
+/**
+ * Builders a ready or nearly done site draws before it ranks like any other: enough to finish it fast without
+ * emptying the other sites. Authored.
+ */
 const PRIORITY_CREW = 3;
 
 /** The delivered share of the bill from which a site counts as nearly done: two thirds. Approximation. */
 const NEARLY_DONE: Fixed = fx.div(fx.fromInt(2), fx.fromInt(3));
 
-/** Builders a covered site keeps waiting for its last loads: one bringing a load counts, so a crew's own
- *  hauler and one more hand stay while the rest go. Owner ruling. */
+/**
+ * Builders a covered site keeps waiting for its last loads: one bringing a load counts, so a crew's own
+ * hauler and one more hand stay while the rest go. Authored.
+ */
 const FINISHING_CREW = 2;
 
 /** The site `e`'s running construct atomic swings at, while that atomic holds it. */

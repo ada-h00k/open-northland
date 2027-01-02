@@ -123,11 +123,10 @@ export function settleHarvestUnit(
 }
 
 /**
- * Land a `harvest` clip on its node and answer the units it freed. Original behavior: a split-up or
- * transform clip is one stroke of the worker's per-unit count and wears the tool; a pickup clip takes a
- * unit outright. Each unit it frees spends one of the gatherer's own counter for the good, and the stroke
- * that frees them counts as one work toward the unlocks. The work slowdown multiplies the strokes and
- * wears the tool on one in N of them.
+ * Land a `harvest` clip on its node and answer the units it freed. Original behavior: a split-up or transform
+ * clip is one stroke of the worker's per-unit count and wears the tool; a pickup clip takes a unit outright.
+ * Each unit spends one of the gatherer's counter, and the stroke that frees it counts as one work toward the
+ * unlocks. The work slowdown multiplies the strokes and wears the tool on one in N.
  */
 export function landHarvestStroke(
   world: World,
@@ -355,9 +354,9 @@ function levelYields(world: World, worker: Entity): number {
 
 /**
  * How many times over `worker`'s skill and tool add the `units` of the field he reaped or the mushroom he
- * picked, counted for the statistics either way. Our rule: his experience percent, and beside it `raisedPct` of
- * his experience raise, counted as his skill's, `toolPct` and what his seat's level gives, add up from one work to
- * the next until they make a whole yield, which counts as the part's that completed it (`credit.ts`).
+ * picked. Our rule: his experience percent, `raisedPct` of his experience raise, `toolPct` and his seat's
+ * level add up from one work to the next until they make a whole yield, which counts as the part's that
+ * completed it (`credit.ts`).
  */
 function extraYields(
   world: World,
@@ -390,7 +389,7 @@ function extraYields(
 
 /** A field a novice reaps in this many strokes or fewer leaves a tool next to nothing to speed up. */
 const QUICK_REAP_STROKES = 2;
-/** The part of its workshop bonus a tool adds to such a field's yield, in percent. Owner's ruling: half. */
+/** The part of its workshop bonus a tool adds to such a field's yield, in percent. Authored. */
 export const REAP_TOOL_BONUS_SHARE_PCT = 50;
 
 /** What a workshop bonus of `bonusPct` that `reaper`'s tool or raise gives adds to a field of `goodType`, in percent

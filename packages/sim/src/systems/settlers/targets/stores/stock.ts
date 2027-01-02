@@ -644,8 +644,10 @@ function sideLendsNone(
   return owner !== undefined && !FetchableStock.of(world, bands.ctx).exceeds(owner, goodType, 0);
 }
 
-/** Only `owner`'s own stores: a neutral pile is nobody's to reach with signposts, so a cut-off verdict
- *  never rests on one lying at the far end of the map. Owner ruling. */
+/**
+ * Only `owner`'s own stores: a neutral pile is nobody's to reach with signposts, so a cut-off verdict never
+ * rests on one lying at the far end of the map. Our rule.
+ */
 function ownedBy(world: World, owner: number | undefined): (store: Entity) => boolean {
   return (store) => ownerOf(world, store) === owner;
 }
@@ -661,8 +663,10 @@ function storehouseKeepsMinimums(world: World, ctx: ContentContext, store: Entit
   );
 }
 
-/** Whether a fetch passes over a loose pile under an enemy tower ({@link pileUnderEnemyTowers}), as every
- *  settler's own fetch does, or takes it, as a human player's equip order does (owner ruling). */
+/**
+ * Whether a fetch passes over a loose pile under an enemy tower ({@link pileUnderEnemyTowers}), as every
+ * settler's own fetch does, or takes it, as a human player's equip order does.
+ */
 export type PilesUnderFire = 'pass-over' | 'take';
 
 /** Whether a store lends a good to a fetcher: a band accept. */

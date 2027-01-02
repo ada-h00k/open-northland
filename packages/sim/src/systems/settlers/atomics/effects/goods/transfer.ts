@@ -40,17 +40,17 @@ import { reapEmptyLoosePile } from './piles.js';
 /** The food units crockery adds to one delivery into a home's larder. */
 export const CROCKERY_BONUS_UNITS = 1;
 
-/** The units one bend of a pickup lifts off a store or a pile: hands that take more bend again for each
- *  further unit. Owner's ruling. */
+/**
+ * The units one bend of a pickup lifts off a store or a pile: hands that take more bend again for each
+ * further unit. Our rule.
+ */
 const PICKUP_BEND_UNITS = 1;
 
 /**
- * Move up to `amount` of `goodType` from the source's {@link Stockpile} onto the settler's back, capped by
- * what is left there. The amount is conserved but the identity is not: a dish lands on the back as the
- * edible it becomes in this settler's hands ({@link carriedGoodForm}), so the bakery loses one bread and the
+ * Move up to `amount` of `goodType` from the source's {@link Stockpile} onto the settler's back. A dish lands
+ * there as the edible it becomes in his hands ({@link carriedGoodForm}): the bakery loses one bread, the
  * carrier holds one `food_simple`. A null `from` is a sourceless pickup. The settler's pickup claim ends
- * here, whatever was left to take. Only an `opened` lift takes the source's part-used unit, after the whole
- * ones, so whoever would use it up as a whole one leaves it lying even when the last whole one went first.
+ * here, whatever was left. Only an `opened` lift takes the source's part-used unit, after the whole ones.
  */
 export function pickupFromStore(
   world: World,
@@ -66,10 +66,9 @@ export function pickupFromStore(
 }
 
 /**
- * Resolve one bend of a completed `pickup`: {@link pickupFromStore} of at most {@link PICKUP_BEND_UNITS},
- * a sourceless pickup whole. Returns the units still to lift when `bendAgain` lets another bend follow, the
- * source can give it and the settler's claim still holds a unit there, else 0. A zero claim names a
- * self-filling house, which gives every bend its unit. The claim shrinks by the bend's units while another follows.
+ * Resolve one bend of a completed `pickup`: {@link pickupFromStore} of at most {@link PICKUP_BEND_UNITS}, a
+ * sourceless pickup whole. Returns the units still to lift while `bendAgain` and the settler's claim let
+ * another bend follow, else 0. A zero claim names a self-filling house, which gives every bend its unit.
  */
 export function pickupBend(
   world: World,

@@ -236,12 +236,11 @@ function equipErrandHolds(world: World, e: Entity): boolean {
 }
 
 /**
- * LOAD FIRST - a settler brings what it carries to its place before a need below the critical level
- * ({@link deliversBeforeNeeds}), and a husband called home (`family/children`) ends the lift at his hauling
- * cart or sets out with its load; the family system decides on that walk where the cart stays. It takes up
- * no new work. False, with the settler free for the rungs below, when nothing takes the load: the need is
- * then answered, or the cart parked for the way home. So is the need of one whose last walk failed, which may
- * have been the one to his store: he would try that store again until the need is critical.
+ * LOAD FIRST: a settler brings what it carries to its place before a need below the critical level ({@link
+ * deliversBeforeNeeds}), and a husband called home (`family/children`) ends the lift at his hauling cart or
+ * sets out with its load. It takes up no new work. False when nothing takes the load, and for one whose last
+ * walk failed, which may have been the one to his store: he would try that store again until the need is
+ * critical.
  */
 function planLoadFirst(
   pass: PlannerPass,
@@ -345,13 +344,11 @@ function planUrgent(
     return true;
   }
 
-  // A vehicle that asked its crew in takes its empty-handed rider over every need below (owner's choice, a
-  // deviation from the original's pending-need gate on the board request): the order is a forced
-  // boarding, and a need waits for the ride. Any cargo booking is given back first, and a rider with a
-  // unit on its back runs the ladder down to the delivery rung before it answers, so nothing rides
-  // aboard in its hands; a helper of a pinned ship keeps its booking and finishes that trip on its own
-  // rung. Whatever the rider waited in, it steps out of. A man back from a meal out of his siege engine
-  // returns to it the same way, unasked.
+  // A vehicle that asked its crew in takes its empty-handed rider over every need below (deviation: the
+  // original's board request waits for a pending need). Any cargo booking is given back first, and a rider
+  // with a unit on its back runs the ladder down to the delivery rung before it answers; a helper of a pinned
+  // ship finishes its trip on its own rung. A man back from a meal out of his siege engine returns to it the
+  // same way, unasked.
   const seat = world.tryGet(e, Rider);
   const back = seat !== undefined && !world.has(e, MealBreak) && isAwayForMeal(world, e);
   if (seat !== undefined && (seat.boarding || back)) {
@@ -593,11 +590,11 @@ function planEconomy(
     return;
   }
 
-  // A worker posted or flagged beyond its signpost reach takes up no work until the network reaches the
-  // post. Owner ruling: no confined trade (`confinedJob` in the signpost network names the free ones)
-  // walks past its signposts for a player; a computer seat's is led back by `guideLostSettler`. A load
-  // still goes to its bound sink above, so it is never stranded in hand. One a script bars from work
-  // stands here too, its load delivered first (approximation: the original drops the load beside it).
+  // A worker posted or flagged beyond its signpost reach takes up no work until the network reaches the post.
+  // Our rule: no confined trade (`confinedJob` in the signpost network names the free ones) walks past its
+  // signposts for a player; a computer seat's is led back by `guideLostSettler`. A load still goes to its
+  // bound sink above, so it is never stranded in hand. One a script bars from work stands here too, its load
+  // delivered first (approximation: the original drops the load beside it).
   if (idle || strandedPost(world, ctx, terrain, e, plan.limit) !== null) {
     standIdle(plan, pass, settler, hx, hy, alert);
     return;

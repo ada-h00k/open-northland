@@ -63,13 +63,10 @@ export function dropOrStackGood(world: World, x: Fixed, y: Fixed, goodType: numb
 
 /**
  * Stack up to `want` units of `good` onto a yard heap at exactly `(x, y)`, capped at
- * {@link MAX_GROUND_STACK}, creating the heap when none is there yet. Returns how many units were placed,
- * which is 0 when every heap on the tile is full or holds a different good; the caller carries the remainder
- * onward. This is the overflow-reporting twin of {@link dropOrStackGood}, which silently drops the remainder.
- * `degreeOfUse` is that of the one opened unit among them, which goes last and joins the heap's own.
- *
- * The heap to stack onto is the first in ascending id order with room for the good, a which-entity-wins pick
- * that must be canonical. Ground goods belong to nobody, so a heap is never owner-stamped.
+ * {@link MAX_GROUND_STACK}, creating the heap when none is there. Returns how many units were placed; the
+ * caller carries the remainder onward, which {@link dropOrStackGood} silently drops. `degreeOfUse` is that of
+ * the one opened unit among them. The heap picked is the first in ascending id order with room, so the pick
+ * is canonical. Ground goods are never owner-stamped.
  */
 export function stackOntoTile(
   world: World,

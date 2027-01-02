@@ -264,8 +264,10 @@ function nearestPriorityRestock(
   return best === null ? null : { from: best.entity, goodType: best.payload, amount: bestRoom };
 }
 
-/** The goods `home`'s porters fetch while it has room, ascending: what the player marked as priority
- *  there, a temple's fuel, which its porter always fetches, and what its priests burn for grace (owner rulings). */
+/**
+ * The goods `home`'s porters fetch while it has room, ascending: what the player marked as priority there, a
+ * temple's fuel, which its porter always fetches, and what its priests burn for grace (our rule).
+ */
 function restockGoodsOf(plan: PlannerContext, home: Entity): readonly number[] {
   const marked = storePriorityGoods(plan.world, home);
   const type = plan.world.tryGet(home, Building)?.buildingType;

@@ -145,7 +145,7 @@ export function looseSettlerShot(
   // An arrow or a javelin is poisoned as it leaves the hand, so a miss wastes the use.
   const target = typeof mark === 'object' ? null : mark;
   const poison = target === null ? undefined : spendPoisonUse(world, ctx, shooter, target);
-  // A thrown good never flies alight, so it leaves the bearer's Greek fire unspent. The owner's ruling.
+  // A thrown good never flies alight, so it leaves the bearer's Greek fire unspent. Our rule.
   const thrown = weapon.thrown === true;
   const lit = !thrown && target !== null && spendBurningShotUse(world, ctx, shooter);
   const fuelled = lit || (!thrown && world.has(shooter, BurningShots));
@@ -173,10 +173,10 @@ export function looseSettlerShot(
 }
 
 /**
- * Where a settler's shot at `shotAt` comes down: the point it aims at, scattered by how practised a bowman
- * it is over the range, how tired, and how well his weapon aims, or by the sandstorm it flies through.
- * Original behavior but for the tiredness, the weapon and the storm; a hero shoots true outside one. A thrown
- * good is aimed at the man himself and keeps to him in flight (`projectileSystem`).
+ * Where a settler's shot at `shotAt` comes down: the point it aims at, scattered by his practice, his
+ * tiredness and how well his weapon aims, or by the sandstorm it flies through. Original behavior but for the
+ * tiredness, the weapon and the storm; a hero shoots true outside one. A thrown good keeps to the man himself
+ * in flight (`projectileSystem`).
  */
 function settlerAim(
   world: World,

@@ -160,8 +160,10 @@ function awaitsLined(world: World, ctx: SystemContext, spec: GrantSpec, e: Entit
   return assistantGoodsGate(world, ctx.content, ctx.terrain, owner, here).allowsNode(source);
 }
 
-/** Whether a man of the tower `post` stays on it rather than fetch `spec`; false for one with no post. The
- *  towers' burning shots are fetched one man at a time, so no wall falls silent for them. Owner's ruling. */
+/**
+ * Whether a man of the tower `post` stays on it rather than fetch `spec`; false for one with no post. The
+ * towers' burning shots are fetched one man at a time, so no wall falls silent for them. Our rule.
+ */
 function keepsPost(world: World, spec: GrantSpec, post: Entity | null): boolean {
   if (post === null) return false;
   if (!spec.leavesPost) return true;
@@ -215,7 +217,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     // builder off that site while he is away.
     if (holdsSoloSite(world, e)) continue;
     // A tower's garrison leaves the wall for mead, spices or burning shots alone; the player sends him for
-    // the rest. Owner's ruling.
+    // the rest. Our rule.
     const post = towerPostFor(world, ctx, e);
     const taker = grantTakerOf(ctx.content, jobType);
     const fighter = isFighterJob(ctx.content, jobType);
@@ -522,10 +524,10 @@ const grantSpecMemo = new WeakMap<
 >();
 
 /**
- * The slot a grant of `spec` would fill, or null when the settler is already covered: a named group
- * takes slot 0 when empty, a misc grant the first empty row, else the row it is packed in
- * ({@link packingPlaceIn}), unless the bag already carries the spec's units of the good or one of its
- * equivalents, so a mead grant is one bottle each. Empty slots only: a tool upgrade is {@link grantSlotFor}'s.
+ * The slot a grant of `spec` would fill, or null when the settler is already covered: a named group takes
+ * slot 0 when empty, a misc grant the first empty row, else the row it is packed in ({@link packingPlaceIn}),
+ * unless the bag already carries the spec's units of the good or an equivalent. Empty slots only: a tool
+ * upgrade is {@link grantSlotFor}'s.
  */
 function freeSlotFor(
   content: ContentSet,
@@ -635,11 +637,10 @@ export interface OwedGrant {
 }
 
 /**
- * The grants `e`'s owner still owes him, strongest first: each good his trade, group and arms may take, in
- * the turn of his weapon for a good with a weapon line, with a free slot for it (or a weaker tool,
- * while the upgrade switch is on) and a unit of his side's stock that no errand underway holds, wherever it
- * lies. The dispatch's rules without its beat and its walk-off gates, for an errand out at a store to chain
- * its next fetch; a tower's garrison chains none.
+ * The grants `e`'s owner still owes him, strongest first: each good his trade, group and arms may take, with
+ * a free slot for it (or a weaker tool, while the upgrade switch is on) and a unit of his side's stock no
+ * errand holds. The dispatch's rules without its beat and its walk-off gates, for an errand out at a store to
+ * chain its next fetch; a tower's garrison chains none.
  */
 export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity): OwedGrant[] {
   const owner = ownerOf(world, e);

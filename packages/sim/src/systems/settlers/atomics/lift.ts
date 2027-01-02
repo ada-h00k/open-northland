@@ -59,10 +59,10 @@ export function startCartHalt(world: World, e: Entity, lift: HaulingLift | null)
 }
 
 /**
- * A carrier with its hauling cart lifts off the store or pile `from`, a handful a lift: the cart is stood
- * down here if still in hand, which at a house is all this does, after a halt ({@link startCartHalt}), the
- * carrier walking on to the door from its stand ({@link cartStandOrCell}); else one `haulLoad` plays. The
- * planner's hauling-cart rung plays the next while the lift continues ({@link cartLiftContinues}).
+ * A carrier with its hauling cart lifts off the store or pile `from`, a handful a lift. A cart still in hand
+ * is stood down first after a halt ({@link startCartHalt}), which at a house is all this does, the carrier
+ * walking on to the door; else one `haulLoad` plays. The planner's hauling-cart rung plays the next ({@link
+ * cartLiftContinues}).
  */
 export function startCartLoad(
   world: World,

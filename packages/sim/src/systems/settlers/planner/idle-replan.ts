@@ -146,11 +146,10 @@ export function wakeIdle(world: World, e: Entity): void {
 }
 
 /**
- * End the idle wait of a human seat's `e`, so it re-plans on this tick's pass instead of on its idle
- * beat: when a need bar reaches a band threshold, where a needs rung may fire, when a session that held
- * its needs back is called off, and when its family duty ends, which may have stepped it out of the house
- * first. It alone re-plans: a crew it waits inside with keeps its seats. A machine seat's idler keeps its
- * beat, the cost cut {@link COMPUTER_IDLE_REPLAN_PERIOD_TICKS} names.
+ * End the idle wait of a human seat's `e`, so it re-plans on this tick's pass: when a need bar reaches a band
+ * threshold, when a session that held its needs back is called off, and when its family duty ends. It alone
+ * re-plans: a crew it waits inside with keeps its seats. A machine seat's idler keeps its beat ({@link
+ * COMPUTER_IDLE_REPLAN_PERIOD_TICKS}).
  */
 export function wakeHumanIdler(world: World, e: Entity): void {
   if (world.has(e, IdleStand) && !ownedByMachine(world, e)) world.remove(e, IdleStand);

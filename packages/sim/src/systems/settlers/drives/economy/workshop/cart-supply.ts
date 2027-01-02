@@ -177,9 +177,9 @@ export function outputBeforeFetch(
 
 /**
  * The products of `crew` whose full shelves a carrier clears before it fetches an input the shop is short of;
- * none while a product with room on its shelf waits for an input to be had ({@link suppliedInputs}). A full
- * shelf alone sets it off, since the settlers fetch their tools and furniture from the shop themselves (owner
- * ruling); once out for one, the cart is filled up from the others.
+ * none while a product with room on its shelf waits for an input to be had ({@link suppliedInputs}). Only a
+ * full shelf sets it off, since the settlers fetch their tools and furniture from the shop themselves; once
+ * out for one, the cart is filled up from the others.
  */
 function shelvesToClear(plan: PlannerContext, workplace: Entity, crew: readonly Recipe[]): readonly number[] {
   const { world, ctx } = plan;

@@ -137,8 +137,10 @@ function toOwnVehicleSite(plan: PlannerContext, goodType: number): DeliveryVerdi
     : null;
 }
 
-/** The oil, or the good of its rites, a priest or a temple's own porter carries goes to that temple while its
- *  store takes it. Nobody else feeds a temple (owner ruling). */
+/**
+ * The oil, or the good of its rites, a priest or a temple's own porter carries goes to that temple while its
+ * store takes it. Nobody else feeds a temple (our rule).
+ */
 function toOwnTemple(plan: PlannerContext, goodType: number): DeliveryVerdict {
   const temple = ownTemple(plan);
   if (temple === null || !isTempleSupply(plan.world, plan.ctx, temple, goodType)) return null;

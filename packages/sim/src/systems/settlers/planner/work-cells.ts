@@ -49,8 +49,10 @@ function standCells(
   return beyond.length === 0 ? perimeter : [...perimeter, ...beyond];
 }
 
-/** Where builders mending a moored ship stand: the free land beside its mooring point, ascending, else the
- *  mooring point itself, so the gangway stays open to its crew. Authored, with ship repair (owner rule). */
+/**
+ * Where builders mending a moored ship stand: the free land beside its mooring point, ascending, else the
+ * mooring point itself, so the gangway stays open to its crew. Authored.
+ */
 function mooredShipStandCells(
   world: World,
   terrain: TerrainGraph,

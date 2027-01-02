@@ -11,10 +11,9 @@ const PERCENT = 100;
 
 /**
  * The block that stops an arrow coming at person `victim` from `from`, if one does. Our rule: the
- * `arrowBlock` chance of the weapon he fights with is rolled first, then his nation's soldier trait,
- * each for an arrow from the front or a side, never one from behind. A roll is drawn only when its block
- * is possible, so a fight without one keeps its rng stream. The caller passes only arrows: a siege shot is
- * never blocked.
+ * `arrowBlock` chance of his weapon is rolled first, then his nation's soldier trait, each for an arrow from
+ * the front or a side. A roll is drawn only when its block is possible, so a fight without one keeps its rng
+ * stream. A siege shot is never blocked; the caller passes only arrows.
  */
 export function rolledArrowBlock(
   world: World,

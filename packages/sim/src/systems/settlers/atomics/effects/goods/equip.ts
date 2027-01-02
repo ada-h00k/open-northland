@@ -117,10 +117,10 @@ export function equipFromStore(
 }
 
 /**
- * Resolve one completed `unequip`: take the good in the addressed slot off. A nearly spent unit is destroyed
- * where the settler stands by the take-off rule, and what a bundle of several holds is set down there; any other
- * deposits into `sink`, capacity-capped, with any overflow left on the back for the stow leg. A null `sink`
- * leaves the whole unit on the back.
+ * Resolve one completed `unequip`: take the good in the addressed slot off. A nearly spent unit is destroyed,
+ * and what a bundle of several holds is set down where the settler stands; any other deposits into `sink`,
+ * capacity-capped, with any overflow left on the back for the stow leg, as is the whole unit under a null
+ * `sink`.
  */
 export function unequipWornGood(
   world: World,

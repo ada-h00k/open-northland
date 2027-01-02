@@ -87,9 +87,11 @@ export function templeRoomFor(plan: PlannerContext, store: Entity, goodType: num
   return graceSupplyWanted(world, ctx, supply, store)?.units ?? 0;
 }
 
-/** Whether this settler's `good` would be delivered into its own workplace right now: what a store's
- *  porter, which works for its store alone (owner ruling), may lift. A temple's lifts only what its priests
- *  still need, since nobody takes it back out. */
+/**
+ * Whether this settler's `good` would be delivered into its own workplace right now: what a store's porter,
+ * which works for its store alone, may lift. A temple's lifts only what its priests still need, since nobody
+ * takes it back out.
+ */
 export function homeBoundGoodProbe(plan: PlannerContext): GoodTest {
   const sink = deliverySinkProbe(plan);
   const home = plan.world.tryGet(plan.entity, JobAssignment)?.workplace;

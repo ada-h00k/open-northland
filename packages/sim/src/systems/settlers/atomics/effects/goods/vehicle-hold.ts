@@ -11,10 +11,9 @@ import {
 import { addCarry, shrinkCarry } from './carry.js';
 
 /**
- * Resolve one completed `vehicleLoad`: the booked whole units on the carrier's back go into the hold when the
- * hold still wants what is booked (`reserved <= wanted`) and is not full (the original's arrival test),
- * else the booking is dropped and the load stays on the back for the delivery rung. The booking is spent
- * either way, a unit the hold has no room for given back. Returns whether a unit went in.
+ * Resolve one completed `vehicleLoad`: the booked units on the carrier's back go into the hold when it still
+ * wants them (`reserved <= wanted`) and is not full (the original's arrival test), else the load stays on the
+ * back for the delivery rung. The booking is spent either way. Returns whether a unit went in.
  */
 export function loadVehicleHold(world: World, ctx: SystemContext, carrier: Entity, vehicle: Entity): boolean {
   const run = world.tryGet(carrier, CargoRun);

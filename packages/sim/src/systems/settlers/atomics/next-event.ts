@@ -16,9 +16,8 @@ import { soundingClipOf } from './sound-cue.js';
 
 /**
  * The first tick of `e`'s running atomic past `after` (both counted from the clip's start) on which the
- * executor may have something to do: an authored need, sound, stock, hit or lunge frame, a blessing's next
- * share, a check that reads other state every tick, or the atomic's end. Never later than the first tick that
- * does act, as long as the atomic's record, its clock and the settler's identity stay as they are.
+ * executor may have something to do. Never later than the first tick that does act, as long as the atomic's
+ * record, its clock and the settler's identity stay as they are.
  */
 export function nextAtomicEventTick(
   world: World,

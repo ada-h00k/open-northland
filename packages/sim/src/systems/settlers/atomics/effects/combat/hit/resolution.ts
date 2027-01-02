@@ -112,19 +112,18 @@ export function resolveAttackHit(
   resolveCombatHit(world, ctx, attacker, effect.target, blow, pendingReactions, 'melee');
 }
 
-/** The blow a melee swing or a landing projectile delivers: the weapon's column for the victim, the
- *  striker's weapon class for the fight-experience bucket, and the impact sound the weapon lists for the
- *  victim's material. `from` is where the blow comes from, which a person's hit direction reads: a shot's
- *  release point, or the striker's own position when absent. `vehicleShot` marks a vehicle's stone, which
- *  the commander's amulets do not raise. `blowTicks` is a shot's attack cadence (`Projectile.blowTicks`); a
- *  melee blow reads its striker's attack clip instead. `blowShare` is the blow's share of that clip, the
- *  whole clip when absent. `side` is a shot's side (`Projectile.player`), whose damage rule scales the
- *  blow; a melee blow reads its striker's owner. */
+/**
+ * The blow a melee swing or a landing projectile delivers. `from` is where it comes from, which a person's
+ * hit direction reads: a shot's release point, or the striker's own position when absent. `vehicleShot` marks
+ * a vehicle's stone, which the commander's amulets do not raise. `blowTicks` and `side` are a shot's
+ * (`Projectile`); a melee blow reads its striker's clip and owner instead. `blowShare` is the blow's share of
+ * that clip, the whole clip when absent.
+ */
 export interface LandingBlow {
   readonly damage: number;
   readonly side?: number | null;
   readonly vehicleShot?: boolean;
-  /** A carried good thrown, which nothing that blocks arrows stops. The owner's ruling. */
+  /** A carried good thrown, which nothing that blocks arrows stops. Our rule. */
   readonly thrownShot?: boolean;
   readonly blowTicks?: number;
   readonly blowShare?: BlowShare;
@@ -150,9 +149,8 @@ export const MELEE_FOLLOW_NODES = 2;
 
 /**
  * Whether a melee swing's target has stepped beyond the weapon's reach and {@link MELEE_FOLLOW_NODES} since
- * the swing started. Uses the same map-point metric the CombatSystem's engage check uses, so a target that
- * stayed put never spuriously whiffs. A target with no live `Position` counts as out of reach, and so does
- * one who went indoors or took his post on a tower meanwhile.
+ * the swing started. Uses the engage check's map-point metric, so a target that stayed put never spuriously
+ * whiffs. One without a live `Position`, indoors or on a tower post counts as out of reach.
  */
 function meleeTargetOutOfReach(
   world: World,
@@ -208,11 +206,9 @@ const NO_DAMAGE: DealtBlow = { damage: 0, critical: false };
 
 /**
  * Land one combat blow. Melee swings, shots and fires on the ground share this path so they cannot drift.
- * Returns the wound, the {@link BlockedArrow} or {@link DodgedArrow} of an arrow that gave none, or null for
- * a blow that does no damage. The attacker may be dead already, since a dead archer's arrow still lands. A
- * `collateral` blow wounds as any other but provokes no stance change and records no attack.
- * Original behavior: only a living human striker's amulets count, so a defence-mode building's shot carries
- * none.
+ * Returns the wound, the block or dodge of an arrow that gave none, or null. The attacker may be dead
+ * already, since a dead archer's arrow still lands. A `collateral` blow wounds as any other but provokes no
+ * stance change and records no attack. Original behavior: only a living human striker's amulets count.
  */
 export function resolveCombatHit(
   world: World,
@@ -416,8 +412,8 @@ function markSurvivor(
       }
     }
   }
-  // A good that stuns does so every time, a critical hit of the amulet by chance, a vehicle never is (owner
-  // ruling).
+  // A good that stuns does so every time, a critical hit of the amulet by chance, a vehicle never is (our
+  // rule).
   if (wound.targetIdentity !== undefined && !world.has(target, Vehicle)) {
     if (blow.stunTicks !== undefined)
       pendingReactions.push({ kind: 'stun', victim: target, ticks: blow.stunTicks });

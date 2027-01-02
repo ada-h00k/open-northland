@@ -432,11 +432,9 @@ export function releaseStaleIntent(
   }
   releaseFarmTask(world, e, farmClaims);
   // These holds keep their Resting through a re-plan because other systems own those exits: shedding a
-  // sheltering settler's marker would pop it out of cover and back in every tick the alarm stands. A
-  // settler mid-way through its at-home top-up keeps it too, so the chain runs its rounds indoors, as does
-  // a coin driller between two repetitions and a priest between two units he burns, and a garrison still on
-  // its tower keeps it because anything else already gave the post up above. One outdoors has nothing to
-  // step out of, and a garrison counts as held.
+  // sheltering settler's marker would pop it out of cover and back in every tick the alarm stands. A settler
+  // in its at-home top-up, a coin driller and a priest keep it between two rounds. One outdoors has nothing
+  // to step out of, and a garrison counts as held.
   if (
     world.has(e, Resting) &&
     !heldIndoors(world, e) &&

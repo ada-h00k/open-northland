@@ -78,11 +78,10 @@ function provokeAnger(world: World, ctx: SystemContext, target: Entity): void {
 }
 
 /**
- * Turn a struck player against `striker`, the side that struck: the victim's directed stance flips to
- * `enemy` on a landed blow, so a one-way authored pair ends in retaliation through the same table
- * engagement reads. The player-axis twin of {@link provokeAnger}, and permanent where anger lapses (source
- * basis: observed original behavior). A victim already hostile writes nothing, so a default-hostile world
- * never grows the `DiplomacyRules` singleton.
+ * Turn a struck player against `striker`: the victim's directed stance flips to `enemy` on a landed blow, so
+ * a one-way authored pair ends in retaliation. The player-axis twin of {@link provokeAnger}, and permanent
+ * where anger lapses (observed original behavior). A victim already hostile writes nothing, so a
+ * default-hostile world never grows the `DiplomacyRules` singleton.
  */
 export function provokeHostility(
   world: World,
@@ -104,19 +103,14 @@ export function provokeHostility(
 
 /**
  * Turn a struck fighter on its attacker. Original behavior: a soldier or hero under ATTACK or DEFEND takes
- * the one who struck it for its target, unless the enemy it already holds stands no farther off in map
- * points. Owner rule: their ranks ({@link STRIKE_RANK}) decide first, so a striker of a higher rank wins
- * however near the held enemy, one of a lower rank never takes the fighter off it, and only equal ranks
- * fall back to the distance. An archer shooting from a tower strikes as the tower, the only body of it a
- * fighter can reach. A striker the fighter gave up as unreachable is answered only from within its reach
- * while it remembers that.
- * An attack order holds against the reaction unless it lets the fighter turn aside
- * ({@link turnsAsideUnder}) and the striker outranks its target, which it takes up again afterwards.
- * Approximation: the original keeps a striker the order held against as the next target once the order
- * ends; here the fighter's next pick takes the nearest enemy of the best tier in its search radius, the
- * striker only if it is that one.
- * Original behavior: a walking soldier ignores a blow only for its first ten steps, then turns. Deviation:
- * a plain move order is the player's and holds for its whole walk; attack-move turns.
+ * the one who struck it, unless the enemy it holds stands no farther off in map points. Our rule: their ranks
+ * ({@link STRIKE_RANK}) decide first, and only equal ranks fall back to the distance. An archer on a tower
+ * strikes as the tower, the only body of it a fighter can reach. An attack order holds unless it lets the
+ * fighter turn aside ({@link turnsAsideUnder}) and the striker outranks its target.
+ *
+ * Approximation: the original keeps a striker the order held against as the next target; here the next pick
+ * decides. Deviation: a plain move order holds for its whole walk, where the original's soldier ignores a
+ * blow only for its first ten steps.
  */
 export function turnOnAttacker(world: World, ctx: SystemContext, attacker: Entity, victim: Entity): void {
   const terrain = ctx.terrain;

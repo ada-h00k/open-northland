@@ -31,8 +31,8 @@ export function haulFlagArea(plan: PlannerContext): HaulFlagArea | null {
 
 /**
  * The player whose enemies' manned towers keep `plan`'s carrier off a ground pile (`pileUnderEnemyTowers`),
- * or undefined for one working a flag while a human holds its seat, inside the flag's area. Owner ruling:
- * a human's flag is the order to work there, under fire or not; a computer seat plants its carriers' flags
+ * or undefined for one working a flag while a human holds its seat, inside the flag's area. Our rule: a
+ * human's flag is the order to work there, under fire or not; a computer seat plants its carriers' flags
  * itself.
  */
 export function towerShyOwner(plan: PlannerContext): number | undefined {

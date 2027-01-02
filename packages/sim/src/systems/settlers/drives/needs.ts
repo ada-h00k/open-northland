@@ -153,14 +153,11 @@ function needsAfterDraughts(world: World, ctx: SystemContext, e: Entity): Settle
 
 /**
  * The in-place half of the needs ladder, for a settler that must hold its ground: {@link planNeeds}'s rung
- * order with every tail that walks or lies down removed, a tower's bed included, so fatigue no draught
- * answers waits for the end of the fight.
+ * order without every tail that walks or lies down, a tower's bed included.
  *
- * What is left to answer with is thin on purpose: a garrison eats from its tower, a settler under cover
- * from its shelter's stock (owner ruling), and a field unit eats only what it happens to carry. Critical
- * hunger takes a unit allowed to regenerate out of the fight on a meal break
- * (`conflict/hunger-break.ts`); one forbidden to is the player's to pull out, with a move order or an
- * ordered meal.
+ * What is left is thin on purpose (our rule): a garrison eats from its tower, a settler under cover from its
+ * shelter's stock, a field unit what it carries. Critical hunger takes a unit allowed to regenerate out of
+ * the fight on a meal break (`conflict/hunger-break.ts`); one forbidden to is the player's to pull out.
  */
 export function answerNeedInPlace(
   world: World,
@@ -325,8 +322,8 @@ export function planNeeds(
 
 /**
  * A settler a critical need takes off its work lays the load in its hands on the ground where it stands, for
- * anyone to pick up; what the tile will not take stays in hand (owner's rule). One with a hauling cart parks
- * its load in the cart instead, a trader keeps the unit its route counts, and food being eaten stays in hand.
+ * anyone to pick up; what the tile will not take stays in hand (our rule). One with a hauling cart parks its
+ * load in the cart instead, a trader keeps the unit its route counts, and food being eaten stays in hand.
  */
 function setLoadDown(world: World, ctx: SystemContext, e: Entity, settler: SettlerIdentity): void {
   if (world.has(e, HaulingCart) || isTrader(world, ctx.content, e)) return;
@@ -353,9 +350,9 @@ export interface MealSearch {
 }
 
 /**
- * The cake a hungry soldier goes for while the food in his bag waits for the march ({@link nearestCandyMeal}),
- * or null: he carries none, holds a tower, stands on alert or may not go looking, or no cake lies close by.
- * Owner's rule.
+ * The cake a hungry soldier goes for while the food in his bag waits for the march ({@link
+ * nearestCandyMeal}), or null: he carries none, holds a tower, stands on alert or may not go looking, or no
+ * cake lies close by. Our rule.
  */
 function candyInsteadOfBag(
   world: World,
@@ -460,11 +457,10 @@ export function planMealBreak(
 }
 
 /**
- * A map-scripted seat's answer to a need its settler went looking to serve and could not - nothing to eat
- * in reach, no bed, no temple: the bar goes back to the level a served need sits at instead of pinning.
- * The original does this for every computer player; here one whose economy the computer player runs lives
- * by a human's rules (owner ruling). A seek the seat forbade starts no task, so that bar falls to the
- * seat's refill (`lifecycle/needs`).
+ * A map-scripted seat's answer to a need its settler went looking to serve and could not: the bar goes back
+ * to the level a served need sits at instead of pinning. The original does this for every computer player;
+ * here one whose economy the computer player runs lives by a human's rules (our rule). A seek the seat
+ * forbade starts no task, so that bar falls to the seat's refill (`lifecycle/needs`).
  */
 function settleUnservedNeedForScript(
   world: World,

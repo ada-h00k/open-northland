@@ -41,18 +41,16 @@ export const BEHIND_HIT_PCT = 150;
 export const HIT_DIRECTION_PCT: readonly number[] = [PERCENT, PERCENT, BACK_SIDE_HIT_PCT, BEHIND_HIT_PCT];
 
 /**
- * The hitpoints one landed blow takes from `target`, from `base`: the weapon's column for the target.
+ * The hitpoints one landed blow takes from `target`, from `base`, the weapon's column for the target.
  * Original behavior, by what is struck:
- * - a person: the hit direction multiplier, then the striker's raises, then, our rule, what guards him
- *   ({@link guardedTakenPct}), then the person's own defence amulet and, our rule, his fight experience. Our
- *   rule: his armor counts through the weapon's column alone;
+ * - a person: the hit direction, the striker's raises, then, our rule, what guards him ({@link
+ *   guardedTakenPct}), then his defence amulet and, our rule, his fight experience; his armor counts through
+ *   the column alone;
  * - a building or a wall: nothing for a zero base, then the striker's raises;
  * - an animal or a vehicle: the striker's raises.
- * The striker's raises are his amulets and, our rule, the `fightUnits` of a melee blow, summed
- * ({@link damageDealtBy}), and the `ambushPct` of his first blow from hiding unless his critical hit came up;
- * original behavior, a wall and a vehicle take no experience. Only a person or an animal takes his
- * electricity. A `siege` blow, a war vehicle's stone, carries no raise and no shield guards against it. A
- * result of zero does nothing: no damage and no fight experience.
+ * The raises are his amulets and, our rule, the `fightUnits` of a melee blow, summed ({@link damageDealtBy}),
+ * and the `ambushPct` of a first blow from hiding. A wall and a vehicle take no experience (original
+ * behavior). A `siege` blow carries no raise and no shield guards against it. A result of zero does nothing.
  */
 export function landedDamage(
   world: World,

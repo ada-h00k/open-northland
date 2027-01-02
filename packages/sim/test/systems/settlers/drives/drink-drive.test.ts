@@ -52,13 +52,10 @@ import { fighterAt, P0, P1, WOODCUTTER } from '../../conflict/engagement/support
 const ATTACK_SWING = { atomicId: 81, elapsed: 4, duration: 4 } as const;
 
 /**
- * Carried potions are drunk on the spot with no clip: a pressing hunger or fatigue bar takes a sip before
- * anything else, and a blow or starvation bite that leaves a bearer alive under half its max hitpoints
- * starts a healing sip, which works over seconds (`lifecycle/mending.test.ts`). Mead `stopsToDrink`: it is drunk on the eat clip,
- * on a stop of the way, once a bar is half spent, and restores nothing: a sip starts a drain relief.
- * Fixture draughts (2 sips each): mead 13 (hunger and fatigue fall at half pace for 2160 ticks),
- * potion_food_small 14 (a whole hunger bar), potion_stamina_small 15 (a whole fatigue bar),
- * potion_heal_small 16 (40% of max hitpoints over 4 seconds).
+ * Carried potions are drunk on the spot with no clip (healing works over seconds,
+ * `lifecycle/mending.test.ts`); mead `stopsToDrink`. Fixture draughts, 2 sips each: mead 13 (hunger and
+ * fatigue fall at half pace for 2160 ticks), potion_food_small 14 (a whole hunger bar), potion_stamina_small
+ * 15 (a whole fatigue bar), potion_heal_small 16 (40% of max hitpoints over 4 seconds).
  */
 
 const FOOD = 3;

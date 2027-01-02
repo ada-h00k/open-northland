@@ -159,11 +159,10 @@ function planTakeOff(errand: EquipErrand): boolean {
 
 /**
  * The `acquire` stage of a wear order: fetch `goodType`, or for food a dish that becomes it, from the nearest
- * reachable store or pile. Nothing reachable to fetch ends the errand rather than parking the settler. A worn
- * unit is swapped for the nearest whole one of the same good, else filled up with the nearest opened one; a
- * carried one that packs with the bag swaps nothing ({@link displacedFrom}). Only a human seat's own order takes a
- * pile under an enemy tower (owner ruling); a computer seat's order passes over it as the assistant's errands
- * do.
+ * reachable store or pile; with none the errand ends rather than parking the settler. A worn unit is swapped
+ * for the nearest whole one, else filled up with the nearest opened one; a carried one that packs with the
+ * bag swaps nothing ({@link displacedFrom}). Our rule: only a human seat's own order takes a pile under an
+ * enemy tower.
  */
 function planFetch(errand: EquipErrand, goodType: number): boolean {
   const { world, ctx, entity, order, here, owner, gate, rank, avoid, targets, supply } = errand;

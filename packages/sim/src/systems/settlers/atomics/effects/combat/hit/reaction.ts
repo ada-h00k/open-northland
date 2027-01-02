@@ -159,7 +159,7 @@ export function collectHitReaction(
 }
 
 const PERCENT = 100;
-/** How long a critical hit of the amulet stuns its victim: three seconds (owner ruling). */
+/** How long a critical hit of the amulet stuns its victim: three seconds (authored). */
 export const CRITICAL_STUN_TICKS = 3 * TICKS_PER_SECOND;
 /** The stun's chance in percent before the blow's share of hitpoints is added. */
 export const CRITICAL_STUN_BASE_PCT = 30;

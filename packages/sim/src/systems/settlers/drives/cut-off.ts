@@ -172,11 +172,12 @@ export function siteBehindZone(
   );
 }
 
-/** Tell the player as soon as an order posts, flags or houses `e` beyond its reach. A far workplace or
- *  flag marks it cut off, and the idle tail keeps that mark until the network reaches the post; a far home
- *  is only reported, since a settler visits it between other work. Owner ruling on the timing, before any
- *  walk is tried; the original is held to bind the post and let the walk fail, unconfirmed against the
- *  running original. */
+/**
+ * Tell the player as soon as an order posts, flags or houses `e` beyond its reach. A far workplace or flag
+ * marks it cut off, and the idle tail keeps that mark until the network reaches the post; a far home is only
+ * reported, since a settler visits it between other work. Our rule on the timing, before any walk is tried;
+ * the original is held to bind the post and let the walk fail, unconfirmed against the running original.
+ */
 export function markIfPostedOutOfReach(world: World, ctx: SystemContext, e: Entity): void {
   const terrain = ctx.terrain;
   if (terrain === undefined) return;

@@ -343,10 +343,9 @@ export function planProducer(
 }
 
 /**
- * The indoor half of a hunter's round at the hunters' house he is posted at: dress a body on the shelf, carry
- * out a ware whose full shelf stops the dressing, or with no store to take it throw its surplus away, or fetch
- * a body lying dropped somewhere. False with none of it to do, which leaves him to his kill and the hunt. Unlike
- * a craftsman he carries no other ware out.
+ * The indoor half of a hunter's round at his hunters' house: dress a body on the shelf, carry out a ware
+ * whose full shelf stops the dressing, or throw its surplus away with no store to take it, or fetch a body
+ * lying dropped somewhere. False with none of it to do, which leaves him to his kill and the hunt.
  */
 export function planHunterHouse(
   plan: PlannerContext,
@@ -443,11 +442,11 @@ function mergedRotation(own: readonly Recipe[]): Recipe {
 }
 
 /**
- * Ferry inputs and outputs for a carrier bound to a recipe workplace, or carry a self-filling house's
- * goods out. Input slots are topped up before output is removed so the operators do not starve
- * (original behavior), except by a carrier with a cart that takes the output along on its way to the
- * inputs ({@link outputBeforeFetch}). A carrier holding a pickup flag takes a missing input from the
- * piles and stores around it before those elsewhere (owner ruling) and waits at the flag when idle.
+ * Ferry inputs and outputs for a carrier bound to a recipe workplace, or carry a self-filling house's goods
+ * out. Input slots are topped up before output is removed so the operators do not starve (original behavior),
+ * except by a carrier with a cart that takes the output along on its way to the inputs ({@link
+ * outputBeforeFetch}). A carrier holding a pickup flag takes a missing input from the piles and stores around
+ * it before those elsewhere and waits at the flag when idle.
  */
 export function planWorkshopSupplier(
   plan: PlannerContext,
@@ -488,8 +487,7 @@ export function planWorkshopSupplier(
 /**
  * Lift what the worker came to `source` for: a fetch ends with the good in hand, whatever input the workshop
  * has come to lack more on the way, since a fresh pick at the source's door turns him back empty-handed. Not
- * once the source lends none or is no longer shared with him, no recipe of `recipes` takes the good, or its
- * shelf is full.
+ * once the source lends none, no recipe of `recipes` takes the good, or its shelf is full.
  */
 function resumeInputFetch(
   plan: PlannerContext,

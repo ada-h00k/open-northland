@@ -58,9 +58,11 @@ export function staysKneeling(world: World, ctx: SystemContext, priest: Entity):
   return true;
 }
 
-/** Deliberate rule: a priest stays on his knees while a soldier in his circle wants healing (owner ruling),
- *  unless something the planner puts before his work calls him, a place in a shelter on alarm included, his
- *  owner takes the blessing off him, or his temple or his oil is gone. */
+/**
+ * Our rule: a priest stays on his knees while a soldier in his circle wants healing, unless something the
+ * planner puts before his work calls him, a place in a shelter on alarm included, his owner takes the
+ * blessing off him, or his temple or his oil is gone.
+ */
 function continuesBlessing(world: World, ctx: SystemContext, priest: Entity, temple: Entity): boolean {
   return (
     world.tryGet(priest, JobAssignment)?.workplace === temple &&

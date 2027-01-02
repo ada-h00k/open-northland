@@ -79,9 +79,11 @@ export function homeErrandDoor(
  */
 export const BUSH_AT_HAND_NODES = 10;
 
-/** How far in map points, in a straight line, a soldier with food in his bag goes for a cake, so the bag is
- *  kept for the march without sending him across a large town. Owner's rule; approximation: the original's
- *  goods search radius, with no signpost leg. */
+/**
+ * How far in map points, in a straight line, a soldier with food in his bag goes for a cake, so the bag is
+ * kept for the march without sending him across a large town. Our rule; approximation: the original's goods
+ * search radius, with no signpost leg.
+ */
 export const CANDY_INSTEAD_OF_BAG_NODES = GOODS_SEARCH_RANGE_NODES;
 
 /** The nodes strictly inside `range` map points of `here`: the original's search ranges as a plain disc,
@@ -170,33 +172,21 @@ export function nearestCandyMeal(
 }
 
 /**
- * The meal a hungry settler heads for, in the order the original serves the need, or null when nothing
- * in its walking area feeds it:
+ * The meal a hungry settler heads for, or null when nothing in its walking area feeds it:
  *
- * 1. Its own family larder, when its door lies within {@link HOME_ERRAND_RANGE_NODES}. Original
- *    behavior: the home comes before any other food, on the need's first attempt and off its two food
- *    slots. Project rule: on every attempt, a door the last walk failed on being skipped, and off the
- *    larder's stocked meal ({@link storedFoodGood}). Owner's rule: not beyond the walk range (see the
- *    constant), so a settler working far from home eats near its work.
- * 2. The nearest of its own side's stocked food outside a home - a storehouse, a kitchen's loaves, a
- *    farm's meat, a pile on the ground but not under an enemy tower - inside the goods search reach
- *    ({@link goodsSearchLimitAt}: the original's local search and the signposts it finds), and a ripe bush
- *    within {@link BUSH_AT_HAND_NODES}.
- *    Every home is skipped. Project rule: without signpost navigation the other goods searches run
- *    unbounded, while the reach here stays the original's range as a plain disc, so the bush rule below
- *    holds in every mode.
- * 3. The nearest ripe bush inside that reach, when no stocked food is. Owner's rule: the original ranks
- *    every fruit bush with the stores by distance; here only a bush at hand does, so a town eats from
- *    its stores before its settlers wander into the woods around it.
- * 4. Failing those, the nearest meal of any kind in the whole walking area, the far home included.
- *    Project rule: the original tried the home first at any distance its walk or signposts reached, and
- *    past its reach fails the need; here a meal still inside the walk reach is taken instead, a far
- *    larder on the same terms as a store.
+ * 1. Its own family larder within {@link HOME_ERRAND_RANGE_NODES}, a door the last walk failed on skipped.
+ *    Original behavior: the home comes first; our rule: not beyond the walk range.
+ * 2. The nearest stocked food of its own side outside a home, not under an enemy tower, inside the goods
+ *    search reach ({@link goodsSearchLimitAt}), and a ripe bush within {@link BUSH_AT_HAND_NODES}. Without
+ *    signpost navigation the reach stays the original's range as a plain disc.
+ * 3. The nearest ripe bush inside that reach. Our rule: the original ranks every bush with the stores by
+ *    distance; here a town eats from its stores before its settlers wander into the woods.
+ * 4. The nearest meal of any kind in the whole walking area, the far home included. Our rule: the original
+ *    fails the need past its reach.
  *
- * Project rule: each search ranks by `rank`, the walk the eater's confinement measures or else Manhattan
- * distance, then cell and entity id, where the original takes the first hit of its resistance-weighted
- * flood. Other families' larders and another player's stocks stay private; a bush is anyone's, save one
- * another forager is already walking to.
+ * Each search ranks by `rank`, the walk the eater's confinement measures or else Manhattan distance, then
+ * cell and entity id (the original takes the first hit of its flood). A bush another forager walks to is
+ * passed over.
  */
 export function chooseMeal(
   targets: TargetCandidates,

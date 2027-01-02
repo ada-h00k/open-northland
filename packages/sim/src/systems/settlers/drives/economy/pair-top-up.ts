@@ -18,10 +18,9 @@ import { towerShyOwner, workAreaGate } from './haul-flag-area.js';
 import { looseHeapGood, roomLeftForPorters } from './haul-targets.js';
 
 /**
- * How far from where it stands a settler with a hand still free walks to a ground heap for more of the
- * good it carries, in half-cell nodes (Manhattan, as a work area spans): a step or two aside, half the
- * sweep of a cart's round. Named approximation of the owner's rule that the second unit lies close
- * enough to pay for the detour.
+ * How far from where it stands a settler with a hand still free walks to a ground heap for more of the good
+ * it carries, in half-cell nodes (Manhattan): half the sweep of a cart's round. Authored, so the second unit
+ * lies close enough to pay for the detour.
  */
 export const PAIR_TOP_UP_REACH = 6;
 
@@ -33,10 +32,10 @@ export interface PairTopUp {
 }
 
 /**
- * Where a settler carrying `load` to `sink` tops it up first, or null: its hands take more of the good
- * ({@link handsUnitsOf}), the sink takes more than the load, and the nearest loose heap of the good within
- * {@link PAIR_TOP_UP_REACH} of where it stands, not the sink itself, has whole units no one else has claimed.
- * A cart puller fills its cart instead. Our rule: a second unit comes from close by or not at all.
+ * Where a settler carrying `load` to `sink` tops it up first, or null: the nearest loose heap of the good
+ * within {@link PAIR_TOP_UP_REACH} with whole units no one else has claimed, while its hands ({@link
+ * handsUnitsOf}) and the sink take more. A cart puller fills its cart instead. Our rule: a second unit comes
+ * from close by or not at all.
  */
 export function pairTopUp(
   plan: PlannerContext,
