@@ -253,6 +253,25 @@ describe('engagement - which enemy it picks', () => {
     expect(held(s, soldier)).toBe(wolf);
   });
 
+  it('takes an enemy civilian before a nearer held enemy animal', () => {
+    const s = sim();
+    const soldier = unit(s, 0, P0, MILITARY_MODE.ATTACK);
+    const sheep = fighterAtNode(s, 4, ROW, WOLF_TRIBE, null);
+    s.world.add(sheep, Owner, { player: P1 }); // claimed livestock: the enemy's animal, not wildlife
+    const civilian = unit(s, 10, P1, MILITARY_MODE.IGNORE, WOMAN);
+    combatSystem(s.world, ctxOf(s));
+    expect(held(s, soldier)).toBe(civilian);
+  });
+
+  it('still takes a held enemy animal when no person is in sight', () => {
+    const s = sim();
+    const soldier = unit(s, 0, P0, MILITARY_MODE.ATTACK);
+    const sheep = fighterAtNode(s, 4, ROW, WOLF_TRIBE, null);
+    s.world.add(sheep, Owner, { player: P1 });
+    combatSystem(s.world, ctxOf(s));
+    expect(held(s, soldier)).toBe(sheep);
+  });
+
   it('draws at random between two equally near open enemies, and never takes a farther one', () => {
     const at = 20;
     // Seven candidates within 3 of the nearest: two at 6, two at 7, two at 8, one at 9. With nobody

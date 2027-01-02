@@ -590,13 +590,15 @@ export const PICK_SPREAD_NODES = 3;
 type PickTier = (world: World, ctx: SystemContext, index: CombatIndex, t: Entity) => boolean;
 
 /** The first tier is the first combat priority ({@link isPriorityCombatTarget}). Remaining tiers preserve the
- *  original's approximate ordering: military buildings, wildlife, other people, unarmed vehicles, then other
- *  buildings. */
+ *  original's approximate ordering: military buildings, wild animals, other people, claimed animals, unarmed
+ *  vehicles, then other buildings. Owner rule: only ownerless wildlife is a wild animal; a held one (carrying
+ *  an {@link Owner}) ranks below people, so enemy livestock goes after an enemy scout or civilian. */
 const PICK_TIERS: readonly PickTier[] = [
   (world, ctx, index, t) => isPriorityCombatTarget(world, ctx, t, index.firingNow),
   (world, _ctx, index, t) => world.has(t, Building) && !index.isLowPriorityBuilding(t),
-  (world, _ctx, _index, t) => isWildlife(world, t) && !world.has(t, AnimalForm),
+  (world, _ctx, _index, t) => isWildlife(world, t) && !world.has(t, AnimalForm) && !world.has(t, Owner),
   (world, _ctx, _index, t) => world.has(t, Person) || world.has(t, AnimalForm),
+  (world, _ctx, _index, t) => isWildlife(world, t) && !world.has(t, AnimalForm) && world.has(t, Owner),
   (world, _ctx, _index, t) => world.has(t, Vehicle),
   (world, _ctx, _index, t) => world.has(t, Building),
 ];

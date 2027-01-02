@@ -1,8 +1,9 @@
-import { type ContentSet, parseContentSet } from '@open-northland/data';
+import { type ContentSet, MISSION_BEHAVIOUR, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   AttackOrder,
   Building,
+  CurrentAtomic,
   Engagement,
   Health,
   Owner,
@@ -13,6 +14,7 @@ import {
   SettlerProgress,
   Stance,
   setDiplomacyStance,
+  stampMissionBehaviour,
 } from '../../../src/components/index.js';
 import {
   type Entity,
@@ -45,7 +47,7 @@ import { societyContent } from '../../fixtures/content/societies.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
-import { fighterAt } from '../conflict/engagement/support.js';
+import { COW, fighterAt } from '../conflict/engagement/support.js';
 
 const VIKING = 1;
 const WOODCUTTER = 1;
@@ -1249,5 +1251,55 @@ describe('a breach the player ordered', () => {
     sim.world.mut(enemy, Health).hitpoints = 0;
     sim.run(2);
     expect(sim.world.has(soldier, AttackOrder)).toBe(false);
+  });
+});
+
+describe('a soldier picking its own target among enemy livestock and an invulnerable scout', () => {
+  const SCOUT = 27;
+
+  it('goes for the scout behind a wall, breaching it, while a nearer enemy sheep stands in the open', () => {
+    const sim = fresh();
+    const gate = wallRow(sim, P0);
+    sim.enqueueSetup({ kind: 'setPalisadeGate', palisade: gate, open: false });
+    sim.step();
+    expect(sealed(sim)).toBe(true);
+
+    const soldier = fighter(sim, NORTH, P1);
+    const sheep = fighterAt(sim, 0, 0, COW, null);
+    sim.world.add(sheep, Position, positionOfNode(NORTH.hx + 2, NORTH.hy + 2));
+    sim.world.add(sheep, Owner, { player: P0 });
+    sim.world.add(sheep, Stance, { mode: MILITARY_MODE.IGNORE, anchorCell: null });
+    const scout = fighterAt(sim, 0, 0, VIKING, SCOUT, { owner: P0 });
+    sim.world.add(scout, Position, positionOfNode(SOUTH.hx, SOUTH.hy));
+    sim.world.mut(scout, Stance).mode = MILITARY_MODE.IGNORE;
+    stampMissionBehaviour(sim.world, scout, MISSION_BEHAVIOUR.INVULNERABLE);
+
+    let breach: { readonly target: Entity; readonly breach?: unknown } | undefined;
+    for (let tick = 0; tick < 200 && breach === undefined; tick++) {
+      sim.step();
+      const order = sim.world.tryGet(soldier, AttackOrder);
+      expect(order?.target).not.toBe(sheep);
+      if (order?.breach !== undefined) breach = order;
+    }
+    if (breach === undefined) throw new Error('expected the soldier to go for the wall');
+    expect(sim.world.has(breach.target, Palisade)).toBe(true);
+    expect(sim.world.get(soldier, AttackOrder).breach?.enemy).toBe(scout);
+
+    // Felled at once rather than chopped down, the chase resumes to the scout.
+    sim.world.mut(breach.target, Health).hitpoints = 0;
+    sim.step();
+    const scoutHp = sim.world.get(scout, Health).hitpoints;
+    let swung = false;
+    for (let tick = 600; tick > 0 && !swung; tick--) {
+      sim.step();
+      const effect = sim.world.tryGet(soldier, CurrentAtomic)?.effect;
+      swung = effect?.kind === 'attack' && effect.target === scout;
+      expect(sim.world.tryGet(soldier, AttackOrder)?.target).not.toBe(sheep);
+    }
+    expect(swung).toBe(true);
+    // A script's shield spares the scout every hitpoint, and the sheep was never the one struck.
+    expect(sim.world.get(scout, Health).hitpoints).toBe(scoutHp);
+    expect(sim.world.isAlive(sheep)).toBe(true);
+    expect(sim.world.get(sheep, Health).hitpoints).toBe(sim.world.get(sheep, Health).max);
   });
 });
