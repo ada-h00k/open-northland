@@ -199,7 +199,8 @@ export function createProductionSection(
       },
       deps.icons,
     );
-    const name = element('span', 'on-prod-row__name', label);
+    const name = element('span', 'on-prod-row__name');
+    write(name, label);
     item.append(face.element, name);
     return {
       item,
