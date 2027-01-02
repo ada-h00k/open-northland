@@ -309,6 +309,21 @@ describe('raid operations', () => {
     expect(raids(sim)).toEqual([]);
   });
 
+  it('leaves the house it is on its way to for another target, or for home, once its owner has lost', () => {
+    for (const other of [true, false]) {
+      const { sim, foeHq } = raidWorld([UNDER_HQ], ARMY, SPEARMAN);
+      decide(sim, LOOK);
+      decide(sim, LOOK + DECISION);
+      expect(onlyRaid(sim)).toMatchObject({ state: 'moving', target: { entity: foeHq } });
+      const [prey] = other ? spawnAt(sim, [{ x: 60, y: 10 }], COLLECTOR, FOE + 1) : [];
+      setMatchParticipants(sim.world, [SEAT, FOE]);
+      markPlayerDead(sim.world, FOE);
+      decide(sim, LOOK + 2 * DECISION);
+      if (other) expect(onlyRaid(sim)).toMatchObject({ state: 'acting', target: { entity: prey } });
+      else expect(onlyRaid(sim)).toMatchObject({ state: 'withdrawing', reason: 'nothingToStrike' });
+    }
+  });
+
   it('strikes an exposed gatherer over a nearer one under a tower', () => {
     const { sim, prey } = raidWorld([EXPOSED, GUARDED], ARMY, BOWMAN, false);
     place(sim, TOWER_TYPE, FOE_TOWER, FOE);

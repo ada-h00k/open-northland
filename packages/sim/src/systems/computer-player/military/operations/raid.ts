@@ -7,6 +7,7 @@ import {
   DefenceMode,
   diplomacyStance,
   Engagement,
+  isPlayerDead,
   type OperationEndReason,
   Owner,
   type RaidOperation,
@@ -382,10 +383,12 @@ function nextMove(env: OperationEnv, op: RaidOperation, band: RaidBand, sight: R
     const next = shaken ? seek(env, op, band, sight, op.waypoints[0] ?? targetNode(op)) : null;
     return next ?? runOn(env, op, band, sight, there);
   }
-  const shows = showsItself(env, op);
+  // What a beaten player leaves standing is no target any more.
+  const beaten = op.target.owner !== null && isPlayerDead(env.world, op.target.owner);
+  const shows = !beaten && showsItself(env, op);
   if (there && shows && standsOn(env, op)) return show(env, op);
   const barred = !there && lastLeg && !moved && standsStill(env, op);
-  if (!there && !barred)
+  if (!there && !barred && !beaten)
     return lastLeg && moved ? walkBand(env, op.members, targetNode(op), true) : walkOn(env, op);
   const next = seek(env, op, band, sight, targetNode(op), there && shows);
   return next ?? withdraw(env, op, op.killed > 0 ? 'enoughStruck' : 'nothingToStrike');

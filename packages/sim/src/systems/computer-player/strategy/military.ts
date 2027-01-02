@@ -4,6 +4,7 @@ import {
   ComputerStrategy,
   diplomacyStance,
   type EconomicArchetype,
+  isPlayerDead,
   MILITARY_PLANS,
   MILITARY_RULES,
   type MilitaryChoice,
@@ -392,7 +393,9 @@ export function postureInputsOf(world: World, ctx: SystemContext, seat: number):
     strongestPoints: strongestBelievedEnemy(world, ctx, seat, stayingGuardians(world, ctx, seat)).points,
     threatInTicks: nearestThreatIn(world, ctx, seat),
     underAttack,
-    raidTargetKnown: believedEnemyBuildings(world, seat).some((b) => b.seenAt !== NEVER_SEEN),
+    raidTargetKnown: believedEnemyBuildings(world, seat).some(
+      (b) => b.seenAt !== NEVER_SEEN && !isPlayerDead(world, b.owner),
+    ),
     holdAimed: terrain !== undefined && aimsToHold(world, ctx, terrain, seat),
     bides: seatBides(world, ctx, seat),
   };

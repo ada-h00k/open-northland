@@ -7,6 +7,8 @@ import {
   MILITARY_PLANS,
   type MilitaryPlan,
   type MilitaryPosture,
+  markPlayerDead,
+  setMatchParticipants,
 } from '../../../../src/components/index.js';
 import { Simulation } from '../../../../src/index.js';
 import { COMPUTER_DECISION_INTERVAL_TICKS } from '../../../../src/systems/ai-shared/cadence.js';
@@ -20,10 +22,14 @@ import {
   selectPosture,
 } from '../../../../src/systems/computer-player/index.js';
 import { ARMY_CAP_SOLDIERS } from '../../../../src/systems/computer-player/military/plan.js';
-import { militaryOrdersOf } from '../../../../src/systems/computer-player/strategy/military.js';
+import {
+  militaryOrdersOf,
+  postureInputsOf,
+} from '../../../../src/systems/computer-player/strategy/military.js';
 import { aiContent } from '../../../fixtures/ai-content.js';
+import { placing } from '../../../fixtures/buildings.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
-import { ctxOf, makeAiSeat, placeHq, SEAT, VIKING } from '../support.js';
+import { ctxOf, HQ_TYPE, makeAiSeat, placeHq, SEAT, VIKING } from '../support.js';
 
 const TARGET = 1;
 /** The target owner's believed points the ratio cases weigh against. */
@@ -193,6 +199,27 @@ describe('military posture', () => {
         expect(ordersFor(plan, posture)).toEqual(expect.objectContaining({ launchRatio: null }));
       }
     }
+  });
+
+  it('knows no raid target in the town a beaten player leaves standing', () => {
+    const RIVAL = SEAT + 1;
+    const sim = new Simulation({ seed: 1, content: aiContent(), map: grassNodeMap(64, 32) });
+    makeAiSeat(sim, SEAT);
+    placeHq(sim);
+    sim.enqueueSetup({
+      kind: 'placeBuilding',
+      ...placing(sim.content, HQ_TYPE, VIKING),
+      x: 50,
+      y: 16,
+      owner: RIVAL,
+    });
+    sim.run(COMPUTER_DECISION_INTERVAL_TICKS);
+    const targetKnown = () =>
+      postureInputsOf(sim.world, { ...ctxOf(sim), content: sim.content }, SEAT).raidTargetKnown;
+    expect(targetKnown()).toBe(true);
+    setMatchParticipants(sim.world, [SEAT, RIVAL]);
+    markPlayerDead(sim.world, RIVAL);
+    expect(targetKnown()).toBe(false);
   });
 
   it('never attacks with no army, even against a target taken at parity', () => {
