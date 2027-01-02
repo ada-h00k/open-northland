@@ -223,9 +223,11 @@ export function useUnitOf(equip: EquipClass): UseUnit {
   return systems.isCarriedMeal(equip) ? 'portions' : 'sips';
 }
 
-/** `count` uses of a good in the unit it is counted in: "4 sips", "60 shots". */
+/** `count` uses of a good in the unit it is counted in: "4 sips", "60 shots", "100 uses" of a tool. */
 export function useCountText(equip: EquipClass, count: number): string {
   const text = messages().knowledge.entry.equip;
+  if (equip.category === 'boots') return formatMessage(text.usesBoots, { count: formatNumber(count) });
+  if (equip.category === 'tool') return formatMessage(text.usesTool, { count: formatNumber(count) });
   const counted = {
     sips: text.usesSip,
     portions: text.usesPortion,
@@ -241,13 +243,10 @@ export function useCountText(equip: EquipClass, count: number): string {
 /** How long a piece lasts, in the unit its use is counted in; null for a good that does not say: a weapon, a
  *  piece of armour, a bundle. */
 export function equipDurability(equip: EquipClass): string | null {
-  const text = messages().knowledge.entry.equip;
   if (!equip.wears) return equip.category === 'misc' ? copyOf().lasting : null;
   if (equip.uses === undefined) return null;
-  if (equip.category === 'boots') return formatMessage(text.usesBoots, { count: formatNumber(equip.uses) });
-  if (equip.category === 'tool') return formatMessage(text.usesTool, { count: equip.uses });
   // Its uses are the raw experience it adds; the experience article counts them in works.
-  if (equip.experienceGainPct !== undefined) return text.usesExperience;
+  if (equip.experienceGainPct !== undefined) return messages().knowledge.entry.equip.usesExperience;
   return useCountText(equip, equip.uses);
 }
 

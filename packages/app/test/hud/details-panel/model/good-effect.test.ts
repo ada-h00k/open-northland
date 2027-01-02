@@ -6,6 +6,7 @@ import {
   equipDurability,
   goodEffectClauses,
   goodEffectText,
+  useCountText,
   weaponEffectText,
 } from '../../../../src/hud/details-panel/model/good-effect.js';
 
@@ -15,6 +16,18 @@ describe("a weapon's effect line", () => {
     expect(weaponEffectText(weapons, GOOD_CROSSBOW)).toBe('Celność większa o 15 pkt proc. niż z łuku');
     expect(weaponEffectText(weapons, GOOD_BOW_LONG)).toBe('');
     expect(weaponEffectText(undefined, GOOD_CROSSBOW)).toBe('');
+  });
+});
+
+describe('the uses of a good', () => {
+  it.each([
+    ['tool_iron', '100 użyć'],
+    ['shoes', '100 punktów'],
+    ['mead', '100 łyków'],
+  ])('are counted in the unit of %s', (slug, text) => {
+    const equip = EQUIP_CLASS_BY_SLUG.get(slug);
+    if (equip === undefined) throw new Error(`the catalogue lost ${slug}`);
+    expect(useCountText(equip, 100)).toBe(text);
   });
 });
 

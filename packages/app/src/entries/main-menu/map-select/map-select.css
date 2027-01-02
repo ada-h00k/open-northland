@@ -757,6 +757,7 @@
 }
 
 .main-menu__map-name .main-menu__map-version {
+  display: inline-block;
   font: 400 calc(var(--u) * 16) / 1.2 var(--font-body);
 }
 

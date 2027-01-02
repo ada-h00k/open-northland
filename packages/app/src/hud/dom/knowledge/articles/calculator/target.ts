@@ -194,9 +194,13 @@ export function targetPanel(
   fillPickers();
   const sideBox = element('div', 'kn-calc__sidebox');
   sideBox.append(sides.element, sideNote);
-  const lower = element('div', 'kn-calc__pair');
-  lower.append(field(copy.dialLabel, sideBox), field(copy.healthLabel, healthRow));
-  host.append(sideTitle(copy.targetTitle), kinds.element, pickers, lower);
+  host.append(
+    sideTitle(copy.targetTitle),
+    kinds.element,
+    pickers,
+    field(copy.dialLabel, sideBox),
+    field(copy.healthLabel, healthRow),
+  );
   return {
     element: host,
     refresh(result): void {
