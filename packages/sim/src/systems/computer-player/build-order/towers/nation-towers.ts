@@ -3,8 +3,8 @@ import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { nationTowers } from '../../../readviews/index.js';
 
 /** The tower `nation` raises where a build order names the tower `id`: that one, or the lowest of its own for
- *  a nation whose towers are others. Undefined for content without the type. */
-export function raisedTower(
+ *  a nation that raises others. Undefined for content without the type. */
+export function towerForOrder(
   content: ContentSet,
   nation: number | undefined,
   id: string,

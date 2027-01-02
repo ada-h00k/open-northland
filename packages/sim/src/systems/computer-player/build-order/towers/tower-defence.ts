@@ -33,7 +33,7 @@ import { baseWalkTest } from '../ground/spot-walk.js';
 import type { DefenceWants } from '../order/entries.js';
 import { RING_TOWER_BUILDING, WANTS_TOWER_BUILDING } from '../order/military-line.js';
 import { seatDefenceFirst, seatTuning } from '../order/seat-order.js';
-import { raisedTower } from './nation-towers.js';
+import { towerForOrder } from './nation-towers.js';
 import { towerWish } from './tower-wish.js';
 import { type WaysIn, waysIn } from './ways-in.js';
 
@@ -131,7 +131,7 @@ function towerShare(
   const shelterOf = (tower: BuildingType | undefined): number =>
     tower === undefined ? 0 : shelterCapacityOf(content, tower.typeId);
   const written = shelterOf(buildingTypeByContentId(content, WANTS_TOWER_BUILDING));
-  const own = shelterOf(raisedTower(content, nation, WANTS_TOWER_BUILDING));
+  const own = shelterOf(towerForOrder(content, nation, WANTS_TOWER_BUILDING));
   return written === 0 || own === 0 ? { own: 1, written: 1 } : { own, written };
 }
 
@@ -219,7 +219,7 @@ export function towersWanted(
   player: number,
   owned: readonly Entity[],
 ): number | null {
-  const ringTower = raisedTower(ctx.content, seatNation(world, player), RING_TOWER_BUILDING);
+  const ringTower = towerForOrder(ctx.content, seatNation(world, player), RING_TOWER_BUILDING);
   const coverage = { wants: OPENING_DEFENCE, building: ringTower?.id ?? RING_TOWER_BUILDING };
   return towerScan(world, ctx, player, owned, coverage)?.wish ?? null;
 }

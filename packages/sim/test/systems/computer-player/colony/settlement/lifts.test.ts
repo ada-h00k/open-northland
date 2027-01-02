@@ -143,7 +143,7 @@ describe('a colony lift', () => {
   });
 });
 
-describe("a colony's original tower", () => {
+describe("a colony's kept tower", () => {
   it('goes up to the tier its nation only keeps', () => {
     const { sim, store } = colonyWithBakery(LIFT_WOOD, singleTowerContent(colonyContent()));
     sim.enqueueSetup({ kind: 'setProfessionProgression', enabled: false });

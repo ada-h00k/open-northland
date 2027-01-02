@@ -995,6 +995,48 @@ it('rejects a second technology row of a house and a nation recipe for a product
   );
 });
 
+describe('a building that stands in for others', () => {
+  const SMALL = 1;
+  const LARGE = 2;
+  const ONLY = 3;
+  const towers = (standsInFor: readonly number[], allowed: readonly number[], small = {}) => ({
+    buildings: [
+      { typeId: SMALL, id: 'tower_small', kind: 'tower', ...small },
+      { typeId: LARGE, id: 'tower_large', kind: 'tower' },
+      { typeId: ONLY, id: 'tower_only', kind: 'tower', standsInFor },
+    ],
+    tribes: [
+      {
+        typeId: 1,
+        id: 'viking',
+        kind: 'civilization',
+        permissions: { job: [], good: [], house: allowed },
+      },
+    ],
+  });
+
+  it('takes a nation that raises it or the ones it stands in for', () => {
+    expect(() => parseWith(towers([SMALL, LARGE], [ONLY]))).not.toThrow();
+    expect(() => parseWith(towers([SMALL, LARGE], [SMALL, LARGE]))).not.toThrow();
+  });
+
+  it('refuses a nation that raises both, an unknown type and a chain', () => {
+    expect(() => parseWith(towers([SMALL], [SMALL, ONLY]))).toThrow(
+      'tribe "viking" allows buildingType 1 beside "tower_only", which stands in for it',
+    );
+    expect(() => parseWith(towers([UNKNOWN], [ONLY]))).toThrow(
+      'building "tower_only" stands in for unknown buildingType 99',
+    );
+    for (const [standsInFor, small] of [
+      [[ONLY], {}],
+      [[SMALL], { standsInFor: [LARGE] }],
+    ] as const)
+      expect(() => parseWith(towers(standsInFor, [ONLY], small))).toThrow(
+        'which itself stands in for others',
+      );
+  });
+});
+
 describe('human palette references', () => {
   const RAMP = '0'.repeat(96);
   const BASE = '0'.repeat(1536);

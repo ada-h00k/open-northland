@@ -18,7 +18,7 @@ import { type GamePhase, gamePhase, minutesToTicks } from '../../game-phase.js';
 import { BARRACKS_LEAD_TICKS, beforeDeadlineLead } from '../../military/deadline.js';
 import { seatHasSide } from '../../seat-side.js';
 import { seatRaisesStormHouse } from '../../storm-house.js';
-import { raisedTower } from '../towers/nation-towers.js';
+import { towerForOrder } from '../towers/nation-towers.js';
 import {
   DEFAULT_BUILD_ORDER,
   EARLY_SECOND_TAILOR,
@@ -632,7 +632,7 @@ function spiceOrder(order: BuildOrder): BuildOrder {
 
 const spiceOrders = new WeakMap<BuildOrder, BuildOrder>();
 
-/** `order` with its rings on the towers `nation` raises ({@link raisedTower}): the order itself for a nation
+/** `order` with its rings on the towers `nation` raises ({@link towerForOrder}): the order itself for a nation
  *  that raises every tower they name, else one copy per order and nation. */
 function nationTowerOrder(content: ContentSet, nation: number | undefined, order: BuildOrder): BuildOrder {
   if (nation === undefined) return order;
@@ -659,7 +659,7 @@ const towerOrders = new WeakMap<readonly BuildingType[], WeakMap<BuildOrder, Bui
 
 function onNationTowers(content: ContentSet, nation: number, entry: BuildOrderEntry): BuildOrderEntry {
   if (entry.kind !== 'towerCoverage') return entry;
-  const raised = raisedTower(content, nation, entry.building);
+  const raised = towerForOrder(content, nation, entry.building);
   return raised === undefined || raised.id === entry.building ? entry : { ...entry, building: raised.id };
 }
 

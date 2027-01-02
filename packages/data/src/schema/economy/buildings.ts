@@ -280,6 +280,10 @@ export const BuildingType = z.strictObject({
   /** `logicmaxperplayer <n>`: the most houses of the type a seat owns at once, its sites included. Our rule;
    *  absent, any number. */
   maxPerPlayer: z.number().int().positive().optional(),
+  /** `logicstandsinfor <type>` lines: the types this one stands in for. A nation that may raise this one
+   *  raises none of them, and this one counts where a map names one of them. It follows the map's permissions
+   *  for the first. Our rule. */
+  standsInFor: z.array(TypeId).min(1).optional(),
   /** `logicsandstorm <charge good> <full charge> <radius> <core radius> <call radius> <gather seconds>
    *  <seconds> <walk pct> <attack pct> <shot loss pct> <kin walk pct> <kin attack pct> <wander radius>
    *  <wander pace>`. */

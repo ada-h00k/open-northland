@@ -124,6 +124,17 @@ describe('extractBuildings', () => {
     ]);
   });
 
+  it('reads the types a house stands in for in file order, and refuses a line of any other shape', () => {
+    const house = (lines: string) =>
+      extractBuildings(parseIniSections(`[logichousetype]\ndebugname "tower"\nlogictype 68\n${lines}`), {
+        file: 'houses.ini',
+      })[0];
+    expect(house('logicstandsinfor 41\nlogicstandsinfor 40\n')?.standsInFor).toEqual([41, 40]);
+    expect(house('')).not.toHaveProperty('standsInFor');
+    expect(() => house('logicstandsinfor 40 41\n')).toThrow(/logicstandsinfor <type>/);
+    expect(() => house('logicstandsinfor tower\n')).toThrow(/logicstandsinfor <type>/);
+  });
+
   it('reads a sandstorm off its line, and refuses one with a field missing or one too many', () => {
     const house = (numbers: string) =>
       extractBuildings(

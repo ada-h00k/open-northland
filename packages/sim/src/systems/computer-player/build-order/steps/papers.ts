@@ -70,8 +70,8 @@ function dearestPlacedBill(
 /** `command` spending one of the seat's placing papers, the building then standing finished at once, or
  *  `command` itself when no paper fits. The highest paper naming a tier of the step's chain at or above the
  *  chosen one wins; else an any-building paper goes on the dearest tier the order places (our rule), past
- *  those kept for a hold ({@link papersKeptForHold}). A tower of the original pair stands as the nation's own
- *  ({@link givenTowers}). */
+ *  those kept for a hold ({@link papersKeptForHold}). A paper for a shared tower serves in place of the
+ *  nation's own ({@link givenTowers}). */
 export function paperedPlacement(
   world: World,
   ctx: SystemContext,
@@ -134,8 +134,7 @@ export function paperedPlacement(
 }
 
 /** The towers `named` papers stand in a `chosen` tower's place, the highest first: maps hand out papers for
- *  the original towers, also to a nation whose own tower is another or rises a level above the original upper
- *  one. */
+ *  the two shared towers, also to a nation that raises another instead or a level above the upper one. */
 function givenTowers(
   ctx: SystemContext,
   named: readonly Paper[],

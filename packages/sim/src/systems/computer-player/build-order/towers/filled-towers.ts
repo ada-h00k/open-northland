@@ -11,7 +11,7 @@ import { seatBillsOf } from '../../seat-bills.js';
 import { roomFilled } from '../ground/room.js';
 import { FILLED_TOWER_BUILDING } from '../order/military-line.js';
 import { sitesClaims } from '../supply/upgrade-supply.js';
-import { raisedTower } from './nation-towers.js';
+import { towerForOrder } from './nation-towers.js';
 
 /** The goods a filled-ring tower may only take from the home's spare (our rule: the stone and wood the
  *  ship yard and the sites wait on go to them first). */
@@ -34,7 +34,7 @@ export function filledTowersWait(
 ): boolean {
   if (!roomFilled(world, player)) return true;
   if (owned.filter((e) => isTowerBuilding(world, ctx, e)).length >= FILLED_TOWERS_CAP) return true;
-  const tower = raisedTower(ctx.content, seatNation(world, player), FILLED_TOWER_BUILDING);
+  const tower = towerForOrder(ctx.content, seatNation(world, player), FILLED_TOWER_BUILDING);
   if (tower === undefined) return true;
   const spareOnly = new Set<number>();
   for (const id of SPARE_ONLY_GOOD_IDS) {

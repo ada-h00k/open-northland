@@ -1,8 +1,9 @@
 import { Building, ownerOf, Position } from '../../../components/index.js';
+import { contentIndex } from '../../../core/content-index.js';
 import { ONE } from '../../../core/fixed.js';
 import type { HalfCellNode } from '../../../nav/halfcell.js';
 import type { TerrainGraph } from '../../../nav/terrain/graph.js';
-import { houseTypeTest } from '../../readviews/index.js';
+import { countsAsType } from '../../readviews/index.js';
 import type { MissionPass } from '../pass.js';
 import type { MissionGoalOp } from '../script.js';
 import { carriedPoint, entityPoint, someMissionMember } from '../targets.js';
@@ -42,10 +43,10 @@ export function houseOnContinent(
   if (terrain === undefined) return undefined;
   const continent = continentAt(terrain, op.point);
   if (continent === undefined) return false;
-  const isOfType = houseTypeTest(pass.ctx.content, op.houseType);
+  const index = contentIndex(pass.ctx.content);
   for (const entity of pass.world.query(Building, Position)) {
     const building = pass.world.get(entity, Building);
-    if (building.built !== ONE || !isOfType(building)) continue;
+    if (building.built !== ONE || !countsAsType(index, building.buildingType, op.houseType)) continue;
     if (ownerOf(pass.world, entity) !== op.player) continue;
     if (continentAt(terrain, entityPoint(pass.world, entity)) === continent) return true;
   }

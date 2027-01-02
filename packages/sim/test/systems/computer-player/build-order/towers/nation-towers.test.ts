@@ -13,7 +13,7 @@ import type { Simulation } from '../../../../../src/index.js';
 import { homeBuildings } from '../../../../../src/systems/ai-shared/home-roster.js';
 import { towerPostOrders } from '../../../../../src/systems/ai-shared/military/defence/posts.js';
 import type { DefenceWants } from '../../../../../src/systems/computer-player/build-order/order/entries.js';
-import { raisedTower } from '../../../../../src/systems/computer-player/build-order/towers/nation-towers.js';
+import { towerForOrder } from '../../../../../src/systems/computer-player/build-order/towers/nation-towers.js';
 import {
   OPENING_DEFENCE,
   seatDefenceWants,
@@ -71,7 +71,7 @@ const RING_WANTS = orderSteps(DEFAULT_BUILD_ORDER).flatMap((entry) =>
   entry.kind === 'towerCoverage' ? [entry.defence ?? OPENING_DEFENCE] : [],
 );
 
-/** A ring and the upgrades behind it, named by the original pair as in the default order. */
+/** A ring and the upgrades behind it, named by the shared pair as in the default order. */
 const towerSteps = (defence = OPENING_DEFENCE): readonly BuildOrderEntry[] => [
   { kind: 'towerCoverage', building: 'tower_00', defence },
   LIFT,
@@ -112,8 +112,8 @@ describe('the towers of a nation', () => {
   });
 
   it('stand in for the ones a build order names only where the nation lacks those', () => {
-    expect(raisedTower(singleTowerContent(), VIKING, 'tower_00')?.id).toBe('tower');
-    expect(raisedTower(towerContent(), VIKING, 'tower_00')?.id).toBe('tower_00');
+    expect(towerForOrder(singleTowerContent(), VIKING, 'tower_00')?.id).toBe('tower');
+    expect(towerForOrder(towerContent(), VIKING, 'tower_00')?.id).toBe('tower_00');
   });
 });
 
@@ -149,7 +149,7 @@ describe('a computer seat of a nation with one tower', () => {
     }
   });
 
-  it('lifts an original tower its map gave it once its archers need the posts, and learns nothing for the tier without one', () => {
+  it('lifts a kept tower its map gave it once its archers need the posts, and learns nothing for the tier without one', () => {
     const sim = openSeat(singleTowerContent(armedContent()));
     seatEconomy(sim, 'standard');
     discoverTechnology(sim.world, SEAT, VIKING, 'job', UPPER_TOWER_JOB);
@@ -180,7 +180,7 @@ describe('a computer seat of a nation with one tower', () => {
     expect([LOWER_TOWER_TYPE, UPPER_TOWER_TYPE]).toContain(placedType(sim.content, placedOf(sim)));
   });
 
-  it('spends a paper for an original tower in its place', () => {
+  it('spends a paper for a kept tower where it would raise the other', () => {
     const paper: Paper = { kind: 'placeHouse', param: UPPER_TOWER_TYPE };
     const sim = openSeat(singleTowerContent());
     addPaper(sim.world, SEAT, paper);
@@ -222,7 +222,7 @@ describe('a computer seat of a nation with one tower', () => {
   });
 });
 
-describe('the building papers of a seat where one nation raises a tower above the original pair', () => {
+describe('the building papers of a seat where one nation raises a tower above the shared pair', () => {
   const ANY: Paper = { kind: 'placeAny', param: 0 };
   const UPPER: Paper = { kind: 'placeHouse', param: UPPER_TOWER_TYPE };
 

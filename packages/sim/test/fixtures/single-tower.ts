@@ -2,11 +2,11 @@ import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { aiContent } from './ai-content.js';
 import { withLooks } from './content/looks.js';
 
-/** The original pair's lower tower, which rises to the fixture's `tower_01`, and the tower without levels. */
+/** The shared pair's lower tower, which rises to the fixture's `tower_01`, and the tower without levels. */
 export const LOWER_TOWER_TYPE = 40;
 export const UPPER_TOWER_TYPE = 15;
 export const SINGLE_TOWER_TYPE = 68;
-/** The posts of the tower without levels, between the original pair's. */
+/** The posts of the tower without levels, between the shared pair's. */
 export const SINGLE_TOWER_ARCHERS = 5;
 /** What each tower shelters on alarm: the upper one more than the single one, so that a share of it shows. */
 const LOWER_GARRISON = 10;
@@ -74,13 +74,16 @@ export function topTowerContent(): ContentSet {
   );
 }
 
-/** {@link towerContent} whose nation raises the tower without levels and only keeps the original pair: its
- *  technology table names them, its allowed houses do not. */
+/** {@link towerContent} whose nation raises the tower without levels, which stands in for the shared pair, and
+ *  only keeps those two. */
 export function singleTowerContent(base?: ContentSet): ContentSet {
   const content = towerContent(base);
   const kept = [LOWER_TOWER_TYPE, UPPER_TOWER_TYPE];
   return parseContentSet({
     ...content,
+    buildings: content.buildings.map((b) =>
+      b.typeId === SINGLE_TOWER_TYPE ? { ...b, standsInFor: kept } : b,
+    ),
     tribes: content.tribes.map((tribe) =>
       tribe.typeId !== VIKING
         ? tribe

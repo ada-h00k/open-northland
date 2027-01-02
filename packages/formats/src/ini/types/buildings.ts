@@ -222,6 +222,7 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
     const inputs = requireIntLines(sec, 'logicrecipeinput', src, RECIPE_LINE);
     const outputs = requireIntLines(sec, 'logicrecipeoutput', src, RECIPE_LINE);
     const game = houseGame(sec, src);
+    const standsInFor = requireIntLines(sec, 'logicstandsinfor', src, ['type']).map(({ type }) => type);
     buildings.push(
       BuildingType.parse({
         typeId,
@@ -235,6 +236,7 @@ export function extractBuildings(sections: readonly RuleSection[], src: SourceRe
         refillsOwnStock: SELF_FILLING_LOGIC_TYPES.has(typeId),
         prayerSite: PRAYER_SITE_BY_LOGIC_TYPE[typeId],
         maxPerPlayer: getInt(sec, 'logicmaxperplayer'),
+        ...(standsInFor.length > 0 ? { standsInFor } : {}),
         ...(sandstorm !== undefined ? { sandstorm } : {}),
         ...(market !== undefined ? { market } : {}),
         canEnableDefenceMode: getInt(sec, 'logicCanEnableDefenceMode') === 1,

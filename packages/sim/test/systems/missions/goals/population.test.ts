@@ -281,7 +281,7 @@ describe('BuildHouses for a tower the nation only keeps', () => {
     return sim;
   }
 
-  it('counts and tags the tower it raises instead, for either original, beside a standing original', () => {
+  it('counts and tags the tower it raises instead, for either kept type, beside a standing one', () => {
     const lower = judged(LOWER_TOWER_TYPE, [SINGLE_TOWER_TYPE, LOWER_TOWER_TYPE]);
     expect(holds(lower)).toBe(true);
     expect(missionObjects(lower.world, COUNTED)).toHaveLength(2);

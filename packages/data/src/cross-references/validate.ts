@@ -99,7 +99,8 @@ function checkGoodProduction(set: ContentSet, { goodIds, buildingIds }: IdSets):
   return errors;
 }
 
-function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds, tribeIds }: IdSets): string[] {
+function checkBuildings(set: ContentSet, ids: IdSets): string[] {
+  const { goodIds, jobIds, vehicleIds, tribeIds } = ids;
   const errors: string[] = [];
   for (const b of set.buildings) {
     for (const w of b.workers) {
@@ -147,7 +148,27 @@ function checkBuildings(set: ContentSet, { goodIds, jobIds, vehicleIds, tribeIds
     if (b.game !== undefined) errors.push(...checkHouseGame(set, b, b.game, goodIds));
     if (b.refillsOwnStock && b.recipes.length > 0)
       errors.push(`building "${b.id}" refills its own stock and also carries a recipe`);
-    errors.push(...checkMarket(b));
+    errors.push(...checkMarket(b), ...checkStandIn(set, b, ids));
+  }
+  return errors;
+}
+
+/** A type stands in for types nobody stands in with themselves, and a nation that raises it raises none of
+ *  them, so each map line about one of them has one answer. */
+function checkStandIn(
+  { buildings, tribes }: ContentSet,
+  { typeId, id, standsInFor = [] }: ContentSet['buildings'][number],
+  { buildingIds }: IdSets,
+): string[] {
+  const errors: string[] = [];
+  for (const kept of standsInFor) {
+    if (!buildingIds.has(kept)) errors.push(`building "${id}" stands in for unknown buildingType ${kept}`);
+    if (buildings.some((other) => other.typeId === kept && other.standsInFor !== undefined))
+      errors.push(`building "${id}" stands in for buildingType ${kept}, which itself stands in for others`);
+    for (const { id: tribe, permissions } of tribes) {
+      if (permissions?.house.includes(typeId) && permissions.house.includes(kept))
+        errors.push(`tribe "${tribe}" allows buildingType ${kept} beside "${id}", which stands in for it`);
+    }
   }
   return errors;
 }

@@ -122,13 +122,7 @@ export {
   firstLandscapeGfxOf,
   MEAT_LANDSCAPE_SLUG,
 } from './landscape.js';
-export {
-  houseTypeTest,
-  keepsHouseType,
-  nationTowers,
-  towerInPlaceOf,
-  towerInsteadOf,
-} from './nation-towers.js';
+export { nationTowers } from './nation-towers.js';
 export { heldWeaponGood } from './people/facts.js';
 export {
   playedClass,
@@ -158,6 +152,7 @@ export {
   stanceFights,
   stanceMode,
 } from './stances.js';
+export { countsAsType, raisedTypeFor } from './stand-ins.js';
 export {
   angryGameTimeOf,
   animalBabyHitpoints,

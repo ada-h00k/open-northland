@@ -23,8 +23,7 @@ import { anchorNodeOf, bestRingNode } from '../ai-shared/node-geometry.js';
 import { isBuilt, ownedBuildings, ownedSettlers } from '../ai-shared/seat-roster.js';
 import type { SystemContext } from '../context.js';
 import { houseRaiseEnabled } from '../progression/availability.js';
-import { houseTypeTest, isFighter, type StandingHouseFields } from '../readviews/index.js';
-import type { HouseTypeTest } from '../readviews/nation-towers.js';
+import { countsAsType, isFighter, type StandingHouseFields } from '../readviews/index.js';
 import { entityNode } from '../spatial/nodes.js';
 
 /** How far from its old anchor a remembered building may stand, or be raised again, in map points.
@@ -38,11 +37,10 @@ export const REBUILD_NEAR_POINTS = 40;
 
 type BuildHouse = Extract<MapAiTask, { kind: 'buildHouse' }>;
 
-/** Where a holding `buildHouse` task keeps its houses: their upgrade line, the test of the ones that stand in
- *  its type's place, and the area. */
+/** Where a holding `buildHouse` task keeps its houses: their type, its upgrade line, and the area. */
 export interface BuildArea {
+  readonly houseType: number;
   readonly line: number;
-  readonly isOfType: HouseTypeTest;
   readonly hx: number;
   readonly hy: number;
   readonly range: number;
@@ -50,8 +48,8 @@ export interface BuildArea {
 
 export function buildAreaOf(ctx: SystemContext, def: BuildHouse): BuildArea {
   return {
+    houseType: def.houseType,
     line: lineOf(contentIndex(ctx.content), def.houseType),
-    isOfType: houseTypeTest(ctx.content, def.houseType),
     hx: def.x,
     hy: def.y,
     range: def.range,
@@ -79,7 +77,9 @@ export function keepsHouseAt(
   house: StandingHouseFields,
   at: HalfCellNode,
 ): boolean {
-  if (lineOf(index, house.buildingType) !== area.line && !area.isOfType(house)) return false;
+  const { buildingType } = house;
+  if (lineOf(index, buildingType) !== area.line && !countsAsType(index, buildingType, area.houseType))
+    return false;
   return insideBuildArea(area, at);
 }
 

@@ -26,7 +26,8 @@ import type { Component, Entity, World } from '../../ecs/world.js';
 import { ownedBuildings } from '../ai-shared/seat-roster.js';
 import type { ContentContext } from '../context.js';
 import { houseNationOf } from '../readviews/house.js';
-import { isOwnLevelAbove, keepsHouseType, towerInPlaceOf } from '../readviews/nation-towers.js';
+import { isOwnLevelAbove } from '../readviews/nation-towers.js';
+import { keptTypeFor, raisedTypeFor } from '../readviews/stand-ins.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import { aliveTribeJobs } from './alive-jobs.js';
 import { type HouseWorksProgress, seatWorksProgress } from './house-works.js';
@@ -42,8 +43,8 @@ export function buildingEnabled(
   return houseDiscovered(world, ctx, owner, tribe, buildingType);
 }
 
-/** The part of {@link buildingEnabled} past the permission: a script line for the type, or for the original
- *  tower it stands in place of ({@link towerInPlaceOf}), or the technology opens it. */
+/** The part of {@link buildingEnabled} past the permission: a script line for the type, or for the one it
+ *  stands in for ({@link keptTypeFor}), or the technology opens it. */
 function houseDiscovered(
   world: World,
   ctx: ContentContext,
@@ -52,10 +53,10 @@ function houseDiscovered(
   buildingType: number,
 ): boolean {
   if (!professionProgressionEnabled(world)) return true;
-  const original = towerInPlaceOf(ctx.content, tribe, buildingType);
+  const kept = keptTypeFor(ctx.content, tribe, buildingType);
   return (
     scriptEnables(world, owner, tribe, 'house', buildingType) ||
-    (original !== undefined && scriptEnables(world, owner, tribe, 'house', original)) ||
+    (kept !== undefined && scriptEnables(world, owner, tribe, 'house', kept)) ||
     tribeUnlockEnabled(world, ctx, tribe, 'house', buildingType, owner)
   );
 }
@@ -99,9 +100,9 @@ export function houseBuildEnabled(
   return false;
 }
 
-/** Whether `nation` only keeps the houses of `buildingType` it is given ({@link keepsHouseType}) and the map
- *  says nothing of the type. It starts none, but one that stands still rises to it, and the map's computer
- *  puts a lost one up again. */
+/** Whether `nation` only keeps the houses of `buildingType` it is given, raising another type instead
+ *  ({@link raisedTypeFor}), and the map says nothing of the type. It starts none, but one that stands still
+ *  rises to it, and the map's computer puts a lost one up again. */
 function keepsHouse(
   world: World,
   ctx: ContentContext,
@@ -110,7 +111,7 @@ function keepsHouse(
   buildingType: number,
 ): boolean {
   return (
-    keepsHouseType(ctx.content, nation, buildingType) &&
+    raisedTypeFor(ctx.content, nation, buildingType) !== undefined &&
     mapPermission(world, owner, nation, 'house', buildingType) === undefined
   );
 }
@@ -463,8 +464,8 @@ export function jobAwaitsDiscovery(ctx: ContentContext, tribe: number, jobType: 
 
 /** A script's `Allow*` overrides authored bans; otherwise the map's permission table, then the tribe's
  *  initial allow table, is authoritative. `Enable*` never lifts a ban (reading: the original
- *  requires the allowed flag beside the enabled one). A tower a nation raises in an original one's place
- *  follows the lines for that one where the map names none for it ({@link towerInPlaceOf}, our rule), and a
+ *  requires the allowed flag beside the enabled one). A type a nation raises instead of one it only keeps
+ *  follows the lines for that one where the map names none for it ({@link keptTypeFor}, our rule), and a
  *  level it alone has a ban of the level under it ({@link isOwnLevelAbove}, our rule). */
 export function typeAllowed(
   world: World,
@@ -508,7 +509,7 @@ function typeVerdict(
 ): boolean {
   const own = mapLine(world, owner, tribe, kind, typeId);
   if (own !== undefined) return own;
-  const original = kind === 'house' ? towerInPlaceOf(ctx.content, tribe, typeId) : undefined;
+  const kept = kind === 'house' ? keptTypeFor(ctx.content, tribe, typeId) : undefined;
   const below = kind === 'house' ? contentIndex(ctx.content).buildingLevelBelow.get(typeId) : undefined;
   // The ban first: few maps have one, and the other test reads every look.
   if (
@@ -518,7 +519,7 @@ function typeVerdict(
   )
     return false;
   return (
-    (original === undefined ? undefined : mapLine(world, owner, tribe, kind, original)) ??
+    (kept === undefined ? undefined : mapLine(world, owner, tribe, kind, kept)) ??
     contentIndex(ctx.content).tribes.get(tribe)?.permissions?.[kind].includes(typeId) ??
     true
   );

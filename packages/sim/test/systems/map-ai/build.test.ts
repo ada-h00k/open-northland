@@ -107,7 +107,7 @@ describe('ai program - buildHouse', () => {
     expect(runUntil(sim, () => towers().length > 0)).toBe(true);
   });
 
-  it('orders no original tower beside the one its nation raises instead', () => {
+  it('orders no kept tower beside the one its nation raises instead', () => {
     const task = buildHomes(1, AREA.range, LOWER_TOWER_TYPE);
     const sim = planSim(grassNodeMap(MAP, MAP), seatRow([task]), singleTowerContent(), PLAN_ONLY);
     placeBuilt(sim, HQ_TYPE, HQ, SEAT);
@@ -117,7 +117,7 @@ describe('ai program - buildHouse', () => {
     expect(ownedBuildings(sim.world, SEAT)).toHaveLength(2);
   });
 
-  it('raises one tower for the razed one that stood in the place of its original', () => {
+  it('raises one tower for the razed one that stood in for the named type', () => {
     const task = buildHomes(1, WIDE_RANGE, LOWER_TOWER_TYPE);
     for (let turn = RAZE_TURN; turn < RAZE_TURN + REBUILD_ROUNDS; turn++) {
       const sim = planSim(grassNodeMap(MAP, MAP), seatRow([task]), singleTowerContent(), PLAN_ONLY);

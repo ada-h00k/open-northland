@@ -10,12 +10,13 @@ import {
   Vehicle,
   vehiclePassengers,
 } from '../../../components/index.js';
+import { contentIndex } from '../../../core/content-index.js';
 import { ONE } from '../../../core/fixed.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../nav/halfcell.js';
 import { ownedBuildings } from '../../ai-shared/seat-roster.js';
 import type { ContentContext } from '../../context.js';
-import { houseTypeTest, isHero, isSoldier } from '../../readviews/index.js';
+import { countsAsType, isHero, isSoldier } from '../../readviews/index.js';
 import { vehicleIndex } from '../../vehicles/registry.js';
 import { missionGroupsNear, nearAny } from '../nearby.js';
 import type { MissionPass } from '../pass.js';
@@ -207,7 +208,7 @@ export function housesInArea(
   return countHousesInArea(world, ctx, op.player, op.houseType, op.point, op.range, op.amount) >= op.amount;
 }
 
-/** The player's finished houses of the type ({@link houseTypeTest}) within `range` of the point, counted up
+/** The player's finished houses of the type ({@link countsAsType}) within `range` of the point, counted up
  *  to `limit`. */
 export function countHousesInArea(
   world: World,
@@ -218,11 +219,11 @@ export function countHousesInArea(
   range: number,
   limit = Number.POSITIVE_INFINITY,
 ): number {
-  const isOfType = houseTypeTest(ctx.content, houseType);
+  const index = contentIndex(ctx.content);
   let count = 0;
   for (const e of ownedBuildings(world, player)) {
     const building = world.get(e, Building);
-    if (building.built !== ONE || !isOfType(building)) continue;
+    if (building.built !== ONE || !countsAsType(index, building.buildingType, houseType)) continue;
     if (!withinRange(world, e, point, range)) continue;
     if (++count >= limit) break;
   }

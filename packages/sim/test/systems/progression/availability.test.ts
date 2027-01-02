@@ -30,7 +30,7 @@ const CIVILIST = 6;
 const TOWER_AT = { x: 30, y: 16 };
 const SITE = { x: 40, y: 16 };
 
-/** A seat of the nation that only keeps the original towers, with one of them standing and a settler near
+/** A seat of the nation that only keeps the shared towers, with one of them standing and a settler near
  *  its next site. */
 function keptTower(content = singleTowerContent()): { sim: Simulation; tower: Entity } {
   const sim = new Simulation({ seed: 1, content, map: grassNodeMap(64, 32) });
@@ -127,17 +127,17 @@ describe('a trade only another nation discovers', () => {
   });
 });
 
-describe('a tower raised in the place of one its nation only keeps', () => {
+describe('a tower raised instead of ones its nation only keeps', () => {
   const OWN = [LOWER_TOWER_TYPE, SINGLE_TOWER_TYPE];
   const say = (typeId: number, allowed: boolean) => (sim: Simulation) =>
     setMapPermission(sim.world, { player: SEAT, tribe: VIKING, kind: 'house', typeId, allowed });
 
-  it('follows the map ban on the lowest original, not one on a higher tier', () => {
+  it('follows the map ban on the first tower it stands in for, not one on the other', () => {
     expect(ordered(SINGLE_TOWER_TYPE, say(LOWER_TOWER_TYPE, false))).toEqual([LOWER_TOWER_TYPE]);
     expect(ordered(SINGLE_TOWER_TYPE, say(UPPER_TOWER_TYPE, false))).toEqual(OWN);
   });
 
-  it('is opened again by the script line that allows the original', () => {
+  it('is opened again by the script line that allows the kept tower', () => {
     const lines = (sim: Simulation) => {
       say(LOWER_TOWER_TYPE, false)(sim);
       grantScriptUnlock(sim.world, 'allowed', SEAT, VIKING, 'house', LOWER_TOWER_TYPE);
@@ -145,7 +145,7 @@ describe('a tower raised in the place of one its nation only keeps', () => {
     expect(ordered(SINGLE_TOWER_TYPE, lines)).toEqual(OWN);
   });
 
-  it('goes by the line that names it before one for the original', () => {
+  it('goes by the line that names it before one for the kept tower', () => {
     const lines = (sim: Simulation) => {
       say(LOWER_TOWER_TYPE, false)(sim);
       say(SINGLE_TOWER_TYPE, true)(sim);
@@ -153,7 +153,7 @@ describe('a tower raised in the place of one its nation only keeps', () => {
     expect(ordered(SINGLE_TOWER_TYPE, lines)).toEqual(OWN);
   });
 
-  it('is discovered with the original', () => {
+  it('is discovered with the kept tower', () => {
     const { sim } = keptTower(lockedSingleTower());
     const enabled = () => sim.unlockStatus('house', SINGLE_TOWER_TYPE, VIKING, SEAT).enabled;
     expect(enabled()).toBe(false);
