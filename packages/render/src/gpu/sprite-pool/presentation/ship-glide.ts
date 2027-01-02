@@ -1,10 +1,9 @@
 import { SNAP_DISTANCE } from './motion.js';
 
 /**
- * Eases a ship onto a new track. The curve a ship draws on is read over the legs ahead of it, so an order
- * that changes them moves the curve under the hull at once, by up to a node. The ship keeps the place and
- * pace it had, and the gap to the new curve closes over the next second. Artistic approximation, on
- * render time.
+ * Eases a ship onto a new track. The curve is read over the legs ahead, so an order that changes them moves
+ * it under the hull at once, by up to a node; the gap closes over the next second. Approximation, on render
+ * time.
  */
 export interface ShipGlide {
   tick: number;

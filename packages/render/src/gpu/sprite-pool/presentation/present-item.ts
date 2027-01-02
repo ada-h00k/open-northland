@@ -24,10 +24,8 @@ import { easeReveal, revealedItem, walkPose, writeMotionClocks } from './present
 import { glideTo, type ShipGlide, startGlide } from './ship-glide.js';
 
 /**
- * What one drawn entity carries between frames to present as the map does: its inter-tick motion, the
- * atomic it last acted, the facing it last drew with, a ship's glide onto a new track and the eased
- * construction reveal. A pooled entity holds one; a card that draws the same figure elsewhere holds its
- * own.
+ * What one drawn entity carries between frames to present as the map does. A pooled entity holds one; a card
+ * that draws the same figure elsewhere holds its own.
  */
 export interface PresentationTrack {
   readonly kind: SpriteKind;

@@ -81,11 +81,9 @@ interface BoneNode {
 }
 
 /**
- * Bones and wreckage at their ground anchors. Bone piles are saved sim state read off the snapshot and
- * faded here by age, so a loaded game shows the bones it was saved with. Like the land's objects they show
- * on any explored ground, but a skeleton falls into its pile only where the viewer watches. Wreck debris
- * folds from events. A bone node lives while its pile is on screen, a wreck node for its capped mark's
- * lifetime.
+ * Bones and wreckage at their ground anchors. Bone piles are saved sim state faded here by age, so a loaded
+ * game shows them; wreck debris folds from events. They show on any explored ground, but a skeleton falls
+ * into its pile only where the viewer watches.
  */
 export class CombatEffectsLayer {
   /** Added below the sprite layer by the renderer, so a fighter walks over the bones. */

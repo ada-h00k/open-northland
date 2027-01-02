@@ -64,10 +64,9 @@ float held(float drift) {
 }`;
 
 /**
- * A sandstorm's sand along the ground: uneven drifts that thin out toward its edge as its hold on the
- * fighters does. Both sand shaders have to read by themselves, since a player may draw no weather, and to
- * stay cheap for the weak machine that turned it off: a few sines, no texture noise and no loop. Both keep
- * to the ground the viewer sees, so a storm in the fog gives no fight away. Our own look, tuned by eye.
+ * A sandstorm's sand along the ground. Both sand shaders have to read without the weather and stay cheap for
+ * the weak machine that turned it off: a few sines, no texture noise and no loop. Both keep to the ground the
+ * viewer sees, so a storm in the fog gives no fight away. Our own look, tuned by eye.
  */
 export const SANDSTORM_GROUND_SOURCE: GlslProgramSource = {
   name: 'sandstorm-ground',

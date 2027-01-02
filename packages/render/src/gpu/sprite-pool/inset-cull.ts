@@ -87,10 +87,9 @@ function unframedInsets(
 }
 
 /**
- * The pool's cull: per kind with a reach, where an item's drawn feet must stand to show this frame. An item
- * shows on screen or in a portrait inset, which frames the world around its subjects off the main screen too.
- * The insets frame after the pool's reconcile, so their views are the last frame's; until the insets have
- * framed the frame's subjects once, a box around each subject among the items stands for its view.
+ * The pool's cull: where an item's drawn feet must stand to show this frame, on screen or in a portrait
+ * inset. The insets frame after the pool's reconcile, so their views are the last frame's; until they have
+ * framed the subjects once, a box around each subject stands for its view.
  */
 export class InsetCull {
   /** What each kind can draw around its anchor; a kind absent here is culled by the scene's box alone. */

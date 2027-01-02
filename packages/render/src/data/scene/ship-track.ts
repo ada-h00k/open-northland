@@ -27,10 +27,9 @@ function pointAt(track: readonly TrackNode[], at: number): void {
 }
 
 /**
- * The tile a ship `at` legs along `track` draws on (named approximation; the original draws it on the
- * lattice's own legs): the mean of the track over the stretch its course is read over, which rounds a
- * corner into a curve, draws a zigzag as the line it follows, and evens the pace over legs of unlike
- * length. The stretch narrows toward either end, so a ship starts and lands on the track's own ends.
+ * The tile a ship `at` legs along `track` draws on: the mean of the track over a stretch, which rounds
+ * corners and evens the pace. The stretch narrows toward either end, so a ship starts and lands on the
+ * track's own ends. Approximation: the original draws it on the lattice's own legs.
  */
 export function roundedTrack(track: readonly TrackNode[], at: number): { x: number; y: number } {
   const reach = Math.max(0, Math.min(systems.SHIP_COURSE_LEGS, at, track.length - 1 - at));

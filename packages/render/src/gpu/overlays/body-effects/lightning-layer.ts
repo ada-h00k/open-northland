@@ -98,10 +98,8 @@ export interface LightningFrame {
 }
 
 /**
- * The thunder amulet at work: the bolts that come down from the sky, the sparks of an electric blow and the
- * arcs that run over a body lightning holds (`data/effects/shock.ts`). The sprites sit in the depth-sorted
- * sprite layer over the struck body and draw through the world batch. A bolt draws at every zoom: it tells of
- * a fight to a view too wide for its bodies, and few stand at once.
+ * The thunder amulet's bolts, sparks and the arcs over a body lightning holds (`data/effects/shock.ts`). A
+ * bolt draws at every zoom: it tells of a fight to a view too wide for its bodies, and few stand at once.
  */
 export class LightningLayer {
   private readonly boltSheet = new PaintedSheet(() => ({

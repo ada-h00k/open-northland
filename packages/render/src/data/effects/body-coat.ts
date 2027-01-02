@@ -5,9 +5,9 @@ import { SHOCK_COAT, type ShockSource, shockCoat } from './shock.js';
 
 /**
  * The coats a body wears, packed into the one float the world batch carries for them (`aCoat`). From the
- * lowest: the frost (`packedFrost`), in units of {@link RAGE_UNIT} the rage's level, in units of
- * {@link SHOCK_UNIT} the shock's coat or, past the last of those, the steps of a fire's light. A new coat
- * must keep the highest sum under 2^24, past which a 32-bit float drops whole numbers.
+ * lowest: the frost (`packedFrost`), the rage's level in {@link RAGE_UNIT}, then the shock's coat or a fire's
+ * light in {@link SHOCK_UNIT}. Keep the highest sum under 2^24, past which a 32-bit float drops whole
+ * numbers.
  */
 export const RAGE_UNIT = 16384;
 const RAGE_LEVELS = 32;

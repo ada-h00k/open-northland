@@ -4,11 +4,9 @@ import { frac } from './random.js';
 import type { WakePose, WakeTrack } from './wake-track.js';
 
 /**
- * The water a ship pushes aside - an Open Northland enhancement; the original draws no water around
- * its ships. Every pose is a pure function of render time, the fitted hull and the ship's recent track, in
- * world px on the water plane before the {@link WATER_PLANE_SQUASH}: the foam at the waterline in the hull's
- * ground frame, `x` forward along the heading and `y` to starboard. Sizes, speeds and alphas are
- * eye-calibrated approximations.
+ * The water a ship pushes aside, our own effect. Every pose is a pure function of render time, the fitted
+ * hull and the ship's recent track, in world px on the water plane before the {@link WATER_PLANE_SQUASH}; in
+ * the hull's ground frame `x` runs forward and `y` to starboard. Sizes, speeds and alphas are tuned by eye.
  */
 
 /** Screen y per ground y. The half-cell lattice is a regular hexagon on the water plane: its diagonal
@@ -68,10 +66,9 @@ const WATERLINE_END_SLACK = 0.5;
 const END_ON_MIN_RISE = 2;
 
 /**
- * Fit `out` to a ship's keel line: `keel` holds the bottom edge of the hull's side per sampled column
- * (`keelLine`, which skips a column too low for one, such as an oar's) as anchor-relative world px
- * `(x, y)` pairs, left to right, each read as a point on the water plane. Only the waterline stretch is
- * read, walking out from the lowest point until the line rises steeply.
+ * Fit `out` to a ship's keel line: `keel` holds the bottom edge of the hull's side as anchor-relative world
+ * px `(x, y)` pairs, left to right (`keelLine`), each read as a point on the water plane. Only the waterline
+ * is read, walking out from the lowest point until the line rises steeply.
  */
 export function fitHull(keel: readonly number[] | undefined, heading: number, out: Hull): Hull {
   if (keel === undefined || !readWaterline(keel, heading)) {
@@ -309,10 +306,9 @@ function layOnTrack(now: Readonly<WakePose>, along: number, starboard: number, o
 }
 
 /**
- * Crest `i` of the bow wave's `side` arm (+1 starboard, -1 port) at `time`: born at the bow and left on
- * the water where `track` had it, it slides out along the hull's side and then along the Kelvin wedge as
- * the ship sails on, lengthening and fading. The ship's `seed` varies every crest it sheds. The mark lies
- * on the water plane around the ship's place `now`, not in the hull's frame.
+ * Crest `i` of the bow wave's `side` arm (+1 starboard, -1 port) at `time`, lengthening and fading as it
+ * slides out along the Kelvin wedge. `seed` varies the crests. The mark lies on the water plane around the
+ * ship's place `now`, not in the hull's frame.
  */
 export function crestMark(
   i: number,

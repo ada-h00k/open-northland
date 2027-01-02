@@ -36,11 +36,9 @@ export interface SheetStand {
 }
 
 /**
- * Paints one frame's fire: flames and smoke at a point (world px) and a depth in the depth-sorted sprite
- * layer, embers, sparks and arrow heads, dots of a few pixels, over every sprite in {@link embers}, and the
- * lights they cast. Flames and smoke draw through the world batcher from the damage pass's one flame atlas,
- * so a frame's fire costs no draw call of its own. Sprites are kept, so a frame makes one only when a kind of
- * fire shows more than ever before.
+ * Paints one frame's fire. Flames and smoke draw through the world batcher from the damage pass's flame
+ * atlas, so a frame's fire costs no draw call of its own; embers and sparks go over every sprite in
+ * {@link embers}. Sprites are kept, so a frame makes one only when more of a kind show than ever before.
  */
 export class FireBrush {
   private readonly flames: FireSprites;

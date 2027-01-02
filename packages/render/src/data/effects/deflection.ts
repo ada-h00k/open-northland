@@ -7,10 +7,9 @@ import { type StuckArrowLook, stuckArrowLook } from '../scene/projectiles/stuck.
 import { WATER_PLANE_SQUASH } from './wake.js';
 
 /**
- * An arrow a shield blocked glances off its target: it flips away to one side of its flight, spins half a
- * turn while it hops and drops to the ground, lies there a moment and fades. One an agile body dodged goes
- * into the ground at its feet, stands there and fades. Open Northland's presentation, timed in sim ticks so
- * it holds still in a pause and keeps the game's speed; extents in world px at zoom 1, tuned by eye.
+ * An arrow a shield blocked glances off and fades on the ground; one an agile body dodged stands in the
+ * ground at its feet. Our own presentation, timed in sim ticks so it holds still in a pause; extents in world
+ * px at zoom 1, tuned by eye.
  */
 
 /** The glance from the strike to the ground, in sim ticks (about 0.4 s). */

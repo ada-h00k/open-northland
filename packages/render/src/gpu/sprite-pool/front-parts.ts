@@ -5,9 +5,8 @@ import type { PooledEntity } from './pooled-entity.js';
 
 /**
  * The parts of a building that stand apart in front of it, a market's stalls. Each draws a second time over
- * the body, at the depth of its own foot, so whoever stands between it and the house is hidden by it. The
- * sprites stay in the entity's own slots, so its light, stains and damage reach them like any body layer;
- * only their containers hang in the sprite layer on their own.
+ * the body at the depth of its own foot. The sprites stay in the entity's own slots, so light, stains and
+ * damage reach them like any body layer.
  */
 export interface FrontPart {
   readonly container: Container;

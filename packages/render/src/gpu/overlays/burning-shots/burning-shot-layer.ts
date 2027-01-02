@@ -10,10 +10,8 @@ import type { BurningShotFrame } from './frame.js';
 import { LandedFire } from './landed-fire.js';
 
 /**
- * The fire of a fight. What a burning shot shows beyond the shot itself: the flame an arrow and a stone carry
- * and the embers behind them, the fireball a burning stone bursts into, the fire it leaves on the ground while
- * the sim's `GroundFire` burns, and the flame an arrow leaves where it lands; and the fire on bodies set
- * alight (`Ablaze`). All of it Open Northland's own.
+ * The fire of a fight: what a burning arrow and stone carry, strike and leave on the ground (the sim's
+ * `GroundFire`), and the fire on bodies set alight (`Ablaze`). Our own effect.
  */
 export class BurningShotLayer {
   private readonly brush: FireBrush;

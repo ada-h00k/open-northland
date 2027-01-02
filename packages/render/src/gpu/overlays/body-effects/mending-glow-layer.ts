@@ -43,10 +43,8 @@ function glowFrame(): Uint8Array {
 }
 
 /**
- * A healing balm or potion at work: a soft warm light lies on the ground under the body and slowly swells
- * and fades for as long as either gives hitpoints back. Faint, so the flush of a sip stands out over it.
- * A presentation addition. The sprites sit in the depth-sorted sprite layer just under the body and draw
- * through the world batch off one frame.
+ * A healing balm or potion at work: a soft light under the body. Faint, so the flush of a sip stands out over
+ * it. Our own effect.
  */
 export class MendingGlowLayer {
   private readonly sheet = new PaintedSheet(() => ({

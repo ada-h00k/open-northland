@@ -21,10 +21,9 @@ interface FireGroups {
 const newGroups = (): FireGroups => ({ burning: new Map(), spent: [] });
 
 /**
- * Sprites of the depth-sorted layer, a group per burning thing. Each thing keeps its own, so one that goes
- * out does not hand its neighbours' sprites on to other depths: a sprite that changes depth band rebuilds
- * both bands. A spent group waits hidden for the next fire of its kind, which draws about as many sprites:
- * an arrow's one flame in a fireball's group would leave the rest hidden in the bands.
+ * Sprites of the depth-sorted layer, a group per burning thing: a sprite that changes depth band rebuilds
+ * both bands, so one that goes out does not hand its sprites on to other depths. A spent group waits for the
+ * next fire of its kind, which draws about as many.
  */
 export class FireSprites {
   private readonly kinds: Readonly<Record<FireSource, FireGroups>> = {

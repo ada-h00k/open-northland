@@ -23,10 +23,9 @@ function attackPhase(tick: number, clipStart: number | undefined, period: number
 export const VEHICLE_SHOT_CLIP_TICK = 2;
 
 /**
- * The frame `phase` ticks into a shot: the list's first entry while the stone still lies in the spoon, the
- * second, the arm thrown up, on the tick the stone appears in the air, and the rest over what is left of
- * the clip. Deviation: the original spreads the whole list evenly, so its arm still lies loaded for the
- * stone's first ticks in the air.
+ * The frame `phase` ticks into a shot: the loaded spoon, then the arm thrown up on the tick the stone appears
+ * in the air, then the rest over what is left of the clip. Deviation: the original spreads the list evenly,
+ * so its arm still lies loaded for the stone's first ticks in the air.
  */
 function catapultArmFrame(attack: FrameListAnim, facing: number, phase: number, period: number): number {
   const loosed = Math.min(systems.VEHICLE_SHOT_SETTLE_TICKS + VEHICLE_SHOT_CLIP_TICK, period - 1);
@@ -80,9 +79,11 @@ export function resolveVehicleYardSiteDraw(
   return { bob, layer: ownerLayer(look, item), sway: 'none', indexed: look.indexed === true };
 }
 
-/** The drive clip a moving vehicle plays: per hauled good, then any-cargo, then empty, then the wait.
- *  A ship sails on its empty drive whatever it carries: its loaded drive is the furled hull, and the
- *  sails stay set until it moors (owner's choice). */
+/**
+ * The drive clip a moving vehicle plays: per hauled good, then any-cargo, then empty, then the wait. A ship
+ * sails on its empty drive whatever it carries: its loaded drive is the furled hull, and the sails stay set
+ * until it moors.
+ */
 function vehicleMovingRef(look: VehicleLook, item: DrawItem): SpriteFrameRef {
   const loaded = item.carrying === true && look.afloat !== true;
   const byGood = loaded && item.carryGood !== undefined ? look.movingByGood?.[item.carryGood] : undefined;
@@ -119,10 +120,8 @@ export interface VehicleDraw extends BuildingDraw {
 }
 
 /**
- * The frame a vehicle draws, or `null` for a type no tribe binds. An attacking vehicle plays its shot over
- * the attack cadence, a moving one its drive on the gait clock, and a standing one its wait on the free
- * tick. A ship's sails are furled only while it lies moored. A hull with a full turn draws at the item's
- * heading instead of its facing.
+ * The frame a vehicle draws, or `null` for a type no tribe binds. A ship's sails are furled only while it
+ * lies moored. A hull with a full turn draws at the item's heading instead of its facing.
  */
 export function resolveVehicleDraw(
   binding: VehicleBinding | undefined,

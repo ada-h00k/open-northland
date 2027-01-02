@@ -24,10 +24,8 @@ interface Skeleton {
 }
 
 /**
- * The skeleton of a fresh bone pile, falling together over the pile's first ticks at the pace of the map's
- * one-shot clips (`OneShotClip`), a frame a tick. It stands among the fighters in the depth-sorted sprite
- * layer, unlike the pile it leaves on the ground. It shows that someone fell there, so it stays at every
- * zoom.
+ * The skeleton of a fresh bone pile, falling together at the pace of the map's one-shot clips
+ * (`OneShotClip`), a frame a tick. It shows that someone fell there, so it stays at every zoom.
  */
 export class FallingSkeletons {
   private gfx: FallingBonesGfx | undefined;

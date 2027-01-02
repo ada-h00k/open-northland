@@ -16,7 +16,7 @@ import type { BuildingSignSheet } from './sign-gfx.js';
 
 /**
  * The most men a flag counts, one record per count. The original draws a star per man up to five, and one
- * star per man is our reading of it. Owner rule: past five a big star stands for five men.
+ * star per man is our reading of it. Our rule: past five a big star stands for five men.
  */
 export const GARRISON_STAR_MAX = 10;
 

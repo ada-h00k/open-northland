@@ -34,11 +34,9 @@ const RGBA = 4;
 const FALLBACK_BODY_HEIGHT = 34;
 
 /**
- * The stars circling the head of each drawn human a critical hit stunned (see
- * `data/effects/stun-stars.ts`), painted from the experience star's art; without that art it draws none.
- * The sprites sit in the depth-sorted sprite layer just over or under the body and draw through the
- * world batch off one sheet. A sprite keeps its side for life and a star passing round the head hands
- * over by alpha, so a standing body's stars never re-sort their depth band.
+ * The stars circling a stunned human's head (`data/effects/stun-stars.ts`); without the experience star's art
+ * it draws none. A sprite keeps its side for life and a star passing round the head hands over by alpha, so a
+ * standing body's stars never re-sort their depth band.
  */
 export class StunStarLayer {
   private sheet: PaintedSheet | undefined;

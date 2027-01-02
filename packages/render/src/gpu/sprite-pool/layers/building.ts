@@ -115,10 +115,9 @@ export function upgradeBackWalls(sheet: SpriteSheet, item: DrawItem): readonly R
 }
 
 /**
- * The layers above a finished building's body: its animated state overlay (the mill's rotor), its open
- * door, the parts standing in front of it and, for an upgrading building that keeps its old-tier body, the
- * target tier's finished body for its outline alone, the target tier's foundation and timber stages, then its
- * next-tier body from the upgrade rows or else from the construction stack's body stage.
+ * The layers above a finished building's body: its state overlay, open door and front parts. For an upgrading
+ * building that keeps its old-tier body also the target tier's body for its outline alone and its stages,
+ * from the upgrade rows or else the construction stack.
  */
 export function pushBuildingExtras(out: LayerBuffer, sheet: SpriteSheet, item: DrawItem, tick: number): void {
   const overlayDraw = resolveBuildingOverlayDraw(sheet.bindings.building, item, tick);
@@ -235,10 +234,9 @@ function pushRevealingStages(
 }
 
 /**
- * A stage stack's drawable layers at a rise progress (`builtPct` or `upgradePct`): a stage with a time
- * sheet reveals per-pixel in its own window, one without crop-rises, and a finished-building sprite is
- * dropped from the crop rise rather than creeping up as a half-built cottage. An upgrade stack, whose bobs
- * are the next tier's finished body, therefore shows nothing until a time-mask atlas exists.
+ * A stage stack's drawable layers at a rise progress (`builtPct` or `upgradePct`). A stage with a time sheet
+ * reveals per pixel, one without crop-rises; a finished-building sprite is dropped from the crop rise, or it
+ * would creep up as a half-built cottage. An upgrade stack therefore shows nothing without a time-mask atlas.
  */
 function revealingStages(
   sheet: SpriteSheet,

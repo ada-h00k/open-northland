@@ -34,9 +34,9 @@ export function groundContacts(
 /**
  * Dirt, stone chips and splinters accumulate in place. One retained mesh, rebuilt only on damage changes.
  *
- * Its own render group, or each rebuild of the house's depth band would pack its thousands of vertices
- * again. The group stands at the negative of the house's place and the shapes at that place, so it draws in
- * the band's own space and pushes no uniforms (`inheritParentGroupUniforms`).
+ * Its own render group, or each rebuild of the house's depth band would pack its thousands of vertices again.
+ * It stands at the negative of the house's place, so it draws in the band's own space and pushes no uniforms
+ * (`inheritParentGroupUniforms`).
  */
 export class DamageRubble {
   readonly container = new Container({ isRenderGroup: true });

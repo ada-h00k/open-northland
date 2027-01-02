@@ -2,10 +2,9 @@ import { lerp } from '../math.js';
 import { frac } from './random.js';
 
 /**
- * The stars that circle a stunned body's head, an Open Northland addition: the original has no stun.
- * They are the original's experience star gilded, so a dizzy soldier is not read as a seasoned one, and
- * ride a flat ring over the head, passing in front of it and then behind. Extents in world px at zoom 1
- * and times in sim ticks, tuned by eye.
+ * The stars that circle a stunned body's head, our own effect. They are the original's experience star
+ * gilded, so a dizzy soldier is not read as a seasoned one. Extents in world px at zoom 1 and times in sim
+ * ticks, tuned by eye.
  */
 
 export const STUN_STARS = 3;

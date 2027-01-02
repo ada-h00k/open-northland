@@ -26,9 +26,8 @@ const SAME_BODY_SHARE = 0.5;
 
 /**
  * Choose the wounds of a vehicle's body once for every frame it plays, so they hold their place while its
- * wheels turn and its fires flicker. The wait's wounds serve the clip too where both show the same body, so
- * nothing moves as the vehicle starts, stops or shoots; a clip of another body has wounds of its own.
- * Undefined where a picture cannot be read.
+ * wheels turn. The wait's wounds serve the clip too where both show the same body. Undefined where a picture
+ * cannot be read.
  */
 export function chooseWounds(
   stills: VehicleStillLayers,

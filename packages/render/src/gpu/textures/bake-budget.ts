@@ -2,10 +2,8 @@
 export const BUILDING_PIXELS_PER_FRAME = 256 * 256;
 
 /**
- * What one cache may bake in a drawn frame. A bake is synchronous, so without a ceiling a jump to a town
- * not seen before, or switching the enhancement on over one, would bake everything in view in that frame.
- * Each cache has a budget of its own: a frame's work is at most their sum. A frame's first bake always
- * runs, so a backlog always drains.
+ * What one cache may bake in a drawn frame. A bake is synchronous, so without a ceiling a jump to a new town
+ * would bake everything in view in that frame. A frame's first bake always runs, so a backlog always drains.
  */
 export class BakeBudget {
   /** The ceiling binds only a frame its owner opens as budgeted. A cache driven outside a draw loop, such as

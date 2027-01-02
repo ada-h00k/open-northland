@@ -52,11 +52,9 @@ export interface VehicleBinding {
 }
 
 /**
- * The vehicle yard houses whose site rises as the finished vehicle rather than the house's own stage art:
- * the data gives every tribe's ship yard one viking longship stage, which matches only some tribes' ships,
- * and a land yard's stages show a few scraps of wood. The site draws its tribe's standing vehicle (a
- * ship moored) at the facing it launches in. A ship, drawn through the colour LUT, shows its owner's
- * colour and takes no damage paint (approximation, owner's choice).
+ * The vehicle yard houses whose site rises as the finished vehicle: the data gives every ship yard one viking
+ * longship stage and a land yard a few scraps of wood. A ship, drawn through the colour LUT, shows its
+ * owner's colour and takes no damage paint (approximation).
  */
 export interface VehicleYardSites {
   /** The vehicle type each yard house type launches. */

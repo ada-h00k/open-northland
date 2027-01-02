@@ -9,10 +9,9 @@ import { additiveLight } from '../additive-light.js';
 import { type BodyMarksFrame, BodyNodes, standingBody } from './body-marks.js';
 
 /**
- * A priest's blessing: every few seconds he kneels one faint golden ring runs out over the ground from his feet
- * to the edge of what the blessing reaches, and everyone it heals warms in a soft light as the ring passes, with
- * a few motes rising. Our own effect, kept quiet, since a priest kneels on for minutes: the original draws its
- * blessing nowhere. Extents in world px at zoom 1 and times in sim ticks, authored by eye.
+ * A priest's blessing: a faint golden ring runs out over what it reaches, and everyone it heals warms as it
+ * passes. Our own effect, kept quiet, since a priest kneels on for minutes. Extents in world px at zoom 1 and
+ * times in sim ticks, authored by eye.
  */
 
 const GOLD = 0xffd27a;

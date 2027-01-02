@@ -18,9 +18,8 @@ interface Place<Item, Node extends Container> {
 
 /**
  * Short-lived things at fixed ground points of the depth-sorted sprite layer, where a node that joins,
- * leaves, hides or changes order rebuilds its depth band. A point keeps its nodes: item `i` draws with node
- * `i`, so one that ends hands its node on, and a new one takes a node an earlier one left. Items of one
- * point paint in the order they were added.
+ * leaves, hides or changes order rebuilds its depth band. So a point keeps its nodes: item `i` draws with
+ * node `i`, and a new one takes a node an earlier one left.
  */
 export class GroundPlaces<Item, Node extends Container> {
   /** By depth, which a ground point has to itself. */

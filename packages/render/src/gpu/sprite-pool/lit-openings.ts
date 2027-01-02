@@ -72,10 +72,8 @@ class LitLayers {
 }
 
 /**
- * The lit windows, doorways and fires on the bodies the night lights or someone works in, over each body in
- * its house's own depth-sorted parent, so what stands in front covers them. An open door covers the doorway of
- * its body, so it shows the same light in its own px. A body off the screen or with every light out holds no
- * node.
+ * The lit windows, doorways and fires of houses, each over its body in the house's own depth-sorted parent,
+ * so what stands in front covers them. A body off the screen or with every light out holds no node.
  */
 export class LitOpenings {
   private readonly bodies: LitLayers;

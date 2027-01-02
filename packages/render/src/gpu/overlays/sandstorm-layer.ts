@@ -35,10 +35,8 @@ interface StormQuads {
 }
 
 /**
- * The sandstorms houses call up: drifts of sand on the ground under everyone, and driven grains in the air
- * over them, both thinning out to the storm's edge. Drawn whether or not the player draws weather, since
- * the storm decides a battle; with weather on, its blown sand joins (`WeatherFeed.setStorms`). Two quads a
- * storm in view.
+ * The sandstorms houses call up. Drawn whether or not the player draws weather, since the storm decides a
+ * battle; with weather on, its blown sand joins (`WeatherFeed.setStorms`). Two quads a storm in view.
  */
 export class SandstormLayer {
   readonly ground = new Container();

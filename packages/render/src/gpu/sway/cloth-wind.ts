@@ -1,9 +1,8 @@
 /**
- * Artistic approximation, independent of sim state: wind in a ship's set sail. The original draws one rigid
- * frame per heading, so the paletted shader moves the sail's own pixels instead: a travelling wave slides
- * the cloth, more toward its foot than at its yard, its free edge with it, and lights its crests. A sail
- * works harder the more way its ship has on, and hangs almost still at rest. Periods are ticks of the water
- * clock at the 12 Hz base rate, lengths native sprite pixels.
+ * Wind in a ship's set sail; the original draws one rigid frame per heading. The paletted shader slides the
+ * sail's own pixels in a travelling wave, more toward its foot and harder the more way the ship has on.
+ * Independent of sim state. Periods are ticks of the water clock at the 12 Hz base rate, lengths native
+ * sprite px.
  */
 
 import { lerp } from '../../data/math.js';
