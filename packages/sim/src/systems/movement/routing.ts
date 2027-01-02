@@ -30,8 +30,8 @@ import { type ForbiddenZoneView, walkZone, ZonedBlocks } from '../forbidden-zone
 import { routeFound } from '../settlers/lost-way.js';
 import { isValidNodeId } from '../spatial/nodes.js';
 import { type ChaseAsk, chasedUnitNode } from './chase-route.js';
-import type { LiveBand } from './group-routes.js';
-import { liveBandKey, liveBandRoutes } from './live-band-routes.js';
+import type { LiveRoutes } from './group-routes.js';
+import { liveRoutesKey, liveRoutesOf } from './live-routes.js';
 import { MarchingMates } from './march/mates.js';
 import { layMarches } from './march/parties.js';
 import { MARCH_MIN_NODES } from './march/plan.js';
@@ -127,16 +127,16 @@ export function drainPathRequests(
     const sealed = labelled && drain.sealedApart(start, goal);
     const goalOpen =
       labelled && !sealed && (searched === null || searched.posts === 0) && drain.goalOutgrowsProbe(goal);
-    // A member ordered after its band left takes up a route a band-mate still walks. A chase keeps its
+    // A member ordered after the others left takes up a route one of them still walks. A chase keeps its
     // own search, its goal being a contact node a few steps off, and so does a reroute, which asks for
     // another way than the one it walks.
-    const joinsBand =
+    const joinsLiveRoutes =
       group && player !== undefined && !req.grind && !req.retainRoute && !world.has(e, Engagement);
-    const liveBand: LiveBand | undefined = joinsBand
+    const liveRoutes: LiveRoutes | undefined = joinsLiveRoutes
       ? {
-          key: liveBandKey(player, attackMoves, bodies !== null),
+          key: liveRoutesKey(player, attackMoves, bodies !== null),
           read: () =>
-            liveBandRoutes(world, ctx.content, terrain, player, attackMoves, bodies !== null, ask.blocked),
+            liveRoutesOf(world, ctx.content, terrain, player, attackMoves, bodies !== null, ask.blocked),
         }
       : undefined;
     let path: readonly NodeId[] | null = sealed
@@ -151,7 +151,7 @@ export function drainPathRequests(
           attackMoves,
           traversal,
           goalOpen,
-          liveBand,
+          liveRoutes,
         ));
     const zone = path === null || traversal !== 'land' ? null : walkZone(world, ctx.content, terrain, e);
     let zoned = false;
@@ -161,7 +161,13 @@ export function drainPathRequests(
       path = kept;
     }
     // A soldier who sets out after his mates walks beside them, not in their line.
-    if (joinsBand && lane === null && bodies !== null && path !== null && path.length >= MARCH_MIN_NODES) {
+    if (
+      joinsLiveRoutes &&
+      lane === null &&
+      bodies !== null &&
+      path !== null &&
+      path.length >= MARCH_MIN_NODES
+    ) {
       mates ??= new MarchingMates(world, ctx.content, requests);
       const beside = mates.near(e, player);
       path = drain.marchPlanner().besideMates(bodies, drain.occupied(structures), path, beside) ?? path;

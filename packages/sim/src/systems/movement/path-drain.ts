@@ -25,7 +25,7 @@ import { isValidNodeId } from '../spatial/nodes.js';
 import { ChaseStands } from './chase-route.js';
 import { ColliderWalkBlocks, type UnitWalkBlocks, unitWalkBlocks } from './collision/index.js';
 import { GroupReachability } from './group-reachability.js';
-import { GroupRoutes, type LiveBand, SHARED_ROUTE_MIN_NODES } from './group-routes.js';
+import { GroupRoutes, type LiveRoutes, SHARED_ROUTE_MIN_NODES } from './group-routes.js';
 import { MarchPlanner } from './march/plan.js';
 
 /** An unowned walker's place among the players' views. */
@@ -268,7 +268,7 @@ export class PathDrain {
     attackMoves: boolean,
     traversal: Traversal,
     goalOpen: boolean,
-    liveBand?: LiveBand,
+    liveRoutes?: LiveRoutes,
   ): NodeId[] | null {
     const { mask } = this;
     if (group && mask !== undefined) {
@@ -279,14 +279,14 @@ export class PathDrain {
     // A member ends its search on the first shared route it settles a node of, on a walk long enough to
     // share: a short one costs little alone and would only gain a detour.
     const meets = groupRoutes !== undefined && farApart(this.terrain, start, goal);
-    if (meets && liveBand !== undefined) groupRoutes.offerLive(overlay, liveBand);
-    const band = liveBand?.key;
-    const stops = meets ? (groupRoutes.meetingStops(overlay, goal, band) ?? undefined) : undefined;
+    if (meets && liveRoutes !== undefined) groupRoutes.offerLive(overlay, liveRoutes);
+    const walkers = liveRoutes?.key;
+    const stops = meets ? (groupRoutes.meetingStops(overlay, goal, walkers) ?? undefined) : undefined;
     const pockets = this.pocketsOf(player, attackMoves);
     const path =
       stops === undefined || groupRoutes === undefined
         ? this.ownRoute(pockets, overlay, start, goal, traversal, goalOpen)
-        : this.meetingRoute(groupRoutes, pockets, overlay, start, goal, traversal, goalOpen, stops, band);
+        : this.meetingRoute(groupRoutes, pockets, overlay, start, goal, traversal, goalOpen, stops, walkers);
     if (path !== null && groupRoutes !== undefined) groupRoutes.offer(overlay, path);
     if (path === null && group && mask !== undefined && !overlay.has(goal)) {
       this.groupReachability ??= new GroupReachability(this.terrain);
@@ -329,7 +329,7 @@ export class PathDrain {
     traversal: Traversal,
     goalOpen: boolean,
     stops: NodeStops,
-    band: number | undefined,
+    walkers: number | undefined,
   ): NodeId[] | null {
     const { attempt, spent } = this;
     attempt.explored = 0;
@@ -345,7 +345,7 @@ export class PathDrain {
       stops,
     );
     const met = onto !== null && onto.at(-1) !== goal;
-    const answer = met ? groupRoutes.followMeeting(overlay, onto, goal, attempt, band) : onto;
+    const answer = met ? groupRoutes.followMeeting(overlay, onto, goal, attempt, walkers) : onto;
     if (!met || answer !== null) {
       spent.explored += attempt.explored;
       return answer;

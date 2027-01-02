@@ -68,13 +68,13 @@ interface GroupRoute {
   readonly meanWeight: Fixed;
 }
 
-/** A route a band-mate still walks, kept for the askers of its band alone. */
+/** A route an earlier walker still walks, kept for askers of the same player, order kind and body rule. */
 interface LiveRoute extends GroupRoute {
-  readonly band: number;
+  readonly walkers: number;
 }
 
-/** One band's live routes: its key (player, order kind and body rule) and their read. */
-export interface LiveBand {
+/** The live routes an asker may join: their walkers' key (player, order kind and body rule) and their read. */
+export interface LiveRoutes {
   readonly key: number;
   readonly read: () => readonly (readonly NodeId[])[];
 }
@@ -87,10 +87,10 @@ export interface LiveBand {
  */
 export class GroupRoutes {
   private readonly routes: GroupRoute[] = [];
-  /** Routes band-mates walked when their band was first read this drain, which a member's own search
+  /** Routes still walked when their walkers were first read this drain, which a member's own search
    *  may end on. */
   private readonly live: LiveRoute[] = [];
-  /** The bands whose live routes were read, per overlay. */
+  /** The keys whose live routes were read, per overlay. */
   private readonly liveRead = new Map<BlockOverlay, Set<number>>();
   private readonly terrain: TerrainGraph;
   private readonly lanes: GroupLanes;
@@ -111,15 +111,15 @@ export class GroupRoutes {
   }
 
   /**
-   * The nodes of every route under `blocked` that passes within the group's area of `goal`, with `band`
-   * that band's live ones too, for a member no route served: its own search ends on the first of them it
+   * The nodes of every route under `blocked` that passes within the group's area of `goal`, with `walkers`
+   * the live ones of that key too, for a member no route served: its own search ends on the first of them it
    * settles, and {@link followMeeting} takes the route up from there. Null when no route qualifies. Valid
    * until the next call.
    */
-  meetingStops(blocked: BlockOverlay, goal: NodeId, band: number | undefined): NodeStops | null {
+  meetingStops(blocked: BlockOverlay, goal: NodeId, walkers: number | undefined): NodeStops | null {
     let stops: StopStamps | undefined;
     let mark = 0;
-    for (const route of this.passing(blocked, goal, band)) {
+    for (const route of this.passing(blocked, goal, walkers)) {
       if (stops === undefined) {
         stops = stopStampsByTerrain.get(this.terrain);
         if (stops === undefined) {
@@ -143,11 +143,11 @@ export class GroupRoutes {
     onto: readonly NodeId[],
     goal: NodeId,
     stats: SearchStats,
-    band: number | undefined,
+    walkers: number | undefined,
   ): NodeId[] | null {
     const met = onto.at(-1);
     if (met === undefined) return null;
-    for (const route of this.passing(blocked, goal, band)) {
+    for (const route of this.passing(blocked, goal, walkers)) {
       if (corridorIndexOf(this.terrain, route.path, met) === undefined) continue;
       const joined = followCorridor(
         this.terrain,
@@ -165,28 +165,28 @@ export class GroupRoutes {
   }
 
   /** The routes under `blocked` that pass within the group's area of `goal`: this drain's, then with
-   *  `band` the ones that band's walkers still walk. */
-  private passing(blocked: BlockOverlay, goal: NodeId, band: number | undefined): GroupRoute[] {
+   *  `walkers` the live ones of that key. */
+  private passing(blocked: BlockOverlay, goal: NodeId, walkers: number | undefined): GroupRoute[] {
     const passesBy = (route: GroupRoute): boolean =>
       route.blocked === blocked && corridorBoxGap(this.terrain, route.path, goal) <= GROUP_AREA_RADIUS_NODES;
     const passing = this.routes.filter(passesBy);
-    if (band === undefined) return passing;
-    return [...passing, ...this.live.filter((route) => route.band === band && passesBy(route))];
+    if (walkers === undefined) return passing;
+    return [...passing, ...this.live.filter((route) => route.walkers === walkers && passesBy(route))];
   }
 
   /**
-   * Take in the routes `band` still walks under `blocked`, read once per drain, overlay and band, for
-   * {@link meetingStops}: a member ordered after its band left ends its search on one of them.
+   * Take in the routes still walked under `blocked`, read once per drain, overlay and key, for
+   * {@link meetingStops}: a member ordered after the others left ends its search on one of them.
    */
-  offerLive(blocked: BlockOverlay, band: LiveBand): void {
+  offerLive(blocked: BlockOverlay, live: LiveRoutes): void {
     let read = this.liveRead.get(blocked);
     if (read === undefined) {
       read = new Set();
       this.liveRead.set(blocked, read);
     }
-    if (read.has(band.key)) return;
-    read.add(band.key);
-    for (const path of band.read()) this.live.push({ ...this.routeOf(blocked, path), band: band.key });
+    if (read.has(live.key)) return;
+    read.add(live.key);
+    for (const path of live.read()) this.live.push({ ...this.routeOf(blocked, path), walkers: live.key });
   }
 
   /** Offer a member's own full route to the rest of its group. */

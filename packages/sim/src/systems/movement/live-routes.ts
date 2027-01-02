@@ -7,25 +7,23 @@ import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import { hasBodyCollision } from './collision/index.js';
 
 /**
- * Live routes offered at once to a walker ordered after its band left. Authored: a band walks a few
- * corridors, and each one offered costs every later member a stamp per node.
+ * Live routes offered at once to a walker ordered after the others left. Authored: one order's men walk a
+ * few corridors, and each one offered costs every later walker a stamp per node.
  */
-const MAX_LIVE_BAND_ROUTES = 8;
+const MAX_LIVE_ROUTES = 8;
 
 /** The shortest stretch of a live route worth taking up, in nodes. Authored. */
 const LIVE_ROUTE_MIN_NODES = 16;
 
-/** {@link liveBandKey}'s bits for the order kind and body rule, below the player's. */
-const ATTACK_MOVE_BAND_BIT = 1;
-const COLLIDING_BAND_BIT = 2;
-const BAND_RULE_KINDS = 4;
+/** {@link liveRoutesKey}'s bits for the order kind and body rule, below the player's. */
+const ATTACK_MOVE_BIT = 1;
+const COLLIDING_BIT = 2;
+const RULE_KINDS = 4;
 
-/** One number per player, order kind and body rule: the walkers whose routes {@link liveBandRoutes}
- *  reads for an asker, so askers sharing an overlay but not a band keep their reads apart. */
-export function liveBandKey(player: number, attackMoves: boolean, collides: boolean): number {
-  return (
-    player * BAND_RULE_KINDS + (attackMoves ? ATTACK_MOVE_BAND_BIT : 0) + (collides ? COLLIDING_BAND_BIT : 0)
-  );
+/** One number per player, order kind and body rule: the walkers whose routes {@link liveRoutesOf}
+ *  reads for an asker, so askers that share an overlay but not these three keep their reads apart. */
+export function liveRoutesKey(player: number, attackMoves: boolean, collides: boolean): number {
+  return player * RULE_KINDS + (attackMoves ? ATTACK_MOVE_BIT : 0) + (collides ? COLLIDING_BIT : 0);
 }
 
 /**
@@ -35,7 +33,7 @@ export function liveBandKey(player: number, attackMoves: boolean, collides: bool
  * that corridor and adds none, and a route with a node `blocked` now closes is left out. Read off saved
  * components alone, so a restored world offers the same routes.
  */
-export function liveBandRoutes(
+export function liveRoutesOf(
   world: World,
   content: ContentSet,
   terrain: TerrainGraph,
@@ -51,7 +49,7 @@ export function liveBandRoutes(
   for (let i = 0; i < playerOrders.length; i++) {
     const e = playerOrders[i];
     if (e === undefined) continue;
-    if (routes.length >= MAX_LIVE_BAND_ROUTES) break;
+    if (routes.length >= MAX_LIVE_ROUTES) break;
     if (world.tryGet(e, Owner)?.player !== player) continue;
     if ((world.get(e, PlayerOrder).attackMove !== undefined) !== attackMoves) continue;
     const stops = world.tryGet(e, PathRoute)?.nodes;
