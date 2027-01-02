@@ -35,6 +35,8 @@ import { entitiesOfIds, entitiesUnder, idsGroupedBy, idsGroupedByEach, idsWhere 
 
 export type SnapshotEntity = WorldSnapshot['entities'][number];
 
+const FULL_PCT = 100;
+
 export function num(v: unknown): number | undefined {
   return typeof v === 'number' ? v : undefined;
 }
@@ -134,16 +136,34 @@ export function healthOf(e: SnapshotEntity): { hitpoints: number; max: number } 
   return hitpoints !== undefined && max !== undefined ? { hitpoints, max } : undefined;
 }
 
-/** The hitpoints a second the poison in a body takes (`Poison`). */
-export function poisonOf(e: SnapshotEntity): { perSecond: number } | undefined {
-  const perSecond = num((e.components.Poison as { perSecond?: unknown } | undefined)?.perSecond);
-  return perSecond !== undefined ? { perSecond } : undefined;
+/** A poison or a fire at work in a body: the hitpoints still to be taken, and how many of them each second. */
+interface WoundAtWork {
+  readonly pending: number;
+  readonly perSecond: number;
 }
 
-/** The hitpoints a second the fire on a body takes (`Ablaze`). */
-export function ablazeOf(e: SnapshotEntity): { perSecond: number } | undefined {
-  const perSecond = num((e.components.Ablaze as { perSecond?: unknown } | undefined)?.perSecond);
-  return perSecond !== undefined ? { perSecond } : undefined;
+function woundAtWork(
+  wound: { readonly pending?: unknown; readonly perSecond?: unknown } | undefined,
+): WoundAtWork | undefined {
+  const pending = num(wound?.pending);
+  const perSecond = num(wound?.perSecond);
+  return pending !== undefined && perSecond !== undefined ? { pending, perSecond } : undefined;
+}
+
+/** The poison in a body (`Poison`), with the percent of a potion's or a balm's healing it lets through. */
+export function poisonOf(e: SnapshotEntity): (WoundAtWork & { readonly healingPct: number }) | undefined {
+  const poison = e.components.Poison as
+    | { pending?: unknown; perSecond?: unknown; healingPct?: unknown }
+    | undefined;
+  const wound = woundAtWork(poison);
+  return wound === undefined ? undefined : { ...wound, healingPct: num(poison?.healingPct) ?? FULL_PCT };
+}
+
+/** The fire on a body (`Ablaze`). */
+export function ablazeOf(e: SnapshotEntity): (WoundAtWork & { readonly big: boolean }) | undefined {
+  const fire = e.components.Ablaze as { pending?: unknown; perSecond?: unknown; size?: unknown } | undefined;
+  const wound = woundAtWork(fire);
+  return wound === undefined ? undefined : { ...wound, big: fire?.size === 'big' };
 }
 
 /** A healing potion or balm at work in a body: the hitpoints a second it gives back, less in a poisoned

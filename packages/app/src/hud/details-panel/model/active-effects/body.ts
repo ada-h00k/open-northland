@@ -2,9 +2,11 @@ import { hexDistanceBetween } from '@open-northland/data';
 import { formatMessage, messages } from '@open-northland/i18n';
 import { components, entitiesWith, TICKS_PER_SECOND, type WorldSnapshot } from '@open-northland/sim';
 import {
+  ablazeOf,
   mendingOf,
   num,
   ownerPlayerOf,
+  poisonOf,
   type SnapshotEntity,
   seatsAtPeace,
 } from '@open-northland/world/game/snapshot/index';
@@ -98,34 +100,26 @@ function sandEffect(comps: Comp): ActiveEffect | null {
 function woundEffects(snapshot: WorldSnapshot, ent: SnapshotEntity): ActiveEffect[] {
   const { tick } = snapshot;
   const copy = messages().hud.effects;
-  const comps = ent.components as Comp;
   const effects: ActiveEffect[] = [];
   if (isUnharmed(snapshot, ent)) return effects;
-  const poison = comps.Poison as { pending?: unknown; perSecond?: unknown; healingPct?: unknown } | undefined;
-  const pending = num(poison?.pending);
-  const perSecond = num(poison?.perSecond);
-  if (pending !== undefined && perSecond !== undefined && perSecond > 0) {
+  const poison = poisonOf(ent);
+  if (poison !== undefined && poison.perSecond > 0) {
+    const { pending, perSecond, healingPct } = poison;
+    const text = formatMessage(copy.poisoned.text, { hp: perSecond, pct: PERCENT - healingPct });
     effects.push(
       effect(
         'poisoned',
-        {
-          title: copy.poisoned.title,
-          text: formatMessage(copy.poisoned.text, {
-            hp: perSecond,
-            pct: PERCENT - (num(poison?.healingPct) ?? PERCENT),
-          }),
-        },
+        { title: copy.poisoned.title, text },
         { secondsLeft: Math.ceil(pending / perSecond) },
       ),
     );
   }
-  const fire = comps.Ablaze as { size?: unknown; pending?: unknown; perSecond?: unknown } | undefined;
-  const toBurn = num(fire?.pending);
-  const burnt = num(fire?.perSecond);
-  if (toBurn !== undefined && burnt !== undefined && burnt > 0) {
-    const text = formatMessage(copy.ablaze.text, { hp: burnt });
-    const title = fire?.size === 'big' ? copy.ablaze.titleBig : copy.ablaze.title;
-    effects.push(effect('ablaze', { title, text }, { secondsLeft: Math.ceil(toBurn / burnt) }));
+  const fire = ablazeOf(ent);
+  if (fire !== undefined && fire.perSecond > 0) {
+    const { pending, perSecond, big } = fire;
+    const text = formatMessage(copy.ablaze.text, { hp: perSecond });
+    const title = big ? copy.ablaze.titleBig : copy.ablaze.title;
+    effects.push(effect('ablaze', { title, text }, { secondsLeft: Math.ceil(pending / perSecond) }));
   }
   const outTick = groundFireOutTick(snapshot, ent);
   if (outTick > tick) {

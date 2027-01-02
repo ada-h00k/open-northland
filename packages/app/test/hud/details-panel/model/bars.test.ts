@@ -19,7 +19,7 @@ describe('healthBar', () => {
       components: {
         Health: { hitpoints: WOUNDED, max: MAX },
         Mending: MENDING,
-        Poison: { perSecond: POISON_PER_SECOND },
+        Poison: { pending: POISON_PER_SECOND, perSecond: POISON_PER_SECOND },
       },
     });
     expect(bar).toMatchObject({ poisoned: true, healing: true });
