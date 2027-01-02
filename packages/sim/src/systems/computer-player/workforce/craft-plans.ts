@@ -48,11 +48,8 @@ export type CraftSeat =
 interface GlutSeat {
   readonly goods: readonly string[];
   /** The units at which each good is dropped, counted as the summary bar does: stores, workshop shelves, hands
-   *  and the heaps in reach. */
+   *  and the heaps in reach; it is taken back {@link CRAFT_GLUT_BAND_UNITS} under. */
   readonly glut: Readonly<Record<string, number>>;
-  /** How far under its glut a dropped good's stock falls before it is taken back, by default
-   *  {@link CRAFT_GLUT_BAND_UNITS}. */
-  readonly band?: number;
   /** Also drops, for an apprentice too, a good whose inputs the sites cannot spare (`inputsSpare`). */
   readonly spareOnly?: true;
   /** Worked while every capped good is dropped, the whole list without one. */

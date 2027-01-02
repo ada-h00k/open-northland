@@ -187,7 +187,7 @@ export function seatProducts(
     const glut = seat.glut[id];
     const good = glut === undefined ? undefined : goodTypeByContentId(ctx.content, id);
     if (glut === undefined || good === undefined) return true;
-    const dropAt = current.includes(good.typeId) ? glut : glut - (seat.band ?? CRAFT_GLUT_BAND_UNITS);
+    const dropAt = current.includes(good.typeId) ? glut : glut - CRAFT_GLUT_BAND_UNITS;
     return !supply.exceeds(good.typeId, dropAt - 1);
   });
   if (kept.length > 0 || (choice.pastGlut === true && goods.length > 0))
