@@ -47,14 +47,9 @@ export interface HomeGuard {
 export const NO_HOME_GUARD: HomeGuard = { men: new Set(), stand: null };
 
 /**
- * The archers among `men` a seat keeps by the tower likeliest to be attacked, those already posted counted.
- * While its wave goes against `target`'s owner, enough to answer his raids, or an attack by the strongest of the
- * seat's other living enemies as it believes them, up to its plan's {@link MOST_LEFT} of its archers. With no
- * `target` no wave needs them, and as many wait there as the towers of that line hold, wherever the army stands:
- * from an outmatched army's place at the base they came to the towers after the enemy (observed). Those nearest
- * the tower stay, so the same men do from one decision to the next. None without a tower out of the reach of
- * `enemyGround`'s houses, for a seat that plays for ground, whose men belong there, or under a scripted attack,
- * which the whole army awaits by the towers.
+ * The archers among `men` a seat keeps by the tower likeliest to be attacked: while its wave goes against player `target`,
+ * enough with those posted to answer an attack by its other enemies, up to its plan's {@link MOST_LEFT}; with no
+ * `target`, as many as the towers of that line hold.
  */
 export function homeGuardOf(
   world: World,
@@ -65,6 +60,7 @@ export function homeGuardOf(
   men: readonly Entity[],
   enemyGround: EnemyGround,
 ): HomeGuard {
+  // The men of a seat that plays for ground belong there, and the whole army awaits a scripted attack by the towers.
   if (seatPlaysForGround(world, player) || seatAwaitsScriptedAttack(world, player)) return NO_HOME_GUARD;
   const archers = men.filter((e) => isRangedFighter(world, ctx, e));
   if (archers.length === 0) return NO_HOME_GUARD;
@@ -78,6 +74,8 @@ export function homeGuardOf(
   const stand = interactionCell(world, ctx, terrain, first);
   let kept: number;
   if (target === null) {
+    // Wherever the army stands: from an outmatched army's place at the base they reached the towers after the enemy did
+    // (observed).
     kept = 0;
     for (const tower of ranked) {
       if (hexNodeDistance(terrain, interactionCell(world, ctx, terrain, tower), stand) > SAME_LINE_NODES)
@@ -93,6 +91,7 @@ export function homeGuardOf(
     kept = Math.min(most, Math.ceil(attackers / ATTACKERS_PER_ARCHER)) - posted;
   }
   if (kept <= 0) return NO_HOME_GUARD;
+  // The nearest stay, so the same men do from one decision to the next.
   const nearest = archers
     .map((e) => ({ e, away: hexNodeDistance(terrain, entityNode(world, terrain, e), stand) }))
     .sort((a, b) => a.away - b.away || a.e - b.e);

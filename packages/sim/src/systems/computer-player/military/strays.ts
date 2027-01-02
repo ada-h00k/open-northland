@@ -29,14 +29,9 @@ import { manhattan } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 
 /**
- * The home army's men whom a chase drew off its own ground ({@link homeGroundOf}) or onto the enemy town's
- * (`enemyGround`): out there they meet the enemy a man at a time, or die to his bows. Only a man who fights or walks
- * ready to is one, and none whose walk ends back on his own ground: the way from the barracks to a far stand crosses
- * open land, and a man called back from it would walk to and fro and never form up. The marching wave, the other
- * operations, posted men, vehicle crews, map tasks, men on a map script's walk and those a map puts beyond control
- * are not the home army's. A seat whose army `keepsStand` (`muster.ts`) counts a man fighting in the DEFEND stance
- * too, wherever he is: it gives nobody at home that stance, so he is a fresh recruit an alarm drew off before his
- * first order. `owned` holds the seat's standing buildings. Costs the seat's fighters.
+ * The home army's men whom a chase drew off its own ground ({@link homeGroundOf}) or onto `enemyGround`, where they meet
+ * the enemy a man at a time. `owned` holds the seat's standing buildings; with `keepsStand` its men at home wait in
+ * IGNORE (`muster.ts`). Costs the seat's fighters.
  */
 export function straysOf(
   world: World,
@@ -57,8 +52,10 @@ export function straysOf(
     const x = terrain.xOf(at);
     const y = terrain.yOf(at);
     homeGround ??= homeGroundOf(world, ctx, terrain, owned);
+    // Nobody at home is given the DEFEND stance there: he is a fresh recruit an alarm drew off before his first order.
     const drawnOff = keepsStand && fightsOnGuard(world, e);
     if (!drawnOff && homeGround(x, y) && !enemyGround.holds(x, y)) continue;
+    // The way to a far stand crosses open land: called back from it he would walk to and fro and never form up.
     const goal = peacefulWalkGoal(world, terrain, e);
     if (goal !== null && homeGround(goal.x, goal.y) && !enemyGround.holds(goal.x, goal.y)) continue;
     if (towerPostFor(world, ctx, e) !== null) continue;

@@ -84,21 +84,9 @@ function noMuster(commands: readonly PlayerCommand[]): CampaignDecision {
 }
 
 /**
- * One strategic decision for the seat's campaign: the marching wave takes its next step
- * ({@link advanceWave}), then the rest of `army` is sorted around the barracks door ({@link musterAround})
- * and, with no wave out, the launch is judged ({@link decideWave}). Until the peace ends
- * ({@link seatPeaceEndTick}) and the difficulty's first wave may march, and while the seat's posture holds the
- * army home (`strategy/military.ts`), the army only gathers at home ({@link armedStandOf}),
- * as it does with no target, a marching wave called back. With a target and no wave out, a seat awaiting a
- * scripted attack musters under its tower line ({@link towerStandOf}). `armourWaiting` holds
- * the men waiting for armour this decision (`fit.ts`). While some objective is worth its cost to the whole
- * army at home (`assault-cost.ts`) the army is called in, and once enough of it stands at the door, or
- * nearer the objective where a last fight left them, all of it sets out as a wave, less what its level always
- * keeps at home ({@link strikeForce}). A wave whose target fell or grew too dear takes one near it that it can bear
- * ({@link nextNear}), one it can still afford, or comes home, as does one whose men starve ({@link bandStarves})
- * unless little is left of its enemy. A few
- * archers stay by the towers whoever marches ({@link homeGuardOf}), unless the wave cannot set out without them.
- * The army's stands are picked on `ground`.
+ * One strategic decision for the campaign: the marching wave takes its next step, the rest of `army` gathers at home on a
+ * stand picked on `ground`, and once an objective is worth its cost to enough of them they set out as a wave.
+ * `armourWaiting` holds the men waiting for armour this decision (`fit.ts`).
  */
 export function runOffensive(
   world: World,
@@ -130,6 +118,7 @@ export function runOffensive(
   const costLimit = shareOf(ASSAULT_COST_LIMIT, orders.assaultPrice);
   const marches = orders.launchRatio !== null || marchesWhileRaided(world, ctx, terrain, player);
   const campaign = campaignOf(world, ctx, terrain, player, home);
+  // With no objective the army only gathers at home, and a marching wave is called back.
   const goal = ctx.tick < peaceEnd || !marches ? null : campaign.objective();
   if (goal === null) {
     abandonWave(world, barracks);

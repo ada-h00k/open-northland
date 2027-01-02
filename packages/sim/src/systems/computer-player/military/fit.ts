@@ -18,18 +18,9 @@ const ARMOURED_SIDES: readonly EconomicSide[] = ['ironArms', 'ironWeapons', 'nat
 export const NO_ARMOUR_WAIT: ReadonlySet<Entity> = new Set();
 
 /**
- * The men of `player`'s who wait for armour before the seat counts or sends them, one set for every read of
- * a decision. Owner ruling: a soldier without armour while his seat has armour to give him is no army.
- * While the seat's strategy dresses its army ({@link seatDressesArmy}), as many armed men without armour of
- * the seat's fighters at home outside every operation ({@link homeFighters}), the men a dressing errand may
- * send, wait as there are pieces of armour each can fetch from where he stands ({@link armourHandOut}),
- * the lowest ids first; the rest fight as they are, no piece being there for them. A man holding a tower
- * post and one whose trade wears no armour never wait, since no errand dresses either. Approximation: the
- * errands draw only on the men the settlement's defence leaves free this decision, while the strategy and
- * the garrison read the waiters without that plan, so a siege crew, a man answering an intruder or claimed
- * by a map task, or any man at home while it is raided may hold a piece's place: he counts out of the army
- * undressed, and a man the errands could dress goes as he is. Costs the men while the seat has armour to
- * give.
+ * The men of `player`'s who wait for armour before the seat counts or sends them (owner ruling: a soldier without armour
+ * while his seat has some to give is no army): the lowest ids first, as many as there are pieces each can fetch
+ * ({@link armourHandOut}). Costs the men while the seat has armour to give.
  */
 export function armourWaiters(world: World, ctx: SystemContext, player: number): ReadonlySet<Entity> {
   if (!seatDressesArmy(world, ctx, player)) return NO_ARMOUR_WAIT;
@@ -40,6 +31,7 @@ export function armourWaiters(world: World, ctx: SystemContext, player: number):
   const first = fighters.findIndex(waits);
   if (first < 0) return NO_ARMOUR_WAIT;
   if (seatBarracksOf(world, ctx, player) === null) return NO_ARMOUR_WAIT;
+  // Approximation: the settlement's defence plan is not read, so a man it sends elsewhere may hold a piece's place.
   const handOut = armourHandOut(world, ctx, player, new Map());
   const waiting = new Set<Entity>();
   for (let i = first; i < fighters.length; i++) {

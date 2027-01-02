@@ -90,16 +90,9 @@ export function launchRatioReached(own: number, opposing: number, ratio: Share):
 export type WaveCall = 'march' | 'gather' | 'wait';
 
 /**
- * Whether the army at home marches this decision. An army that can afford an objective (`offensive.ts`) is called in,
- * and leaves whole once as many men as its wave was drawn to and {@link MUSTER_SHARE} of it stand at the door, or
- * once it has been called for {@link WAVE_GATHER_TICKS}: men out for gear, or drawn into a chase at a near front,
- * would else keep the largest army at home for good. The size is held in {@link MusterPlan} rather than drawn per
- * decision, where the smallest draw would always be the one that decides, and redrawn once the band it was drawn from
- * has grown past it.
- *
- * Nothing marches while the army can afford no objective: the plan is dropped and the men go about their errands. An
- * army at the seat's `armyCap` ({@link fullArmyMen}) waits for no size, only for its men walking in, and no longer
- * than the window.
+ * Whether the army at home marches this decision. One that affords an objective is called in, and leaves whole once as
+ * many men as its wave was drawn to and {@link MUSTER_SHARE} of it stand at the door, or after {@link WAVE_GATHER_TICKS};
+ * one at its `armyCap` waits only for the men walking in, and no longer than that.
  */
 export function decideWave(
   world: World,
@@ -114,6 +107,7 @@ export function decideWave(
     return 'wait';
   }
   const plan = wavePlan(world, ctx, barracks, peaceEnd);
+  // Men out for gear, or drawn into a chase at a near front, would else keep the largest army at home for good.
   const windowOpen = ctx.tick - plan.drawnAt < WAVE_GATHER_TICKS;
   if (ownMen >= armyCap) {
     const cappedAt = plan.cappedAt ?? ctx.tick;
@@ -133,9 +127,9 @@ export function abandonWave(world: World, barracks: Entity): void {
   world.remove(barracks, MusterPlan);
 }
 
-/** The wave this door is gathering, drawn from the current {@link waveBandAt} on first sight of a worthy
- *  band. A size the band has since outgrown is drawn again from the current band, keeping the window it
- *  started, so an opening raid's draw does not send a late-game army out at ten. */
+/** The wave this door is gathering, drawn from the current {@link waveBandAt} on first sight of a worthy band and held:
+ *  of a draw per decision the smallest would always decide. A size the band has since outgrown is drawn again in the
+ *  same window, so an opening raid's draw does not send a late-game army out at ten. */
 function wavePlan(world: World, ctx: SystemContext, barracks: Entity, peaceEnd: number): MusterPlanState {
   const { min, max } = waveBandAt(ctx.tick - peaceEnd);
   const held = world.tryGet(barracks, MusterPlan);

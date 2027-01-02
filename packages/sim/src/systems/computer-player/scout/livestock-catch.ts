@@ -54,28 +54,9 @@ export type LivestockCatch =
   | { readonly kind: 'look'; readonly node: HalfCellNode };
 
 /**
- * The seat's next round-up errand within {@link SCOUT_CATCH_RADIUS_NODES} of one of its STANDING buildings,
- * nearest first, ranked `(distance, entity id)`, the distance from the scout's node `scoutAt` when given
- * (owner ruling: the scout picks the animal close to him rather than crossing the settlement between a
- * sheep and a cow) and from the settlement otherwise, {@link LACKED_SPECIES_PULL_NODES} less for a species
- * the seat lacks: the {@link Livestock} creature it could claim and sees now,
- * wild stock and a rival's alike, the set contact actually claims (`livestock/capture.ts`); else the start
- * spot of a wild herd in the map brief that its sight never reached, where the herd may still graze. A
- * lacked species' spot ranking nearer goes before an animal of a species already kept. The
- * seat knows the herds' start layout, never where they moved since: a herd that left its spot is found again
- * only by seeing it. Null when nothing is in reach.
- *
- * Cost: every livestock creature and brief spot pays a few flat tests (claim, sight, the box around the
- * settlement); only one inside the box probes the buildings the spatial index holds near it, never
- * animals times the seat's roster.
- *
- * An animal inside a workplace ({@link Resting}) is out of contact reach until its batch releases
- * it, and one sealed away from the settlement would otherwise win the pick every decision and pin a
- * man as a scout for good, so the candidates run the same sealed-pocket veto `nextSignpostTarget`
- * does, judged from the base door. A candidate on other land than that door is skipped too, and one on a
- * peace partner's ground: the walk there fails or is refused, so it would win every decision while the scout
- * never moves. So is one in a zone the seat lost a scout in ({@link scoutLostZones}), and one in an enemy
- * building's reach ({@link scoutDanger}).
+ * The seat's next round-up errand: the nearest animal it sees and could claim, else a herd's start spot it never looked
+ * at, within {@link SCOUT_CATCH_RADIUS_NODES} of one of its standing buildings; null with none. Costs the livestock and
+ * the brief's spots, and for each inside the settlement's box the buildings near it.
  */
 export function nextLivestockCatch(
   world: World,
@@ -112,6 +93,7 @@ export function nextLivestockCatch(
   };
   const paired = pairedSpecies(world, ctx, player);
   const lacks = (species: number | null): boolean => species !== null && !paired.has(species);
+  // Owner ruling: the scout picks the animal close to him rather than crossing the settlement between two.
   const nearOf = (node: HalfCellNode, settlement: number, lacked: boolean): number =>
     (scoutAt === null ? settlement : hexDistanceBetween(scoutAt.hx, scoutAt.hy, node.hx, node.hy)) -
     (lacked ? LACKED_SPECIES_PULL_NODES : 0);
@@ -129,6 +111,7 @@ export function nextLivestockCatch(
     animals.push({ rank: e, entity: e, node, lacked, near: nearOf(node, distance, lacked) });
   }
   const spots: Candidate[] = [];
+  // The seat knows where the herds start, never where they moved since.
   for (const [i, spot] of (mapBriefOf(world)?.livestock ?? []).entries()) {
     if (playerSawNode(ctx.fog, player, spot.hx, spot.hy)) continue;
     if (!seatKeepsSpeciesTribe(world, ctx, player, spot.species)) continue;
@@ -150,6 +133,7 @@ export function nextLivestockCatch(
   const peace = peaceGroundFor(world, player);
   const lost = scoutLostZones(world, player, ctx.tick);
   const landmass = terrain.componentOf(reference);
+  // A candidate the scout cannot or may not walk to would win every decision while he never moves.
   const first = (candidates: Candidate[]): Candidate | null => {
     candidates.sort((a, b) => a.near - b.near || a.rank - b.rank);
     for (const candidate of candidates) {
@@ -164,6 +148,7 @@ export function nextLivestockCatch(
   };
   const animal = first(animals);
   if (animal?.entity != null) {
+    // The spot of a species the seat lacks goes before a farther animal of one it keeps.
     const wanted = animal.lacked ? null : first(spots.filter((spot) => spot.lacked));
     return wanted !== null && wanted.near < animal.near
       ? { kind: 'look', node: wanted.node }

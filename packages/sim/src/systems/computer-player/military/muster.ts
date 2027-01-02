@@ -213,18 +213,8 @@ function nextRallyPass(scratch: RallyScratch): number {
 }
 
 /**
- * Gather `units` at `rally`, one of the seat's stands at home, each man called in onto a free standing place of it,
- * on the fighter default ATTACK.
- *
- * The walk is an attack-move because a plain move order benches the engage rung for its whole length
- * (`conflict/engage-combatant.ts`, `suppressedByMoveOrder`), leaving every man called in across contested ground a
- * free target. Skipped for a man already spoken for, and for ground the door cannot be walked to, which would be
- * re-ordered every decision. A man the rally has no free place for waits where he is. A man without a weapon is kept
- * out of fights: he is called in on a plain walk in the IGNORE stance, since the recruits on their way to fetch a
- * weapon were most of the dead of the seats fighting in their own town on wyspa_egejska. Those at the rally wait in
- * the stance `waitsIn`. In IGNORE they are called in on a plain walk too: in ATTACK every man within reach of a blow
- * on one of theirs ran after the striker into the neighbour's town, died under its bows and raised the next alarm
- * there. Those who answer a raid are the settlement defence's to send.
+ * Gather `units` at `rally`, one of the seat's stands at home, each man called in onto a free standing place of it; the
+ * men standing there wait in the stance `waitsIn`. A man the rally has no free place for waits where he is.
  */
 export function gatherAt(
   world: World,
@@ -238,7 +228,10 @@ export function gatherAt(
   const reachable = terrain.componentOf(rally.door);
   let placed = 0;
   for (const e of units) {
+    // A man who cannot walk to the door would be ordered again every decision.
     if (terrain.componentOf(entityNode(world, terrain, e)) !== reachable) continue;
+    // Kept out of fights: an unarmed recruit on his way to a weapon falls first (observed), and where the army waits in
+    // IGNORE every man in ATTACK ran after a striker into the neighbour's town and died under its bows.
     const quiet = waitsIn === MILITARY_MODE.IGNORE || fighterWeaponClass(world, ctx, e) === null;
     const restance = stanceOrder(world, e, quiet ? MILITARY_MODE.IGNORE : MILITARY_MODE.ATTACK);
     if (formedUpAt(world, terrain, e, rally)) {
@@ -253,6 +246,7 @@ export function gatherAt(
     const spot = rally.free[placed++];
     if (spot === undefined) continue;
     const { x, y } = terrain.coordsOf(spot);
+    // A plain move would keep an armed man from striking back all the way (`conflict/engage-combatant.ts`).
     commands.push(...restance, { kind: quiet ? 'moveUnit' : 'attackMoveUnit', entity: e, x, y });
   }
   return commands;

@@ -527,16 +527,9 @@ function seesEnemyAt({ world, ctx, seat }: OperationEnv, area: IntentArea): bool
 }
 
 /**
- * A new hold when the seat's posture allows one, its military deadline and any lobby peace are past by its
- * level's `groundDelayTicks`, or within {@link HOLD_LEAD_TICKS} of that,
- * and the map rewards it for holding an area it can walk to: from the spare
- * men ({@link spareMen}), the plan's share and more until the band reaches its stage's edge over the defence
- * believed there, looked for on every {@link HOLD_LOOK_EVERY_DECISIONS}th decision. A band short of the edge
- * goes too where its nation camps early, to wait before the area until the men who follow make it up. None
- * with fewer than {@link HOLD_BODY_MEN}, {@link HOLD_SURE_MEN} that far outweigh the defence, or up to
- * {@link HOLD_BLIND_MEN} against an unknown guard, as its level minds him, nor at the {@link LAST_CALL} with
- * less than its body of the army. A friend who holds the area is joined there: his reward wins for both, and so
- * does the seat's own.
+ * A new hold when the posture allows one and the map rewards the seat for an area it can walk to: the plan's share of its
+ * spare men ({@link spareMen}), and more until the band reaches its stage's edge over the defence believed there.
+ * Looked for on every {@link HOLD_LOOK_EVERY_DECISIONS}th decision.
  */
 function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const { world, ctx, terrain, seat, home, orders } = env;
@@ -557,6 +550,7 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const sure = reaches(bandPoints(env, spare), defence, SURE_EDGE);
   // Against a guard it knows nothing of, a level that makes light of men it did not see goes with fewer.
   const blindMen = HOLD_BODY_MEN + shareOf(HOLD_BLIND_MEN - HOLD_BODY_MEN, watch.unseenShare);
+  // Few do where they far outweigh the defence; `LAST_CALL` takes its body of the army.
   const least =
     body !== null
       ? bodyOf(env, body.goesInPct, HOLD_BODY_MEN)
@@ -569,10 +563,12 @@ function open(env: OperationEnv, free: readonly Entity[], id: number) {
   const post = postOf(terrain, area, terrain.componentOf(home));
   if (post === null) return null;
   const wanted = everyone ? spare.length : Math.max(least, sharedMen(spare.length, tuning));
+  // A friend's hold wins for the seat too, so his men in the area count with the band.
   const friends = friendPointsIn(world, ctx, seat, area);
   const members = draft(env, spare, friends, defence, wanted, edge).sort((a, b) => a - b);
   const strong = reaches(bandPoints(env, members) + friends, defence, edge);
   const camps = seatPlaysForGround(world, seat) && seatNationLean(world, ctx, seat).hold.campsEarly;
+  // A nation that camps early waits before the area until the men who follow make the edge up.
   if (!strong && !camps) return null;
   const op: HoldOperation = {
     id,

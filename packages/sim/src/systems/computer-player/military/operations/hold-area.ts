@@ -66,15 +66,9 @@ export function insideArea(area: IntentArea, at: HalfCellNode): boolean {
 const HOLD_MEMORY_TICKS = minutesToTicks(10);
 
 /**
- * The points of the strongest side `seat` believes at `area`, allies counted together: sides that war on each
- * other there wear each other down, so a band need beat only the one that is left. Counted are the enemies it
- * sees within {@link HOLD_WATCH_MARGIN_POINTS} of the area, one it sees no man of there but last saw there
- * within {@link HOLD_MEMORY_TICKS} as it remembers him, the men it last saw posted in towers there, each weighed
- * {@link TOWER_POST_STRENGTH} times, and for an enemy whose start lies in the area
- * ({@link HOLD_GUARD_MARGIN_POINTS}) his whole army as the seat believes it, or only what it sees of it once
- * the guard is broken (`guardBroken`).
- * Approximation: a guardian's men away from the area still count. An enemy the seat knows nothing of adds
- * nothing ({@link unseenGuardian}). Costs the enemies' fighters and the seat's memory.
+ * The points of the strongest side `seat` believes at `area`, allies counted together: sides at war there wear each other
+ * down. An enemy whose start lies in the area counts with his whole believed army, wherever it stands (approximation),
+ * or once `guardBroken` with the men seen there. Costs the enemies' fighters and the seat's memory.
  */
 export function believedAreaDefence(
   world: World,
@@ -91,6 +85,7 @@ export function believedAreaDefence(
     if (other === seat || diplomacyStance(world, seat, other) !== 'enemy') continue;
     // Of a player out of the match only the men it sees still fight.
     if (isPlayerDead(world, other)) sides.count(other, seen.get(other) ?? 0);
+    // One it knows nothing of adds nothing here (`unseenGuardian`).
     else if (guardians.has(other)) sides.count(other, knownDefendingPoints(world, ctx, seat, other) ?? 0);
     else sides.count(other, seen.get(other) ?? rememberedAtArea(world, ctx, seat, other, area));
   }

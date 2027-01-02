@@ -54,18 +54,9 @@ interface Candidate {
 }
 
 /**
- * What the seat's army marches on: the nearest enemy headquarters to its muster point (authored), with
- * the lower {@link SIEGE_TIERS} behind it so a wave never stalls for want of an HQ. Distance is Manhattan
- * over half-cell nodes from `rally` to the candidate's approach node, the lowest id on a tie. A candidate
- * must belong to another player, stand on ground connected to the rally, and be able to fall: a seen one
- * holds a live `Health` pool, a remembered one is of a type with hitpoints, because a wave sent at a
- * hitpoint-less building could never resolve its objective. A construction site holds a pool from its
- * first hitpoint, so it is a candidate like any other building.
- *
- * The seat marches only on what it knows: the buildings it believes stand ({@link believedBuildings}, the
- * start layout included), else the enemy people it sees now. A remembered building that fell out of sight
- * stays the objective until the seat sees its spot. Nothing is read before the first question, and a tier's
- * doors and distances only once the tiers above it hold nothing the caller admits. Ask within the decision.
+ * What the seat's army marches on: the nearest enemy headquarters to `rally` it believes stands (authored), then the lower
+ * {@link SIEGE_TIERS} so a wave never stalls for want of one, then the enemy people it sees. Distance is Manhattan to the
+ * approach node, the lowest id on a tie. Ask within the decision.
  */
 export function campaignOf(
   world: World,
@@ -83,6 +74,7 @@ export function campaignOf(
   return {
     objective(admits = EVERY_OBJECTIVE) {
       if (home < 0) return null; // an unwalkable rally connects to nothing - every label would mismatch
+      // A tier's doors and distances are read only once the tiers above it hold nothing the caller admits.
       byTier ??= enemyBuildingsByTier(world, ctx, player);
       let anyStands = false;
       for (const tier of SIEGE_TIERS) {
@@ -135,6 +127,7 @@ function enemyBuildingsByTier(
   }
   for (const b of remembered) {
     if (b.owner === player || !fightsPlayer(world, player, b.owner)) continue;
+    // A wave sent at a building without hitpoints could never resolve its objective.
     if (!typeCanFall(ctx, b.buildingType) || isIndestructible(world, b.entity)) continue;
     add(buildingCombatClass(ctx, b.buildingType), { entity: b.entity, owner: b.owner, anchor: b });
   }

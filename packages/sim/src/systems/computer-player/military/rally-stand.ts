@@ -26,18 +26,9 @@ import { towerStandToward } from './tower-stand.js';
 const RALLY_MOVE_SLACK_NODES = 16;
 
 /**
- * Where `player`'s seat keeps its barracks' rally flag (owner ruling: the barracks stands by the base and
- * the army gathers on the side the attacks come from, under the towers). The side is where its forecast
- * attacks set out from, else for a seat that plays for an area that area, where its army goes next and comes
- * home from, else its nearest believed enemy building when that stands on the barracks' own land: a rival
- * only ships reach names no side, and the army stays by the door its landings sail from.
- * The stand is the one under the standing towers facing the side ({@link towerStandToward}), and the
- * settlement's edge toward it while no tower stands and the edge is open ground of that land, off the
- * enemy's ground: a rival living next door leaves the army by the door. A seat that plays for an area stands
- * out of every enemy house's bows besides. A seat with a temple keeps the flag inside its reach, on the spot
- * of it nearest that stand (owner ruling: the waiting army stands blessed, its hitpoints past their max),
- * even past its towers' reach. Null with no stand, without a base, while enemies surround a seat with no area
- * to play for, and while the stand is {@link overrun}.
+ * Where `player`'s seat keeps its barracks' rally flag (owner ruling: the army gathers on the side the attacks come from,
+ * under the towers), or null for no flag: without a base or a stand, while enemies surround a seat with no area to play
+ * for, and while the stand is {@link overrun}.
  */
 function rallyStandOf(
   world: World,
@@ -53,6 +44,7 @@ function rallyStandOf(
   if (baseAt === null) return null;
   const held = seatPlaysForGround(world, player) ? holdAreaOf(world, ctx, player) : null;
   if (held === null && enemiesSurround(world, player, baseAt)) return null;
+  // A seat's army goes to the area it plays for next and comes home from it; a rival only ships reach names no side.
   const side =
     forecastAttackOrigin(world, ctx, player) ??
     held?.point ??
@@ -60,6 +52,7 @@ function rallyStandOf(
   if (side === null) return null;
   const stand = frontStandOf(world, ctx, terrain, owned, baseAt, side, door, ground);
   if (stand === null || (held !== null && underEnemyBows(terrain, ground, stand))) return null;
+  // Owner ruling: the waiting army stands blessed, even past its towers' reach.
   const at = templeStationToward(terrain, ground, stand) ?? stand;
   return overrun(world, ctx, terrain, player, at) ? null : at;
 }
