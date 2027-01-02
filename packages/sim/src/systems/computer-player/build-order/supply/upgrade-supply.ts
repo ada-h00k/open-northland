@@ -154,6 +154,13 @@ function siteShortfall(world: World, ctx: SystemContext, site: Entity): Map<numb
   return lacking;
 }
 
+/** The units of its bill construction `site` still lacks, of every good together. */
+export function unitsMissing(world: World, ctx: SystemContext, site: Entity): number {
+  let missing = 0;
+  for (const units of siteShortfall(world, ctx, site).values()) missing += units;
+  return missing;
+}
+
 /**
  * The goods construction `site` still lacks that it would make itself once standing, by good type: those
  * of its current type and, for an upgrade, of its target. A site makes nothing until it finishes, so it

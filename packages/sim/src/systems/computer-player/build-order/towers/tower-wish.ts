@@ -1,12 +1,7 @@
-import {
-  aiControlEntity,
-  ComputerStrategy,
-  deathRecords,
-  diplomacyStance,
-  type MilitaryPlan,
-} from '../../../../components/index.js';
+import { aiControlEntity, ComputerStrategy, type MilitaryPlan } from '../../../../components/index.js';
 import type { World } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
+import { deathsToEnemies } from '../../../ai-shared/military/approach/attacked-spots.js';
 import { isRangedFighter } from '../../../ai-shared/military/census.js';
 import { TOWER_GARRISON_ARCHERS } from '../../../ai-shared/military/defence/index.js';
 import type { SystemContext } from '../../../context.js';
@@ -113,7 +108,7 @@ function expectedAttackers(world: World, ctx: SystemContext, player: number): nu
 }
 
 /** Whether {@link HURT_DEAD} or more of the seat's people fell to its enemies at places `near` takes within
- *  {@link HURT_MEMORY_TICKS}. Costs the seat's kept deaths, a few hundred at most. */
+ *  {@link HURT_MEMORY_TICKS}. */
 function hurtAtHome(
   world: World,
   ctx: SystemContext,
@@ -121,9 +116,7 @@ function hurtAtHome(
   near: (node: HalfCellNode) => boolean,
 ): boolean {
   let dead = 0;
-  for (const { tick, cause, at, killer } of deathRecords(world, player)) {
-    if (at === undefined || cause !== 'combat' || ctx.tick - tick > HURT_MEMORY_TICKS) continue;
-    if (killer === undefined || killer < 0 || diplomacyStance(world, player, killer) !== 'enemy') continue;
+  for (const { at } of deathsToEnemies(world, ctx, player, HURT_MEMORY_TICKS)) {
     if (near(at) && ++dead >= HURT_DEAD) return true;
   }
   return false;

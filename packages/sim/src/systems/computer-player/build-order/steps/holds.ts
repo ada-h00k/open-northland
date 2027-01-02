@@ -1,4 +1,3 @@
-import type { BuildingType } from '@open-northland/data';
 import {
   aiControlEntity,
   Building,
@@ -34,6 +33,7 @@ import {
   stepKey,
 } from '../order/entries.js';
 import { militaryWaits, seatDefenceFirst } from '../order/seat-order.js';
+import { makes } from '../supply/upgrade-supply.js';
 import { filledTowersWait } from '../towers/filled-towers.js';
 import { type DecisionMemo, memoNeedsShips } from './memo.js';
 
@@ -254,7 +254,7 @@ function holdOpen(
       if (goodEnabled(world, ctx, player, tribe, good.typeId)) return false;
       if (reach?.target('good', good.typeId) === false) return false;
       for (const maker of contentIndex(ctx.content).buildings.values()) {
-        if (makesGood(maker, good.typeId) && mayRaise(maker.typeId)) return true;
+        if (makes(maker, good.typeId) && mayRaise(maker.typeId)) return true;
       }
       return false;
     }
@@ -288,13 +288,6 @@ function holdOpen(
     case 'any':
       return hold.holds.every((part) => holdOpen(world, ctx, player, owned, part, memo, scope));
   }
-}
-
-function makesGood(type: BuildingType, goodType: number): boolean {
-  return (
-    type.produces.includes(goodType) ||
-    type.recipes.some((recipe) => recipe.outputs.some((output) => output.goodType === goodType))
-  );
 }
 
 /**

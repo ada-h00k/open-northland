@@ -2,7 +2,7 @@ import { type BuildingType, hexDistanceBetween } from '@open-northland/data';
 import { Building, Stockpile } from '../../../../components/index.js';
 import { type ContentIndex, contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
-import type { HalfCellNode } from '../../../../nav/halfcell.js';
+import { type HalfCellNode, hexManhattanSpan } from '../../../../nav/halfcell.js';
 import { withinNodeRadius } from '../../../../nav/node-circle.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../../../nav/terrain/index.js';
 import type { SpotAcceptor } from '../../../ai-shared/building-spot.js';
@@ -80,7 +80,7 @@ const SHORE_SEARCH_RADIUS_NODES = 2 * BUILD_SEARCH_MAX_RADIUS_NODES;
 
 /** The Manhattan span of the hex rings under {@link SHORE_SPOT_RINGS} on the half-cell lattice, where a
  *  hex step moves two nodes across or one across and one row: 14 for 10 rings, found by enumeration. */
-const SHORE_SPOT_SPAN_NODES = Math.ceil((3 * SHORE_SPOT_RINGS) / 2);
+const SHORE_SPOT_SPAN_NODES = hexManhattanSpan(SHORE_SPOT_RINGS);
 
 /**
  * The `shore` target: the water node nearest `anchor` on the lattice's rings where a yard of the content's

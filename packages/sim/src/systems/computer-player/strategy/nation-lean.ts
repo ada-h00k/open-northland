@@ -1,6 +1,5 @@
 import type { MilitaryPlan } from '../../../components/index.js';
-import { seatNation } from '../../../components/index.js';
-import { contentIndex } from '../../../core/content-index.js';
+import { seatNationId } from '../../../components/index.js';
 import type { World } from '../../../ecs/world.js';
 import type { SystemContext } from '../../context.js';
 import type { Share } from '../difficulty.js';
@@ -135,7 +134,6 @@ const LEAN_BY_NATION: Readonly<Record<string, NationLean>> = {
 
 /** The lean of `player`'s seat, by the nation it places. */
 export function seatNationLean(world: World, ctx: SystemContext, player: number): NationLean {
-  const nation = seatNation(world, player);
-  const id = nation === undefined ? undefined : contentIndex(ctx.content).tribes.get(nation)?.id;
+  const id = seatNationId(ctx.content, world, player);
   return (id === undefined ? undefined : LEAN_BY_NATION[id]) ?? COMMON;
 }

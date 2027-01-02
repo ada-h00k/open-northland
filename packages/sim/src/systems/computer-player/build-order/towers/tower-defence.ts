@@ -5,7 +5,7 @@ import { contentIndex } from '../../../../core/content-index.js';
 import { ONE } from '../../../../core/fixed.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { HalfCellNode } from '../../../../nav/halfcell.js';
-import { hexDistance } from '../../../../nav/halfcell.js';
+import { hexDistance, hexManhattanSpan } from '../../../../nav/halfcell.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { type AttackedSpot, attackedSpots } from '../../../ai-shared/military/approach/attacked-spots.js';
 import { anchorNodeOf, firstRingNode } from '../../../ai-shared/node-geometry.js';
@@ -159,10 +159,6 @@ export interface TowerPlan {
   /** How many towers the seat wants, or null for no limit. */
   readonly wish: number | null;
 }
-
-/** How far a hex circle's nodes reach in Manhattan steps, in percent of its radius: a circle of radius
- *  `r` spans `r` rows and, `r` rows out, half as many columns more. */
-const HEX_MANHATTAN_SPAN_PCT = 150;
 
 /** An entry of at least this share of the likeliest one's danger is a front of its own, in percent
  *  (authored): the enemy may choose either of two about equal roads, on wyspa_egejska round the lake. */
@@ -371,7 +367,7 @@ function* defenceTargets(
     front,
     attacked: false,
   });
-  const span = Math.ceil((spacing * HEX_MANHATTAN_SPAN_PCT) / 100);
+  const span = hexManhattanSpan(spacing);
   // A slot off the map or out of every building's reach is no work the ring could do.
   const inReach = (slot: HalfCellNode): boolean =>
     ctx.terrain?.inBounds(slot.hx, slot.hy) === true && reach.meets(slot, span);

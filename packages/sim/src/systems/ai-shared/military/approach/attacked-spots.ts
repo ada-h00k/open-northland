@@ -1,13 +1,11 @@
 import { deathRecords, diplomacyStance } from '../../../../components/index.js';
-import { TICKS_PER_SECOND } from '../../../../core/loop.js';
+import { TICKS_PER_MINUTE } from '../../../../core/loop.js';
 import type { World } from '../../../../ecs/world.js';
 import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
 import type { SystemContext } from '../../../context.js';
 
 // Where the seat keeps being attacked, read off its own dead (owner ruling: a place attacked again and again
 // gets more towers). The log is the seat's own, so nothing here looks through the fog.
-
-const TICKS_PER_MINUTE = 60 * TICKS_PER_SECOND;
 
 /** How long a death marks its spot (authored): long enough to see two waves or a string of raids, short
  *  enough that a front that has moved on is forgotten. */
@@ -29,9 +27,24 @@ export interface AttackedSpot {
   readonly attacks: number;
 }
 
+/** The combat deaths of `player`'s people to its enemies within `memory` ticks before now, oldest first. Costs the
+ *  seat's kept deaths, a few hundred at most. */
+export function* deathsToEnemies(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  memory: number,
+): Generator<{ readonly tick: number; readonly at: HalfCellNode }> {
+  for (const { tick, cause, at, killer } of deathRecords(world, player)) {
+    if (at === undefined || cause !== 'combat' || ctx.tick - tick > memory) continue;
+    if (killer === undefined || killer < 0 || diplomacyStance(world, player, killer) !== 'enemy') continue;
+    yield { tick, at };
+  }
+}
+
 /**
  * The spots `player`'s people keep falling on to its enemies, the most attacked first, among those `near`
- * takes. Costs the seat's kept deaths, a few hundred at most.
+ * takes.
  */
 export function attackedSpots(
   world: World,
@@ -47,9 +60,7 @@ export function attackedSpots(
     last: number;
     attacks: number;
   }[] = [];
-  for (const { tick, cause, at, killer } of deathRecords(world, player)) {
-    if (at === undefined || cause !== 'combat' || ctx.tick - tick > MEMORY_TICKS) continue;
-    if (killer === undefined || killer < 0 || diplomacyStance(world, player, killer) !== 'enemy') continue;
+  for (const { tick, at } of deathsToEnemies(world, ctx, player, MEMORY_TICKS)) {
     const spot = spots.find(({ first }) => hexDistance(first, at) <= SPOT_NODES);
     if (spot === undefined) {
       spots.push({ first: at, hx: at.hx, hy: at.hy, dead: 1, last: tick, attacks: 1 });

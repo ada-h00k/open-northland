@@ -1,8 +1,4 @@
 import type { EconomicSide } from '../../../../components/index.js';
-import { seatNation } from '../../../../components/index.js';
-import { contentIndex } from '../../../../core/content-index.js';
-import type { World } from '../../../../ecs/world.js';
-import type { SystemContext } from '../../../context.js';
 import { MID_GAME_FROM_TICKS } from '../../game-phase.js';
 import { HUNTER_HUT } from '../../herd.js';
 import {
@@ -310,9 +306,3 @@ export const NATION_PLAY: Readonly<Record<string, NationPlay>> = {
     ]),
   },
 };
-
-/** The stable content id of the nation `player`'s seat places, or undefined for a seat with none. */
-export function seatNationId(world: World, ctx: SystemContext, player: number): string | undefined {
-  const nation = seatNation(world, player);
-  return nation === undefined ? undefined : contentIndex(ctx.content).tribes.get(nation)?.id;
-}

@@ -6,6 +6,7 @@ import {
   type EconomicSide,
   type MilitaryStrategyState,
   seatNation,
+  seatNationId,
 } from '../../../../components/index.js';
 import type { DeepReadonly, World } from '../../../../ecs/world.js';
 import { buildingTypeByContentId } from '../../../ai-shared/content-lookup.js';
@@ -43,7 +44,7 @@ import {
   sitePace,
 } from './limits.js';
 import { CATAPULT_JOINERY } from './military-line.js';
-import { BYZANTINE_CATAPULT_JOINERY, NATION_PLAY, type NationPlay, seatNationId } from './nation-steps.js';
+import { BYZANTINE_CATAPULT_JOINERY, NATION_PLAY, type NationPlay } from './nation-steps.js';
 
 /** What an economic archetype changes about the build order and its placements (authored). */
 export interface ArchetypeTuning {
@@ -296,9 +297,9 @@ export const TUNIC_SIDES: readonly EconomicSide[] = (Object.keys(SIDE_RULES) as 
   (side) => SIDE_RULES[side].keeps === TUNIC_ARMS,
 );
 
-/** Whether a seat of these `sides` and nation plays the tunic sides' early herd and tailors. */
-function dressesFromHerd(sides: readonly EconomicSide[], play: NationPlay | undefined): boolean {
-  return play?.dressesFromHerd === true || sides.some((side) => TUNIC_SIDES.includes(side));
+/** Whether a seat of this nation that `holds` its sides plays the tunic sides' early herd and tailors. */
+function dressesFromHerd(play: NationPlay | undefined, holds: (side: EconomicSide) => boolean): boolean {
+  return play?.dressesFromHerd === true || TUNIC_SIDES.some(holds);
 }
 
 /** The lines a phase moves up right behind the opening (authored): from the mid game the army line, from
@@ -382,7 +383,7 @@ export function shapeBuildOrder(order: BuildOrder, shape: OrderShape): BuildOrde
   if (known !== undefined) return known;
   const tuning = ARCHETYPE_TUNING[shape.archetype];
   const play = shape.nation === undefined ? undefined : NATION_PLAY[shape.nation];
-  const fromHerd = dressesFromHerd(shape.sides, play);
+  const fromHerd = dressesFromHerd(play, (side) => shape.sides.includes(side));
   const drops = sideDrops(shape.sides, fromHerd);
   const caps = copyCapsOf(tuning, shape.sides);
   const tightGround = shape.sides.some((side) => SIDE_RULES[side].tightGround === true);
@@ -554,13 +555,12 @@ export function seatTuning(world: World, player: number): ArchetypeTuning {
 /** Whether `player`'s seat dresses its people from its herd: a tunic side ({@link TUNIC_SIDES}), or a nation
  *  that does so on every side ({@link NationPlay}). */
 export function seatDressesFromHerd(world: World, ctx: SystemContext, player: number): boolean {
-  const play = seatNationPlay(world, ctx, player);
-  return play?.dressesFromHerd === true || TUNIC_SIDES.some((side) => seatHasSide(world, player, side));
+  return dressesFromHerd(seatNationPlay(world, ctx, player), (side) => seatHasSide(world, player, side));
 }
 
 /** What `player`'s seat changes about the order by its nation ({@link NATION_PLAY}). */
 export function seatNationPlay(world: World, ctx: SystemContext, player: number): NationPlay | undefined {
-  const nation = seatNationId(world, ctx, player);
+  const nation = seatNationId(ctx.content, world, player);
   return nation === undefined ? undefined : NATION_PLAY[nation];
 }
 
@@ -603,7 +603,7 @@ export function seatBuildOrder(
           sides: strategy.economy.sides,
           phase: gamePhase(ctx.tick),
           defenceFirst: defenceFirst(strategy.military, deadlineNear(world, ctx, player)),
-          nation: seatNationId(world, ctx, player),
+          nation: seatNationId(ctx.content, world, player),
           stormHouse: seatRaisesStormHouse(world, ctx, player, profile),
         });
   return profileBuildOrder(shaped, profile);

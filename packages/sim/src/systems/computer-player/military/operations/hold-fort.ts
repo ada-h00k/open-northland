@@ -8,7 +8,7 @@ import {
 } from '../../../../components/index.js';
 import type { PlayerCommand } from '../../../../core/commands/index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
-import { type HalfCellNode, hexDistance } from '../../../../nav/halfcell.js';
+import { type HalfCellNode, hexDistance, hexManhattanSpan } from '../../../../nav/halfcell.js';
 import {
   HOLD_FORT_MARGIN_POINTS,
   holdAreaOf,
@@ -51,12 +51,6 @@ const HOLD_FORT_PAPERS = 2;
  *  gathers around (authored): room for the men to walk and stand between them. */
 const FORT_APART_POINTS = 9;
 const FORT_OFF_POST_POINTS = 5;
-
-/** How far a Manhattan ring walk fans to reach every node within a hex radius: rows cost a step each and
- *  let half as many columns past them. */
-const HEX_MANHATTAN_SPAN_PCT = 150;
-
-const PERCENT = 100;
 
 /** How many of `player`'s papers for any building wait for towers on the ground it wins by holding. */
 export function papersKeptForHold(world: World, ctx: SystemContext, player: number): number {
@@ -110,7 +104,7 @@ export function fortTower(env: OperationEnv, area: IntentArea, post: HalfCellNod
     { player: seat },
   );
   const { hx, hy } = area.point;
-  const reach = Math.ceil(((area.range + HOLD_FORT_MARGIN_POINTS) * HEX_MANHATTAN_SPAN_PCT) / PERCENT);
+  const reach = hexManhattanSpan(area.range + HOLD_FORT_MARGIN_POINTS);
   const spot = firstRingNode(hx, hy, reach, (x, y) => {
     const at = { hx: x, hy: y };
     if (!terrain.inBounds(x, y) || !onFortGround(area, at)) return false;

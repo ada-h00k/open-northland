@@ -289,6 +289,12 @@ export function hexDistance(a: HalfCellNode, b: HalfCellNode): number {
   return hexDistanceBetween(a.hx, a.hy, b.hx, b.hy);
 }
 
+/** How far in Manhattan steps a hex circle of `radius` map points reaches: a node `radius` rows out lies half as
+ *  many columns further. */
+export function hexManhattanSpan(radius: number): number {
+  return Math.ceil((3 * radius) / 2);
+}
+
 /** Manhattan distance between two lattice nodes in half-cell nodes, not the anisotropic world metric. */
 export function nodeManhattan(a: HalfCellNode, b: HalfCellNode): number {
   return Math.abs(a.hx - b.hx) + Math.abs(a.hy - b.hy);

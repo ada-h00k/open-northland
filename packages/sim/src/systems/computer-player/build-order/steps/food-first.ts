@@ -1,5 +1,5 @@
 import { BUILDING_KIND, type BuildingType } from '@open-northland/data';
-import { Building, Stockpile, seatNation, Upgrading } from '../../../../components/index.js';
+import { Building, seatNation, Upgrading } from '../../../../components/index.js';
 import { contentIndex } from '../../../../core/content-index.js';
 import type { Entity, World } from '../../../../ecs/world.js';
 import {
@@ -14,7 +14,6 @@ import { isHome } from '../../../family/households.js';
 import { typeAllowed } from '../../../progression/index.js';
 import { soldierDrillLimitOf } from '../../../readviews/index.js';
 import { isServedConstructionSite } from '../../../settlers/targets/index.js';
-import { constructionBillOf } from '../../../stores/index.js';
 import { femaleDemand } from '../../female-stock.js';
 import { homeStockOf } from '../../home-stock.js';
 import { flagFishers } from '../../workforce/fisher.js';
@@ -22,6 +21,7 @@ import { FOOD_SHORT_UNITS_PER_SETTLER, inFoodChain, storedFoodUnits } from '../.
 import { BREWERY, DRYING_HOUSE } from '../order/drink-houses.js';
 import type { BuildOrderEntry } from '../order/entries.js';
 import { OWN_TOP_HOUSES } from '../order/nation-steps.js';
+import { unitsMissing } from '../supply/upgrade-supply.js';
 import { towerFocusSite } from '../towers/tower-focus.js';
 import { HOUSING_WOMEN_PER_FOOD_SOURCE, housingStage } from './housing.js';
 
@@ -159,16 +159,6 @@ export function hurriedKinds(world: World, ctx: SystemContext, player: number): 
 }
 
 const LAST_GOODS_UNITS = 2;
-
-/** The units of its bill `site` does not hold yet. */
-function unitsMissing(world: World, ctx: SystemContext, site: Entity): number {
-  const held = world.tryGet(site, Stockpile)?.amounts;
-  let missing = 0;
-  for (const line of constructionBillOf(world, ctx, site)) {
-    missing += Math.max(0, line.amount - Math.max(0, held?.get(line.goodType) ?? 0));
-  }
-  return missing;
-}
 
 /** The bread chain's supplier ({@link FOCUS_CHAIN}): the workshop making a good the bakery's bill
  *  takes and no food. */

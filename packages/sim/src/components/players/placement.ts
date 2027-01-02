@@ -26,6 +26,12 @@ export function seatNation(world: World, player: number): number | undefined {
   return playerPlacementTribes(world, player)?.[0];
 }
 
+/** The stable content id of {@link seatNation}. */
+export function seatNationId(content: ContentSet, world: World, player: number): string | undefined {
+  const nation = seatNation(world, player);
+  return nation === undefined ? undefined : contentIndex(content).tribes.get(nation)?.id;
+}
+
 export function validPlacementTribes(content: ContentSet, tribes: unknown): tribes is readonly number[] {
   if (!Array.isArray(tribes)) return false;
   const known = contentIndex(content).tribes;

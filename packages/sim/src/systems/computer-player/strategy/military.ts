@@ -15,7 +15,6 @@ import {
   NEVER_SEEN,
   seatPeaceEndTick,
 } from '../../../components/index.js';
-import { TICKS_PER_SECOND } from '../../../core/loop.js';
 import type { DeepReadonly, World } from '../../../ecs/world.js';
 import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { holdAreaOf } from '../../ai-shared/hold-ground.js';
@@ -26,6 +25,7 @@ import type { SystemContext } from '../../context.js';
 import { interactionCell } from '../../settlers/targets/index.js';
 import { seatBarracksOf } from '../base.js';
 import { AI_PROFILES, computerProfileOf, type Share, shareTimes } from '../difficulty.js';
+import { minutesToTicks } from '../game-phase.js';
 import { believedEnemyBuildings } from '../knowledge/intel/index.js';
 import { campaignObjective } from '../military/campaign.js';
 import { ownArmyPoints, reckonedArmy, strongestBelievedEnemy } from '../military/enemy-strength.js';
@@ -34,8 +34,6 @@ import { postOf, stayingGuardians } from '../military/operations/hold-area.js';
 import { fullArmyMen, launchRatioReached, WAVE_GATHER_TICKS } from '../military/plan.js';
 import { seaRouteOf } from '../sea-route.js';
 import { type NationLean, seatNationLean } from './nation-lean.js';
-
-const SECONDS_PER_MINUTE = 60;
 
 /** How often a seat raids: the chance, in percent, that it raids at all in a match, drawn once at its peace
  *  end, and the shortest and longest wait for its next raid, from its peace end for the first and from the
@@ -47,14 +45,13 @@ export interface RaidCadence {
 }
 
 const CERTAIN_PCT = 100;
-const minutes = (count: number): number => count * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
 
 /** The raids of a seat that sends them `rarely` (`../difficulty.ts`; owner ruling): a distraction, one or two a
  *  game, and some seats never raid, a harasser excepted. The even chance is authored. */
 const RARE_RAIDS: RaidCadence = {
   seatChancePct: 50,
-  delayMinTicks: minutes(20),
-  delayMaxTicks: minutes(60),
+  delayMinTicks: minutesToTicks(20),
+  delayMaxTicks: minutesToTicks(60),
 };
 
 /** What a plan changes about the army, owner ruling for the direction, authored for the figures. */
@@ -94,7 +91,11 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     callUpPct: 25,
     draftCapShare: WHOLE,
     towerWantDivisorPct: 120,
-    raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(6), delayMaxTicks: minutes(12) },
+    raidCadence: {
+      seatChancePct: CERTAIN_PCT,
+      delayMinTicks: minutesToTicks(6),
+      delayMaxTicks: minutesToTicks(12),
+    },
   },
   defensive: {
     launchRatio: { num: 3, den: 2 },
@@ -103,7 +104,7 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     callUpPct: 17,
     draftCapShare: { num: 4, den: 5 },
     towerWantDivisorPct: 80,
-    raidCadence: { seatChancePct: 75, delayMinTicks: minutes(10), delayMaxTicks: minutes(20) },
+    raidCadence: { seatChancePct: 75, delayMinTicks: minutesToTicks(10), delayMaxTicks: minutesToTicks(20) },
   },
   harasser: {
     launchRatio: WHOLE,
@@ -112,7 +113,11 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     callUpPct: 20,
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
-    raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(2), delayMaxTicks: minutes(5) },
+    raidCadence: {
+      seatChancePct: CERTAIN_PCT,
+      delayMinTicks: minutesToTicks(2),
+      delayMaxTicks: minutesToTicks(5),
+    },
   },
   balanced: {
     launchRatio: WHOLE,
@@ -121,7 +126,11 @@ const PLAN_TUNING: Readonly<Record<MilitaryPlan, PlanTuning>> = {
     callUpPct: 20,
     draftCapShare: { num: 9, den: 10 },
     towerWantDivisorPct: 100,
-    raidCadence: { seatChancePct: CERTAIN_PCT, delayMinTicks: minutes(8), delayMaxTicks: minutes(16) },
+    raidCadence: {
+      seatChancePct: CERTAIN_PCT,
+      delayMinTicks: minutesToTicks(8),
+      delayMaxTicks: minutesToTicks(16),
+    },
   },
 };
 
@@ -152,7 +161,7 @@ const POSTURE_SWITCH_REVIEWS = 2;
  *  enough to call a marching wave home and draft. Mroczny_las' first wave lands at minute 25. */
 export const PREPARE_LEAD_TICKS = 2 * WAVE_GATHER_TICKS;
 /** How long past an exact forecast tick the seat still prepares (authored): the attackers walk in. */
-const THREAT_ARRIVAL_GRACE_TICKS = 2 * SECONDS_PER_MINUTE * TICKS_PER_SECOND;
+const THREAT_ARRIVAL_GRACE_TICKS = minutesToTicks(2);
 /** An enemy outmatches the seat from this share of its points (authored: "clearly exceeds"), and keeps
  *  it defending while above {@link DEFEND_HOLD_RATIO}. */
 const DEFEND_RATIO: Share = { num: 3, den: 2 };
