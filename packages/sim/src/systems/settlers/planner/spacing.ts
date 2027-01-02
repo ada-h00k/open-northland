@@ -21,6 +21,7 @@ import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { translatedCells } from '../../footprint/geometry.js';
 import { buildingDoorwayNodes } from '../../footprint/index.js';
+import { groundOutsideZone } from '../../forbidden-zone/index.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { type NodeMoveFeed, watchNodeMoves } from '../../spatial/node-moves.js';
 import { NodeBuckets } from '../../spatial/nodes.js';
@@ -102,6 +103,12 @@ export class PlannerSpacing {
    *  park a settler on, so nobody idles in a doorway or on a wall cell the passage opened. */
   doorways(): ReadonlySet<NodeId> {
     return buildingDoorwayNodes(this.world, this.ctx, this.terrain);
+  }
+
+  /** The nodes `self` may stand on under his player's forbidden zone, going there from `here`; null when it
+   *  does not bind him. */
+  openGround(self: Entity, here: NodeId): ((node: NodeId) => boolean) | null {
+    return groundOutsideZone(this.world, this.ctx.content, this.terrain, self, here);
   }
 
   /** Whether another spacing drive has already taken `cell` this pass. Claims only accumulate. */

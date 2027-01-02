@@ -2,6 +2,7 @@ import { Carrying, HaulingCart, type HaulingLift } from '../../../../components/
 import type { Entity } from '../../../../ecs/world.js';
 import type { NodeId } from '../../../../nav/terrain/index.js';
 import { collectStandOf } from '../../../footprint/index.js';
+import { groundOutsideZone, standsInZone } from '../../../forbidden-zone/index.js';
 import { isTrader } from '../../../readviews/jobs.js';
 import { boardingNode } from '../../../vehicles/crew.js';
 import {
@@ -74,7 +75,10 @@ function cartWorkNodeOrRelease(plan: PlannerContext, vehicle: Entity): NodeId | 
   if (
     node !== null &&
     terrain.componentOf(node) === terrain.componentOf(here) &&
-    (node === here || unreachableGoalVeto(world, ctx, e)?.(node) !== true)
+    (node === here || unreachableGoalVeto(world, ctx, e)?.(node) !== true) &&
+    // One left in the forbidden zone is given up, but a puller still inside takes it out with him.
+    (groundOutsideZone(world, ctx.content, terrain, e, here)?.(node) !== false ||
+      standsInZone(world, terrain, e, here))
   ) {
     return node;
   }

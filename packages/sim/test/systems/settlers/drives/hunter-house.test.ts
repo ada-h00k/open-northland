@@ -6,6 +6,7 @@ import {
   CurrentAtomic,
   DrawnGame,
   Engagement,
+  FORBIDDEN_ZONE_BRUSH_MAX,
   FULL_GAME_BAR,
   GameBar,
   GameSign,
@@ -41,6 +42,7 @@ import {
 import { HEX_HEADING, type HexHeading } from '../../../../src/nav/halfcell.js';
 import { runFromBlow } from '../../../../src/systems/conflict/flee.js';
 import { HUNT_SEARCH_REST_TICKS } from '../../../../src/systems/conflict/hunting/index.js';
+import { forbiddenZoneOf } from '../../../../src/systems/forbidden-zone/index.js';
 import { anchorOnlyFootprint, stampResourceFootprintData } from '../../../../src/systems/index.js';
 import { hexHeadingOfWalk, walkOfHexHeading } from '../../../../src/systems/movement/turning.js';
 import { TRAIL_FARTHEST_NODES, TRAIL_NEAREST_NODES } from '../../../../src/systems/wildlife/trail-survey.js';
@@ -305,6 +307,35 @@ describe('the hunter of a hunters’ house', () => {
     expect(looks).toBeGreaterThan(3);
     expect([...sim.world.query(GameSign)].length).toBeGreaterThan(2);
     expect(sim.workStatus(hunter)).toEqual({ kind: 'hunting', trailPct: 0 });
+  });
+
+  it("picks no spot for a sign in his player's forbidden zone", () => {
+    const sim = hunterHouseSim(NO_GAME);
+    const house = houseAt(sim, HOUSE.hx, HOUSE.hy, P0);
+    const hunter = hunterAt(sim, HOUSE.hx, HOUSE.hy, house);
+    // The whole ground east of the house is closed.
+    const edge = HOUSE.hx + 2 * FORBIDDEN_ZONE_BRUSH_MAX + TRAIL_NEAREST_NODES / 2;
+    const stamps = [0, 20, 40, 60, 80].map((y) => ({ x: edge, y }));
+    const stroke = {
+      kind: 'paintForbiddenZone',
+      player: P0,
+      stamps,
+      radius: FORBIDDEN_ZONE_BRUSH_MAX,
+    } as const;
+    sim.enqueue(playerCommand(P0, { ...stroke, closed: true }));
+    const terrain = sim.terrain;
+    if (terrain === undefined) throw new Error('mapped sim expected');
+    let picked = 0;
+    let closed = 0;
+    for (let i = 0; i < 3000; i++) {
+      sim.step();
+      const spot = sim.world.tryGet(hunter, GameTrail)?.spot ?? null;
+      if (spot === null) continue;
+      picked++;
+      if (forbiddenZoneOf(sim.world, terrain, P0)?.closes(spot) === true) closed++;
+    }
+    expect(picked).toBeGreaterThan(0);
+    expect(closed).toBe(0);
   });
 
   it('keeps his own beat: two hunters of one house never set out for the same spot', () => {

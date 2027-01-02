@@ -49,6 +49,7 @@ import { pruneUnreachableTargets } from '../../conflict/unreachable-targets.js';
 import type { SystemContext } from '../../context.js';
 import { type ShelterSites, shelterHasRoom } from '../../defence/index.js';
 import { interactionNodeId } from '../../footprint/interaction.js';
+import { zoneRefusedWalk } from '../../forbidden-zone/index.js';
 import { stopToDrink } from '../../lifecycle/needs/index.js';
 import { clearNavState, isTravelling, onNodeCentre } from '../../movement/nav-state.js';
 import { heldJobOf, isMonster, sheltersOnAlarm, trySettlerIdentity } from '../../readviews/index.js';
@@ -421,7 +422,9 @@ export function releaseStaleIntent(
     // Wildlife rides this same recovery, and a retry of a goal already given up is not news, so only
     // the first refusal of a goal marks the settler lost.
     const fresh = noteUnreachableGoal(world, ctx, e, request.goal);
-    if (fresh && !calledHomeTo(world, ctx, e, request.goal)) markLostWay(world, ctx, e, request.goal);
+    const zoned = ctx.terrain !== undefined && zoneRefusedWalk(world, ctx.content, ctx.terrain, e);
+    if (fresh && !zoned && !calledHomeTo(world, ctx, e, request.goal))
+      markLostWay(world, ctx, e, request.goal);
     clearNavState(world, e); // sheds Stranded with the route - fall through and re-plan this tick
   } else if (isTravelling(world, e) && !seekShelter) {
     feedOnTheMarch(world, ctx, front, e, request?.failed === true);

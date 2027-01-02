@@ -97,7 +97,7 @@ import { planFarmer } from './farming/index.js';
 import { planGraduateWait } from './graduate-wait.js';
 import { isServedAtHome } from './home-errands.js';
 import { planBreeder } from './husbandry/index.js';
-import { planLeaveZone } from './leave-zone.js';
+import { planLeaveZone, walkOutOfZone } from './leave-zone.js';
 import { guideLostSettler } from './lost-guide.js';
 import {
   answerNeedInPlace,
@@ -124,7 +124,7 @@ import { planTraining } from './training.js';
 export function planChild(pass: PlannerPass, e: Entity, settler: SettlerIdentity): void {
   if (planShelterRung(pass, e, settler)) return;
   const { world, ctx, terrain } = pass;
-  if (planLeaveZone(world, ctx, terrain, e, entityNode(world, terrain, e))) return;
+  if (walkOutOfZone(world, ctx, terrain, e, entityNode(world, terrain, e), pass.spacing)) return;
   if (doesNotWork(world, e)) return;
   const beat = idleReplanPeriodOf(world, e);
   if (!idleReplanDue(ctx.tick, e, beat)) return;
@@ -180,10 +180,7 @@ export function planAdult(pass: PlannerPass, e: Entity, settler: SettlerIdentity
   const alert = pass.alert.of(e);
   dropEmptyHandedShipRun(world, e, load);
   const urgent = planUrgent(pass, plan, settler, load, hx, hy, alert);
-  if (!urgent && planLeaveZone(world, ctx, terrain, e, here)) {
-    parkHaulingCart(world, ctx, e);
-    return;
-  }
+  if (!urgent && planLeaveZone(plan, pass.spacing)) return;
   if (!urgent && planLoadFirst(pass, plan, load)) return;
   if (urgent || planBreak(pass, plan, settler, load, hx, hy, alert)) {
     // Whatever took the carrier off its trade parks its hauling cart where it stands; the rung below

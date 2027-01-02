@@ -17,7 +17,7 @@ import {
   WorkFlag,
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import { fx, nodeOfPosition, positionOfNode, Simulation } from '../../../../src/index.js';
+import { fx, nodeOfPosition, playerCommand, positionOfNode, Simulation } from '../../../../src/index.js';
 import { HUNT_CARCASS_SLACK_NODES, huntingGround } from '../../../../src/systems/conflict/hunting/index.js';
 import { huntingGroundHoldsCarcass } from '../../../../src/systems/conflict/hunting/kill-claim.js';
 import { anchorOnlyFootprint, stampResourceFootprintData } from '../../../../src/systems/index.js';
@@ -311,5 +311,26 @@ describe('hunter - one hunter per kill, inside its own ground', () => {
     expect(huntingGround(sim.world, terrain, hunter)?.anchorCell).toBe(
       terrain.nodeAt(HUT_NODE.hx, HUT_NODE.hy),
     );
+  });
+
+  it("does not wait on his own kill once it lies in his player's forbidden zone", () => {
+    const sim = new Simulation({ seed: 3, content: testContent(), map: grassNodeMap(60, 20) });
+    const hunter = hunterAtNode(sim, 20, 10);
+    bindFlagAtNode(sim, hunter, 20, 10, 16);
+    const body = carcassAtNode(sim, 32, 10, hunter);
+    const waitsOnKill = (): boolean => {
+      const ctx = ctxOf(sim);
+      if (ctx.terrain === undefined) throw new Error('mapped sim expected');
+      const ground = huntingGround(sim.world, ctx.terrain, hunter);
+      if (ground === null) throw new Error('the hunter has no ground');
+      return huntingGroundHoldsCarcass(sim.world, ctx, ctx.terrain, hunter, HUNTER, ground);
+    };
+    expect(waitsOnKill()).toBe(true);
+    const stroke = { kind: 'paintForbiddenZone', player: P0, stamps: [{ x: 32, y: 10 }], radius: 2 } as const;
+    sim.enqueue(playerCommand(P0, { ...stroke, closed: true }));
+    sim.step();
+    expect(waitsOnKill()).toBe(false);
+    sim.run(400);
+    expect(meatLeft(sim, body)).toBe(4);
   });
 });

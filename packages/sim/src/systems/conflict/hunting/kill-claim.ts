@@ -9,6 +9,7 @@ import { resourceStanceCells } from '../../footprint/index.js';
 import { isHunterJob, MILITARY_MODE, stanceMode } from '../../readviews/index.js';
 import { collectorStanceGates } from '../../settlers/targets/resource-stances.js';
 import { isUnreachableGoal, unreachableGoals } from '../../settlers/unreachable-goals.js';
+import { navigationLimitFor } from '../../signposts/index.js';
 import { entityNode } from '../../spatial/nodes.js';
 import { anyHarvestAtomicPresent, anyResourceNear } from '../../spatial/resources.js';
 import { groundDistance, HUNT_CARCASS_SLACK_NODES, huntingGround } from './ground.js';
@@ -89,8 +90,14 @@ export function huntingGroundHoldsCarcass(
       if (groundDistance(terrain, ground.anchorCell, cell) > reach) return false;
       if (claimedByAnotherHunter(world, ctx, terrain, node, hunter)) return false;
       passes ??= collectorStanceGates(
-        // No signpost confines a hunter.
-        { world, ctx, terrain, entity: hunter, here, limit: null },
+        {
+          world,
+          ctx,
+          terrain,
+          entity: hunter,
+          here,
+          limit: navigationLimitFor(world, ctx.content, terrain, hunter),
+        },
         undefined,
       );
       return resourceStanceCells(world, ctx, terrain, node).some(passes);

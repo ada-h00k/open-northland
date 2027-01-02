@@ -31,7 +31,14 @@ import {
 } from '../../../src/components/index.js';
 import { CIVILIST_JOB } from '../../../src/core/content-index/jobs.js';
 import type { Entity } from '../../../src/ecs/world.js';
-import { type Fixed, fx, nodeHxOfPosition, nodeHyOfPosition, Simulation } from '../../../src/index.js';
+import {
+  type Fixed,
+  fx,
+  nodeHxOfPosition,
+  nodeHyOfPosition,
+  playerCommand,
+  Simulation,
+} from '../../../src/index.js';
 import type { NodeId } from '../../../src/nav/terrain/index.js';
 import { packBag, spendSip } from '../../../src/systems/equipment/index.js';
 import {
@@ -426,6 +433,28 @@ describe('setAssistantGrant - the per-player grant list', () => {
     sim.run(1);
     expect(sim.assistantGrants(HUMAN_PLAYER)).toEqual([]);
     expect(sim.assistantGrants(99)).toEqual([]);
+  });
+
+  it('hands out a good in reach while a better one lies in the forbidden zone', () => {
+    const sim = freshSim();
+    const e = ownedSettler(sim, 2, 3);
+    pileAt(sim, 12, 3, TOOL_IRON, 1);
+    pileAt(sim, 5, 3, SHOES, 1);
+    grant(sim, TOOL_IRON);
+    grant(sim, SHOES);
+    sim.enqueue(
+      playerCommand(HUMAN_PLAYER, {
+        kind: 'paintForbiddenZone',
+        player: HUMAN_PLAYER,
+        stamps: [{ x: 24, y: 6 }],
+        radius: 2,
+        closed: true,
+      }),
+    );
+    sim.run(ERRAND_TICKS);
+    const worn = sim.world.tryGet(e, Equipment);
+    expect(worn?.boots?.goodType).toBe(SHOES);
+    expect(worn?.tool ?? null).toBeNull();
   });
 });
 

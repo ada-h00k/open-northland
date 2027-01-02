@@ -6,6 +6,7 @@ import type { SystemContext } from '../../context.js';
 import { openGatherGoods } from '../../economy/gather-goods.js';
 import { houseHoldsHunter, hunterHouseOf } from '../../economy/house-game.js';
 import { type RouteRegions, routeRegions } from '../../footprint/route-regions.js';
+import { groundOutsideZone } from '../../forbidden-zone/index.js';
 import { hexNodeDistance } from '../../spatial/metric.js';
 import { entityNode } from '../../spatial/nodes.js';
 import type { CombatIndex } from '../combat-index.js';
@@ -55,6 +56,7 @@ export function hunterEngageSpec(
     return colleagueHolds(t);
   };
   const reachablePrey = preyInReach(world, ctx, terrain, hereNode, jobType);
+  const open = groundOutsideZone(world, ctx.content, terrain, e, hereNode);
   // A hunter whose production counters stop every good it plucks takes no game at all; resolved on first
   // use like the colleague lookup.
   let huntsAny: boolean | null = null;
@@ -68,6 +70,7 @@ export function hunterEngageSpec(
   const acceptPrey = (t: Entity): boolean =>
     hunts() &&
     reachablePrey(t) &&
+    (open === null || open(entityNode(world, terrain, t))) &&
     !heldByColleague(t) &&
     !trackedByColleague(world, ctx, e, t) &&
     (givenUp === undefined || !givenUp(t));

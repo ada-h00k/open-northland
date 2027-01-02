@@ -60,7 +60,7 @@ export function planPriest(plan: PlannerContext, spacing: PlannerSpacing, idle?:
   if (temple === null) return false;
   const door = interactionCell(world, ctx, terrain, temple, here);
 
-  const land = landReachAt(terrain, here);
+  const land = plan.limit ?? landReachAt(terrain, here);
   const avoid = unreachableGoalVeto(world, ctx, e);
   const joined = groundJoinedTo(plan, door);
   const reaches = (cell: NodeId): boolean => land.allowsNode(cell) && avoid?.(cell) !== true && joined(cell);
@@ -171,7 +171,7 @@ function fetchOil(plan: PlannerContext, temple: Entity): boolean {
 /** Send the priest for a unit of `goodType` out of the nearest store that holds one. */
 function fetchForTemple(plan: PlannerContext, temple: Entity, goodType: number): boolean {
   const { world, ctx, terrain, entity: e, here, supply, targets } = plan;
-  const gate = landReachAt(terrain, here);
+  const gate = plan.limit ?? landReachAt(terrain, here);
   const avoid = unreachableGoalVeto(world, ctx, e);
   const owner = ownerOf(world, temple);
   const store = nearestStoreHolding(

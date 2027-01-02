@@ -35,7 +35,7 @@ import { type PlannerContext, planRank } from '../../planner/context.js';
 import { type IdleStands, ownedByMachine, standsStillForMachine } from '../../planner/idle-replan.js';
 import type { PlannerSpacing } from '../../planner/spacing.js';
 import { type InteractionCellIndex, nearestBuilderSite, type TargetCandidates } from '../../targets/index.js';
-import { cutOffCheckDue } from '../cut-off.js';
+import { cutOffCheckDue, siteBehindZone } from '../cut-off.js';
 import { claimWorkCell } from '../spacing.js';
 import {
   BuilderSiteSearch,
@@ -96,6 +96,8 @@ export function planBuilder(
   const locked = pinned ?? (mode === undefined ? boundConstructionSite(plan) : null);
   // A foundation pauses whenever an enemy of its owner stands near, even for a player's pin.
   if (locked !== null && foundations.underThreat(locked)) return false;
+  // A site his player closed to him with the forbidden zone waits for it to open again.
+  if (locked !== null && siteBehindZone(world, ctx, plan.terrain, e, locked)) return false;
   if (locked !== null) return planLockedSite(plan, spacing, claims, repairs, locked, pinned !== null);
 
   const materials = new ConstructionMaterialResolver(plan, spacing, { confined: supply });

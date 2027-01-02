@@ -142,7 +142,8 @@ export function claimWorkCell(
   spacing: PlannerSpacing,
   rank: RankFrom,
 ): NodeId | null {
-  const cells = spacing.workCells(site);
+  const open = spacing.openGround(e, here);
+  const cells = open === null ? spacing.workCells(site) : spacing.workCells(site).filter(open);
   if (cells.length === 0) return null;
   if (!world.has(e, Owner)) return nearestCell(terrain, cells, here);
   if (cells.includes(here)) {
@@ -187,7 +188,9 @@ export function loiterCell(
     const alone = bucket.length === 0 || (bucket.length === 1 && bucket[0] === e);
     if (alone && hasOpenSide(terrain, here, blocked)) return here;
   }
+  const open = spacing.openGround(e, here);
   for (const cell of yard) {
+    if (open?.(cell) === false) continue;
     if (cell === anchor || doorways.has(cell) || spacing.isClaimed(cell)) continue;
     if (spacing.occupancy.at(terrain.xOf(cell), terrain.yOf(cell)).length > 0) continue;
     if (!hasOpenSide(terrain, cell, blocked)) continue;
@@ -212,12 +215,14 @@ export function nearestFreeCell(
 ): NodeId | null {
   const blocked = spacing.blockedCells();
   const doorways = spacing.doorways();
+  const open = spacing.openGround(self, from);
   // The first free cell beside another settler in ring order, kept while the search looks for a clear one.
   let beside: NodeId | null = null;
   const clear = ringSearch(terrain, from, STAND_SEARCH_CAP, {
     traverse: (n) => !blocked.has(n),
     accept: (n) => {
       if (doorways.has(n) || spacing.standTaken(n, self) || !hasOpenSide(terrain, n, blocked)) return false;
+      if (open?.(n) === false) return false;
       if (!spacing.crowds(n, self)) return true;
       beside ??= n;
       return false;

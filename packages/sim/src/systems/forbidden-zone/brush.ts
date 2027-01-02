@@ -18,6 +18,8 @@ export function stampBrush(
   radius: number,
   value: 0 | 1,
 ): boolean {
+  // Before the cell: its shifts would wrap a coordinate past 32 bits onto the map.
+  if (!(x >= 0 && y >= 0 && x < wide * NODES_PER_CELL && y < high * NODES_PER_CELL)) return false;
   const { cx, cy } = cellOfNode(x, y);
   if (cx < 0 || cy < 0 || cx >= wide || cy >= high) return false;
   const at = cellAnchorNode(cx, cy);

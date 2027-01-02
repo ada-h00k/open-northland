@@ -14,7 +14,7 @@ import type { HeldMode } from './input.js';
 export const ZONE_BRUSH_RADII = [0, 1, 2, 3, 5, 8, 12] as const;
 const DEFAULT_RADIUS_STEP = 3;
 /** Stamps collected before a stroke still under way is sent, so a long one closes ground as it goes. */
-const STROKE_SEND_STAMPS = 24;
+const STROKE_SEND_STAMPS = 128;
 /** Nodes between two stamps of a fast drag, for the narrowest brush: one cell. */
 const NODES_PER_CELL = 2;
 

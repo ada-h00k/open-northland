@@ -42,7 +42,7 @@ import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
 import { isWornAtMost, packingPlaceIn } from '../../equipment/index.js';
 import { isMeleeFighter } from '../../equipment/melee-fighter.js';
 import { hasWeaponLine } from '../../equipment/weapon-line.js';
-import { assistantZone } from '../../forbidden-zone/index.js';
+import { assistantZone, outsideZone } from '../../forbidden-zone/index.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
 import {
@@ -486,7 +486,7 @@ function grantRouteFor(pass: PlannerPass, e: Entity, owner: number): GrantRoute 
     terrain.nodeAtClamped(nodeHxOfPosition(p.x, p.y), nodeHyOfPosition(p.x, p.y));
   return {
     here,
-    gate: pass.targets.bands.goodsGate(here, owner),
+    gate: outsideZone(pass.targets.bands.goodsGate(here, owner), assistantZone(world, terrain, e), here),
     veto: unreachableGoalVeto(world, ctx, e),
   };
 }

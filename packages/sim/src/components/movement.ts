@@ -210,6 +210,8 @@ export const PathRequest = defineComponent<{
   retainRoute?: true | undefined;
   /** A grind reroute asked beside the live route, which stands when the new route matches it. */
   grind?: true | undefined;
+  /** With `failed`: the walker's forbidden zone closes the way, not the map. */
+  zoned?: true | undefined;
 }>('PathRequest', 'movement');
 
 /**

@@ -15,14 +15,16 @@ import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { ContentContext, SystemContext } from '../../context.js';
 import { jobCanHarvest } from '../../economy/work-flag.js';
 import { homeUsedBy } from '../../family/households.js';
+import { dynamicBlockOverlay } from '../../footprint/index.js';
 import { interactionNodeId } from '../../footprint/interaction.js';
-import { tradeZone } from '../../forbidden-zone/index.js';
+import { groundOutsideZone } from '../../forbidden-zone/index.js';
 import { personJobOf } from '../../readviews/people/stage.js';
 import { confinedJob, type NavigationLimit, navigationLimitFor } from '../../signposts/index.js';
 import { entityNode } from '../../spatial/nodes.js';
 import { isCarrierJob } from '../../stores/index.js';
 import { jobCanBuild } from '../atomics/start.js';
 import { announceLostWay, clearLostWay, markCutOff } from '../lost-way.js';
+import { openWorkCells } from '../planner/work-cells.js';
 
 /** Cadence of the seat-reach check for an idle worker. Approximation: the original raises the lost note
  *  after every five failed walks to work, about this long apart. */
@@ -146,10 +148,23 @@ export function zoneKeepsFrom(
   e: Entity,
   goal: NodeId,
 ): boolean {
-  const owner = ownerOf(world, e);
-  if (owner === undefined) return false;
-  const zone = tradeZone(world, ctx.content, terrain, owner, personJobOf(world, ctx.content, e));
-  return zone !== null && !zone.mayWalk(entityNode(world, terrain, e), goal);
+  return groundOutsideZone(world, ctx.content, terrain, e, entityNode(world, terrain, e))?.(goal) === false;
+}
+
+/** {@link zoneKeepsFrom} for a construction or repair site: every stand of its crew lies behind the zone. */
+export function siteBehindZone(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  e: Entity,
+  site: Entity,
+): boolean {
+  // Aboard a vehicle he stands nowhere.
+  if (!world.has(e, Position)) return false;
+  const open = groundOutsideZone(world, ctx.content, terrain, e, entityNode(world, terrain, e));
+  if (open === null) return false;
+  const stands = openWorkCells(world, ctx, terrain, dynamicBlockOverlay(world, ctx, terrain), site);
+  return stands.length > 0 && !stands.some(open);
 }
 
 /** Tell the player as soon as an order posts, flags or houses `e` beyond its reach. A far workplace or

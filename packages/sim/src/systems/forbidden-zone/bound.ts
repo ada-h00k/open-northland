@@ -8,11 +8,12 @@ import {
   Frightened,
   hasMissionBehaviour,
   ownerOf,
+  PathRequest,
   Person,
   PlayerOrder,
 } from '../../components/index.js';
 import type { Entity, World } from '../../ecs/world.js';
-import type { TerrainGraph } from '../../nav/terrain/index.js';
+import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import { isFighterJob } from '../readviews/jobs.js';
 import { personJobOf } from '../readviews/people/stage.js';
 import { type ForbiddenZoneView, forbiddenZoneOf } from './view.js';
@@ -28,6 +29,41 @@ export function tradeZone(
 ): ForbiddenZoneView | null {
   const zone = forbiddenZoneOf(world, terrain, player);
   return zone === null || isFighterJob(content, jobType) ? null : zone;
+}
+
+/** Which nodes `e`'s own walks from `here` may end on under his player's zone, for a search that reads no
+ *  navigation limit; null when the zone does not bind him. */
+export function groundOutsideZone(
+  world: World,
+  content: ContentSet,
+  terrain: TerrainGraph,
+  e: Entity,
+  here: NodeId,
+): ((node: NodeId) => boolean) | null {
+  const player = ownerOf(world, e);
+  if (player === undefined || forbiddenZoneOf(world, terrain, player) === null) return null;
+  if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.UNLIMITED_WALK_RANGE)) return null;
+  const zone = tradeZone(world, content, terrain, player, personJobOf(world, content, e));
+  return zone === null ? null : (node) => zone.mayWalk(here, node);
+}
+
+/** Whether `here`, where `e` stands, lies in his player's zone. */
+export function standsInZone(world: World, terrain: TerrainGraph, e: Entity, here: NodeId): boolean {
+  const player = ownerOf(world, e);
+  return player !== undefined && forbiddenZoneOf(world, terrain, player)?.closes(here) === true;
+}
+
+/** Whether `e`'s own zone, and no wall or river, is what refused his walk: the route search says so, or he
+ *  stands in the zone. */
+export function zoneRefusedWalk(
+  world: World,
+  content: ContentSet,
+  terrain: TerrainGraph,
+  e: Entity,
+): boolean {
+  const request = world.tryGet(e, PathRequest);
+  if (request?.failed !== true) return false;
+  return request.zoned === true || walkZone(world, content, terrain, e)?.closes(request.start) === true;
 }
 
 /** Whether `e` is out for a good its player's assistant sent it for. The walk back to where it stood is its

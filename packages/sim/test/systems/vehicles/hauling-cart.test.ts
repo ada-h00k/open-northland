@@ -387,6 +387,21 @@ describe('setting the cart down', () => {
     expect(s.world.has(cart, Position)).toBe(true);
     expect(s.world.get(cart, Vehicle).hauler).toBeNull();
   });
+
+  it('comes out of a forbidden zone with the carrier it is painted over', () => {
+    const s = sim();
+    const hq = placeHouse(s, HQ_AT);
+    const { porter, cart } = postedPorterWithCart(s, hq);
+    expect(runUntil(s, TAKE_TICKS, () => s.world.get(porter, HaulingCart).taken)).toBeGreaterThan(0);
+    parkHaulingCart(s.world, ctxOf(s), porter);
+    const at = nodeOf(s, porter);
+    const stroke = { kind: 'paintForbiddenZone', player: P0, stamps: [{ x: at.hx, y: at.hy }] } as const;
+    s.enqueue(playerCommand(P0, { ...stroke, radius: 3, closed: true }));
+    s.step();
+    const closed = (node: { hx: number; hy: number }): boolean => hexDistance(node, at) <= 4;
+    expect(runUntil(s, TRIP_TICKS, () => !closed(nodeOf(s, porter)))).toBeGreaterThan(0);
+    expect(s.world.get(porter, HaulingCart)).toMatchObject({ vehicle: cart, taken: true });
+  });
 });
 
 describe('the cart leaving on its own', () => {

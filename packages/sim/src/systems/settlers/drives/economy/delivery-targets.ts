@@ -2,10 +2,13 @@ import { JobAssignment, Stockpile, UnderConstruction } from '../../../../compone
 import type { Entity, World } from '../../../../ecs/world.js';
 import type { SystemContext } from '../../../context.js';
 import { jobCanHarvestGood } from '../../../economy/work-flag.js';
+import { groundOutsideZone } from '../../../forbidden-zone/index.js';
 import { graceSupplyWanted, templeFuelShortfall } from '../../../lifecycle/temple/index.js';
 import { exportedGoodForm, isTempleFuel, isTempleSupply, personJobOf } from '../../../readviews/index.js';
 import { bankedSlot } from '../../../stores/index.js';
 import type { PlannerContext } from '../../planner/context.js';
+import { interactionCell } from '../../targets/index.js';
+import { siteBehindZone, zoneKeepsFrom } from '../cut-off.js';
 import {
   DELIVERY_RULES,
   type DeliverySearchArea,
@@ -23,6 +26,8 @@ export function deliveryTargetFor(plan: PlannerContext, goodType: number, opened
     let verdict: DeliveryVerdict;
     if (rule.kind === 'bound') {
       verdict = rule.resolve(plan, goodType, opened);
+      // A bound store behind his player's forbidden zone takes no load, so the next rule may place it.
+      if (verdict !== null && verdict !== 'no-sink' && storeBehindZone(plan, verdict)) verdict = null;
     } else {
       area ??= deliverySearchArea(plan);
       verdict = rule.resolve(plan, goodType, area, opened);
@@ -114,4 +119,11 @@ export function carriedGoodForm(world: World, ctx: SystemContext, settler: Entit
     return goodType;
   }
   return exportedGoodForm(ctx, goodType);
+}
+
+function storeBehindZone(plan: PlannerContext, store: Entity): boolean {
+  const { world, ctx, terrain, entity, here } = plan;
+  if (groundOutsideZone(world, ctx.content, terrain, entity, here) === null) return false;
+  if (world.has(store, UnderConstruction)) return siteBehindZone(world, ctx, terrain, entity, store);
+  return zoneKeepsFrom(world, ctx, terrain, entity, interactionCell(world, ctx, terrain, store, here));
 }

@@ -13,6 +13,7 @@ import {
   ProductionCounters,
   productionCountOf,
   Settler,
+  SiteAssignment,
   Stockpile,
   SupplyRun,
   UnderConstruction,
@@ -34,11 +35,17 @@ import { craftablePool } from '../economy/production/craftable-pool.js';
 import { canStartCycle, outputRoomForCycles, waitingForRecipeInput } from '../economy/production/cycles.js';
 import { sandstormPowerOf, stormChargeOf } from '../economy/production/storm-charge.js';
 import { liveHaulFlag, liveWorkFlag } from '../economy/work-flag.js';
+import { zoneRefusedWalk } from '../forbidden-zone/index.js';
 import { doesPriestTask, graceHold, holdsBlessingOil, templeHasOil } from '../lifecycle/temple/index.js';
 import { marketPurseFull, marketWorkOf } from '../market/index.js';
 import { operatorRecipeEnabled } from '../progression/index.js';
 import { jobCanBuild } from '../settlers/atomics/start.js';
-import { strandedPost, strandedWorkplaceDoor, zoneKeepsFrom } from '../settlers/drives/cut-off.js';
+import {
+  siteBehindZone,
+  strandedPost,
+  strandedWorkplaceDoor,
+  zoneKeepsFrom,
+} from '../settlers/drives/cut-off.js';
 import { carriedGoodForm } from '../settlers/drives/economy/delivery-targets.js';
 import { isBoundToStorageSink } from '../settlers/drives/economy/store-policy.js';
 import { StoreSinks } from '../settlers/targets/stores/sinks.js';
@@ -184,6 +191,10 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
     const limit = navigationLimitFor(world, ctx.content, terrain, entity);
     const post = strandedPost(world, ctx, terrain, entity, limit);
     if (post !== null && zoneKeepsFrom(world, ctx, terrain, entity, post)) return { kind: 'forbiddenZone' };
+    const site = world.tryGet(entity, SiteAssignment)?.site;
+    if (site !== undefined && siteBehindZone(world, ctx, terrain, entity, site))
+      return { kind: 'forbiddenZone' };
+    if (zoneRefusedWalk(world, ctx.content, terrain, entity)) return { kind: 'forbiddenZone' };
   }
   if (
     workplace !== undefined &&
@@ -403,9 +414,14 @@ function builderWorkStatus(world: World, ctx: SystemContext, builder: Entity): W
   const owner = ownerOf(world, builder);
   const short = new Set<number>();
   let sites = 0;
+  let closed = 0;
   for (const site of world.query(UnderConstruction)) {
     if (!ownersCompatible(owner, ownerOf(world, site))) continue;
     sites++;
+    if (ctx.terrain !== undefined && siteBehindZone(world, ctx, ctx.terrain, builder, site)) {
+      closed++;
+      continue;
+    }
     const supply = constructionSupply(world, ctx, site);
     if (supply?.kind !== 'short') continue;
     for (const line of supply.shortfalls) {
@@ -413,6 +429,7 @@ function builderWorkStatus(world: World, ctx: SystemContext, builder: Entity): W
     }
   }
   if (sites === 0) return { kind: 'noConstructionSite' };
+  if (closed === sites) return { kind: 'forbiddenZone' };
   if (short.size > 0) return { kind: 'constructionShort', goodTypes: [...short].sort((a, b) => a - b) };
   return { kind: 'unknown', reason: 'constructionSearch' };
 }

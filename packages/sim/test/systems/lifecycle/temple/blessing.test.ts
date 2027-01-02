@@ -14,6 +14,7 @@ import {
   Engagement,
   Health,
   JobAssignment,
+  LostWay,
   MoveGoal,
   Owner,
   PathRequest,
@@ -28,7 +29,12 @@ import {
 import { ONE, ZERO } from '../../../../src/core/fixed.js';
 import { TICKS_PER_SECOND } from '../../../../src/core/loop.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import { type ScriptLandscapeType, Simulation, type TerrainMap } from '../../../../src/index.js';
+import {
+  playerCommand,
+  type ScriptLandscapeType,
+  Simulation,
+  type TerrainMap,
+} from '../../../../src/index.js';
 import { positionOfNode } from '../../../../src/nav/halfcell.js';
 import { mutNeeds, STARVATION_HITPOINTS_PER_TICK } from '../../../../src/systems/lifecycle/needs/index.js';
 import {
@@ -613,5 +619,31 @@ describe('planPriest - a priest takes oil and blesses the soldiers round his tem
     expect((ticks ?? 0) / TICKS_PER_SECOND).toBeGreaterThan(HEALING_SECONDS);
     expect((ticks ?? 0) / TICKS_PER_SECOND).toBeLessThan(180);
     expect(oilIn(sim, temple)).toBe(0);
+  });
+
+  it("passes over the wounded in his player's forbidden zone for one outside it", () => {
+    const sim = fresh();
+    const priest = priestOf(sim, templeWith(sim, 2));
+    for (let i = 0; i < 6; i++) personAt(sim, SOLDIER, NEAR.hx + 2 * i, NEAR.hy, { hitpoints: 1 });
+    const outside = personAt(sim, SOLDIER, TEMPLE_AT.hx, TEMPLE_AT.hy + 30, {
+      hitpoints: HUMAN_HITPOINTS / 2,
+    });
+    sim.enqueue(
+      playerCommand(PLAYER, {
+        kind: 'paintForbiddenZone',
+        player: PLAYER,
+        stamps: [{ x: NEAR.hx + 5, y: NEAR.hy }],
+        radius: 8,
+        closed: true,
+      }),
+    );
+    let refused = false;
+    // His hitpoints also rise on their own, so the blessing itself is what counts.
+    const blessed = runUntil(sim, ONE_BLESSING_SECONDS * 2, () => {
+      refused ||= sim.world.tryGet(priest, PathRequest)?.failed === true || sim.world.has(priest, LostWay);
+      return sim.events.current().some((event) => event.kind === 'blessed' && event.entity === outside);
+    });
+    expect(blessed).not.toBeNull();
+    expect(refused).toBe(false);
   });
 });

@@ -6,12 +6,15 @@ import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 
 /** The label of a node the zone closes, and of one nobody walks on. */
 const UNLABELLED = 0;
+/** The exit of a node the zone leaves open, and of one no walk out starts from. */
+const NO_EXIT = -1;
 
 /** One player's forbidden zone over one terrain, as the walks of his people read it. */
 export class ForbiddenZoneView {
   /** One byte per node, 1 where the zone closes it. */
   readonly closedNodes: Uint8Array;
   private labels: Int32Array | undefined;
+  private exits: Int32Array | undefined;
 
   constructor(
     readonly terrain: TerrainGraph,
@@ -36,6 +39,14 @@ export class ForbiddenZoneView {
     const a = this.labels[from] as number;
     const b = this.labels[to] as number;
     return a === UNLABELLED || b === UNLABELLED || a === b;
+  }
+
+  /** The open node nearest `node`, a closed one, by the steps of the route search; null when its ground has
+   *  none. Structures are not read. */
+  exitFrom(node: NodeId): NodeId | null {
+    this.exits ??= nearestOpenNodes(this.terrain, this.closedNodes);
+    const exit = this.exits[node] as number;
+    return exit === NO_EXIT ? null : (exit as NodeId);
   }
 
   /** Whether a walk over `nodes` steps into the zone; one that starts inside it is on its way out. */
@@ -175,4 +186,32 @@ function openGroundLabels(terrain: TerrainGraph, closed: Uint8Array): Int32Array
     }
   }
   return labels;
+}
+
+/** Per closed node, the open node a breadth-first walk over the closed ground reaches first, rings started
+ *  row by row. */
+function nearestOpenNodes(terrain: TerrainGraph, closed: Uint8Array): Int32Array {
+  const exits = new Int32Array(terrain.nodeCount).fill(NO_EXIT);
+  const queue: NodeId[] = [];
+  const beside: NodeId[] = [];
+  const spread = (node: NodeId, exit: NodeId): void => {
+    const count = terrain.walkableNeighboursInto(node, beside);
+    for (let i = 0; i < count; i++) {
+      const next = beside[i] as NodeId;
+      if (closed[next] !== 1 || exits[next] !== NO_EXIT) continue;
+      exits[next] = exit;
+      queue.push(next);
+    }
+  };
+  for (let y = 0; y < terrain.height; y++) {
+    for (let x = 0; x < terrain.width; x++) {
+      const node = terrain.nodeAt(x, y);
+      if (closed[node] !== 1 && terrain.isWalkable(node)) spread(node, node);
+    }
+  }
+  for (let head = 0; head < queue.length; head++) {
+    const node = queue[head] as NodeId;
+    spread(node, exits[node] as NodeId);
+  }
+  return exits;
 }

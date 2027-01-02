@@ -154,7 +154,8 @@ export function drainPathRequests(
           liveBand,
         ));
     const zone = path === null || traversal !== 'land' ? null : walkZone(world, ctx.content, terrain, e);
-    if (path !== null && zone?.crossedBy(path) === true)
+    const zoned = path !== null && zone?.crossedBy(path) === true;
+    if (zoned && zone !== null)
       path = zone.mayWalk(start, goal) ? drain.routeRound(zone, searched ?? structures, start, goal) : null;
     // A soldier who sets out after his mates walks beside them, not in their line.
     if (joinsBand && lane === null && bodies !== null && path !== null && path.length >= MARCH_MIN_NODES) {
@@ -218,6 +219,7 @@ export function drainPathRequests(
     if (path === null) {
       const refused = world.mut(e, PathRequest);
       refused.failed = true;
+      if (zoned) refused.zoned = true;
       // A refusal's readers (a wall breach, the sealed-target check) search again from the start tried here.
       refused.start = ask.asked;
       // A failed mid-walk reroute keeps the live path, so the walker plays its old route out and parks on a
