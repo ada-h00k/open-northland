@@ -15,14 +15,8 @@ import { carry, dropPileRow, practise, toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * Burning shots side by side: on the left a rank of bowmen carrying Greek fire looses burning arrows at
- * passive targets, two of them true and two novices whose strays burn out in the grass; on the right a
- * catapult throws plain stones at a hut with a picket standing in its yard, and on real content a
- * Byzantine catapult throws burning ones at a second hut. Watch the flame and embers on each arrow, the
- * fire round the Byzantine stone, the fireball where it lands and the fire that burns on the ground for a
- * few seconds after, wounding the picket once a second. Below lie Greek fire piles of one to five beside
- * crockery and potions, and a Byzantine and a Viking alchemist's hut, whose panels differ by the wood the
- * Byzantine one takes for Greek fire.
+ * Bowmen with Greek fire shoot burning arrows beside a catapult throwing plain stones, above piles of Greek fire
+ * and the alchemists' huts of two nations. Real content adds a Byzantine catapult, whose stones burn.
  */
 
 const MAP_W = 44;

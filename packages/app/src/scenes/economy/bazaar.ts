@@ -10,9 +10,9 @@ import { staffRow } from '../setting.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * A Saracen bazaar between a storehouse and a crowd at leisure: four merchants draw the people around to the
- * stalls to talk, sell wood, clay, stone, spices, crockery and shoes they and the carriers bring over, and buy
- * iron and gold with what the sales and the talks earned. Only the extracted content has the bazaar; the committed catalogue shows the crowd alone.
+ * A Saracen bazaar between a storehouse and a crowd at leisure: its merchants talk to the people, sell what the
+ * storehouse holds and buy iron and gold. Only the extracted content has the bazaar; the committed catalogue
+ * shows the crowd alone.
  */
 
 const MAP_W = 44;

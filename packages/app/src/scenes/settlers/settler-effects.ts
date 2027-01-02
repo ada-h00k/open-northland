@@ -24,14 +24,9 @@ import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition, StageOrder } from '../types.js';
 
 /**
- * The states a settler's panel shows beside his equipment. A row of soldiers stands with regeneration
- * prohibited, so none goes to eat or sleep on his own: one under a sip of mead, a tired swordsman, an
- * exhausted bowman, a starving soldier, a chilled one, a frozen one, one the map's rules hold, one under
- * six states at once, which the strip sets in two columns, and one stunned for the whole scene. A smith with
- * no Religion left and a soldier held by lightning for the whole scene end the row. The stage's buttons chill and freeze the cold ones again once their frost
- * has melted. The second row holds what thrown goods, poison, fire, draughts and a sandstorm do, each
- * lasting the whole scene, the rest of the map's rules and a smith who served the school's practice course. The temple's blessing and a cloak's hiding have scenes of their own (`temple-priests`,
- * `desert-cloak`).
+ * The states a settler's panel shows beside his equipment, a settler each, held for the whole scene but for the
+ * frost, which the stage's buttons lay on again. The temple's blessing and a cloak's hiding have scenes of their
+ * own (`temple-priests`, `desert-cloak`).
  */
 
 const MAP_W = 30;

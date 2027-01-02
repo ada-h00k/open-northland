@@ -26,11 +26,8 @@ import { toughen } from '../staging.js';
 import type { SceneDefinition, StageOrder } from '../types.js';
 
 /**
- * Two equal skirmishes, the west one under a wandering sandstorm: its fighters walk and strike more slowly, so
- * they lose far less health than the open one's. Further east two squads stand ready to march side by side,
- * one of your nation's and one of the enemy's. The extracted content also stands a charged pyramid with its
- * priests at hand, to call a storm from, and makes your fighters Egyptians, whom the storm slows less; the
- * committed catalogue has neither.
+ * Two equal skirmishes, one under a sandstorm, and two squads ready to march side by side. The extracted content
+ * adds a charged pyramid with its priests and makes your fighters Egyptians, whom the storm slows less.
  */
 
 const MAP_W = 184;

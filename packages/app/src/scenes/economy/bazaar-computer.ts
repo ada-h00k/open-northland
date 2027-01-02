@@ -11,8 +11,8 @@ import { marketTypeOf } from './bazaar.js';
 
 /**
  * A Saracen settlement the computer runs in the watcher's own colours, so its bazaar's panel is open to read:
- * it posts the crew, sells the leather and wool its stores overflow with and buys the clay
- * and stone it is out of. Only the extracted content has the bazaar; the committed catalogue shows the settlement alone.
+ * it sells the leather and wool it has too much of and buys the clay and stone it lacks. Only the extracted
+ * content has the bazaar; the committed catalogue shows the settlement alone.
  */
 
 const MAP_W = 48;

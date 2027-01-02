@@ -12,12 +12,8 @@ import { needAtPct, type PackedUnit, provisionsOf } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
- * A soldier's provisions: one place of his bag for two pieces of food, mead and spices, each used up by
- * itself. With the Assistant's food at two pieces and its mead switch on, three soldiers fetch two loaves each
- * off the bakery's shelf and mead from the headquarters. A fourth, with one piece of food and opened mead,
- * fetches the second piece. A hungry fifth goes to the headquarters for a cake and keeps his provisions. A
- * last one marches east, out of reach of any cake, and eats one piece of food on the road with a pinch of
- * spices.
+ * A soldier's provisions: one place of his bag for two pieces of food, mead and spices, each used up by itself.
+ * The Assistant fills them, a hungry man near a cake saves them, and one on the march eats out of them.
  */
 
 const MAP_W = 64;
