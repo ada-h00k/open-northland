@@ -791,10 +791,10 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '[[good:beer|啤酒]]只有法兰克人能酿，在[[building:work_brewery|酿酒坊]]或[[building:work_brewery_01|二级酿酒坊]]用1份[[good:wheat|小麦]]和1份[[good:water|水]]酿成。携带方式和蜂蜜酒一样。喝一口不恢复任何需求：时间一过，社交又开始下降，居民再喝下一口。士兵不喝啤酒，也不去取，因为他们的社交不会下降。其他民族只有在库存中至少有一杯啤酒时，助手里才会出现啤酒开关。',
+          p: '[[good:beer|啤酒]]只有法兰克人能酿，在[[building:work_brewery|酿酒坊]]或[[building:work_brewery_01|二级酿酒坊]]用[[good:wheat|小麦]]和[[good:water|水]]酿成。携带方式和蜂蜜酒一样。喝一口不会提高社交，只是让它在一段时间内不再下降。士兵不喝啤酒，因为他们的社交不会下降。',
         },
         {
-          p: '撒拉逊人和埃及人不酿蜂蜜酒。他们的[[job:dryer|晾晒工]]在[[building:work_drying_house|晾晒房]]里用{{spice.honey}}份[[good:honey|蜂蜜]]和{{spice.herb}}份[[good:herb|草药]]做出[[good:spice|香料]]。香料像蜂蜜酒一样随身携带。一份有{{spice.uses}}撮：每吃一顿饭，无论在家还是在外，包括吃灌木果子，只要体力条还放得下，都会用掉一撮，并额外获得体力+{{spice.energyPct}}%、耐力+{{spice.staminaPct}}%。任何民族得到香料都能携带。',
+          p: '撒拉逊人和埃及人没有蜂蜜酒，而是使用[[good:spice|香料]]。他们的[[job:dryer|晾晒工]]在[[building:work_drying_house|晾晒房]]里用[[good:honey|蜂蜜]]和[[good:herb|草药]]制作。一份有{{spice.uses}}撮，每顿饭用一撮：[[article:food|饮食]]。任何民族得到香料都能携带。',
         },
         {
           h: '士兵的口粮',
@@ -832,11 +832,7 @@ export const SETTLERS: ArticleGroup = {
                 '{{amulet.critChancePct}}%几率伤害×{{amulet.critFactor}}',
                 '每次攻击',
               ],
-              [
-                '[[good:amulet_fire|火焰护符]]',
-                '额外伤害，并可能使被击中者燃烧{{fire.smallSeconds}}秒或{{fire.bigSeconds}}秒',
-                '每次攻击',
-              ],
+              ['[[good:amulet_fire|火焰护符]]', '额外伤害，并可能使被击中者着火', '每次攻击'],
               ['[[good:amulet_frost|寒霜护符]]', '减慢被击中者，继续攻击会将其冻结', '每次攻击'],
               [
                 '[[good:amulet_thunder|雷霆护符]]',
@@ -852,6 +848,18 @@ export const SETTLERS: ArticleGroup = {
             ],
             foot: '铸币厂不制作火焰护符、寒霜护符和雷霆护符，也已不再制作营养护符和耐力护符：只能在地图上找到，或通过贸易和贡品获得。',
           },
+        },
+        {
+          h: '同时佩戴',
+        },
+        {
+          list: [
+            '相同护符第二枚无效。',
+            '不同护符同时生效：力量加精准，触发时×{{amulet.comboFactor}}。',
+            '暴击可能使目标眩晕{{amulet.stunSeconds}}秒，并打断其正在做的事，包括攻击。几率为{{amulet.stunBasePct}}%加上这一击夺走的生命值百分比。对载具无效。',
+            '有营养护符的居民从不去吃饭，有耐力护符的从不去睡觉。',
+            '有旅者护符的居民不喝蜂蜜酒。',
+          ],
         },
         {
           h: '沙漠斗篷',
@@ -874,18 +882,16 @@ export const SETTLERS: ArticleGroup = {
           h: '毒药',
         },
         {
-          p: '[[good:poison|毒药]]是放在行囊中的一瓶毒，可用于{{poison.uses}}次带毒攻击。每一次伤到人或动物的攻击和箭矢都会在其体内留下毒：目标在{{poison.seconds}}秒内再次失去该次攻击伤害的{{poison.pct}}%。后续攻击会叠加毒量，并把全部毒量重新分摊到{{poison.seconds}}秒内。这比[[good:amulet_strength|力量护符]]的加成少，而且来得慢；目标被杀时尚未生效的毒会作废。毒发作期间，[[good:potion_heal_big|治疗药水]]和[[good:balm_heal|治疗药膏]]对目标的治疗减少{{poison.healingLostPct}}%。毒可以致死。箭矢在射出时取毒，因此射空就浪费了。毒药对建筑、栅栏和载具无效。只有埃及人能制作毒药：他们的[[job:druid|德鲁伊]]在[[building:work_druid_01|二级炼金小屋]]或[[building:work_druid_02|三级炼金小屋]]中用{{poison.water}}份[[good:water|水]]、{{poison.mushroom}}份[[good:mushroom|蘑菇]]、{{poison.herb}}份[[good:herb|草药]]和{{poison.crockery}}份[[good:crockery|陶器]]熬制一瓶。任何民族都可以储存和携带得到的毒药。助手的毒药开关会让士兵按武器顺序去领取；不制作毒药的民族在仓库里至少有一瓶时才会看到这个开关。',
-        },
-        {
-          h: '同时佩戴',
+          p: '[[good:poison|毒药]]和药水、护符一样占一个背包栏位，可用于{{poison.uses}}次带毒攻击。只有埃及的[[job:druid|德鲁伊]]能在[[building:work_druid_01|二级炼金小屋]]或[[building:work_druid_02|三级炼金小屋]]里用[[good:water|水]]、[[good:mushroom|蘑菇]]、[[good:herb|草药]]和[[good:crockery|陶器]]熬制。任何民族都可以携带得到的毒药。',
         },
         {
           list: [
-            '相同护符第二枚无效。',
-            '不同护符同时生效：力量加精准，触发时×{{amulet.comboFactor}}。',
-            '暴击可能使目标眩晕{{amulet.stunSeconds}}秒，并打断其正在做的事，包括攻击。几率为{{amulet.stunBasePct}}%加上这一击夺走的生命值百分比。对载具无效。',
-            '有营养护符的居民从不去吃饭，有耐力护符的从不去睡觉。',
-            '有旅者护符的居民不喝蜂蜜酒，助手也不派他去领蜂蜜酒或香料。',
+            '伤到人或动物的攻击和箭矢会使其中毒：在{{poison.seconds}}秒内再次失去该次攻击伤害的{{poison.pct}}%。中毒者可能因此死亡。',
+            '后续每次攻击都会叠加毒量，全部毒量重新在{{poison.seconds}}秒内生效。',
+            '毒发作期间，[[good:potion_heal_big|治疗药水]]和[[good:balm_heal|治疗药膏]]对中毒者的治疗减少{{poison.healingLostPct}}%。',
+            '毒药增加的伤害比[[good:amulet_strength|力量护符]]少，而且来得慢。敌人当场死亡时，剩下的毒会作废。',
+            '箭矢在射出时就耗掉毒药，射空就浪费了。',
+            '毒药对建筑、栅栏和载具无效。',
           ],
         },
         {
@@ -923,7 +929,14 @@ export const SETTLERS: ArticleGroup = {
           h: '希腊火',
         },
         {
-          p: '[[good:greek_fire|希腊火]]和药水、护符一样占一个背包栏位。只有拜占庭人能在[[building:work_druid_01|二级炼金小屋]]用[[good:mushroom|蘑菇]]、[[good:crockery|陶器]]和[[good:wood|木材]]制作。携带它的弓箭手射出火箭，每射一箭消耗{{greekFire.uses}}次中的一次，除非目标在箭射出前已经死亡。火箭对人的伤害提高{{greekFire.bodyPct}}%，对建筑和载具提高{{greekFire.structurePct}}%。拜占庭人建造[[building:catapult_byzantine|拜占庭投石机]]代替普通投石机，它多花{{catapultByzantine.greekFire}}份希腊火，发射燃烧的石弹，行驶也更快。',
+          p: '[[good:greek_fire|希腊火]]和药水、护符一样占一个背包栏位，可用于{{greekFire.uses}}次射击。只有拜占庭人能在[[building:work_druid_01|二级炼金小屋]]用[[good:mushroom|蘑菇]]、[[good:crockery|陶器]]和[[good:wood|木材]]制作。任何民族都可以携带得到的希腊火。',
+        },
+        {
+          list: [
+            '携带它的弓箭手或弩手射出火箭，对人的伤害提高{{greekFire.bodyPct}}%，对建筑和载具提高{{greekFire.structurePct}}%。',
+            '如果目标在箭射出前已经死亡，这一箭不计。',
+            '拜占庭人建造[[building:catapult_byzantine|拜占庭投石机]]代替普通投石机。它多花{{catapultByzantine.greekFire}}份希腊火，发射燃烧的石弹，行驶也更快。',
+          ],
         },
         {
           h: '谁能佩戴',

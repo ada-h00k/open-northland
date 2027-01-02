@@ -891,10 +891,10 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '[[good:beer|Bier]] brauen nur die Franken, in der [[building:work_brewery|Brauerei]] oder der [[building:work_brewery_01|Brauerei 2]], aus 1 [[good:wheat|Weizen]] und 1 [[good:water|Wasser]]. Getragen wird es wie Met. Ein Schluck füllt nichts auf: Ist die Zeit um, fällt die Soziale Motivation wieder und der Siedler nimmt den nächsten Schluck. Soldaten trinken und holen kein Bier, denn ihre Soziale Motivation fällt nicht. Andere Nationen sehen den Bier-Schalter beim Assistenten erst, wenn sie mindestens einen Krug im Lager haben.',
+          p: '[[good:beer|Bier]] brauen nur die Franken, in der [[building:work_brewery|Brauerei]] oder der [[building:work_brewery_01|Brauerei 2]], aus [[good:wheat|Weizen]] und [[good:water|Wasser]]. Getragen wird es wie Met. Ein Schluck hebt die Soziale Motivation nicht, er hält nur ihr Sinken eine Zeit lang auf. Soldaten trinken kein Bier, denn ihre Soziale Motivation fällt nicht.',
         },
         {
-          p: 'Sarazenen und Ägypter brauen keinen Met. Ihr [[job:dryer|Dörrer]] macht im [[building:work_drying_house|Dörrhaus]] [[good:spice|Gewürze]] aus {{spice.honey}} [[good:honey|Honig]] und {{spice.herb}} [[good:herb|Kräutern]]. Getragen werden sie wie Met. Ein Stück hat {{spice.uses}} Prisen: Jede Mahlzeit, zu Hause wie unterwegs, auch am Strauch, verbraucht eine, solange der Energiebalken Platz für sie hat, und gibt zusätzlich +{{spice.energyPct}}% Energie und +{{spice.staminaPct}}% Kondition. Jedes Volk kann Gewürze tragen, die es bekommt.',
+          p: 'Sarazenen und Ägypter haben [[good:spice|Gewürze]] statt Met. Ihr [[job:dryer|Dörrer]] macht sie im [[building:work_drying_house|Dörrhaus]] aus [[good:honey|Honig]] und [[good:herb|Kräutern]]. Ein Stück hat {{spice.uses}} Prisen, eine für jede Mahlzeit: [[article:food|Essen]]. Jedes Volk kann Gewürze tragen, die es bekommt.',
         },
         {
           h: 'Essen des Soldaten',
@@ -942,7 +942,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:amulet_fire|Feueramulett]]',
-                'zusätzlicher Schaden, und der Getroffene kann {{fire.smallSeconds}} oder {{fire.bigSeconds}} s lang brennen',
+                'zusätzlicher Schaden, und der Getroffene kann Feuer fangen',
                 'jeder Schlag',
               ],
               [
@@ -970,6 +970,18 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: 'Mehrere Amulette zugleich',
+        },
+        {
+          list: [
+            'Ein zweites gleiches Amulett bringt nichts.',
+            'Verschiedene Amulette wirken zusammen: Stärke und Treffer ergeben bei erfolgreichem Wurf ×{{amulet.comboFactor}}.',
+            'Ein kritischer Treffer kann den Getroffenen {{amulet.stunSeconds}} s lang betäuben und bricht dann ab, was er gerade tut, auch einen Schlag. Die Chance beträgt {{amulet.stunBasePct}}% plus den Prozentsatz der Lebenspunkte, den der Treffer gekostet hat. Fahrzeuge sind nicht betroffen.',
+            'Mit Nahrungsamulett geht der Siedler nie essen, mit Wachbleibamulett nie schlafen.',
+            'Mit dem Amulett des Wanderers trinkt der Siedler keinen Met.',
+          ],
+        },
+        {
           h: 'Wüstenumhang',
         },
         {
@@ -990,18 +1002,16 @@ export const SETTLERS: ArticleGroup = {
           h: 'Gift',
         },
         {
-          p: '[[good:poison|Gift]] ist ein Fläschchen in der Tasche, das für {{poison.uses}} vergiftete Hiebe reicht. Jeder Hieb und jeder Pfeil, der einen Menschen oder ein Tier verwundet, hinterlässt Gift: Der Getroffene verliert {{poison.pct}}% des Schadens dieses Hiebs noch einmal über {{poison.seconds}} s. Weitere Hiebe legen ihr Gift dazu und verteilen alles erneut auf {{poison.seconds}} s. Das ist weniger, als das [[good:amulet_strength|Stärkeamulett]] gibt, und es kommt verzögert; Gift, das ein Getöteter noch nicht aufgenommen hatte, verfällt. Solange das Gift wirkt, heilen ein [[good:potion_heal_big|Heiltrank]] und ein [[good:balm_heal|Heilbalsam]] den Getroffenen um {{poison.healingLostPct}}% weniger. An Gift kann man sterben. Ein Pfeil nimmt sein Gift beim Abschuss, ein Fehlschuss verschwendet es also. Gebäuden, Palisaden und Fahrzeugen schadet Gift nicht. Nur die Ägypter stellen es her: Ihr [[job:druid|Druide]] braut eines in der [[building:work_druid_01|Alchemistenhütte (Stufe 2)]] oder [[building:work_druid_02|3]] aus {{poison.water}} [[good:water|Wasser]], {{poison.mushroom}} [[good:mushroom|Pilzen]], {{poison.herb}} [[good:herb|Kräutern]] und {{poison.crockery}} [[good:crockery|Geschirr]]. Jedes Volk kann Gift lagern und tragen, das es erbeutet hat. Der Schalter Gift des Assistenten schickt die Soldaten in der Reihenfolge ihrer Waffen danach; ein Volk, das es nicht herstellt, sieht den Schalter, sobald es eines im Lager hat.',
-        },
-        {
-          h: 'Mehrere zugleich',
+          p: '[[good:poison|Gift]] belegt einen Platz in der Tasche wie Tränke und Amulette und reicht für {{poison.uses}} vergiftete Hiebe. Nur der ägyptische [[job:druid|Druide]] braut es, in der [[building:work_druid_01|Alchemistenhütte 2]] oder [[building:work_druid_02|3]], aus [[good:water|Wasser]], [[good:mushroom|Pilzen]], [[good:herb|Kräutern]] und [[good:crockery|Geschirr]]. Erbeutetes Gift kann jedes Volk tragen.',
         },
         {
           list: [
-            'Ein zweites gleiches Amulett bringt nichts.',
-            'Verschiedene Amulette wirken zusammen: Stärke und Treffer ergeben bei erfolgreichem Wurf ×{{amulet.comboFactor}}.',
-            'Ein kritischer Treffer kann den Getroffenen {{amulet.stunSeconds}} s lang betäuben und bricht dann ab, was er gerade tut, auch einen Schlag. Die Chance beträgt {{amulet.stunBasePct}}% plus den Prozentsatz der Lebenspunkte, den der Treffer gekostet hat. Fahrzeuge sind nicht betroffen.',
-            'Mit Nahrungsamulett geht der Siedler nie essen, mit Wachbleibamulett nie schlafen.',
-            'Mit dem Amulett des Wanderers trinkt der Siedler keinen Met, und der Assistent schickt ihn weder nach Met noch nach Gewürzen.',
+            'Ein Hieb oder Pfeil, der einen Menschen oder ein Tier verwundet, vergiftet ihn: Über {{poison.seconds}} s verliert er {{poison.pct}}% des Schadens dieses Hiebs noch einmal. Daran kann er sterben.',
+            'Jeder weitere Hieb legt sein Gift dazu, und alles wirkt dann von Neuem über {{poison.seconds}} s.',
+            'Solange das Gift wirkt, heilen ein [[good:potion_heal_big|Heiltrank]] und ein [[good:balm_heal|Heilbalsam]] den Getroffenen um {{poison.healingLostPct}}% weniger.',
+            'Gift gibt weniger Schaden als das [[good:amulet_strength|Stärkeamulett]], und er kommt verzögert. Stirbt der Gegner sofort, verfällt der Rest.',
+            'Ein Pfeil verbraucht sein Gift schon beim Abschuss, ein Fehlschuss verschwendet es also.',
+            'Gebäuden, Palisaden und Fahrzeugen schadet Gift nicht.',
           ],
         },
         {
@@ -1039,7 +1049,14 @@ export const SETTLERS: ArticleGroup = {
           h: 'Griechisches Feuer',
         },
         {
-          p: '[[good:greek_fire|Griechisches Feuer]] belegt einen Platz im Rucksack wie Tränke und Amulette. Nur Byzantiner stellen es her, in der [[building:work_druid_01|Alchemistenhütte 2]], aus [[good:mushroom|Pilz]], [[good:crockery|Geschirr]] und [[good:wood|Holz]]. Ein Bogenschütze, der es trägt, schießt brennende Pfeile, und jeder Pfeil verbraucht einen seiner {{greekFire.uses}} Schüsse, außer das Ziel starb, bevor er losflog. Ein brennender Pfeil richtet an Menschen {{greekFire.bodyPct}}% mehr Schaden an, an Gebäuden und Fahrzeugen {{greekFire.structurePct}}% mehr. Das [[building:catapult_byzantine|Byzantinische Katapult]], das Byzantiner statt des Katapults bauen, kostet {{catapultByzantine.greekFire}} Griechisches Feuer mehr, schießt brennende Steine und fährt schneller.',
+          p: '[[good:greek_fire|Griechisches Feuer]] belegt einen Platz in der Tasche wie Tränke und Amulette und reicht für {{greekFire.uses}} Schüsse. Nur die Byzantiner stellen es her, in der [[building:work_druid_01|Alchemistenhütte 2]], aus [[good:mushroom|Pilzen]], [[good:crockery|Geschirr]] und [[good:wood|Holz]]. Erbeutetes kann jedes Volk tragen.',
+        },
+        {
+          list: [
+            'Ein Bogen- oder Armbrustschütze, der es trägt, schießt brennende Pfeile. Sie richten an Menschen {{greekFire.bodyPct}}% mehr Schaden an, an Gebäuden und Fahrzeugen {{greekFire.structurePct}}% mehr.',
+            'Stirbt das Ziel, bevor der Pfeil losfliegt, zählt der Schuss nicht.',
+            'Die Byzantiner bauen statt des gewöhnlichen Katapults das [[building:catapult_byzantine|Byzantinische Katapult]]. Es kostet {{catapultByzantine.greekFire}} Griechisches Feuer mehr, schießt brennende Steine und fährt schneller.',
+          ],
         },
         {
           h: 'Wer sie trägt',

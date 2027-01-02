@@ -880,21 +880,25 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: 'Only the Franks brew [[good:beer|Beer]], in the [[building:work_brewery|Brewery]] or [[building:work_brewery_01|Brewery 2]], from 1 [[good:wheat|Wheat]] and 1 [[good:water|Water]]. It is carried like Mead. A sip restores nothing: once the time is up, Social Motivation falls again and he takes the next sip. Soldiers neither drink nor fetch Beer, as their Social Motivation never falls. Other nations see the Beer switch in the assistant only once they hold at least one mug in stock.',
+          p: 'Only the Franks brew [[good:beer|Beer]], in the [[building:work_brewery|Brewery]] or [[building:work_brewery_01|Brewery 2]], from [[good:wheat|Wheat]] and [[good:water|Water]]. It is carried like Mead. A sip does not raise Social Motivation, it only stops its fall for a time. Soldiers drink no Beer, as their Social Motivation never falls.',
         },
         {
-          p: 'Saracens and Egyptians brew no Mead. Their [[job:dryer|Dryer]] makes [[good:spice|Spices]] in the [[building:work_drying_house|Drying House]] from {{spice.honey}} [[good:honey|Honey]] and {{spice.herb}} [[good:herb|Herbs]]. They are carried like Mead. A unit holds {{spice.uses}} pinches: every meal, at home and away, berries from a bush included, uses one while the Energy bar has room for it and gives +{{spice.energyPct}}% Energy and +{{spice.staminaPct}}% Stamina on top. Any nation can carry Spices it obtains.',
+          p: 'Saracens and Egyptians have [[good:spice|Spices]] instead of Mead. Their [[job:dryer|Dryer]] makes them in the [[building:work_drying_house|Drying House]] from [[good:honey|Honey]] and [[good:herb|Herbs]]. A unit holds {{spice.uses}} pinches, one for each meal: [[article:food|Food]]. Any nation can carry Spices it obtains.',
         },
         {
           h: "A soldier's food",
         },
         {
           list: [
-            'A soldier can carry Food in his bag. He fetches it from a store like Mead: order it in his panel or turn on Food in the [[article:assistant|Assistant]]. When his Energy drops to {{need.drivePct}}% he stops and eats a piece where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
-            "Food, Mead and [[good:spice|Spices]] in a soldier's bag are his [[good:provisions|Provisions]]: together they take one slot, and a single one of them already shows as Provisions. They hold {{draught.provisionsMeals}} pieces of Food, one Mead and one Spices. A soldier carries one Provisions at most; what does not fit takes ordinary slots.",
-            'Each thing in the Provisions works and is used up by itself, just as it does when carried loose. A soldier replaces what ran out even with a full bag. The Provisions are gone only when nothing is left in them. Point at them in his panel to see what is left. Hold Alt and the card stays, so you can point at each thing in it.',
-            'A hungry soldier spares the Food in his bag when a [[good:candy|Cake]] lies no more than {{draught.cakeWalk}} hexes away: he goes to eat it and keeps the Food for the march. A tower garrison and a soldier with an enemy near eat from the bag.',
-            'Only soldiers carry Food and Provisions. When a soldier puts Provisions of several things down or dies, each thing in them lies on the ground by itself. A lone thing he puts down goes back to the store. When he takes another profession, he leaves the Food on the ground and keeps the Mead and Spices he has room for. Opened ones stay opened, and nearly empty ones are lost.',
+            'A soldier can carry Food in his bag. Send him for it with an order in his panel or turn on Food in the [[article:assistant|Assistant]].',
+            'When his Energy drops to {{need.drivePct}}% he stops and eats a piece where he stands: +{{draught.foodPct}}% Energy, as much as a [[article:food|meal away from home]].',
+            "A soldier's Food, Mead and [[good:spice|Spices]] are packed together as [[good:provisions|Provisions]] and take one slot. They hold {{draught.provisionsMeals}} pieces of Food, one Mead and one Spices. A single one of these already shows as Provisions.",
+            'A soldier carries one Provisions at most. What does not fit takes ordinary slots.',
+            'Each thing in the Provisions is used up by itself. A soldier replaces what ran out even with a full bag.',
+            'Point at the Provisions in his panel to see what is left. Hold Alt and the card stays, so you can point at each thing in it.',
+            'A hungry soldier with a [[good:candy|Cake]] no more than {{draught.cakeWalk}} hexes away goes to eat it and keeps his Food for the march. A tower garrison and a soldier with an enemy near eat from the bag.',
+            'When a soldier takes another profession, he leaves the Food on the ground, as only soldiers carry it. He keeps the Mead and Spices he has room for.',
+            'When he dies or puts down Provisions of several things, each of them lies on the ground by itself. A lone thing goes back to the store. Opened ones stay opened, and nearly empty ones are lost.',
           ],
         },
         {
@@ -931,7 +935,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:amulet_fire|Amulet of Fire]]',
-                'extra damage, and the one hit may burn for {{fire.smallSeconds}} or {{fire.bigSeconds}} s',
+                'extra damage, and the one hit may catch fire',
                 'every blow',
               ],
               [
@@ -959,30 +963,7 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          h: 'Desert Cloak',
-        },
-        {
-          list: [
-            'The [[good:desert_cloak|Desert Cloak]] takes a place in the bag like an amulet. Whoever keeps still in it for {{cloak.seconds}} s, without walking, working or fighting, is hidden: enemies do not see or attack him, and neither do wild animals.',
-            'Somebody on the next hex sees him, and so does that player’s whole side. Once they leave, the cloak hides him again.',
-            'An attentive player can find him all the same: the air wavers very faintly where he stands. His soldiers do not notice it, and the minimap does not show it.',
-            'A step, work, a blow he strikes and every blow that hits him give him away at once, and the {{cloak.seconds}} s start anew. Eating and sleeping do not.',
-            'His own side and its allies always see him, only fainter.',
-            'His first blow, shot or throw from hiding deals ×{{cloak.ambushFactor}} damage. A bow has to be drawn while he is still hidden. A sword, a spear, a [[good:javelin|Javelin]] or a [[good:throwing_axe|Throwing Axe]] may follow up to {{cloak.ambushSeconds}} s after he comes out. Until then a fighter with a hand-to-hand weapon also walks {{cloak.rushPct}}% faster. The next such blow comes once he has hidden again. A critical hit of the [[good:amulet_crithit|Amulet of Precision]] does not raise it further. The cloak itself stuns nobody, the amulet and the axe still can.',
-            'A man on guard or on the attack does not run at the enemy from afar while he hides. With a sword or a spear he waits until somebody comes within {{cloak.springs}} hexes, with a bow until somebody is in range. A blow on one of his own nearby brings him out at once.',
-            "Only the Saracen [[job:sewer|Tailor]] makes it, from {{cloak.wool}} [[good:wool|Wool]] in the [[building:work_tailor_02|Tailor's Workshop 3]]. It asks as much experience as building that workshop: {{cloak.works}} works in his trade.",
-            'It can be bought at the [[article:bazaar|Bazaar]] too. Every nation can wear one it got hold of.',
-            'The [[article:assistant|Assistant]] sends only soldiers for it, bowmen first. You set the order of weapons under the switch.',
-          ],
-        },
-        {
-          h: 'Poison',
-        },
-        {
-          p: "[[good:poison|Poison]] is a vial carried in the bag, good for {{poison.uses}} poisoned blows. Every blow and every arrow that wounds a person or an animal leaves poison in it: the victim loses {{poison.pct}}% of that blow's damage again over {{poison.seconds}} s. Further blows add their poison and spread all of it over {{poison.seconds}} s again. That is less than the [[good:amulet_strength|Amulet of Strength]] gives and it comes late, and poison a killed victim had not yet taken is lost. While poison is at work, a [[good:potion_heal_big|Healing Potion]] and a [[good:balm_heal|Healing Balm]] heal the victim {{poison.healingLostPct}}% less. Poison can kill. An arrow takes its poison when it is shot, so a miss wastes it. Poison does nothing to buildings, palisades and vehicles. Only the Egyptians make it: their [[job:druid|Druid]] brews one in the [[building:work_druid_01|Alchemist's Hut 2]] or [[building:work_druid_02|3]] from {{poison.water}} [[good:water|Water]], {{poison.mushroom}} [[good:mushroom|Mushrooms]], {{poison.herb}} [[good:herb|Herbs]] and {{poison.crockery}} [[good:crockery|Crockery]]. Every nation can store and carry Poison it has got hold of. The Poison switch of the Assistant sends the soldiers for it in the order of their weapons; a nation that does not make it sees the switch once it has one in its stores.",
-        },
-        {
-          h: 'Several at once',
+          h: 'Several amulets at once',
         },
         {
           list: [
@@ -990,22 +971,56 @@ export const SETTLERS: ArticleGroup = {
             'Different amulets work together: Strength and Precision give ×{{amulet.comboFactor}} on a lucky roll.',
             'A critical blow can stun whom it hits for {{amulet.stunSeconds}} s and ends whatever he was doing then, a swing included. The chance is {{amulet.stunBasePct}}% plus the percent of health the blow took. Vehicles are not affected.',
             'With a Nourishing Amulet a settler never goes to eat, and with an Amulet of Stamina he never goes to sleep.',
-            "With a Wanderer's Amulet a settler drinks no Mead, and the Assistant sends him for neither Mead nor Spices.",
+            "With a Wanderer's Amulet a settler drinks no Mead.",
+          ],
+        },
+        {
+          h: 'Desert Cloak',
+        },
+        {
+          list: [
+            'The [[good:desert_cloak|Desert Cloak]] is carried in the bag like an amulet. Whoever does not walk, work or fight for {{cloak.seconds}} s is hidden: enemies and wild animals do not see or attack him. Eating and sleeping do not matter.',
+            'A step, work and every blow, struck or taken, give him away at once. Then the {{cloak.seconds}} s start anew.',
+            "Somebody on the next hex sees him, and so does that player's whole side. Once they leave, the cloak hides him again. His own side and its allies always see him, only fainter.",
+            'A player can spot him, as the air wavers very faintly where he stands. Soldiers do not notice it, and the minimap does not show it.',
+            'The first blow, shot or throw from hiding deals ×{{cloak.ambushFactor}} damage. The next such blow comes only once he has hidden again.',
+            'A bow has to be drawn while he is still hidden. A sword, a spear, a [[good:javelin|Javelin]] or a [[good:throwing_axe|Throwing Axe]] may strike up to {{cloak.ambushSeconds}} s after he comes out, and until then a fighter with a hand-to-hand weapon walks {{cloak.rushPct}}% faster.',
+            'A critical hit of the [[good:amulet_crithit|Amulet of Precision]] does not raise the damage from hiding further, but it can still stun, as the Throwing Axe does.',
+            'A hidden soldier set to Defence or Attack does not run at the enemy from afar. With a sword or a spear he waits until somebody comes within {{cloak.springs}} hexes, with a bow until somebody is in range. A blow on one of his own nearby brings him out at once.',
+            "Only the Saracen [[job:sewer|Tailor]] makes it, from {{cloak.wool}} [[good:wool|Wool]] in the [[building:work_tailor_02|Tailor's Workshop 3]]. He needs {{cloak.works}} works in his trade, as many as building that workshop asks.",
+            'The Saracens can also buy it at the [[article:bazaar|Bazaar]]. Every nation can wear one it got hold of.',
+            'The [[article:assistant|Assistant]] gives it only to soldiers, bowmen first. You change the order of weapons under the switch.',
+          ],
+        },
+        {
+          h: 'Poison',
+        },
+        {
+          p: "[[good:poison|Poison]] takes a bag slot like potions and amulets and is good for {{poison.uses}} poisoned blows. Only the Egyptian [[job:druid|Druid]] brews it, in the [[building:work_druid_01|Alchemist's Hut 2]] or [[building:work_druid_02|3]], from [[good:water|Water]], [[good:mushroom|Mushrooms]], [[good:herb|Herbs]] and [[good:crockery|Crockery]]. Every nation can carry Poison it has got hold of.",
+        },
+        {
+          list: [
+            "A blow or an arrow that wounds a person or an animal poisons it: over {{poison.seconds}} s it loses {{poison.pct}}% of that blow's damage again. The victim can die of it.",
+            'Each further blow adds its poison, and all of it then works over {{poison.seconds}} s anew.',
+            'While poison is at work, a [[good:potion_heal_big|Healing Potion]] and a [[good:balm_heal|Healing Balm]] heal the victim {{poison.healingLostPct}}% less.',
+            'Poison adds less damage than the [[good:amulet_strength|Amulet of Strength]], and it comes late. When the enemy dies at once, the rest of it is lost.',
+            'An arrow uses up its poison when it is shot, so a miss wastes it.',
+            'Poison does nothing to buildings, stockades and vehicles.',
           ],
         },
         {
           h: "Berserker's Brew",
         },
         {
-          p: "[[good:potion_berserker|Berserker's Brew]] takes a bag slot like potions and amulets. Sips: {{brew.uses}}. Only Vikings brew it, in the [[building:work_druid_01|Alchemist's Hut 2]].",
+          p: "[[good:potion_berserker|Berserker's Brew]] takes a bag slot like potions and amulets and has {{brew.uses}} sips. Only Vikings brew it, in the [[building:work_druid_01|Alchemist's Hut 2]].",
         },
         {
           list: [
-            'Only someone who fights hand to hand drinks it. A bowman never does. A hero may carry it.',
+            'Only someone who fights hand to hand drinks it, never a bowman. A hero may carry it too.',
             'He drinks a sip by himself, on the spot, the moment a blow of his does damage or one lands on him.',
-            'A sip starts a rage of {{brew.rageSeconds}} s: blows {{brew.attackPct}}% faster, walk {{brew.walkPct}}% faster, {{brew.takenPct}}% less damage from every blow.',
-            'After the rage he is weakened for {{brew.spentSeconds}} s: blows {{brew.spentAttackPct}}% slower and walk {{brew.spentWalkPct}}% slower than normal. A weakened man does not drink.',
-            'If a blow, dealt or taken, lands in the last {{brew.renewSeconds}} s of a rage and a sip is left, he drinks it: the rage lasts a full {{brew.rageSeconds}} s longer, with no weakness in between.',
+            'A sip starts a rage of {{brew.rageSeconds}} s: he strikes {{brew.attackPct}}% faster, walks {{brew.walkPct}}% faster and takes {{brew.takenPct}}% less damage from every blow.',
+            'After the rage he is weakened for {{brew.spentSeconds}} s: he strikes {{brew.spentAttackPct}}% and walks {{brew.spentWalkPct}}% slower than normal. He does not drink then.',
+            'If he deals or takes a blow in the last {{brew.renewSeconds}} s of a rage and has a sip left, he drinks it. The rage then lasts a full {{brew.rageSeconds}} s longer, with no weakness in between.',
             'A raging body glows red. A weakened one looks dimmed.',
           ],
         },
@@ -1013,14 +1028,14 @@ export const SETTLERS: ArticleGroup = {
           h: 'Blur Potion',
         },
         {
-          p: "[[good:potion_agility|Blur Potion]] takes a bag slot like potions and amulets. Sips: {{agility.uses}}. Druids of every nation brew it in the [[building:work_druid_01|Alchemist's Hut 2]], the Egyptian ones also in [[building:work_druid_02|3]], from what a healing potion takes.",
+          p: "The [[good:potion_agility|Blur Potion]] takes a bag slot like other potions and amulets and has {{agility.uses}} sips. Druids of every nation brew it in the [[building:work_druid_01|Alchemist's Hut 2]], the Egyptian ones also in [[building:work_druid_02|3]], from the same ingredients as the Healing Potion.",
         },
         {
           list: [
-            'Anyone who carries it drinks a sip by himself, on the spot, as an arrow is about to wound him. He may already dodge that arrow, even one that would kill him. Archers and crossbowmen never drink it. A hero may carry it.',
+            'Whoever carries it drinks a sip by himself as an arrow is about to wound him. He may already dodge that arrow, even a deadly one. Archers and crossbowmen never drink it. A hero may carry it.',
             "For {{agility.seconds}} s after the sip every arrow about to hit him, from any side, has a {{agility.dodgePct}}% chance to stick in the ground at his feet instead of wounding him. The short sword's shield works apart from it and is tried first.",
             'For the first {{agility.hasteSeconds}} s after the sip he walks up to {{agility.walkPct}}% faster.',
-            'He dodges only arrows and bolts. Blows in a hand-to-hand fight, thrown javelins and axes and catapult stones land as always.',
+            'He dodges only arrows and bolts. Blows in a hand-to-hand fight, thrown Javelins and Throwing Axes and catapult stones land as always.',
             'When the effect ends, the next arrow about to wound him takes the next sip.',
           ],
         },
@@ -1028,7 +1043,14 @@ export const SETTLERS: ArticleGroup = {
           h: 'Greek Fire',
         },
         {
-          p: "[[good:greek_fire|Greek Fire]] takes a bag slot like potions and amulets. Only Byzantines make it, in the [[building:work_druid_01|Alchemist's Hut 2]], from [[good:mushroom|mushroom]], [[good:crockery|crockery]] and [[good:wood|wood]]. An archer carrying it shoots burning arrows, and each arrow uses up one of its {{greekFire.uses}} shots, unless the target died before it left the bow. A burning arrow deals {{greekFire.bodyPct}}% more damage to people and {{greekFire.structurePct}}% more to buildings and vehicles. The [[building:catapult_byzantine|Byzantine Catapult]], which Byzantines build instead of the Catapult, costs {{catapultByzantine.greekFire}} Greek Fire more, shoots burning stones and drives faster.",
+          p: "[[good:greek_fire|Greek Fire]] takes a bag slot like potions and amulets and is good for {{greekFire.uses}} shots. Only the Byzantines make it, in the [[building:work_druid_01|Alchemist's Hut 2]], from [[good:mushroom|Mushrooms]], [[good:crockery|Crockery]] and [[good:wood|Wood]]. Every nation can carry Greek Fire it has got hold of.",
+        },
+        {
+          list: [
+            'A bowman or crossbowman who carries it shoots burning arrows. They deal {{greekFire.bodyPct}}% more damage to people and {{greekFire.structurePct}}% more to buildings and vehicles.',
+            'If the target dies before the arrow leaves the bow, the shot does not count.',
+            'The Byzantines build the [[building:catapult_byzantine|Byzantine Catapult]] instead of the ordinary one. It costs {{catapultByzantine.greekFire}} Greek Fire more, shoots burning stones and drives faster.',
+          ],
         },
         {
           h: 'Who wears what',

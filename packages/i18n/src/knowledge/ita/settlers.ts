@@ -900,10 +900,10 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: "La [[good:beer|Birra]] la producono solo i Franchi, nella [[building:work_brewery|Distilleria]] o nella [[building:work_brewery_01|Distilleria 2]], con 1 [[good:wheat|Grano]] e 1 [[good:water|Acqua]]. Si porta come l'idromele. Un sorso non ripristina nulla: scaduto il tempo, la socialità riprende a scendere e il colono beve il sorso successivo. I soldati non bevono birra e non vanno a prenderla, perché la loro socialità non scende. Le altre nazioni vedono l'interruttore della Birra nell'assistente solo quando ne hanno almeno un boccale in magazzino.",
+          p: "La [[good:beer|Birra]] la producono solo i Franchi, nella [[building:work_brewery|Distilleria]] o nella [[building:work_brewery_01|Distilleria 2]], con [[good:wheat|Grano]] e [[good:water|Acqua]]. Si porta come l'idromele. Un sorso non alza la socialità, ne ferma solo il calo per un po'. I soldati non bevono birra, perché la loro socialità non scende.",
         },
         {
-          p: "Saraceni ed Egizi non producono idromele. Il loro [[job:dryer|Essiccatore]] prepara nell'[[building:work_drying_house|Essiccatoio]] le [[good:spice|Spezie]] con {{spice.honey}} [[good:honey|Miele]] e {{spice.herb}} [[good:herb|Erbe]]. Si portano come l'idromele. Un'unità ha {{spice.uses}} pizzichi: ogni pasto, a casa e fuori, anche al cespuglio, ne usa uno, se la barra dell'energia ha posto, e dà in più +{{spice.energyPct}}% di energia e +{{spice.staminaPct}}% di resistenza. Ogni nazione può portare le spezie che ottiene.",
+          p: "Saraceni ed Egizi hanno le [[good:spice|Spezie]] al posto dell'idromele. Il loro [[job:dryer|Essiccatore]] le prepara nell'[[building:work_drying_house|Essiccatoio]] con [[good:honey|Miele]] ed [[good:herb|Erbe]]. Un'unità ha {{spice.uses}} pizzichi, uno per pasto: [[article:food|Cibo]]. Ogni nazione può portare le spezie che ottiene.",
         },
         {
           h: 'Il cibo del soldato',
@@ -951,7 +951,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:amulet_fire|Amuleto del fuoco]]',
-                'danni aggiuntivi, e chi è colpito può bruciare per {{fire.smallSeconds}} o {{fire.bigSeconds}} s',
+                'danni aggiuntivi, e chi è colpito può prendere fuoco',
                 'ogni colpo',
               ],
               [
@@ -979,6 +979,18 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: 'Più amuleti insieme',
+        },
+        {
+          list: [
+            'Una seconda copia dello stesso amuleto non fa nulla.',
+            'Amuleti diversi agiscono insieme: forza e precisione danno ×{{amulet.comboFactor}} con un colpo fortunato.',
+            'Un colpo critico può stordire il colpito per {{amulet.stunSeconds}} s e allora interrompe ciò che stava facendo, anche un attacco. La probabilità è {{amulet.stunBasePct}}% più la percentuale di salute tolta dal colpo. I veicoli non ne risentono.',
+            'Con un amuleto del nutrimento un colono non va mai a mangiare, e con un amuleto della resistenza non va mai a dormire.',
+            "Con l'Amuleto del viandante un colono non beve idromele.",
+          ],
+        },
+        {
           h: 'Mantello del deserto',
         },
         {
@@ -999,18 +1011,16 @@ export const SETTLERS: ArticleGroup = {
           h: 'Veleno',
         },
         {
-          p: "Il [[good:poison|Veleno]] è una fiala portata nella borsa, che basta per {{poison.uses}} colpi avvelenati. Ogni colpo e ogni freccia che ferisce una persona o un animale gli lascia del veleno: la vittima perde di nuovo il {{poison.pct}}% del danno di quel colpo in {{poison.seconds}} s. Altri colpi aggiungono il loro veleno e lo distribuiscono tutto di nuovo su {{poison.seconds}} s. È meno di quanto dà l'[[good:amulet_strength|Amuleto della forza]] e arriva in ritardo, e il veleno che una vittima uccisa non aveva ancora subito va perso. Finché il veleno agisce, la [[good:potion_heal_big|Pozione di guarigione]] e il [[good:balm_heal|Balsamo curativo]] curano la vittima il {{poison.healingLostPct}}% in meno. Di veleno si può morire. Una freccia prende il veleno quando viene scoccata, quindi un colpo mancato lo spreca. Il veleno non fa nulla a edifici, palizzate e veicoli. Lo producono solo gli Egizi: il loro [[job:druid|Druido]] ne prepara uno nella [[building:work_druid_01|Capanna dell'alchimista 2]] o [[building:work_druid_02|3]] con {{poison.water}} di [[good:water|Acqua]], {{poison.mushroom}} [[good:mushroom|Funghi]], {{poison.herb}} [[good:herb|Erbe]] e {{poison.crockery}} di [[good:crockery|Vasellame]]. Ogni nazione può immagazzinare e portare il Veleno che si è procurata. L'interruttore Veleno dell'Assistente manda i soldati a prenderlo nell'ordine delle loro armi; una nazione che non lo produce vede l'interruttore quando ne ha almeno uno nei magazzini.",
-        },
-        {
-          h: 'Più amuleti insieme',
+          p: "Il [[good:poison|Veleno]] occupa uno spazio nella borsa come le pozioni e gli amuleti e basta per {{poison.uses}} colpi avvelenati. Lo prepara solo il [[job:druid|Druido]] egizio, nella [[building:work_druid_01|Capanna dell'alchimista 2]] o [[building:work_druid_02|3]], con [[good:water|Acqua]], [[good:mushroom|Funghi]], [[good:herb|Erbe]] e [[good:crockery|Vasellame]]. Ogni nazione può portare il Veleno che si è procurata.",
         },
         {
           list: [
-            'Una seconda copia dello stesso amuleto non fa nulla.',
-            'Amuleti diversi agiscono insieme: forza e precisione danno ×{{amulet.comboFactor}} con un colpo fortunato.',
-            'Un colpo critico può stordire il colpito per {{amulet.stunSeconds}} s e allora interrompe ciò che stava facendo, anche un attacco. La probabilità è {{amulet.stunBasePct}}% più la percentuale di salute tolta dal colpo. I veicoli non ne risentono.',
-            'Con un amuleto del nutrimento un colono non va mai a mangiare, e con un amuleto della resistenza non va mai a dormire.',
-            "Con l'amuleto del viandante un colono non beve idromele, e l'assistente non lo manda a prendere né idromele né spezie.",
+            'Un colpo o una freccia che ferisce una persona o un animale lo avvelena: in {{poison.seconds}} s perde di nuovo il {{poison.pct}}% del danno di quel colpo. Di questo può morire.',
+            'Ogni colpo successivo aggiunge il suo veleno, e tutto agisce di nuovo per {{poison.seconds}} s.',
+            'Finché il veleno agisce, la [[good:potion_heal_big|Pozione di guarigione]] e il [[good:balm_heal|Balsamo curativo]] curano la vittima il {{poison.healingLostPct}}% in meno.',
+            "Il veleno aggiunge meno danni dell'[[good:amulet_strength|Amuleto della forza]] e arriva in ritardo. Se il nemico muore subito, il resto va perso.",
+            'Una freccia consuma il veleno già quando viene scoccata, quindi un colpo mancato lo spreca.',
+            'Il veleno non fa nulla a edifici, palizzate e veicoli.',
           ],
         },
         {
@@ -1048,7 +1058,14 @@ export const SETTLERS: ArticleGroup = {
           h: 'Fuoco greco',
         },
         {
-          p: "Il [[good:greek_fire|Fuoco greco]] occupa uno spazio nella borsa come le pozioni e gli amuleti. Lo producono solo i Bizantini, nella [[building:work_druid_01|Capanna dell'alchimista 2]], con [[good:mushroom|fungo]], [[good:crockery|vasellame]] e [[good:wood|legno]]. Un arciere che lo porta scocca frecce infuocate, e ogni freccia consuma uno dei suoi {{greekFire.uses}} tiri, a meno che il bersaglio sia morto prima che partisse. Una freccia infuocata infligge il {{greekFire.bodyPct}}% di danni in più alle persone e il {{greekFire.structurePct}}% in più a edifici e veicoli. La [[building:catapult_byzantine|Catapulta bizantina]], che i Bizantini costruiscono al posto della catapulta, costa {{catapultByzantine.greekFire}} Fuoco greco in più, tira pietre infuocate e si muove più veloce.",
+          p: "Il [[good:greek_fire|Fuoco greco]] occupa uno spazio nella borsa come le pozioni e gli amuleti e basta per {{greekFire.uses}} tiri. Lo producono solo i Bizantini, nella [[building:work_druid_01|Capanna dell'alchimista 2]], con [[good:mushroom|Funghi]], [[good:crockery|Vasellame]] e [[good:wood|Legno]]. Ogni nazione può portare quello che si è procurata.",
+        },
+        {
+          list: [
+            'Un arciere o un balestriere che lo porta scocca frecce infuocate. Infliggono il {{greekFire.bodyPct}}% di danni in più alle persone e il {{greekFire.structurePct}}% in più a edifici e veicoli.',
+            'Se il bersaglio muore prima che la freccia parta, il tiro non conta.',
+            'I Bizantini costruiscono la [[building:catapult_byzantine|Catapulta bizantina]] al posto di quella comune. Costa {{catapultByzantine.greekFire}} Fuoco greco in più, tira pietre infuocate e si muove più veloce.',
+          ],
         },
         {
           h: 'Chi porta cosa',

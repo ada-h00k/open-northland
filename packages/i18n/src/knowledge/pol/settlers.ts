@@ -829,7 +829,7 @@ export const SETTLERS: ArticleGroup = {
     {
       id: 'draughts',
       name: 'Napoje i amulety',
-      lead: 'Mikstury osadnik pije w miejscu i nie przerywa tego, co robi. Na miód pitny zatrzymuje się w drodze, jak do jedzenia. Miód Pitny niczego nie odnawia: spowalnia spadek Energii i Wytrzymałości, więc osadnik nadal musi jeść i spać. Amulet się nie zużywa.',
+      lead: 'Miksturę osadnik pije, nie przerywając tego, co robi, a na Miód Pitny zatrzymuje się w drodze, jak na posiłek. Miód Pitny niczego nie odnawia, tylko spowalnia spadek Energii i Wytrzymałości, więc osadnik nadal musi jeść i spać. Amulety się nie zużywają.',
       blocks: [
         {
           h: 'Napoje',
@@ -868,21 +868,25 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
-          p: '[[good:beer|Piwo]] warzą tylko Frankowie, w [[building:work_brewery|Browarze]] lub [[building:work_brewery_01|Browarze 2]], z 1 [[good:wheat|Pszenicy]] i 1 [[good:water|Wody]]. Nosi się je jak miód pitny. Łyk niczego nie uzupełnia: gdy czas minie, Towarzystwo znów spada i osadnik bierze następny łyk. Żołnierze piwa nie piją i po nie nie chodzą, bo ich Towarzystwo nie spada. Inne nacje widzą przełącznik Piwa u asystenta dopiero wtedy, gdy mają choć jeden kufel w zapasach.',
+          p: '[[good:beer|Piwo]] warzą tylko Frankowie, w [[building:work_brewery|Browarze]] lub [[building:work_brewery_01|Browarze 2]], z [[good:wheat|Pszenicy]] i [[good:water|Wody]]. Nosi się je jak Miód Pitny. Łyk nie podnosi Towarzystwa, tylko na pewien czas zatrzymuje jego spadek. Żołnierze Piwa nie piją, bo ich Towarzystwo nie spada.',
         },
         {
-          p: 'Saraceni i Egipcjanie nie warzą Miodu Pitnego. Ich [[job:dryer|Suszarz]] robi w [[building:work_drying_house|Suszarni]] [[good:spice|Przyprawy]] z {{spice.honey}} [[good:honey|Miodu]] i {{spice.herb}} [[good:herb|Ziół]]. Nosi się je jak miód pitny. Sztuka ma {{spice.uses}} szczypt: każdy posiłek, w domu i poza nim, także przy krzewie, zużywa jedną, o ile pasek Energii ma na nią miejsce, i daje dodatkowo +{{spice.energyPct}}% Energii i +{{spice.staminaPct}}% Wytrzymałości. Każda nacja może nosić Przyprawy, które zdobyła.',
+          p: 'Saraceni i Egipcjanie zamiast Miodu Pitnego mają [[good:spice|Przyprawy]]. Ich [[job:dryer|Suszarz]] robi je w [[building:work_drying_house|Suszarni]] z [[good:honey|Miodu]] i [[good:herb|Ziół]]. Sztuka ma {{spice.uses}} szczypt, po jednej na posiłek: [[article:food|Jedzenie]]. Zdobyte Przyprawy może nosić każda nacja.',
         },
         {
           h: 'Jedzenie żołnierza',
         },
         {
           list: [
-            'Żołnierz może nosić żywność w ekwipunku. Bierze ją z magazynu tak jak Miód Pitny: wydaj rozkaz w jego panelu albo włącz Żywność w oknie [[article:assistant|Asystent]]. Gdy Energia spadnie do {{need.drivePct}}%, zatrzymuje się i zjada sztukę na miejscu: +{{draught.foodPct}}% Energii, tyle co [[article:food|posiłek poza domem]].',
-            'Żywność, Miód Pitny i [[good:spice|Przyprawy]] w ekwipunku żołnierza to jego [[good:provisions|Prowiant]]: razem zajmują jedno miejsce, a nawet jedna z tych rzeczy jest już widoczna jako Prowiant. Mieści on {{draught.provisionsMeals}} sztuki żywności, jeden Miód Pitny i jedne Przyprawy. Żołnierz nosi najwyżej jeden Prowiant; co się w nim nie zmieści, zajmuje zwykłe miejsca.',
-            'Każda rzecz w Prowiancie działa i zużywa się osobno, tak samo jak noszona luzem. To, co się skończyło, żołnierz dobiera nawet przy pełnym ekwipunku. Prowiant znika dopiero, gdy nic w nim nie zostało. Najedź na niego w panelu żołnierza, aby zobaczyć, ile czego zostało. Gdy przytrzymasz Alt, karta nie znika i możesz najechać na każdą rzecz.',
-            'Głodny żołnierz oszczędza żywność z ekwipunku, gdy nie dalej niż {{draught.cakeWalk}} hexów od niego leży [[good:candy|Ciastko]]: idzie je zjeść, a żywność zostaje na wyprawę. Załoga wieży i żołnierz, który ma wroga w pobliżu, jedzą z ekwipunku.',
-            'Żywność i Prowiant noszą tylko żołnierze. Gdy żołnierz odkłada Prowiant z kilku rzeczy albo ginie, każda z nich leży na ziemi osobno. Jedyną rzecz, którą odkłada, odnosi do magazynu. Gdy zmienia zawód, zostawia żywność na ziemi, a Miód Pitny i Przyprawy zatrzymuje, o ile ma na nie miejsce. Napoczęte pozostają napoczęte, a prawie puste przepadają.',
+            'Żołnierz może nosić żywność w torbie. Wyślesz go po nią rozkazem w jego panelu albo przełącznikiem Żywność w oknie [[article:assistant|Asystent]].',
+            'Gdy Energia spadnie do {{need.drivePct}}%, zatrzymuje się i zjada sztukę na miejscu: +{{draught.foodPct}}% Energii, tyle co [[article:food|posiłek poza domem]].',
+            'Żywność, Miód Pitny i [[good:spice|Przyprawy]] żołnierza pakują się razem w [[good:provisions|Prowiant]] i zajmują jedno miejsce. Mieszczą się w nim {{draught.provisionsMeals}} sztuki żywności, jeden Miód Pitny i jedne Przyprawy. Nawet jedna z tych rzeczy jest już widoczna jako Prowiant.',
+            'Żołnierz nosi najwyżej jeden Prowiant. Co się w nim nie zmieści, zajmuje zwykłe miejsca.',
+            'Każda rzecz w Prowiancie zużywa się osobno. To, co się skończyło, żołnierz dobiera nawet przy pełnej torbie.',
+            'Najedź na Prowiant w panelu żołnierza, żeby zobaczyć, ile czego zostało. Przytrzymaj Alt, a karta nie zniknie i możesz najechać na każdą rzecz.',
+            'Głodny żołnierz, który ma [[good:candy|Ciastko]] nie dalej niż {{draught.cakeWalk}} hexów od siebie, idzie je zjeść, a żywność zachowuje na wyprawę. Załoga wieży i żołnierz z wrogiem w pobliżu jedzą z torby.',
+            'Gdy żołnierz zmienia zawód, zostawia żywność na ziemi, bo noszą ją tylko żołnierze. Miód Pitny i Przyprawy zatrzymuje, jeśli ma na nie miejsce.',
+            'Gdy ginie albo odkłada Prowiant z kilku rzeczy, każda z nich leży na ziemi osobno. Jeśli odkłada tylko jedną, odnosi ją do magazynu. Napoczęte rzeczy pozostają napoczęte, a prawie puste przepadają.',
           ],
         },
         {
@@ -919,7 +923,7 @@ export const SETTLERS: ArticleGroup = {
               ],
               [
                 '[[good:amulet_fire|Amulet Ognia]]',
-                'dodatkowe obrażenia, a trafiony może się zapalić na {{fire.smallSeconds}} albo {{fire.bigSeconds}} s',
+                'dodatkowe obrażenia, a trafiony może się zapalić',
                 'każdy cios',
               ],
               [
@@ -947,53 +951,64 @@ export const SETTLERS: ArticleGroup = {
           },
         },
         {
+          h: 'Kilka amuletów naraz',
+        },
+        {
+          list: [
+            'Drugi taki sam amulet nic nie daje.',
+            'Różne amulety działają razem: Siła i Precyzja dają ×{{amulet.comboFactor}} przy udanym losowaniu.',
+            'Cios krytyczny może ogłuszyć trafionego na {{amulet.stunSeconds}} s i przerywa wtedy to, co robił, także zamach. Szansa to {{amulet.stunBasePct}}% plus procent zdrowia, który cios zabrał. Pojazdów nie ogłusza.',
+            'Z Odżywczym Amuletem osadnik nie chodzi jeść, a z Amuletem Wytrzymałości nie chodzi spać.',
+            'Z Amuletem Wędrowca osadnik nie pije Miodu Pitnego.',
+          ],
+        },
+        {
           h: 'Płaszcz Pustyni',
         },
         {
           list: [
-            '[[good:desert_cloak|Płaszcz Pustyni]] zajmuje miejsce w torbie jak amulet. Kto stoi w nim przez {{cloak.seconds}} s bez marszu, pracy i walki, znika: wrogowie go nie widzą i nie atakują, dzikie zwierzęta też nie.',
-            'Widzi go ten, kto stanie na sąsiednim hexie, a razem z nim cała jego strona. Gdy odejdzie, płaszcz znów ukrywa.',
-            'Uważny gracz i tak może go wypatrzyć: powietrze w miejscu, gdzie stoi, ledwo widocznie faluje. Żołnierze tego nie zauważają, a minimapa tego nie pokazuje.',
-            'Krok, praca, zadany cios i każdy otrzymany cios zdradzają go od razu, a {{cloak.seconds}} s liczy się od nowa. Jedzenie i sen nie przeszkadzają.',
-            'Swoi i sojusznicy widzą go zawsze, tylko bledszego.',
-            'Pierwszy cios, strzał albo rzut z ukrycia zadaje ×{{cloak.ambushFactor}} obrażeń. Łuk trzeba napiąć jeszcze w ukryciu. Mieczem, włócznią, [[good:javelin|Oszczepem]] i [[good:throwing_axe|Toporkiem]] można uderzyć jeszcze do {{cloak.ambushSeconds}} s po wyjściu. Przez ten czas wojownik z bronią białą chodzi też o {{cloak.rushPct}}% szybciej. Następny taki cios będzie dopiero po ponownym ukryciu. Krytyk z [[good:amulet_crithit|Amuletu Precyzji]] już go nie zwiększa. Sam płaszcz nikogo nie ogłusza, ale amulet i toporek nadal mogą.',
-            'Ukryty, który się broni albo atakuje, nie biegnie na wroga z daleka. Z mieczem lub włócznią czeka, aż ktoś podejdzie na {{cloak.springs}} hexów, a z łukiem, aż wejdzie w zasięg. Cios zadany komuś z jego ludzi w pobliżu podrywa go od razu.',
-            'Szyje go tylko saraceński [[job:sewer|Krawiec]] z {{cloak.wool}} [[good:wool|Wełny]] w [[building:work_tailor_02|Zakładzie krawieckim 3]]. Wymaga tyle doświadczenia, co budowa tego zakładu: {{cloak.works}} prac w zawodzie.',
-            'Można go też kupić na [[article:bazaar|Bazarze]]. Płaszcz, który zdobyła, może nosić każda nacja.',
-            '[[article:assistant|Asystent]] wysyła po niego tylko żołnierzy, najpierw łuczników. Kolejność broni ustawisz pod przełącznikiem.',
+            '[[good:desert_cloak|Płaszcz Pustyni]] nosi się w torbie jak amulet. Kto przez {{cloak.seconds}} s nie idzie, nie pracuje i nie walczy, znika: wrogowie i dzikie zwierzęta go nie widzą i nie atakują. Jedzenie i sen w tym nie przeszkadzają.',
+            'Krok, praca i każdy cios, zadany albo otrzymany, zdradzają go od razu. Potem {{cloak.seconds}} s liczy się od nowa.',
+            'Widzi go ten, kto stanie na sąsiednim hexie, a razem z nim cała jego strona. Gdy odejdzie, płaszcz znów ukrywa. Swoi i sojusznicy widzą ukrytego zawsze, tylko bledszego.',
+            'Gracz może go wypatrzyć, bo powietrze w tym miejscu ledwo widocznie faluje. Żołnierze tego nie zauważają, a minimapa tego nie pokazuje.',
+            'Pierwszy cios, strzał albo rzut z ukrycia zadaje ×{{cloak.ambushFactor}} obrażeń. Następny taki będzie dopiero po ponownym ukryciu.',
+            'Łuk trzeba napiąć jeszcze w ukryciu. Mieczem, włócznią, [[good:javelin|Oszczepem]] i [[good:throwing_axe|Toporkiem]] można uderzyć do {{cloak.ambushSeconds}} s po wyjściu, a wojownik z bronią białą chodzi przez ten czas o {{cloak.rushPct}}% szybciej.',
+            'Cios krytyczny z [[good:amulet_crithit|Amuletu Precyzji]] nie zwiększa już obrażeń z ukrycia, ale nadal może ogłuszyć, tak jak Toporek.',
+            'Ukryty żołnierz w postawie Obrona albo Atak nie biegnie na wroga z daleka. Z mieczem lub włócznią czeka, aż ktoś podejdzie na {{cloak.springs}} hexów, a z łukiem, aż wejdzie w zasięg. Rusza od razu, gdy ktoś uderzy kogoś z jego ludzi w pobliżu.',
+            'Szyje go tylko saraceński [[job:sewer|Krawiec]] z {{cloak.wool}} szt. [[good:wool|Wełny]] w [[building:work_tailor_02|Zakładzie krawieckim 3]]. Musi mieć za sobą {{cloak.works}} prac w zawodzie, tyle samo, ile wymaga budowa tego zakładu.',
+            'Saraceni kupią go też na [[article:bazaar|Bazarze]]. Zdobyty płaszcz może nosić każda nacja.',
+            '[[article:assistant|Asystent]] daje go tylko żołnierzom, najpierw łucznikom. Kolejność broni zmienisz pod przełącznikiem.',
           ],
         },
         {
           h: 'Trucizna',
         },
         {
-          p: '[[good:poison|Trucizna]] to fiolka noszona w torbie, która starcza na {{poison.uses}} zatrutych ciosów. Każdy cios i każda strzała, które zraniły człowieka albo zwierzę, zostawia w nim truciznę: {{poison.pct}}% obrażeń tego ciosu trafiony traci jeszcze raz w ciągu {{poison.seconds}} s. Kolejne ciosy dokładają truciznę i rozkładają całą od nowa na {{poison.seconds}} s. To mniej niż daje [[good:amulet_strength|Amulet Siły]] i przychodzi z opóźnieniem, a trucizna, której zabity nie zdążył przyjąć, przepada. Dopóki trucizna działa, [[good:potion_heal_big|Mikstura Lecznicza]] i [[good:balm_heal|Balsam Leczniczy]] leczą trafionego o {{poison.healingLostPct}}% słabiej. Od trucizny można umrzeć. Strzała bierze truciznę przy wystrzale, więc pudło ją marnuje. Budynków, palisad i pojazdów trucizna się nie ima. Wytwarzają ją tylko Egipcjanie: ich [[job:druid|Druid]] warzy jedną w [[building:work_druid_01|Chatce alchemika (poziom 2)]] lub [[building:work_druid_02|3]] z {{poison.water}} [[good:water|Wody]], {{poison.mushroom}} [[good:mushroom|Grzybów]], {{poison.herb}} [[good:herb|Ziół]] i {{poison.crockery}} [[good:crockery|Naczyń]]. Każda nacja może magazynować i nosić Truciznę, którą zdobyła. Przełącznik Trucizna u Asystenta wysyła po nią żołnierzy w kolejności ich broni; nacja, która jej nie wytwarza, widzi go, gdy ma choć jedną w magazynach.',
-        },
-        {
-          h: 'Kilka naraz',
+          p: '[[good:poison|Trucizna]] zajmuje miejsce w torbie jak mikstury i amulety i starcza na {{poison.uses}} zatrutych ciosów. Warzy ją tylko egipski [[job:druid|Druid]] w [[building:work_druid_01|Chatce alchemika 2]] lub [[building:work_druid_02|3]], z [[good:water|Wody]], [[good:mushroom|Grzybów]], [[good:herb|Ziół]] i [[good:crockery|Naczyń]]. Zdobytą Truciznę może nosić każda nacja.',
         },
         {
           list: [
-            'Drugi taki sam amulet nic nie daje.',
-            'Różne amulety działają razem: Siła i Precyzja dają ×{{amulet.comboFactor}} przy udanym losowaniu.',
-            'Cios krytyczny może ogłuszyć trafionego na {{amulet.stunSeconds}} s i przerywa wtedy to, co właśnie robił, także zamach. Szansa to {{amulet.stunBasePct}}% plus procent życia, który cios zabrał. Pojazdów to nie dotyczy.',
-            'Z Odżywczym Amuletem osadnik nie chodzi jeść, a z Amuletem Wytrzymałości nie chodzi spać.',
-            'Z Amuletem Wędrowca osadnik nie pije Miodu Pitnego, a Asystent nie posyła go po miód ani po Przyprawy.',
+            'Cios albo strzała, która zrani człowieka lub zwierzę, zatruwa je: w ciągu {{poison.seconds}} s traci jeszcze raz {{poison.pct}}% obrażeń tego ciosu. Zatruty może od tego umrzeć.',
+            'Każdy następny cios dokłada truciznę, a cała działa wtedy od nowa przez {{poison.seconds}} s.',
+            'Dopóki trucizna działa, [[good:potion_heal_big|Mikstura Lecznicza]] i [[good:balm_heal|Balsam Leczniczy]] leczą zatrutego o {{poison.healingLostPct}}% słabiej.',
+            'Trucizna dodaje mniej obrażeń niż [[good:amulet_strength|Amulet Siły]] i działa z opóźnieniem. Gdy wróg zginie od razu, jej reszta przepada.',
+            'Strzała zużywa truciznę już przy wystrzale, więc pudło ją marnuje.',
+            'Na budynki, palisady i pojazdy trucizna nie działa.',
           ],
         },
         {
           h: 'Wywar Berserkera',
         },
         {
-          p: '[[good:potion_berserker|Wywar Berserkera]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{brew.uses}}. Warzą go tylko Wikingowie, w [[building:work_druid_01|Chatce alchemika 2]].',
+          p: '[[good:potion_berserker|Wywar Berserkera]] zajmuje miejsce w torbie jak mikstury i amulety i ma {{brew.uses}} łyki. Warzą go tylko Wikingowie, w [[building:work_druid_01|Chatce alchemika 2]].',
         },
         {
           list: [
-            'Pije go tylko ten, kto walczy wręcz. Łucznik nie pije go nigdy. Bohater może go nosić.',
-            'Łyk wypija sam, w miejscu, w chwili gdy jego cios zada obrażenia albo gdy sam je otrzyma.',
-            'Łyk daje szał na {{brew.rageSeconds}} s: ciosy szybsze o {{brew.attackPct}}%, marsz szybszy o {{brew.walkPct}}%, obrażenia od każdego ciosu mniejsze o {{brew.takenPct}}%.',
-            'Po szale jest osłabiony przez {{brew.spentSeconds}} s: ciosy wolniejsze o {{brew.spentAttackPct}}%, marsz wolniejszy o {{brew.spentWalkPct}}% niż zwykle. Osłabiony nie pije.',
-            'Jeśli cios, zadany albo otrzymany, padnie w ostatnich {{brew.renewSeconds}} s szału i został łyk, wypija go: szał trwa o pełne {{brew.rageSeconds}} s dłużej, bez osłabienia pomiędzy.',
+            'Pije go tylko ten, kto walczy wręcz, nigdy łucznik. Bohater też może go nosić.',
+            'Wypija łyk sam, nie przerywając walki, gdy tylko zada albo otrzyma obrażenia.',
+            'Łyk daje szał na {{brew.rageSeconds}} s: pijący bije o {{brew.attackPct}}% szybciej, chodzi o {{brew.walkPct}}% szybciej i traci o {{brew.takenPct}}% mniej zdrowia od każdego ciosu.',
+            'Po szale jest osłabiony przez {{brew.spentSeconds}} s: bije o {{brew.spentAttackPct}}% i chodzi o {{brew.spentWalkPct}}% wolniej niż zwykle. W tym czasie nie pije.',
+            'Jeśli zada albo otrzyma cios w ostatnich {{brew.renewSeconds}} s szału, a ma jeszcze łyk, wypija go. Szał trwa wtedy o pełne {{brew.rageSeconds}} s dłużej, bez osłabienia pomiędzy.',
             'W szale postać świeci na czerwono, osłabiona jest przygaszona.',
           ],
         },
@@ -1001,22 +1016,29 @@ export const SETTLERS: ArticleGroup = {
           h: 'Mikstura Rozmycia',
         },
         {
-          p: '[[good:potion_agility|Mikstura Rozmycia]] zajmuje miejsce w torbie jak mikstury i amulety. Łyki: {{agility.uses}}. Warzą ją druidzi każdej nacji w [[building:work_druid_01|Chatce alchemika 2]], a egipscy także w [[building:work_druid_02|3]], z tego samego co Miksturę Leczniczą.',
+          p: '[[good:potion_agility|Mikstura Rozmycia]] zajmuje miejsce w torbie jak inne mikstury i amulety i ma {{agility.uses}} łyki. Warzą ją druidzi każdej nacji w [[building:work_druid_01|Chatce alchemika 2]], a egipscy także w [[building:work_druid_02|3]], z tych samych składników co Miksturę Leczniczą.',
         },
         {
           list: [
-            'Łyk wypija sam, w miejscu, każdy kto ją nosi, w chwili gdy strzała ma go zranić. Już tej strzały może uniknąć, nawet takiej, która by go zabiła. Łucznicy i kusznicy nie piją jej nigdy. Bohater może ją nosić.',
-            'Przez {{agility.seconds}} s po łyku każda strzała, która miałaby go trafić, z dowolnej strony, ma {{agility.dodgePct}}% szansy wbić się w ziemię u jego stóp, zamiast go zranić. Tarcza krótkiego miecza działa osobno i próbuje pierwsza.',
+            'Kto ją nosi, sam wypija łyk, gdy strzała ma go zranić. Może uniknąć już tej strzały, nawet śmiertelnej. Łucznicy i kusznicy nigdy jej nie piją. Bohater może ją nosić.',
+            'Przez {{agility.seconds}} s po łyku każda strzała, która miałaby go trafić, ma {{agility.dodgePct}}% szansy wbić się w ziemię u jego stóp, z której strony by nie leciała. Tarcza krótkiego miecza działa osobno i próbuje pierwsza.',
             'Przez pierwsze {{agility.hasteSeconds}} s po łyku chodzi nawet o {{agility.walkPct}}% szybciej.',
-            'Unika tylko strzał i bełtów. Ciosy w walce wręcz, rzucane oszczepy i toporki oraz kamienie katapult trafiają jak zwykle.',
-            'Gdy działanie minie, następna strzała, która ma go zranić, zużywa kolejny łyk.',
+            'Unika tylko strzał i bełtów. Ciosy wręcz, rzucone Oszczepy i Toporki oraz kamienie katapult trafiają jak zwykle.',
+            'Gdy mikstura przestanie działać, następna strzała, która ma go zranić, zużywa kolejny łyk.',
           ],
         },
         {
           h: 'Ogień Grecki',
         },
         {
-          p: '[[good:greek_fire|Ogień Grecki]] zajmuje miejsce w torbie jak mikstury i amulety. Robią go tylko Bizantyjczycy, w [[building:work_druid_01|Chatce alchemika 2]], z [[good:mushroom|grzyba]], [[good:crockery|naczyń]] i [[good:wood|drewna]]. Łucznik, który go niesie, strzela płonącymi strzałami, a każda strzała zużywa jeden z {{greekFire.uses}} strzałów, chyba że cel zginął, zanim wyleciała. Płonąca strzała zadaje ludziom o {{greekFire.bodyPct}}% więcej obrażeń, a budynkom i pojazdom o {{greekFire.structurePct}}% więcej. [[building:catapult_byzantine|Bizantyjska Katapulta]], którą Bizantyjczycy budują zamiast zwykłej, kosztuje dodatkowo {{catapultByzantine.greekFire}} szt. Ognia Greckiego, strzela płonącymi kamieniami i jeździ szybciej.',
+          p: '[[good:greek_fire|Ogień Grecki]] zajmuje miejsce w torbie jak mikstury i amulety i starcza na {{greekFire.uses}} strzałów. Robią go tylko Bizantyjczycy, w [[building:work_druid_01|Chatce alchemika 2]], z [[good:mushroom|Grzybów]], [[good:crockery|Naczyń]] i [[good:wood|Drewna]]. Zdobyty może nosić każda nacja.',
+        },
+        {
+          list: [
+            'Łucznik albo kusznik, który go niesie, strzela płonącymi strzałami. Zadają ludziom o {{greekFire.bodyPct}}% więcej obrażeń, a budynkom i pojazdom o {{greekFire.structurePct}}% więcej.',
+            'Gdy cel zginie, zanim strzała wyleci, strzał się nie liczy.',
+            'Bizantyjczycy zamiast zwykłej katapulty budują [[building:catapult_byzantine|Bizantyjską Katapultę]]. Kosztuje dodatkowo {{catapultByzantine.greekFire}} szt. Ognia Greckiego, strzela płonącymi kamieniami i jeździ szybciej.',
+          ],
         },
         {
           h: 'Kto nosi',
