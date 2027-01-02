@@ -1,13 +1,11 @@
 import { ANIMAL_TRIBE_CATTLE } from '@open-northland/content/catalog/animal-tribes';
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
 import { JOB_BUILDER, JOB_CIVILIST } from '@open-northland/content/catalog/jobs';
-import { MISSION_BEHAVIOUR } from '@open-northland/data';
 import {
   cellAnchorNode,
   components,
   type Entity,
   type Simulation,
-  systems,
   TICKS_PER_SECOND,
   type WorldSnapshot,
 } from '@open-northland/sim';
@@ -19,10 +17,11 @@ import {
   spawnAnimalHerdDirect,
   spawnSettlerAtNode,
 } from '@open-northland/world/game/sandbox/index';
+import { makeTarget, toughen } from '../staging.js';
 import type { SceneDefinition, StageOrder } from '../types.js';
 import { equipFighter, spawnAmuletSkirmishes } from './amulet-skirmishes.js';
 
-const { Health, Stance, isHeldFast } = components;
+const { isHeldFast } = components;
 const ROW_PEOPLE: readonly SandboxPerson[] = [
   JOB_CIVILIST,
   CIVILIAN.woman,
@@ -62,9 +61,8 @@ function build(sim: Simulation): void {
     const beside = { hx: node.hx + 1, hy: node.hy };
     const anvil = spawnSettlerAtNode(sim, ARMED.longSword, beside, ENEMY_PLAYER);
     equipFighter(sim, anvil, 'armor_plate', undefined);
-    Object.assign(sim.world.mut(anvil, Health), { hitpoints: ENDURANCE, max: ENDURANCE });
-    sim.world.mut(anvil, Stance).mode = systems.MILITARY_MODE.IGNORE;
-    components.setMissionBehaviour(sim.world, anvil, MISSION_BEHAVIOUR.PASSIVE, true);
+    toughen(sim, anvil, ENDURANCE);
+    makeTarget(sim, anvil);
     sim.enqueueSetup({ kind: 'attackUnit', entity: bearer, target: anvil });
   }
   spawnAmuletSkirmishes(sim, 'amulet_thunder');

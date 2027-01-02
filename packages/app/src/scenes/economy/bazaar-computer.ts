@@ -7,6 +7,7 @@ import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { placeBuiltSandboxBuilding, spawnSettlerDirect } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
 import type { SceneDefinition } from '../types.js';
+import { marketTypeOf } from './bazaar.js';
 
 /**
  * A Saracen settlement the computer runs in the watcher's own colours, so its bazaar's panel is open to read:
@@ -37,10 +38,6 @@ const MEN_FROM = { x: 18, y: 20 } as const;
 const RUN_TICKS = 6000;
 
 const { Building, marketDealsOf, setStockAmount, Stockpile } = components;
-
-function marketTypeOf(sim: Simulation): number | undefined {
-  return sim.content.buildings.find((type) => type.market !== undefined)?.typeId;
-}
 
 function build(sim: Simulation): void {
   const seat = { tribe: SARACEN };

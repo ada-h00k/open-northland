@@ -9,10 +9,10 @@ import {
   spawnAnimalHerdDirect,
   spawnSettlerAtNode,
 } from '@open-northland/world/game/sandbox/index';
-import { carry, toughen, wearArmor } from '../staging.js';
+import { carry, lostHitpoints, toughen, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Ablaze, Health, Stance } = components;
+const { Ablaze, Stance } = components;
 const FIRE_AMULET = 'amulet_fire';
 const STRENGTH_AMULET = 'amulet_strength';
 const VIEW = { focus: { x: 20, y: 9 }, zoom: 0.85 };
@@ -95,11 +95,6 @@ function build(sim: Simulation): void {
     for (const beast of spawnAnimalHerdDirect(sim, tribe, x, BEASTS.y, { count: 1 }))
       setLastingFire(sim, beast, fire);
   casts.set(sim, { struck, ladder });
-}
-
-function lostHitpoints(sim: Simulation, body: Entity): number {
-  const health = sim.world.tryGet(body, Health);
-  return health === undefined ? 0 : health.max - health.hitpoints;
 }
 
 export const fireScene: SceneDefinition = {

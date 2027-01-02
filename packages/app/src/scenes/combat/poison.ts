@@ -3,10 +3,10 @@ import { BYZANTINE, EGYPTIAN, FRANK, SARACEN } from '@open-northland/content/cat
 import { cellAnchorNode, components, type Entity, fx, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
-import { carry, makeTarget, toughen, wearArmor } from '../staging.js';
+import { carry, lostHitpoints, makeTarget, toughen, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { Equipment, Health, POISON_STEP_PER_MILLE, Stance } = components;
+const { Equipment, POISON_STEP_PER_MILLE, Stance } = components;
 const POISON = 'poison';
 const UNUSED = fx.fromInt(0);
 const VIEW = { focus: { x: 19, y: 8 }, zoom: 0.9 };
@@ -102,11 +102,6 @@ function build(sim: Simulation): void {
     }
   }
   casts.set(sim, { poisoners, ladder });
-}
-
-function lostHitpoints(sim: Simulation, body: Entity | undefined): number {
-  const health = body === undefined ? undefined : sim.world.tryGet(body, Health);
-  return health === undefined ? 0 : health.max - health.hitpoints;
 }
 
 export const poisonScene: SceneDefinition = {

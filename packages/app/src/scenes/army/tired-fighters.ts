@@ -1,10 +1,9 @@
 import { grassTerrain } from '@open-northland/content/catalog/buildings';
-import { components, type Entity, fx, nodeHyOfPosition, type Simulation, systems } from '@open-northland/sim';
+import { components, type Entity, nodeHyOfPosition, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SoldierSpawn, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
 import { holdsSometimeDuring } from '../runtime.js';
-import { goodBySlug } from '../sandbox-queries.js';
-import { needAtPct } from '../staging.js';
+import { needAtPct, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
@@ -45,7 +44,7 @@ const MAP_H = (2 * FIRST_PAIR_HY + (PAIRS.length - 1) * PAIR_PITCH_HY) / 2;
 const RUN_TICKS = 1000;
 const INITIAL_ZOOM = 0.5;
 
-const { Equipment, Health, Owner, Position, Settler, tirednessOf } = components;
+const { Health, Owner, Position, Settler, tirednessOf } = components;
 
 const centreHyOf = (pair: number): number => FIRST_PAIR_HY + pair * PAIR_PITCH_HY;
 
@@ -60,11 +59,10 @@ function squad(
   towardHx: number,
   centreHy: number,
 ): void {
-  const leather = goodBySlug(sim, 'armor_leather');
   const members = Array.from({ length: SQUAD_SIZE }, (_, rank) => {
     const hy = Math.round(centreHy + (rank - (SQUAD_SIZE - 1) / 2) * FILE_STEP_HY);
     const entity = spawnSettlerAtNode(sim, weapon, { hx, hy }, owner);
-    sim.world.mut(entity, Equipment).armor = { goodType: leather, degreeOfUse: fx.fromInt(0) };
+    wearArmor(sim, entity, 'armor_leather');
     const needs = systems.mutNeeds(sim.world, entity, sim.tick);
     needs.hunger = needAtPct(FULL_PCT);
     needs.fatigue = needAtPct(staminaPct);

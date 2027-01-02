@@ -1,8 +1,9 @@
-import { cellAnchorNode, components, type Entity, fx, type Simulation, systems } from '@open-northland/sim';
+import { cellAnchorNode, components, type Entity, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SandboxPerson, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
+import { carry, wearArmor } from '../staging.js';
 
-const { Armor, Stance, writeEquipSlot } = components;
+const { Stance } = components;
 
 interface SquadMemberSpec {
   readonly person: SandboxPerson;
@@ -88,23 +89,8 @@ export function equipFighter(
   armorSlug: string | undefined,
   amuletSlug: string | undefined,
 ): void {
-  if (armorSlug !== undefined) {
-    const armorGood = sim.content.goods.find((g) => g.id === armorSlug);
-    if (armorGood !== undefined) {
-      writeEquipSlot(sim.world, entity, 'armor', 0, {
-        goodType: armorGood.typeId,
-        degreeOfUse: fx.fromInt(0),
-      });
-      const armorDef = sim.content.armor.find((a) => a.goodType === armorGood.typeId);
-      if (armorDef !== undefined) sim.world.add(entity, Armor, { armorClass: armorDef.materialType });
-    }
-  }
-  if (amuletSlug !== undefined) {
-    const amulet = sim.content.goods.find((g) => g.id === amuletSlug);
-    if (amulet !== undefined) {
-      writeEquipSlot(sim.world, entity, 'misc', 0, { goodType: amulet.typeId, degreeOfUse: fx.fromInt(0) });
-    }
-  }
+  if (armorSlug !== undefined) wearArmor(sim, entity, armorSlug);
+  if (amuletSlug !== undefined) carry(sim, entity, [amuletSlug]);
 }
 
 /** Four skirmishes, `leftAmulet` on the left side of each against the other combat amulets. */

@@ -4,10 +4,10 @@ import { cellAnchorNode, components, type Entity, fx, type Simulation } from '@o
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { ARMED, type SoldierSpawn, spawnSettlerAtNode } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
-import { makeTarget } from '../staging.js';
+import { makeTarget, wearArmor } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
-const { ensureEquipment, Health, writeEquipSlot } = components;
+const { Health, writeEquipSlot } = components;
 
 interface Lane {
   readonly who: SoldierSpawn;
@@ -33,10 +33,6 @@ const RUN_TICKS = 300;
 
 const runners = new WeakMap<Simulation, readonly Entity[]>();
 
-function wear(sim: Simulation, e: Entity, group: 'armor' | 'boots', slug: string): void {
-  writeEquipSlot(sim.world, e, group, 0, { goodType: goodBySlug(sim, slug), degreeOfUse: fx.fromInt(0) });
-}
-
 function build(sim: Simulation): void {
   runners.set(
     sim,
@@ -45,9 +41,9 @@ function build(sim: Simulation): void {
       const at = cellAnchorNode(CHASER_X, y);
       const chaser = spawnSettlerAtNode(sim, who, at, HUMAN_PLAYER, VIKING);
       if (dressed) {
-        ensureEquipment(sim.world, chaser);
-        wear(sim, chaser, 'boots', 'shoes');
-        wear(sim, chaser, 'armor', 'armor_chain');
+        const shoes = { goodType: goodBySlug(sim, 'shoes'), degreeOfUse: fx.fromInt(0) };
+        writeEquipSlot(sim.world, chaser, 'boots', 0, shoes);
+        wearArmor(sim, chaser, 'armor_chain');
       }
       const from = { hx: at.hx + ahead, hy: at.hy };
       const bowman = spawnSettlerAtNode(sim, ARMED.longBow, from, ENEMY_PLAYER, FRANK);

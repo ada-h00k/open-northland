@@ -1,8 +1,8 @@
 import { CIVILIZATIONS } from '@open-northland/content/catalog/civilizations';
 import { VEHICLE_SHIP_SMALL } from '@open-northland/content/catalog/ids/index';
-import { TERRAIN_IMPASSABLE, TERRAIN_OPEN } from '@open-northland/content/catalog/terrain';
-import { type CellTerrainMap, components, type Simulation } from '@open-northland/sim';
+import { components, type Simulation } from '@open-northland/sim';
 import { spawnVehicleDirect } from '@open-northland/world/game/sandbox/index';
+import { groundWithWater } from '../setting.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
@@ -24,15 +24,6 @@ const FIRST_SHIP_ROW = 2;
 const RUN_TICKS = 20;
 
 const { Vehicle } = components;
-
-function shoreTerrain(): CellTerrainMap {
-  const typeIds = new Array<number>(MAP_W * MAP_H);
-  for (let y = 0; y < MAP_H; y++) {
-    for (let x = 0; x < MAP_W; x++)
-      typeIds[y * MAP_W + x] = x >= SEA_FROM ? TERRAIN_IMPASSABLE : TERRAIN_OPEN;
-  }
-  return { width: MAP_W, height: MAP_H, typeIds };
-}
 
 function build(sim: Simulation): void {
   CIVILIZATIONS.forEach((tribe, index) => {
@@ -60,7 +51,7 @@ function seatedByNation(sim: Simulation): boolean {
 export const vehicleWarshipNationsScene: SceneDefinition = {
   id: 'vehicle-warship-nations',
   seed: 3,
-  terrain: shoreTerrain(),
+  terrain: groundWithWater(MAP_W, MAP_H, (x) => x >= SEA_FROM),
   build,
   runTicks: RUN_TICKS,
   initialZoom: 0.7,

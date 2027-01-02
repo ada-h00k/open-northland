@@ -1,14 +1,7 @@
 import { grassTerrain, VIKING } from '@open-northland/content/catalog/buildings';
 import { BYZANTINE } from '@open-northland/content/catalog/civilizations';
 import { VEHICLE_CATAPULT } from '@open-northland/content/catalog/ids/index';
-import {
-  components,
-  type Entity,
-  playerCommand,
-  type Simulation,
-  SUCCESSFUL_IF,
-  systems,
-} from '@open-northland/sim';
+import { components, type Entity, playerCommand, type Simulation, systems } from '@open-northland/sim';
 import { ENEMY_PLAYER, HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import {
   ARMED,
@@ -17,6 +10,7 @@ import {
   spawnVehicleDirect,
 } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
+import { openingCamera } from '../setting.js';
 import { carry, dropPileRow, practise, toughen } from '../staging.js';
 import type { SceneDefinition } from '../types.js';
 
@@ -83,6 +77,7 @@ const CAMERA_AT = { hx: 38, hy: 23 } as const;
 
 const { BurningShots, Equipment, GroundFire, Health, Owner, Settler, SettlerProgress, Stance } = components;
 
+/** An enemy who picks no fight. Unlike one of `makeTarget`, he still answers a blow as any soldier would. */
 function passive(sim: Simulation, x: number, y: number): Entity {
   const e = spawnSettlerDirect(sim, ARMED.shortSword, x, y, ENEMY_PLAYER);
   toughen(sim, e, TARGET_HITPOINTS);
@@ -162,17 +157,7 @@ export const burningShotsScene: SceneDefinition = {
   seed: 47,
   terrain: grassTerrain(MAP_W, MAP_H),
   build,
-  missions: {
-    missions: [
-      {
-        active: true,
-        visible: false,
-        successfullIf: SUCCESSFUL_IF.all,
-        goals: [],
-        results: [{ opcode: 'SetCameraPosition', point: CAMERA_AT }],
-      },
-    ],
-  },
+  missions: openingCamera(CAMERA_AT),
   runTicks: RUN_TICKS,
   initialZoom: 0.8,
   graphicTribes: [VIKING, BYZANTINE],

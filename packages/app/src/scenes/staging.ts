@@ -57,6 +57,12 @@ export function toughen(sim: Simulation, e: Entity, hitpoints: number): void {
   health.max = hitpoints;
 }
 
+/** The hitpoints `e` is short of a full pool; 0 for one that is gone. */
+export function lostHitpoints(sim: Simulation, e: Entity): number {
+  const health = sim.world.tryGet(e, Health);
+  return health === undefined ? 0 : health.max - health.hitpoints;
+}
+
 /** Give `e` fight experience of `points`, out of a hundred. */
 export function practise(sim: Simulation, e: Entity, points: number): void {
   sim.world
