@@ -170,7 +170,7 @@ export const plContent = {
     potion_agility:
       'Miksturę Rozmycia warzy druid w dużej chatce alchemika. Kto ją nosi, sam wypija łyk, gdy strzała ma go zranić. Przez pewien czas jego postać się wtedy rozmywa i większość strzał, już od tej pierwszej, wbija się w ziemię u jego stóp, zamiast go ranić, a przez krótką chwilę szybciej chodzi. Ciosy w walce wręcz i kamienie katapult trafiają jak zwykle. Łucznicy i kusznicy jej nie piją.',
     spice:
-      'Przyprawy robi z miodu i ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w plecaku, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
+      'Przyprawy robi z miodu i ziół tylko saraceński i egipski suszarz, w suszarni. Kto nosi je w torbie, zużywa szczyptę przy każdym posiłku, także jagodach z krzewu, a posiłek daje mu więcej energii i wytrzymałości, w domu i poza nim. Szczypta czeka, póki ma za dużo energii, by ją przyjąć. Żołnierz składa przyprawy z żywnością w prowiant, tak jak miód pitny.',
     wrath_of_set:
       'Gniew Seta wzbudza tylko egipski kapłan w Piramidzie Seta za oliwę i monety. Nigdy nie leży w magazynie: ładuje piramidę, a pełny ładunek przywołuje jedną burzę piaskową.',
     game: 'Zwierzynę przynosi w całości tylko myśliwy pracujący w Chacie myśliwego Franków. Na miejscu sam oprawia ją na mięso i skórę. Nie trafia do magazynów.',
@@ -824,7 +824,7 @@ export const plContent = {
     'burning-shots': {
       title: 'Płonące pociski',
       summary:
-        'Czterech łuczników z ogniem greckim w torbie strzela płonącymi strzałami: strzały niosą płomień i zadają o jedną czwartą więcej obrażeń ludziom i dwa razy więcej budynkom i pojazdom, a tam, gdzie chybią, zostaje krótki ogień. Zwykła katapulta ciska zwykłe kamienie w chatę. Niżej bizantyjska katapulta ciska płonące: kamień wybucha ogniem na drugiej chacie i zostawia pożar, który przez dziesięć sekund pali każdego, kto w nim stoi. Jeszcze niżej leżą sterty od jednego do pięciu dzbanów ognia greckiego obok naczyń i mikstur oraz bizantyjska i wikińska chatka alchemika: tylko bizantyjska przyjmuje drewno, na ogień grecki.',
+        'Czterech łuczników z Ogniem Greckim w torbie strzela płonącymi strzałami: strzały niosą płomień i zadają o jedną czwartą więcej obrażeń ludziom i dwa razy więcej budynkom i pojazdom, a tam, gdzie chybią, zostaje krótki ogień. Zwykła katapulta ciska zwykłe kamienie w chatę. Niżej bizantyjska katapulta ciska płonące: kamień wybucha ogniem na drugiej chacie i zostawia pożar, który przez dziesięć sekund pali każdego, kto w nim stoi. Jeszcze niżej leżą sterty od jednego do pięciu dzbanów Ognia Greckiego obok naczyń i mikstur oraz bizantyjska i wikińska chatka alchemika: tylko bizantyjska przyjmuje drewno, na Ogień Grecki.',
     },
     'vehicle-catapult': {
       title: 'Katapulta',
@@ -1098,7 +1098,7 @@ export const plContent = {
     'spice-meal': {
       title: 'Posiłek z przyprawami',
       summary:
-        'Dwóch głodnych i zmęczonych osadników idzie do siedziby i je. Północny ma w ekwipunku Przyprawy i zużywa do posiłku jedną z pięciu szczypt, więc odchodzi z 20% więcej Energii i 15% więcej Wytrzymałości niż południowy, który przypraw nie ma. Poniżej leżą stosy od jednej do pięciu Przypraw.',
+        'Dwóch głodnych i zmęczonych osadników idzie do Kwatery głównej i je. Północny ma w ekwipunku Przyprawy i zużywa do posiłku jedną z pięciu szczypt, więc odchodzi z 20% więcej Energii i 15% więcej Wytrzymałości niż południowy, który przypraw nie ma. Poniżej leżą stosy od jednej do pięciu Przypraw.',
     },
     'settler-effects': {
       title: 'Stany osadników',
@@ -1113,7 +1113,7 @@ export const plContent = {
     'soldier-provisions': {
       title: 'Jedzenie żołnierza',
       summary:
-        'W Asystencie włączone są Żywność z Drugą sztuką i Miód Pitny. Trzech żołnierzy bierze po dwa chleby z piekarni i miód pitny z siedziby, a wszystko mieści się w jednym miejscu jako prowiant. Czwarty ma jedną sztukę żywności i napoczęty miód: dobiera drugą sztukę, a miód zostaje napoczęty. Głodny piąty żołnierz idzie po ciastko do siedziby i nie rusza prowiantu. Ostatni maszeruje na wschód daleko od ciastek: gdy zgłodnieje, zjada w drodze jedną sztukę żywności ze szczyptą przypraw.',
+        'W Asystencie włączone są Żywność z Drugą sztuką i Miód Pitny. Trzech żołnierzy bierze po dwa chleby z piekarni i miód pitny z Kwatery głównej, a wszystko mieści się w jednym miejscu jako prowiant. Czwarty ma jedną sztukę żywności i napoczęty miód: dobiera drugą sztukę, a miód zostaje napoczęty. Głodny piąty żołnierz idzie po ciastko do Kwatery głównej i nie rusza prowiantu. Ostatni maszeruje na wschód daleko od ciastek: gdy zgłodnieje, zjada w drodze jedną sztukę żywności ze szczyptą przypraw.',
     },
     'provisions-set-down': {
       title: 'Odkładanie prowiantu',

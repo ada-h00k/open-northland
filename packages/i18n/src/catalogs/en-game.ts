@@ -2010,8 +2010,8 @@ export const enGame = {
           tip: 'Every soldier without one fetches one from the store. Those who fight at range take none.',
         },
         giveAgility: {
-          label: 'Blur potion',
-          tip: 'Every soldier without a blur potion fetches one from the store, in the order of the weapons below. Archers and crossbowmen take none.',
+          label: 'Blur Potion',
+          tip: 'Every soldier without a Blur Potion fetches one from the store, in the order of the weapons below. Archers and crossbowmen take none.',
         },
         giveGreekFire: {
           label: 'Greek Fire',
@@ -2046,8 +2046,8 @@ export const enGame = {
           tip: 'Soldiers with a sword or a spear fetch a Javelin from the stores and throw it before closing in. Bowmen take one only once you turn their weapon on in the line.',
         },
         giveThrowingAxes: {
-          label: 'Throwing axes',
-          tip: 'Soldiers with a sword or a spear fetch a Throwing axe from the stores and throw it before closing in. A hit stuns the target. Bowmen take one only once you turn their weapon on in the line.',
+          label: 'Throwing Axes',
+          tip: 'Soldiers with a sword or a spear fetch a Throwing Axe from the stores and throw it before closing in. A hit stuns the target. Bowmen take one only once you turn their weapon on in the line.',
         },
         givePoison: {
           label: 'Poison',
@@ -2604,9 +2604,9 @@ export const enGame = {
         gain: 'Bonus',
       },
       tips: {
-        name: 'The trade, and for collectors the material too. A click on a row selects its people, the arrow at its end opens its goods and buildings.',
+        name: 'The trade, and for extractors the material too. A click on a row selects its people, the arrow at its end opens its goods and buildings.',
         people:
-          'How many people work in this trade now. For a material: how many collectors have gathered it.',
+          'How many people work in this trade now. For a material: how many extractors have gathered it.',
         level:
           'The mean experience of these people now, as their own window shows it. The tooltip tells where the experience the trade gained over the chosen range came from. For wares: all that was made.',
         gain: 'Bonus from experience over the chosen range: extra units and their share of everything made, or a faster pace of work. For the other trades, what the current level gives.',

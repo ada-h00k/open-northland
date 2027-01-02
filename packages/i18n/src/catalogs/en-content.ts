@@ -144,7 +144,7 @@ export const enContent = {
     provisions:
       "A soldier's food, Mead and Spices packed into one slot. They hold two pieces of food, one Mead and one Spices, and each of these is used up by itself. A soldier carries one Provisions at most. No store takes them.",
     amulet_wanderer:
-      'Whoever wears it grows neither hungry nor tired, at work and on the road too. The Coiner makes it in the Mint. It never wears out.',
+      'Whoever wears it grows neither hungry nor tired, at work and on the road too. The Mint Worker makes it in the Coin Mint. It never wears out.',
     desert_cloak:
       "Whoever stands still in it vanishes from the eyes of everyone but his own side and his allies. Only somebody right beside him sees him. Walking, working, striking or being struck gives him away at once. His first blow from hiding is stronger. Only the Saracen Tailor makes it, in the Tailor's Workshop 3, and it can be bought at the Bazaar too. It never wears out.",
     poison:
@@ -247,7 +247,7 @@ export const enContent = {
     potion_berserker: "Berserker's Brew",
     potion_agility: 'Blur Potion',
     javelin: 'Javelin',
-    throwing_axe: 'Throwing axe',
+    throwing_axe: 'Throwing Axe',
     poison: 'Poison',
     beer: 'Beer',
     greek_fire: 'Greek Fire',
@@ -372,9 +372,9 @@ export const enContent = {
         'A soldier of each nation walks up to an enemy with a Javelin in his bag, stops a few steps away and throws it before closing in; the piles of one to five lie below.',
     },
     'throwing-axe': {
-      title: 'Throwing axe',
+      title: 'Throwing Axe',
       summary:
-        'Viking swordsmen and spearmen throw Throwing axes at enemy bowmen: the one hit is stunned while the thrower closes in, and even a bowman walking away is caught in the end. Below, a few carry both a Javelin and a Throwing axe.',
+        'Viking swordsmen and spearmen throw Throwing Axes at enemy bowmen: the one hit is stunned while the thrower closes in, and even a bowman walking away is caught in the end. Below, a few carry both a Javelin and a Throwing Axe.',
     },
     'melee-chase': {
       title: 'Melee chase',
@@ -829,7 +829,7 @@ export const enContent = {
     'burning-shots': {
       title: 'Burning shots',
       summary:
-        "Four bowmen carrying Greek fire shoot burning arrows: they carry a flame, deal a quarter more to people and twice as much to buildings and vehicles, and leave a short fire where they miss. The plain catapult throws plain stones at a hut. Below it a Byzantine catapult throws burning ones: the stone bursts into a fireball on a second hut and leaves a fire that burns whoever stands in it for ten seconds. Further down lie piles of one to five jars of Greek fire beside crockery and potions, and a Byzantine and a Viking alchemist's hut: only the Byzantine one takes wood, for Greek fire.",
+        "Four bowmen carrying Greek Fire shoot burning arrows: they carry a flame, deal a quarter more to people and twice as much to buildings and vehicles, and leave a short fire where they miss. The plain catapult throws plain stones at a hut. Below it a Byzantine catapult throws burning ones: the stone bursts into a fireball on a second hut and leaves a fire that burns whoever stands in it for ten seconds. Further down lie piles of one to five jars of Greek Fire beside crockery and potions, and a Byzantine and a Viking alchemist's hut: only the Byzantine one takes wood, for Greek Fire.",
     },
     'vehicle-catapult': {
       title: 'Catapult',

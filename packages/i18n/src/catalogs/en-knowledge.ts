@@ -379,7 +379,7 @@ export const enKnowledge = {
             'They lived by the sea and built in wood. Their Fisherman and wood Extractor work faster than in other nations and do not slow down when carrying goods.',
             'They gathered experience on their raids, so they gain it in combat faster than others. A fight takes only as much Energy and Stamina off them as a march, which lets them fight longer.',
             'Men and women deal more damage with their fists, so even unarmed they are more dangerous than others.',
-            "Before a clash they can hurl a Throwing axe, which stuns the man it hits for a few seconds. After Berserker's Brew a hand-to-hand fighter goes into a rage: he strikes and walks faster, and enemies wound him less. Afterwards he is weakened for a moment.",
+            "Before a clash they can hurl a Throwing Axe, which stuns the man it hits for a few seconds. After Berserker's Brew a hand-to-hand fighter goes into a rage: he strikes and walks faster, and enemies wound him less. Afterwards he is weakened for a moment.",
             'They built some of the best ships of their time. Their Ship is faster, tougher and carries more people, and more archers can shoot from its deck. On maps with water they have the edge in both transport and combat.',
           ],
         },

@@ -1314,7 +1314,7 @@ export const plGame = {
       lasting: 'Nie zużywa się',
       portions: 'Porcji: {count}',
       pinches: 'Szczypt: {count}',
-      soldierOnly: 'W ekwipunku żołnierza: {effect}',
+      soldierOnly: 'W torbie żołnierza: {effect}',
     },
     buildingPanel: {
       prevTooltip: 'Poprzedni budynek tego typu',
