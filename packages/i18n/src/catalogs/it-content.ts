@@ -339,7 +339,7 @@ export const itContent = {
     agility: {
       title: 'Pozione della sfocatura',
       summary:
-        'Due spadaccini stanno sotto le frecce degli arcieri e più in basso altri due camminano fianco a fianco verso est. La maggior parte delle frecce manca chi porta la pozione e si pianta nel terreno ai suoi piedi, e quello che cammina prende vantaggio per un momento. Gli altri incassano ogni freccia.',
+        'Gli arcieri tirano a due spadaccini, e più in basso altri due camminano verso est. In ogni coppia uno porta la pozione: la maggior parte delle frecce lo manca, e in marcia per un momento supera il compagno.',
       stages: {
         volley: 'Sotto tiro',
       },
@@ -347,7 +347,7 @@ export const itContent = {
     'desert-cloak': {
       title: 'Mantello del deserto',
       summary:
-        'Quattro tuoi soldati stanno fermi nei Mantelli del deserto: dopo 15 secondi per te sbiadiscono e per il nemico spariscono, e la sua pattuglia attacca solo chi non ha il mantello. Più in basso due nemici con gli stessi mantelli spariscono per te finché uno dei tuoi uomini non li trova e comincia la lotta. Guarda bene: su di loro l’aria tremola appena.',
+        'Quattro tuoi soldati stanno fermi nei Mantelli del deserto e dopo poco spariscono al nemico, così la pattuglia attacca solo chi non ha il mantello. Più in basso due nemici con gli stessi mantelli spariscono a te. Li tradisce solo l’aria che tremola appena.',
       stages: {
         hide: 'Gli uomini col mantello spariscono',
         approach: 'Manda il nemico proprio accanto a loro',
@@ -405,7 +405,7 @@ export const itContent = {
     fire: {
       title: 'Amuleto del fuoco',
       summary:
-        'Il lato sinistro porta Amuleti del fuoco, il destro Amuleti della forza. Ogni colpo e freccia che ferisce brucia subito e può incendiare chi è colpito, con un fuoco piccolo o grande: di più senza armatura, con tunica o cuoio, di meno con cotta di maglia e piastre.',
+        'Il lato sinistro porta Amuleti del fuoco, il destro Amuleti della forza. Ogni colpo e freccia che ferisce brucia e può incendiare chi è colpito, con un fuoco piccolo o grande. Cotta di maglia e piastre proteggono meglio di tunica e cuoio.',
       stages: {
         skirmishes: 'Scontri col fuoco',
         bodies: 'Fuoco piccolo e grande',
@@ -506,7 +506,7 @@ export const itContent = {
     'tired-fighters': {
       title: 'Stanchi contro riposati',
       summary:
-        "Tre scontri lontani tra loro, da nord a sud. In ognuno due squadre identiche di sei uomini in armatura di cuoio marciano una contro l'altra: i blu sono riposati, i rossi sfiniti. A nord spadaccini, i rossi con la resistenza appena sotto il 20%: colpiscono il 10% più lentamente. Al centro spadaccini, i rossi senza resistenza: il 20% più lentamente. A sud arcieri con l'arco corto, i rossi con la resistenza appena sotto il 20%: tirano il 10% più lentamente e i loro tiri vanno a segno 5 punti percentuali più di rado. Durante lo scontro nulla ripristina la resistenza. I riposati vincono tutti e tre gli scontri.",
+        'Tre scontri, in ognuno i blu riposati contro rossi identici ma stanchi. Gli stanchi colpiscono e tirano più lentamente, e gli arcieri stanchi vanno a segno più di rado, così i riposati vincono tutti e tre.',
     },
     siege: {
       title: 'Assedio',
@@ -739,7 +739,7 @@ export const itContent = {
     'vehicle-warship-nations': {
       title: 'Navi da guerra di ogni popolo',
       summary:
-        "La nave da guerra di ogni popolo è ormeggiata alla stessa riva, dall'alto: vichinghi, franchi, bizantini, saraceni ed egizi. I vichinghi navigano sul drakkar, più veloce e più resistente, con più posti e più arcieri che tirano dal ponte; anche le navi degli altri popoli hanno ciascuna un aspetto proprio.",
+        "Le navi da guerra di tutti i popoli stanno alla stessa riva, dall'alto: vichinghi, franchi, bizantini, saraceni ed egizi. Il drakkar dei vichinghi è più veloce e più resistente delle altre e porta più persone.",
     },
     'vehicle-ships': {
       title: 'Una nave attraverso lo stretto',
@@ -829,7 +829,7 @@ export const itContent = {
     'burning-shots': {
       title: 'Colpi infuocati',
       summary:
-        "Quattro arcieri con il Fuoco greco nella borsa tirano frecce infuocate: portano una fiamma, fanno un quarto di danno in più alle persone e il doppio a edifici e veicoli, e dove mancano resta un breve fuoco. La catapulta normale lancia pietre normali contro una capanna. Più in basso una catapulta bizantina lancia pietre infuocate: la pietra esplode in una palla di fuoco su una seconda capanna e lascia un fuoco che per dieci secondi brucia chiunque vi stia dentro. Ancora più in basso ci sono mucchi da una a cinque giare di Fuoco greco accanto a stoviglie e pozioni, e una capanna dell'alchimista bizantina e una vichinga: solo quella bizantina accetta legna, per il Fuoco greco.",
+        'In alto quattro arcieri con il Fuoco greco tirano frecce infuocate. Più in basso una catapulta normale lancia pietre normali contro una capanna e una bizantina pietre infuocate, che lasciano il fuoco a terra.',
     },
     'vehicle-catapult': {
       title: 'Catapulta',
@@ -1107,12 +1107,12 @@ export const itContent = {
     'spice-meal': {
       title: 'Pasto speziato',
       summary:
-        'Due coloni affamati e stanchi vanno al quartier generale e mangiano. Quello a nord porta delle Spezie e ne usa uno dei cinque pizzichi per il pasto, così riparte con il 20% di Energia e il 15% di Resistenza in più di quello a sud, che non ne porta. Sotto di loro ci sono mucchi da una a cinque Spezie.',
+        'Due coloni affamati e stanchi vanno a mangiare al quartier generale. Quello a nord ha delle Spezie nella borsa, così dopo il pasto ha più Energia e Resistenza di quello a sud.',
     },
     'settler-effects': {
       title: 'Stati dei coloni',
       summary:
-        "Una fila di soldati con la rigenerazione vietata, ognuno in uno stato che il suo pannello mostra accanto all'equipaggiamento: rinvigorito, stanco, esausto, che muore di fame, infreddolito, congelato, sotto le regole della mappa, in sei stati insieme, disposti su due colonne, e stordito. In fondo ci sono un fabbro senza Religione e un soldato folgorato. Nella seconda fila ci sono un uomo avvelenato e uno tra le fiamme, uno infuriato e uno indebolito dopo la furia, uno protetto dalle frecce, uno curato da una pozione e un balsamo, uno allegro per la birra, un soldato sotto le altre regole della mappa e un bambino che non cresce. Chiudono la fila un soldato sotto la Cura Divina, un fabbro che ha seguito il Corso da maestro e un soldato incendiato da un Amuleto del fuoco.",
+        "Due file di coloni, ognuno in uno stato diverso: da stanco e congelato ad avvelenato e allegro per la birra. Selezionane uno per vedere il suo stato accanto all'equipaggiamento.",
       stages: {
         row: 'La fila',
         chill: 'Raffredda di nuovo',
@@ -1122,7 +1122,7 @@ export const itContent = {
     'soldier-provisions': {
       title: 'Il cibo del soldato',
       summary:
-        "Nell'Assistente sono attivi il Cibo, con un secondo pezzo, e l'Idromele. Tre soldati prelevano due pani a testa dal forno e l'idromele dal quartier generale, e tutto sta in un solo spazio come provviste. Un quarto ha un pezzo di cibo e un idromele già iniziato: preleva il secondo pezzo, e l'idromele resta iniziato. Un quinto soldato affamato va al quartier generale a mangiare una torta e non tocca le provviste. L'ultimo marcia verso est, lontano da ogni torta: quando ha fame mangia per strada un pezzo di cibo con un pizzico di spezie.",
+        "L'Assistente distribuisce Cibo, con un secondo pezzo, e Idromele, e tutto sta in un solo spazio della borsa come Provviste. Un soldato affamato vicino al quartier generale mangia lì, uno lontano mangia le sue Provviste.",
     },
     'provisions-set-down': {
       title: 'Posare le provviste',
@@ -1471,7 +1471,7 @@ export const itContent = {
     sandstorm: {
       title: 'Tempesta di sabbia',
       summary:
-        "Due scontri uguali, i nostri contro i Vichinghi. Su quello a ovest c'è una tempesta di sabbia: i suoi combattenti camminano e colpiscono più lentamente e perdono molta meno salute. Con i dati completi del gioco i nostri sono Egizi, che la tempesta rallenta meno. Più a est una squadra di Egizi e una di Vichinghi stanno fianco a fianco: evoca su di loro una tempesta da Azioni e falle marciare. A sud c'è una Piramide di Seth carica.",
+        'Due scontri uguali, i nostri contro i Vichinghi. Su quello a ovest soffia una tempesta di sabbia: lì i combattenti camminano e colpiscono più lentamente e perdono meno salute. A est evoca da Azioni una tempesta sulle due squadre e falle marciare. A sud c’è una Piramide di Seth carica.',
       stages: {
         fights: 'Scontri',
         march: 'Marcia',
@@ -1563,7 +1563,7 @@ export const itContent = {
     'tower-garrison': {
       title: 'Guarnigione della torre',
       summary:
-        "Sei arcieri - due con arco corto, due con arco lungo, due con balestra - riempiono una grande torre di difesa, spariscono al suo interno e tirano da lassù con il proprio arco più il bonus della torre. Invece di un'insegna per ogni uomo, sul tetto sventola la bandiera della guarnigione: una stella grande per cinque uomini e una piccola per il sesto. Il gruppo nemico subisce frecce durante la marcia, e una volta raggiunta la torre può solo bersagliarla: gli uomini dentro sono fuori portata.",
+        'Sei arcieri e balestrieri riempiono una grande torre di difesa e da lì tirano più lontano che da terra. La bandiera sul tetto mostra quanti sono: una stella grande vale cinque uomini, una piccola uno. Il nemico può colpire solo la torre, non gli uomini dentro.',
     },
     'death-loot': {
       title: 'Soldati caduti',

@@ -342,7 +342,7 @@ export const enContent = {
     agility: {
       title: 'Blur Potion',
       summary:
-        "Two swordsmen stand under bowmen's arrows and below them two more walk east side by side. Most arrows miss those who carry the potion and stick in the ground at their feet, and the walking one pulls ahead for a moment. The plain ones take every arrow.",
+        'Bowmen shoot at two swordsmen, and below them two more walk east. One of each pair carries the potion: most arrows miss him, and on the walk he pulls ahead of his companion for a moment.',
       stages: {
         volley: 'Under fire',
       },
@@ -350,7 +350,7 @@ export const enContent = {
     'desert-cloak': {
       title: 'Desert Cloak',
       summary:
-        'Four of your soldiers keep still in Desert Cloaks: after 15 seconds they turn faint for you and vanish for the enemy, whose patrol attacks only the man without a cloak. Further down two enemies in the same cloaks vanish for you until one of your men comes right up to them and the fight begins. Look closely: the air over them wavers faintly.',
+        'Four of your soldiers stand still in Desert Cloaks and soon vanish from the enemy, so the patrol attacks only the man without a cloak. Further down two enemies in the same cloaks vanish from you. Only the faintly wavering air gives them away.',
       stages: {
         hide: 'The cloaked men vanish',
         approach: 'Send the enemy right up to them',
@@ -408,7 +408,7 @@ export const enContent = {
     fire: {
       title: 'Amulet of Fire',
       summary:
-        'The left side carries Amulets of Fire, the right Amulets of Strength. Every wounding blow and arrow burns at once and may set the one hit alight, with a small or a big fire: hardest without armour, in a tunic and in leather, less in chain and plate.',
+        'The left side wears Amulets of Fire, the right side Amulets of Strength. Every wounding blow and arrow burns and may set the victim alight with a small or a big fire. Chain mail and plate armour protect from it better than a tunic and leather.',
       stages: {
         skirmishes: 'Fire skirmishes',
         bodies: 'Small and big fire',
@@ -507,7 +507,7 @@ export const enContent = {
     'tired-fighters': {
       title: 'Tired against rested',
       summary:
-        "Three fights far apart, north to south. In each, two alike squads of six in leather armour march on each other: blue rested, red worn down. North, swordsmen with red's Stamina just under 20%: they strike 10% slower. In the middle, swordsmen with red's Stamina at 0%: 20% slower. South, short bowmen with red's Stamina just under 20%: they shoot 10% slower and fly true 5 percentage points less often. Nothing restores Stamina during the fight. The rested side wins all three.",
+        'Three fights, each with rested blue men against the same men in red, but tired. The tired strike and shoot slower, and tired bowmen hit less often, so the rested side wins all three.',
     },
     siege: {
       title: 'Siege',
@@ -739,7 +739,7 @@ export const enContent = {
     'vehicle-warship-nations': {
       title: 'Warships of every nation',
       summary:
-        "Each nation's warship lies moored at one shore, from the top: Viking, Frankish, Byzantine, Saracen and Egyptian. The Vikings sail the drakkar, faster and sturdier, with more seats and more bowmen shooting from its deck; each of the others has a look of its own too.",
+        'The warships of all nations lie at one shore, from the top: Viking, Frankish, Byzantine, Saracen and Egyptian. The Viking drakkar is faster and sturdier than the others and carries more people.',
     },
     'vehicle-ships': {
       title: 'A ship across the strait',
@@ -829,7 +829,7 @@ export const enContent = {
     'burning-shots': {
       title: 'Burning shots',
       summary:
-        "Four bowmen carrying Greek Fire shoot burning arrows: they carry a flame, deal a quarter more to people and twice as much to buildings and vehicles, and leave a short fire where they miss. The plain catapult throws plain stones at a hut. Below it a Byzantine catapult throws burning ones: the stone bursts into a fireball on a second hut and leaves a fire that burns whoever stands in it for ten seconds. Further down lie piles of one to five jars of Greek Fire beside crockery and potions, and a Byzantine and a Viking alchemist's hut: only the Byzantine one takes wood, for Greek Fire.",
+        'At the top four bowmen with Greek Fire shoot burning arrows. Below them a plain catapult throws plain stones at a hut, and a Byzantine one throws burning stones that leave fire on the ground.',
     },
     'vehicle-catapult': {
       title: 'Catapult',
@@ -1104,12 +1104,12 @@ export const enContent = {
     'spice-meal': {
       title: 'Spiced meal',
       summary:
-        'Two hungry, tired settlers walk to the headquarters and eat. The north one carries Spices and uses one of their five pinches on the meal, so he leaves with 20% more Energy and 15% more Stamina than the south one, who carries none. Below them lie heaps of one to five Spices.',
+        'Two hungry, tired settlers walk to the headquarters to eat. The north one carries Spices in his bag, so after the meal he has more Energy and Stamina than the south one.',
     },
     'settler-effects': {
       title: 'Settler states',
       summary:
-        'A row of soldiers with regeneration prohibited, each in a state its panel shows beside the equipment: refreshed, tired, exhausted, starving, chilled, frozen, under the map’s own rules, in six states at once, set in two columns, and stunned. A smith with no Religion left and a soldier struck by lightning end the row. The second row holds a poisoned and a burning man, one raging and one weak after a rage, one guarded from arrows, one healed by a potion and a balm, one merry with beer, a soldier under the rest of the map’s rules, and a child who does not grow up. A soldier under Divine Care, a smith who took the Master course and a soldier set alight by an Amulet of Fire close the row.',
+        'Two rows of settlers, each in a different state, from tired and frozen to poisoned and merry with beer. Select one to see his state beside the equipment.',
       stages: {
         row: 'The row',
         chill: 'Chill again',
@@ -1119,7 +1119,7 @@ export const enContent = {
     'soldier-provisions': {
       title: "A soldier's food",
       summary:
-        'The Assistant hands out Food, with a second piece, and Mead. Three soldiers fetch two loaves each from the bakery and mead from the headquarters, and it all fits in one slot as provisions. A fourth has one piece of food and opened mead: he fetches the second piece, and the mead stays opened. A hungry fifth soldier walks to the headquarters for a cake and leaves his provisions alone. The last one marches east, far from any cake: when he gets hungry he eats one piece of food on the road, with a pinch of spices.',
+        'The Assistant hands out Food, with a second piece, and Mead, and it all fits in one slot of the bag as Provisions. A hungry soldier near the headquarters eats there, and one far away eats his Provisions.',
     },
     'provisions-set-down': {
       title: 'Putting provisions down',
@@ -1464,7 +1464,7 @@ export const enContent = {
     sandstorm: {
       title: 'Sandstorm',
       summary:
-        'Two equal fights, ours against Vikings. A sandstorm lies over the west one: its fighters walk and strike more slowly and lose far less health. With the full game data ours are Egyptians, whom the storm slows less. Further east a squad of Egyptians and a squad of Vikings stand side by side: call a storm on them from Actions and send them marching. A charged Pyramid of Set stands to the south.',
+        'Two equal fights, ours against Vikings. A sandstorm blows over the west one: its fighters walk and strike more slowly and lose less health. In the east, call a storm from Actions on both squads and send them marching. A charged Pyramid of Set stands to the south.',
       stages: {
         fights: 'Fights',
         march: 'March',
@@ -1556,7 +1556,7 @@ export const enContent = {
     'tower-garrison': {
       title: 'Tower garrison',
       summary:
-        'Six archers - two short bows, two long, two crossbows - fill a big defence tower, vanish inside it, and shoot from up there at their own bow plus the tower bonus. Instead of a sign per man the roof flies the garrison flag: a big star for five men and a small one for the sixth. The enemy party takes arrows on the march, and once it reaches the tower it can only batter it: the men inside are out of reach.',
+        'Six archers and crossbowmen fill a big defence tower and shoot farther from it than from the ground. The flag on the roof shows how many they are: a big star is five men, a small one is one. The enemy can only batter the tower and cannot reach the men inside.',
     },
     'death-loot': {
       title: 'Fallen soldiers',

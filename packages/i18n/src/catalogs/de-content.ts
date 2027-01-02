@@ -341,7 +341,7 @@ export const deContent = {
     agility: {
       title: 'Trank des Verschwimmens',
       summary:
-        'Zwei Schwertkämpfer stehen im Pfeilhagel der Bogenschützen, und unter ihnen gehen zwei weitere nebeneinander nach Osten. Wer den Trank trägt, den verfehlen die meisten Pfeile und bleiben zu seinen Füßen im Boden stecken, und der Gehende gewinnt kurz Vorsprung. Die gewöhnlichen bekommen jeden Pfeil ab.',
+        'Bogenschützen schießen auf zwei Schwertkämpfer, und darunter gehen zwei weitere nach Osten. In jedem Paar trägt einer den Trank: Die meisten Pfeile verfehlen ihn, und beim Gehen gewinnt er kurz Vorsprung.',
       stages: {
         volley: 'Unter Beschuss',
       },
@@ -349,7 +349,7 @@ export const deContent = {
     'desert-cloak': {
       title: 'Wüstenumhang',
       summary:
-        'Vier deiner Soldaten stehen in Wüstenumhängen still: Nach 15 Sekunden verblassen sie für dich und verschwinden für den Feind, dessen Patrouille nur den Mann ohne Umhang angreift. Weiter unten verschwinden zwei Feinde in denselben Umhängen für dich, bis einer deiner Männer auf sie stößt und der Kampf beginnt. Sieh genau hin: Über ihnen flimmert schwach die Luft.',
+        'Vier deiner Soldaten stehen in Wüstenumhängen still und verschwinden bald für den Feind, darum greift die Patrouille nur den Mann ohne Umhang an. Weiter unten verschwinden zwei Feinde in denselben Umhängen für dich. Nur die leicht flimmernde Luft verrät sie.',
       stages: {
         hide: 'Die Männer in den Umhängen verschwinden',
         approach: 'Den Feind direkt an sie heranschicken',
@@ -407,7 +407,7 @@ export const deContent = {
     fire: {
       title: 'Feueramulett',
       summary:
-        'Die linke Seite trägt Feueramulette, die rechte Stärkeamulette. Jeder verwundende Hieb und Pfeil verbrennt sofort und kann den Getroffenen in Brand setzen, mit kleinem oder großem Feuer: am stärksten ohne Rüstung, in Tunika und Leder, schwächer in Kettenhemd und Plattenrüstung.',
+        'Die linke Seite trägt Feueramulette, die rechte Stärkeamulette. Jeder verwundende Hieb und Pfeil verbrennt und kann den Getroffenen in Brand setzen, mit kleinem oder großem Feuer. Kettenhemd und Plattenrüstung schützen davor besser als Tunika und Leder.',
       stages: {
         skirmishes: 'Feuergefechte',
         bodies: 'Kleines und großes Feuer',
@@ -506,7 +506,7 @@ export const deContent = {
     'tired-fighters': {
       title: 'Müde gegen Ausgeruhte',
       summary:
-        'Drei Kämpfe weit auseinander, von Norden nach Süden. In jedem marschieren zwei gleiche Trupps von sechs Mann in Lederrüstung aufeinander zu: Blau ist ausgeruht, Rot erschöpft. Im Norden Schwertkämpfer, Rot mit Kondition knapp unter 20%: sie schlagen 10% langsamer zu. In der Mitte Schwertkämpfer, Rot ohne Kondition: 20% langsamer. Im Süden Kurzbogenschützen, Rot mit Kondition knapp unter 20%: sie schießen 10% langsamer und treffen um 5 Prozentpunkte seltener genau. Nichts stellt die Kondition während des Kampfes wieder her. Die Ausgeruhten gewinnen alle drei Kämpfe.',
+        'Drei Kämpfe, jeweils ausgeruhte Blaue gegen gleiche, aber müde Rote. Die Müden schlagen und schießen langsamer, und müde Bogenschützen treffen seltener. Darum gewinnen die Ausgeruhten alle drei.',
     },
     siege: {
       title: 'Belagerung',
@@ -740,7 +740,7 @@ export const deContent = {
     'vehicle-warship-nations': {
       title: 'Kriegsschiffe aller Völker',
       summary:
-        'Das Kriegsschiff jedes Volkes liegt am selben Ufer vor Anker, von oben: Wikinger, Franken, Byzantiner, Sarazenen und Ägypter. Die Wikinger segeln den Drakkar, der schneller und robuster ist, mehr Plätze hat und mehr Bogenschützen von Deck schießen lässt; auch die Schiffe der anderen Völker haben jeweils ihr eigenes Aussehen.',
+        'Die Kriegsschiffe aller Völker liegen am selben Ufer, von oben: Wikinger, Franken, Byzantiner, Sarazenen und Ägypter. Der Drakkar der Wikinger ist schneller und robuster als die anderen und nimmt mehr Leute auf.',
     },
     'vehicle-ships': {
       title: 'Ein Schiff durch die Meerenge',
@@ -830,7 +830,7 @@ export const deContent = {
     'burning-shots': {
       title: 'Brennende Geschosse',
       summary:
-        'Vier Bogenschützen mit Griechischem Feuer im Beutel schießen brennende Pfeile: Sie tragen eine Flamme und richten an Menschen ein Viertel mehr und an Gebäuden und Fahrzeugen doppelt so viel Schaden an, wo sie verfehlen, bleibt kurz ein Feuer. Das gewöhnliche Katapult wirft gewöhnliche Steine auf eine Hütte. Darunter wirft ein byzantinisches Katapult brennende: Der Stein zerplatzt an einer zweiten Hütte zu einem Feuerball und hinterlässt ein Feuer, das zehn Sekunden lang jeden verbrennt, der darin steht. Weiter unten liegen Stapel von einem bis fünf Krügen Griechischen Feuers neben Geschirr und Tränken sowie eine byzantinische und eine wikingische Alchemistenhütte: Nur die byzantinische nimmt Holz an, für das Griechische Feuer.',
+        'Oben schießen vier Bogenschützen mit Griechischem Feuer brennende Pfeile. Darunter wirft ein gewöhnliches Katapult gewöhnliche Steine auf eine Hütte und ein byzantinisches brennende, die auf dem Boden ein Feuer hinterlassen.',
     },
     'vehicle-catapult': {
       title: 'Katapult',
@@ -1107,12 +1107,12 @@ export const deContent = {
     'spice-meal': {
       title: 'Gewürzte Mahlzeit',
       summary:
-        'Zwei hungrige, müde Siedler gehen zum Hauptquartier und essen. Der nördliche trägt Gewürze und verbraucht für die Mahlzeit eine ihrer fünf Prisen, deshalb geht er mit 20% mehr Energie und 15% mehr Kondition weiter als der südliche, der keine trägt. Darunter liegen Haufen von einem bis fünf Gewürzen.',
+        'Zwei hungrige, müde Siedler gehen zum Essen ins Hauptquartier. Der nördliche hat Gewürze in der Tasche und danach mehr Energie und Kondition als der südliche.',
     },
     'settler-effects': {
       title: 'Zustände der Siedler',
       summary:
-        'Eine Reihe Soldaten mit verbotener Regeneration, jeder in einem Zustand, den sein Fenster neben der Ausrüstung zeigt: gestärkt, müde, erschöpft, ausgehungert, unterkühlt, eingefroren, unter den Regeln der Karte, in sechs Zuständen zugleich, in zwei Spalten, und betäubt. Am Ende stehen ein Schmied ohne Religion und ein vom Blitz getroffener Soldat. In der zweiten Reihe stehen ein Vergifteter und einer im Feuer, einer in Raserei und einer danach geschwächt, einer vor Pfeilen geschützt, einer, den ein Trank und ein Balsam heilen, einer vergnügt vom Bier, ein Soldat unter den übrigen Regeln der Karte und ein Kind, das nicht erwachsen wird. Ein Soldat unter Göttlicher Obhut, ein Schmied nach dem Meisterkurs und ein vom Feueramulett in Brand gesetzter Soldat schließen die Reihe.',
+        'Zwei Reihen Siedler, jeder in einem anderen Zustand: von müde und eingefroren bis vergiftet und vergnügt vom Bier. Wähle einen aus, um seinen Zustand neben der Ausrüstung zu sehen.',
       stages: {
         row: 'Die Reihe',
         chill: 'Wieder unterkühlen',
@@ -1122,7 +1122,7 @@ export const deContent = {
     'soldier-provisions': {
       title: 'Essen des Soldaten',
       summary:
-        'Im Assistenten sind Nahrung mit einem zweiten Stück und Met eingeschaltet. Drei Soldaten holen je zwei Brote aus der Bäckerei und Met im Hauptquartier, und alles passt als Proviant auf einen Platz. Ein vierter hat ein Stück Nahrung und angebrochenen Met: Er holt das zweite Stück, und der Met bleibt angebrochen. Ein hungriger fünfter Soldat geht für einen Kuchen ins Hauptquartier und lässt seinen Proviant unangetastet. Der letzte marschiert nach Osten, weit weg von jedem Kuchen: Wird er hungrig, isst er unterwegs ein Stück Nahrung mit einer Prise Gewürze.',
+        'Der Assistent verteilt Nahrung mit einem zweiten Stück und Met, und alles passt als Proviant auf einen Platz der Tasche. Ein hungriger Soldat nahe dem Hauptquartier isst dort, einer weit weg greift zu seinem Proviant.',
     },
     'provisions-set-down': {
       title: 'Proviant ablegen',
@@ -1470,7 +1470,7 @@ export const deContent = {
     sandstorm: {
       title: 'Sandsturm',
       summary:
-        'Zwei gleiche Gefechte, unsere gegen Wikinger. Über dem westlichen liegt ein Sandsturm: Seine Kämpfer gehen und schlagen langsamer und verlieren viel weniger Gesundheit. Mit den vollen Spieldaten sind unsere Ägypter, die der Sturm weniger bremst. Weiter östlich stehen ein Trupp Ägypter und ein Trupp Wikinger nebeneinander: Beschwöre über Aktionen einen Sturm auf sie und schicke sie los. Im Süden steht eine geladene Pyramide des Seth.',
+        'Zwei gleiche Gefechte, unsere gegen Wikinger. Über dem westlichen weht ein Sandsturm: Die Kämpfer gehen und schlagen dort langsamer und verlieren weniger Gesundheit. Im Osten beschwöre über Aktionen einen Sturm auf beide Trupps und schicke sie los. Im Süden steht eine geladene Pyramide des Seth.',
       stages: {
         fights: 'Gefechte',
         march: 'Marsch',
@@ -1562,7 +1562,7 @@ export const deContent = {
     'tower-garrison': {
       title: 'Turmbesatzung',
       summary:
-        'Sechs Schützen, zwei mit Kurzbögen, zwei mit Langbögen und zwei mit Armbrüsten, besetzen einen großen Wachturm und verschwinden darin. Von oben schießen sie mit der Reichweite ihres Bogens plus dem Turmbonus. Statt einer Markierung pro Mann weht auf dem Dach die Garnisonsfahne: ein großer Stern für fünf Mann und ein kleiner für den sechsten. Die feindliche Gruppe gerät schon beim Anmarsch unter Pfeilbeschuss. Sobald sie den Turm erreicht, kann sie nur ihn selbst angreifen; die Männer darin sind außer Reichweite.',
+        'Sechs Bogen- und Armbrustschützen besetzen einen großen Wachturm und schießen von dort weiter als vom Boden. Wie viele es sind, zeigt die Fahne auf dem Dach: Ein großer Stern steht für fünf Mann, ein kleiner für einen. Der Feind kann nur den Turm angreifen, nicht die Männer darin.',
     },
     'death-loot': {
       title: 'Gefallene Soldaten',

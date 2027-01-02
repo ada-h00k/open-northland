@@ -336,7 +336,7 @@ export const plContent = {
     agility: {
       title: 'Mikstura Rozmycia',
       summary:
-        'Dwóch mieczników stoi pod ostrzałem łuczników, a niżej dwóch kolejnych idzie obok siebie na wschód. Noszących miksturę większość strzał nie trafia i wbija się w ziemię u ich stóp, a idący na chwilę wyprzedza towarzysza. Zwykli przyjmują każdą strzałę.',
+        'Łucznicy strzelają do dwóch mieczników, a niżej dwóch innych idzie na wschód. W każdej parze jeden ma miksturę: większość strzał go nie trafia, a w marszu na chwilę wyprzedza towarzysza.',
       stages: {
         volley: 'Pod ostrzałem',
       },
@@ -344,7 +344,7 @@ export const plContent = {
     'desert-cloak': {
       title: 'Płaszcz Pustyni',
       summary:
-        'Czterej twoi żołnierze stoją bez ruchu w Płaszczach Pustyni: po 15 sekundach dla ciebie bledną, a wrogowi znikają z oczu i jego patrol atakuje tylko tego bez płaszcza. Niżej dwaj wrogowie w takich samych płaszczach znikają tobie, dopóki któryś z twoich ludzi na nich nie trafi i nie zacznie walki. Przyjrzyj się: powietrze nad nimi lekko faluje.',
+        'Czterej twoi żołnierze w Płaszczach Pustyni stoją bez ruchu i po chwili znikają wrogom z oczu, więc patrol atakuje tylko tego bez płaszcza. Niżej dwaj wrogowie w takich samych płaszczach znikają tobie. Zdradza ich lekko falujące powietrze.',
       stages: {
         hide: 'Ludzie w płaszczach znikają',
         approach: 'Wyślij wroga tuż obok nich',
@@ -402,7 +402,7 @@ export const plContent = {
     fire: {
       title: 'Amulet Ognia',
       summary:
-        'Lewa strona nosi Amulety Ognia, prawa Amulety Siły. Każdy raniący cios i strzała parzy od razu i może podpalić trafionego lekkim lub dużym ogniem: najmocniej bez zbroi, w tunice i w skórze, słabiej w kolczudze i zbroi płytowej.',
+        'Lewa strona nosi Amulety Ognia, prawa Amulety Siły. Każdy raniący cios i strzała parzy i może podpalić trafionego lekkim lub dużym ogniem. Kolczuga i zbroja płytowa chronią przed nim lepiej niż tunika i skóra.',
       stages: {
         skirmishes: 'Potyczki ogniowe',
         bodies: 'Lekki i duży ogień',
@@ -501,7 +501,7 @@ export const plContent = {
     'tired-fighters': {
       title: 'Zmęczeni przeciw wypoczętym',
       summary:
-        'Trzy walki daleko od siebie, z północy na południe. W każdej dwa takie same oddziały po sześciu ludzi w skórzanych zbrojach ruszają na siebie: niebiescy są wypoczęci, czerwoni zmęczeni. Na północy miecznicy, czerwoni z Wytrzymałością tuż poniżej 20%: atakują o 10% wolniej. W środku miecznicy, czerwoni bez Wytrzymałości: atakują o 20% wolniej. Na południu łucznicy z krótkimi łukami, czerwoni z Wytrzymałością tuż poniżej 20%: strzelają o 10% wolniej, a ich strzały lecą celnie o 5 punktów procentowych rzadziej. Nic nie przywraca Wytrzymałości w trakcie walki. Wypoczęci wygrywają wszystkie trzy walki.',
+        'Trzy walki, w każdej wypoczęci niebiescy przeciw takim samym, ale zmęczonym czerwonym. Zmęczeni biją i strzelają wolniej, a zmęczeni łucznicy rzadziej trafiają, więc wypoczęci wygrywają wszystkie trzy.',
     },
     siege: {
       title: 'Oblężenie',
@@ -734,7 +734,7 @@ export const plContent = {
     'vehicle-warship-nations': {
       title: 'Okręty wojenne wszystkich nacji',
       summary:
-        'Okręt wojenny każdej nacji stoi przy jednym brzegu, od góry: wikingów, Franków, Bizancjum, Saracenów i Egiptu. Wikingowie pływają drakkarem, który jest szybszy i wytrzymalszy, mieści więcej pasażerów i ma więcej łuczników strzelających z pokładu; okręty pozostałych nacji też mają własny wygląd.',
+        'Okręty wojenne wszystkich nacji stoją przy jednym brzegu, od góry: wikingów, Franków, Bizantyjczyków, Saracenów i Egipcjan. Drakkar wikingów jest szybszy i wytrzymalszy od pozostałych i zabiera więcej ludzi.',
     },
     'vehicle-ships': {
       title: 'Statek przez cieśninę',
@@ -824,7 +824,7 @@ export const plContent = {
     'burning-shots': {
       title: 'Płonące pociski',
       summary:
-        'Czterech łuczników z Ogniem Greckim w torbie strzela płonącymi strzałami: strzały niosą płomień i zadają o jedną czwartą więcej obrażeń ludziom i dwa razy więcej budynkom i pojazdom, a tam, gdzie chybią, zostaje krótki ogień. Zwykła katapulta ciska zwykłe kamienie w chatę. Niżej bizantyjska katapulta ciska płonące: kamień wybucha ogniem na drugiej chacie i zostawia pożar, który przez dziesięć sekund pali każdego, kto w nim stoi. Jeszcze niżej leżą sterty od jednego do pięciu dzbanów Ognia Greckiego obok naczyń i mikstur oraz bizantyjska i wikińska chatka alchemika: tylko bizantyjska przyjmuje drewno, na Ogień Grecki.',
+        'U góry czterech łuczników z Ogniem Greckim strzela płonącymi strzałami. Niżej zwykła katapulta rzuca w chatę zwykłe kamienie, a bizantyjska płonące, po których na ziemi zostaje ogień.',
     },
     'vehicle-catapult': {
       title: 'Katapulta',
@@ -1098,12 +1098,12 @@ export const plContent = {
     'spice-meal': {
       title: 'Posiłek z przyprawami',
       summary:
-        'Dwóch głodnych i zmęczonych osadników idzie do Kwatery głównej i je. Północny ma w ekwipunku Przyprawy i zużywa do posiłku jedną z pięciu szczypt, więc odchodzi z 20% więcej Energii i 15% więcej Wytrzymałości niż południowy, który przypraw nie ma. Poniżej leżą stosy od jednej do pięciu Przypraw.',
+        'Dwóch głodnych i zmęczonych osadników idzie do Kwatery głównej coś zjeść. Północny ma w torbie Przyprawy, więc po posiłku ma więcej Energii i Wytrzymałości niż południowy.',
     },
     'settler-effects': {
       title: 'Stany osadników',
       summary:
-        'Rząd żołnierzy z zakazem regeneracji, każdy w stanie, który jego panel pokazuje obok ekwipunku: pokrzepiony, zmęczony, wyczerpany, wygłodzony, wychłodzony, zamrożony, z zasadami mapy, w sześciu stanach naraz, ułożonych w dwie kolumny, i ogłuszony. Na końcu stoją kowal, któremu brak Religii, i żołnierz porażony piorunem. W drugim rzędzie stoją: zatruty, w ogniu, w szale, osłabiony po szale, chroniony przed strzałami, leczony miksturą i balsamem i rozweselony piwem, a za nimi żołnierz z resztą zasad mapy i dziecko, które nie dorasta. Rząd zamykają żołnierz pod Boską Opieką, kowal po Kursie mistrzowskim i żołnierz podpalony Amuletem Ognia.',
+        'Dwa rzędy osadników, każdy w innym stanie: od zmęczonego i zamrożonego po zatrutego i rozweselonego piwem. Zaznacz kogoś, by zobaczyć jego stan obok ekwipunku.',
       stages: {
         row: 'Rząd',
         chill: 'Schłodź ponownie',
@@ -1113,7 +1113,7 @@ export const plContent = {
     'soldier-provisions': {
       title: 'Jedzenie żołnierza',
       summary:
-        'W Asystencie włączone są Żywność z Drugą sztuką i Miód Pitny. Trzech żołnierzy bierze po dwa chleby z piekarni i miód pitny z Kwatery głównej, a wszystko mieści się w jednym miejscu jako prowiant. Czwarty ma jedną sztukę żywności i napoczęty miód: dobiera drugą sztukę, a miód zostaje napoczęty. Głodny piąty żołnierz idzie po ciastko do Kwatery głównej i nie rusza prowiantu. Ostatni maszeruje na wschód daleko od ciastek: gdy zgłodnieje, zjada w drodze jedną sztukę żywności ze szczyptą przypraw.',
+        'Asystent rozdaje żołnierzom Żywność z Drugą sztuką i Miód Pitny, a wszystko mieści się w jednym miejscu torby jako Prowiant. Głodny żołnierz blisko Kwatery głównej je tam, a daleko od niej sięga po Prowiant.',
     },
     'provisions-set-down': {
       title: 'Odkładanie prowiantu',
@@ -1457,7 +1457,7 @@ export const plContent = {
     sandstorm: {
       title: 'Burza piaskowa',
       summary:
-        'Dwa jednakowe starcia, nasi z Wikingami. Nad zachodnim leży burza piaskowa: jego wojownicy chodzą i biją wolniej i tracą dużo mniej zdrowia. Na pełnych danych gry nasi są Egipcjanami, których burza spowalnia mniej. Dalej na wschód stoją obok siebie oddział Egipcjan i oddział Wikingów: przywołaj na nie burzę z Akcji i wyślij je w marsz. Na południu stoi naładowana Piramida Seta.',
+        'Dwa jednakowe starcia naszych z Wikingami. Nad zachodnim wieje burza piaskowa: wojownicy chodzą i biją tam wolniej i tracą mniej zdrowia. Na wschodzie przywołaj burzę z Akcji na oba oddziały i wyślij je w marsz. Na południu stoi naładowana Piramida Seta.',
       stages: {
         fights: 'Starcia',
         march: 'Marsz',
@@ -1549,7 +1549,7 @@ export const plContent = {
     'tower-garrison': {
       title: 'Załoga wieży',
       summary:
-        'Sześciu łuczników - dwa krótkie łuki, dwa długie i dwie kusze - obsadza dużą wieżę obronną, znika w środku i strzela z niej na zasięg swojego łuku powiększony o premię wieży. Zamiast znacznika przy każdym z nich na dachu powiewa flaga załogi: duża gwiazdka za pięciu ludzi i mała za szóstego. Wrogi oddział dostaje strzałami już w marszu, a gdy dojdzie pod mur, może tłuc tylko w wieżę: do załogi nie sięgnie.',
+        'Sześciu łuczników i kuszników obsadza dużą wieżę obronną i strzela z niej dalej niż z ziemi. Ich liczbę pokazuje flaga na dachu: duża gwiazdka to pięciu ludzi, mała to jeden. Wróg może bić tylko w wieżę, do załogi nie sięgnie.',
     },
     'death-loot': {
       title: 'Polegli żołnierze',
