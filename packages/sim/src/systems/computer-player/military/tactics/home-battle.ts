@@ -62,9 +62,7 @@ const AT_ENEMY_NODES = 26;
 /** The seat's answer to an army at its town. */
 export interface HomeBattle {
   readonly commands: readonly PlayerCommand[];
-  /** Where its men gather. */
-  readonly ground: NodeId;
-  /** Who it goes out at, null while it waits for him at `ground`. */
+  /** Who it goes out at, null while it waits for him where its men gather. */
   readonly target: HalfCellNode | null;
   /** The men it commands. */
   readonly men: ReadonlySet<Entity>;
@@ -122,7 +120,7 @@ export function homeBattle(
   }
   if (target !== null) {
     const commands = strikeOrders(world, terrain, men, terrain.nodeAtClamped(target.hx, target.hy));
-    return { commands, ground: at, target, men: new Set(men) };
+    return { commands, target, men: new Set(men) };
   }
   // A body caught away from the ground that can hold its own fights where it stands.
   const caught = new Set<Entity>();
@@ -142,7 +140,7 @@ export function homeBattle(
     ...[...caught].flatMap((e) => stanceOrder(world, e, MILITARY_MODE.ATTACK)),
     ...holdOrders(world, terrain, free, rally),
   ];
-  return { commands, ground: at, target, men: new Set(men) };
+  return { commands, target, men: new Set(men) };
 }
 
 /** How near an enemy a man counts as in contact, in map points: a few steps short of a fighter's sight of 18,

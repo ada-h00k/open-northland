@@ -12,13 +12,7 @@ import { isPlayerDead } from '../../../components/match.js';
 import type { Entity, World } from '../../../ecs/world.js';
 import { everySettlerOf } from '../../ai-shared/home-roster.js';
 import { TOWER_POST_STRENGTH } from '../../ai-shared/military/census.js';
-import {
-  type ArmyPoints,
-  armyPointsOf,
-  COUNTED_ONCE,
-  isLiveFighter,
-  unitPoints,
-} from '../../ai-shared/military/points.js';
+import { type ArmyPoints, armyPointsOf, isLiveFighter, unitPoints } from '../../ai-shared/military/points.js';
 import { isManningPost } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
@@ -43,39 +37,22 @@ export function ownArmyPoints(
   player: number,
   waiting: ReadonlySet<Entity> = armourWaiters(world, ctx, player),
 ): ArmyPoints {
-  return armyPointsOf(world, ctx, player, COUNTED_ONCE, NEVER_POSTED, (e) =>
-    isFitSoldier(world, ctx, e, waiting),
-  );
+  return armyPointsOf(world, ctx, player, { counts: (e) => isFitSoldier(world, ctx, e, waiting) });
 }
 
-/**
- * The points the seat expects a wave to meet at `owner`'s settlement, each man holding a tower post weighed
- * {@link TOWER_POST_STRENGTH} times. With nothing hidden that is the live army. An enemy the seat knows nothing of
- * counts as `own`: parity, so the launch rule neither benches a wave nor sends one into odds it has seen.
- */
-export function believedDefendingPoints(
-  world: World,
-  ctx: SystemContext,
-  seat: number,
-  owner: number,
-  own: number,
-): number {
-  return knownDefendingPoints(world, ctx, seat, owner) ?? own;
-}
-
-/** {@link believedDefendingPoints} with each posted man weighed `postedWeight` times, null for an enemy the
- *  seat knows nothing of. */
+/** The points the seat expects to meet at `owner`'s settlement, each man holding a tower post weighed
+ *  {@link TOWER_POST_STRENGTH} times: with nothing hidden the live army. Null for an enemy the seat knows nothing of. */
 export function knownDefendingPoints(
   world: World,
   ctx: SystemContext,
   seat: number,
   owner: number,
-  postedWeight: number = TOWER_POST_STRENGTH,
 ): number | null {
   if (!fogHides(ctx.fog)) {
-    return armyPointsOf(world, ctx, owner, postedWeight, (e) => isManningPost(world, ctx, e)).points;
+    const posted = { weight: TOWER_POST_STRENGTH, holds: (e: Entity) => isManningPost(world, ctx, e) };
+    return armyPointsOf(world, ctx, owner, { posted }).points;
   }
-  return knownArmy(world, ctx, seat, owner, postedWeight)?.points ?? null;
+  return knownArmy(world, ctx, seat, owner, TOWER_POST_STRENGTH)?.points ?? null;
 }
 
 /**
@@ -92,7 +69,7 @@ export function reckonedArmy(
   owner: number,
   usual: ArmyPoints | null = armyOfAge(world, ctx, seat),
 ): ArmyPoints | null {
-  if (!fogHides(ctx.fog)) return armyPointsOf(world, ctx, owner, COUNTED_ONCE, NEVER_POSTED);
+  if (!fogHides(ctx.fog)) return armyPointsOf(world, ctx, owner);
   const known = knownArmy(world, ctx, seat, owner, COUNTED_ONCE);
   // A slot nobody started in trains no army, and neither does a map's own seat as the match goes on.
   if (usual === null || !startedOnMap(world, owner) || isScriptedEconomySeat(world, owner)) return known;
@@ -212,7 +189,8 @@ export function strongestBelievedEnemy(
 const NO_ARMY: ArmyPoints = { men: 0, points: 0 };
 const NOBODY: ReadonlySet<number> = new Set();
 
-const NEVER_POSTED = (): boolean => false;
+/** A posted man's weight when men are counted one to one. */
+const COUNTED_ONCE = 1;
 
 /**
  * `owner`'s army as `seat` knows it, each man holding a post weighed `postedWeight`: the larger of those in

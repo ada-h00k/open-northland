@@ -17,7 +17,7 @@ import { minutesToTicks } from '../../../src/systems/computer-player/game-phase.
 import { campaignObjective, waveBandAt } from '../../../src/systems/computer-player/index.js';
 import { ASSUMED_PEACE_TICKS } from '../../../src/systems/computer-player/military/deadline.js';
 import {
-  believedDefendingPoints,
+  knownDefendingPoints,
   reckonedArmy,
   strongestBelievedEnemy,
 } from '../../../src/systems/computer-player/military/enemy-strength.js';
@@ -174,17 +174,16 @@ describe('computer seat reads under fog of war', () => {
     const sim = fogSim(STOCK_TYPE);
     spawnFighters(sim);
     const fog = fogOfWar(sim);
-    const own = 4;
     const ctx = fogCtx(sim, fog);
-    // Unknown: the launch assumes parity, the floor the opening band of the seat's phase.
-    expect(believedDefendingPoints(sim.world, ctx, SEAT, OTHER, own)).toBe(own);
+    // Unknown: no points, and the floor is the opening band of the seat's phase.
+    expect(knownDefendingPoints(sim.world, ctx, SEAT, OTHER)).toBeNull();
     expect(strongestBelievedEnemy(sim.world, ctx, SEAT)).toEqual({
       men: waveBandAt(sim.tick).min,
       points: null,
     });
     lookAt(fog, FIGHTERS_AT, ARMY_SIGHT_RADIUS);
     const points = armyPoints(sim, ctx);
-    expect(believedDefendingPoints(sim.world, ctx, SEAT, OTHER, own)).toBe(points);
+    expect(knownDefendingPoints(sim.world, ctx, SEAT, OTHER)).toBe(points);
     expect(strongestBelievedEnemy(sim.world, ctx, SEAT)).toEqual({ men: FIGHTERS, points });
   });
 });

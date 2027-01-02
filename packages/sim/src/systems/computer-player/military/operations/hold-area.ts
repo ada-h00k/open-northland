@@ -21,7 +21,7 @@ import {
   believedTowerPosts,
   lastFighterSighting,
 } from '../../knowledge/intel/index.js';
-import { believedDefendingPoints, knownDefendingPoints } from '../enemy-strength.js';
+import { knownDefendingPoints } from '../enemy-strength.js';
 import { visibleEnemyFighters, visibleFriendFighters } from './raid-target.js';
 
 // What a hold reads about its area: which area the map rewards the seat for holding, the reachable spot in
@@ -93,7 +93,7 @@ export function believedAreaDefence(
     if (other === seat || diplomacyStance(world, seat, other) !== 'enemy') continue;
     // Of a player out of the match only the men it sees still fight.
     if (isPlayerDead(world, other)) sides.count(other, seen.get(other) ?? 0);
-    else if (guardians.has(other)) sides.count(other, believedDefendingPoints(world, ctx, seat, other, 0));
+    else if (guardians.has(other)) sides.count(other, knownDefendingPoints(world, ctx, seat, other) ?? 0);
     else sides.count(other, seen.get(other) ?? rememberedAtArea(world, ctx, seat, other, area));
   }
   for (const b of believedTowerPosts(world, seat)) {

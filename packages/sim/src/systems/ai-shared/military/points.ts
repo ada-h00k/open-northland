@@ -469,47 +469,45 @@ function hasHitpoints(world: World, e: Entity): boolean {
   return (world.tryGet(e, Health)?.hitpoints ?? 0) > 0;
 }
 
-const EVERY_FIGHTER = (): boolean => true;
-
-/** A posted man's weight when men are counted one to one. */
-export const COUNTED_ONCE = 1;
-
 /** A body of fighters: its head count and its points. */
 export interface ArmyPoints {
   readonly men: number;
   readonly points: number;
 }
 
+/** Which fighters {@link armyPointsOf} counts, and how. */
+export interface ArmyCount {
+  /** Only the men this admits; absent, every one. */
+  readonly counts?: (e: Entity) => boolean;
+  /** The men holding a post, each weighed `weight` times; absent, like the rest. */
+  readonly posted?: { readonly weight: number; readonly holds: (e: Entity) => boolean };
+}
+
 /**
  * `player`'s live fighters and their points, tower garrisons and men aboard a vehicle (who have no
- * `Position`) included, each man holding a post weighed `postedWeight` times (`isPosted`), only those
- * `counts` admits. The live read, blind to the fog. Costs `player`'s fighters.
+ * `Position`) included. The live read, blind to the fog. Costs `player`'s fighters.
  */
 export function armyPointsOf(
   world: World,
   ctx: SystemContext,
   player: number,
-  postedWeight: number,
-  isPosted: (e: Entity) => boolean,
-  counts: (e: Entity) => boolean = EVERY_FIGHTER,
+  { counts, posted }: ArmyCount = {},
 ): ArmyPoints {
   let men = 0;
   let points = 0;
   const ownedFighters = ownedFightersOf(world, ctx.content, player);
   for (let i = 0; i < ownedFighters.length; i++) {
     const e = ownedFighters[i] as Entity;
-    if (!hasHitpoints(world, e) || !counts(e)) continue;
+    if (!hasHitpoints(world, e) || counts?.(e) === false) continue;
     men++;
     const value = unitPoints(world, ctx, e);
-    points += postedWeight !== COUNTED_ONCE && isPosted(e) ? value * postedWeight : value;
+    points += posted?.holds(e) === true ? value * posted.weight : value;
   }
   return { men, points };
 }
 
-const NEVER_POSTED = (): boolean => false;
-
 /** The points of every live fighter of `player`'s, fit or not, each counted once. Costs `player`'s
  *  fighters. */
 export function everyFighterPoints(world: World, ctx: SystemContext, player: number): number {
-  return armyPointsOf(world, ctx, player, COUNTED_ONCE, NEVER_POSTED).points;
+  return armyPointsOf(world, ctx, player).points;
 }

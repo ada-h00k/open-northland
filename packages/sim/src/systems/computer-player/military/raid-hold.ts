@@ -4,7 +4,7 @@ import type { TerrainGraph } from '../../../nav/terrain/index.js';
 import { colonyGarrisons, homeBuildings } from '../../ai-shared/home-roster.js';
 import { enemyGroundOf, raidersOffEnemyGround, seatRaiders } from '../../ai-shared/military/defence/index.js';
 import { raidersNearAny } from '../../ai-shared/military/defence/threat.js';
-import { armyPointsOf, COUNTED_ONCE, unitPoints } from '../../ai-shared/military/points.js';
+import { armyPointsOf, unitPoints } from '../../ai-shared/military/points.js';
 import { marchingMen, seatPlaysForGround } from '../../ai-shared/military/settlement-defence.js';
 import type { SystemContext } from '../../context.js';
 import { holdsAttackEdge, seatBides } from '../strategy/military.js';
@@ -65,14 +65,7 @@ function raidIsLight(world: World, ctx: SystemContext, terrain: TerrainGraph, pl
   }
   const colonies = new Set(colonyGarrisons(world, player));
   const pointsBut = (away: ReadonlySet<Entity>): number =>
-    armyPointsOf(
-      world,
-      ctx,
-      player,
-      COUNTED_ONCE,
-      () => false,
-      (e) => !away.has(e),
-    ).points;
+    armyPointsOf(world, ctx, player, { counts: (e) => !away.has(e) }).points;
   if (raid * LIGHT_RAID_DIVISOR <= pointsBut(colonies)) return true;
   return pointsBut(new Set([...marchingMen(world, player, true), ...colonies])) > raid;
 }
