@@ -19,16 +19,9 @@ interface RoomContext {
   readonly terrain?: TerrainGraph | undefined;
 }
 
-/**
- * The lowest tier above `building` whose walls have no room now, or undefined when its whole chain has:
- * no upgrade reaches that tier or a higher one until the ground clears. The walls a tier adds may not stand
- * on closed ground, on a tree or stone, or on the plot of another building's present level; ground another
- * house only keeps for its own upgrade is free. The added margin is not asked about, since a map may author
- * houses closer than a placement allows. Walls, roads, vehicles and signposts never refuse: an upgrade
- * clears them. A tier whose walls would cut a door off from open ground has no room either
- * ({@link wallsInDoor}). Cost: the cells of the chain's walls and of the ring round them, and short floods
- * for a tier that comes up against something.
- */
+/** The lowest tier above `building` whose walls have no room now, or undefined when its whole chain has: no
+ *  upgrade reaches that tier or a higher one until the ground clears. Costs the cells of the chain's walls
+ *  and the ring round them, and short floods for a tier that comes up against something. */
 export function tierWithoutRoom(world: World, ctx: RoomContext, building: Entity): number | undefined {
   const { content, terrain } = ctx;
   const house = world.tryGet(building, Building);
@@ -44,6 +37,7 @@ export function tierWithoutRoom(world: World, ctx: RoomContext, building: Entity
       const { cell } = wall;
       if (!wallFits(grid, at.hx + footprintCellDx(at.hy, cell), at.hy + cell.dy, wall)) return tier;
     }
+    // Walls that cut a door off from open ground leave the tier no room either.
     if (
       footprint !== undefined &&
       wallsInDoor(world, content, terrain, { footprint, at, standing: building })
@@ -119,11 +113,16 @@ function risesOf(
   return rises;
 }
 
+/** Whether an added wall may stand on a cell: buildable ground with no tree, stone or present plot of another
+ *  building. The margin between houses is not asked about, since a map may author them closer than a
+ *  placement allows. */
 function wallFits(grid: PlacementGrid, x: number, y: number, own: AddedWall): boolean {
   const { terrain } = grid;
   if (!terrain.inBounds(x, y) || !terrain.isBuildable(terrain.nodeAt(x, y))) return false;
   const slot = y * terrain.width + x;
   const { obstacle, movableBody, growthBody, buildingZone, growthZone } = grid;
+  // An upgrade clears the movable bodies (walls, roads, vehicles, signposts), and ground another house only
+  // keeps for its own growth is free.
   return (
     (obstacle[slot] ?? 0) <= own.ownObstacle + (movableBody[slot] ?? 0) + (growthBody[slot] ?? 0) &&
     (buildingZone[slot] ?? 0) <= own.ownZone + (growthZone[slot] ?? 0)

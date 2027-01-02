@@ -258,23 +258,23 @@ export function eachBlockerCell(
   }
 }
 
-/**
- * A per-world version of the placement-blocker inputs: the `Building`, `Palisade`, `ResourceFootprint`,
- * `Signpost` and `Vehicle` membership generations, the scripted landscape placement revision, the
- * `Building` VALUE generation, since a tier upgrade starts, is called off and swaps `buildingType` in place
- * invisibly to membership, and the vehicles' anchor revision, which moves when a vehicle enters a node rather than
- * on every facing, task or seat write. The tier swap moves the OBSTACLE and UPGRADE_RESERVE cells, which
- * follow each level's own `blocked`, and a map-placed house record whose next tier has no such record moves
- * its BUILDING_ZONE cells too. A wall's placement body changes only by a re-add, so its in-place claim
- * and build writes stay out. The `BioGroundRules` waiver changes which ground a well or hive accepts, and
- * a lobby peace's start and end which ground a member seat may build on.
- *
- * Exactness rests on buildings and footprinted objects never MOVING once placed, so a stored entity's
- * cells are fixed, and on a vehicle moving only through a `World.mut(e, Vehicle)` write. Completeness
- * is load-bearing: a memo keyed on this gates a placement, so a missed input is a decision on a stale
- * set. A string, so the monotonic counters compose with no overflow reasoning; never hashed, never a
- * sim decision.
- */
+/** A per-world version of every placement-blocker input. A memo keyed on it gates placements, so an input
+ *  missing here means decisions on a stale set. Never hashed. */
 export function placementBlockerVersion(world: World): string {
-  return `${world.componentGeneration(Building)}.${world.componentValueGeneration(Building)}.${world.componentGeneration(Palisade)}.${world.componentGeneration(ResourceFootprint)}.${world.componentGeneration(Signpost)}.${world.componentGeneration(Vehicle)}.${vehicleAnchorRevision(world)}.${landscapePlacementRevision(world)}.${bioGroundWaived(world) ? 1 : 0}.${peaceHoldsUntilTick(world) ?? ''}`;
+  return [
+    world.componentGeneration(Building),
+    // A tier upgrade swaps the type in place, which moves the cells without touching the membership.
+    world.componentValueGeneration(Building),
+    // No value generation: only a re-add changes a wall's body, and a placed object never moves.
+    world.componentGeneration(Palisade),
+    world.componentGeneration(ResourceFootprint),
+    world.componentGeneration(Signpost),
+    world.componentGeneration(Vehicle),
+    // Moves when a vehicle enters a node, not on every facing, task or seat write.
+    vehicleAnchorRevision(world),
+    landscapePlacementRevision(world),
+    // The waiver changes which ground a well or hive accepts, a lobby peace which ground a member builds on.
+    bioGroundWaived(world) ? 1 : 0,
+    peaceHoldsUntilTick(world) ?? '',
+  ].join('.');
 }
