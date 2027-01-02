@@ -159,7 +159,7 @@ export function poisonOf(e: SnapshotEntity): (WoundAtWork & { readonly healingPc
   return wound === undefined ? undefined : { ...wound, healingPct: num(poison?.healingPct) ?? FULL_PCT };
 }
 
-/** The fire on a body (`Ablaze`). */
+/** The fire on a body, a building or a vehicle (`Ablaze`). */
 export function ablazeOf(e: SnapshotEntity): (WoundAtWork & { readonly big: boolean }) | undefined {
   const fire = e.components.Ablaze as { pending?: unknown; perSecond?: unknown; size?: unknown } | undefined;
   const wound = woundAtWork(fire);

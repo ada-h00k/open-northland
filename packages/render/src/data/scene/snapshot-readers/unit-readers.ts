@@ -113,7 +113,7 @@ export function readRagePhase(components: Readonly<Record<string, unknown>>): 'r
   return phase === 'raging' || phase === 'spent' ? phase : null;
 }
 
-/** The fire on a body (`Ablaze`), or `null`. */
+/** The fire on a body, a building or a vehicle (`Ablaze`), or `null`. */
 export function readAblaze(
   components: Readonly<Record<string, unknown>>,
 ): { readonly size: BlazeSize; readonly pending: number; readonly perSecond: number } | null {
