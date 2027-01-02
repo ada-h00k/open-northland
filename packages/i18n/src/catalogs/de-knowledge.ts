@@ -23,8 +23,7 @@ export const deKnowledge = {
       mechanics: 'Mechaniken',
     },
     nothingFound: 'Nichts gefunden',
-    nothingFoundHint:
-      'Gesucht wird in den Namen von Waren, Gebäuden, Berufen, Tieren, Völkern und Mechaniken. Versuche ein kürzeres Wort.',
+    nothingFoundHint: 'Versuche ein kürzeres Wort.',
   },
   tree: {
     or: 'oder',
@@ -272,7 +271,7 @@ export const deKnowledge = {
         order: 'Befehl',
         orderValue: 'Soldaten wählen und mit rechts auf die eigene Kaserne klicken',
         who: 'Wer',
-        whoValue: 'Jeder Soldat, bewaffnet oder nicht; keine Helden',
+        whoValue: 'Jeder Soldat, auch ohne Waffe, aber kein Held',
         cost: 'Kosten',
         costValue: '{{coinDrill.coins}} Münze aus der Kaserne pro Durchgang',
         term: 'Dauer',
@@ -284,8 +283,7 @@ export const deKnowledge = {
         cut: 'Abgebrochen',
         cutValue: 'Ein Kampf oder ein neuer Befehl gibt die Münze zurück, ohne Punkte',
         seats: 'Gleichzeitig',
-        seatsValue:
-          '{{barracks.seats}} Soldaten, auf denselben Plätzen wie die Rekruten; der Rest wartet an der Tür',
+        seatsValue: '{{barracks.seats}} Soldaten samt Rekruten, der Rest wartet an der Tür',
       },
       workers: 'Arbeiter',
       seats: {
@@ -314,8 +312,7 @@ export const deKnowledge = {
     job: {
       soldier: 'Soldat',
       arms: 'Waffen',
-      armsNote:
-        'Es gibt nur einen Soldaten. Seine Klasse hängt an der Waffe in seiner Hand und wechselt mit ihr.',
+      armsNote: 'Soldat ist ein einziger Beruf. Die Klasse hängt von der Waffe in der Hand ab.',
       does: 'Was er tut',
       opens: 'Schaltet frei:',
       makes: 'Stellt her:',
@@ -585,7 +582,7 @@ export const deKnowledge = {
       notes: {
         freeLoad: 'Eine Last in den Händen macht sonst jeden Schritt um {value} länger.',
         workshops:
-          'Sie lernen schneller: So viel haben sie nach der Arbeit, die anderen 100% bringt. Berufe und Waren werden im üblichen Tempo freigeschaltet.',
+          'So viel Erfahrung haben sie nach der Arbeit, die anderen 100% bringt. Berufe und Waren werden im üblichen Tempo freigeschaltet.',
         huntYield: 'Abgerundet.',
         practice: 'Ein Kurs in jedem Beruf, etwa {seconds} s. Er wirkt dauerhaft.',
         mixedHerd: 'Chancen der weiteren Arten: {chances}. Tierlimit der Viehzüchterei: {limit}.',
@@ -788,7 +785,7 @@ export const deKnowledge = {
     matrixRange: 'Reichweite',
     matrixCadence: 'Schlag alle',
     matrixFoot:
-      'Ein Mensch hat {hitpoints} Gesundheit. Die Spalte Monster gilt für Schlangenmensch und Werwolf, ein Drache bekommt Ohne Rüstung ab; die Gesundheit eines Tieres zeigt seine Karte. Das Ziel hat keine Kampferfahrung.',
+      'Ein Mensch hat {hitpoints} Gesundheit. Die Spalte Monster gilt für Schlangenmenschen und Werwölfe, ein Drache wird verletzt wie ein Mensch ohne Rüstung. Das Ziel hat keine Kampferfahrung.',
     directions: {
       front: 'Vorne',
       backSide: 'Hintere Flanke ×1,25',
@@ -827,8 +824,7 @@ export const deKnowledge = {
       'Übliche Preise pro Stück, in Punkten Handelswert. Letzte Spalte: Nach so vielen verkauften Stücken ist der Preis halbiert. Ein Strich: nur Kauf.',
     expPieces: '+{amount} Stück',
     calculatorTitle: 'Schadensrechner',
-    calculatorAssumes:
-      'Geht davon aus, dass jeder Schlag trifft. Die Werte pro Sekunde ergeben sich aus der Animationsdauer.',
+    calculatorAssumes: 'Geht davon aus, dass jeder Schlag trifft.',
     modeLabel: 'Modus des Rechners',
     modes: { blow: 'Ziel angreifen', duel: 'Duell' },
     modeHints: {

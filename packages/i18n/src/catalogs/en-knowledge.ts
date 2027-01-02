@@ -18,8 +18,7 @@ export const enKnowledge = {
       mechanics: 'Mechanics',
     },
     nothingFound: 'Nothing found',
-    nothingFoundHint:
-      'Search covers goods, buildings, professions, animals, nations and mechanics. Try a shorter word.',
+    nothingFoundHint: 'Try a shorter word.',
   },
   tree: {
     or: 'or',
@@ -249,7 +248,7 @@ export const enKnowledge = {
         order: 'How to order',
         orderValue: 'Select soldiers and right-click your own Barracks',
         who: 'Who',
-        whoValue: 'Any soldier, armed or not; not heroes',
+        whoValue: 'Any soldier, also one without a weapon, but not a hero',
         cost: 'Cost',
         costValue: '{{coinDrill.coins}} coin from the Barracks per term',
         term: 'Term',
@@ -261,7 +260,7 @@ export const enKnowledge = {
         cut: 'Cut short',
         cutValue: 'A fight or a new order gives the coin back, with no points',
         seats: 'At once',
-        seatsValue: '{{barracks.seats}} soldiers, on the places recruits use too; the rest wait at the door',
+        seatsValue: '{{barracks.seats}} soldiers, recruits included, the rest wait at the door',
       },
       workers: 'Workers',
       seats: { one: '{count} place', few: '{count} places', many: '{count} places' },
@@ -286,8 +285,7 @@ export const enKnowledge = {
     job: {
       soldier: 'Soldier',
       arms: 'Weapons',
-      armsNote:
-        'There is one soldier. The weapon in his hand gives him his class, and it changes with the weapon.',
+      armsNote: 'Soldier is one profession. His class depends on the weapon he holds.',
       does: 'What it does',
       opens: 'Opens:',
       makes: 'Makes:',
@@ -556,7 +554,7 @@ export const enKnowledge = {
       notes: {
         freeLoad: 'A load in the hands normally adds {value} to every step.',
         workshops:
-          'They learn faster: they have this much after the work that gives others 100%. Trades and goods unlock at the usual pace.',
+          'This is the experience they have after the work that gives others 100%. Trades and goods unlock at the usual pace.',
         huntYield: 'Rounded down.',
         practice: 'One course in each trade, about {seconds} s. It lasts for good.',
         mixedHerd: 'Chances of the further species: {chances}. Animal limit of the farm: {limit}.',
@@ -751,7 +749,7 @@ export const enKnowledge = {
     matrixRange: 'Range',
     matrixCadence: 'Blow every',
     matrixFoot:
-      "A person has {hitpoints} health. The Monster column is a weresnake or a werewolf, a dragon takes No armour; an animal's health is on its card. The target has no combat experience.",
+      'A person has {hitpoints} health. The Monster column covers weresnakes and werewolves, and a dragon is hurt like a person without armour. The target has no combat experience.',
     directions: { front: 'Front', backSide: 'Rear flank ×1.25', behind: 'Behind ×1.5' },
     armourName: 'Armour',
     armourWeight: 'Weight',
@@ -786,7 +784,7 @@ export const enKnowledge = {
       'Usual prices per piece, in points of trade value. Last column: after that many pieces sold the price is halved. A dash: purchase only.',
     expPieces: '+{amount} pieces',
     calculatorTitle: 'Damage calculator',
-    calculatorAssumes: 'Assumes every blow lands. Per-second figures come from animation length.',
+    calculatorAssumes: 'Assumes every blow lands.',
     modeLabel: 'Calculator mode',
     modes: { blow: 'Attack a target', duel: 'Duel' },
     modeHints: {

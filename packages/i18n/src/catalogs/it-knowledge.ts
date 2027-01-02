@@ -23,8 +23,7 @@ export const itKnowledge = {
       mechanics: 'Meccaniche',
     },
     nothingFound: 'Nessun risultato',
-    nothingFoundHint:
-      'La ricerca copre merci, edifici, professioni, animali, popoli e meccaniche. Prova una parola più corta.',
+    nothingFoundHint: 'Prova una parola più corta.',
   },
   tree: {
     or: 'o',
@@ -270,7 +269,7 @@ export const itKnowledge = {
         order: 'Come ordinarla',
         orderValue: 'Seleziona i soldati e fai clic destro sulla tua caserma',
         who: 'Chi',
-        whoValue: 'Ogni soldato, armato o no; non gli eroi',
+        whoValue: 'Ogni soldato, anche senza arma, ma non gli eroi',
         cost: 'Costo',
         costValue: '{{coinDrill.coins}} moneta della caserma per turno',
         term: 'Turno',
@@ -282,8 +281,7 @@ export const itKnowledge = {
         cut: 'Interrotta',
         cutValue: 'Una battaglia o un nuovo ordine restituisce la moneta, senza punti',
         seats: 'Insieme',
-        seatsValue:
-          '{{barracks.seats}} soldati, sugli stessi posti delle reclute; gli altri aspettano alla porta',
+        seatsValue: '{{barracks.seats}} soldati, reclute comprese, gli altri aspettano alla porta',
       },
       workers: 'Lavoratori',
       seats: {
@@ -312,7 +310,7 @@ export const itKnowledge = {
     job: {
       soldier: 'Soldato',
       arms: 'Armi',
-      armsNote: "Esiste un solo soldato. L'arma che ha in mano gli dà la sua classe, che cambia con l'arma.",
+      armsNote: "Il soldato è una sola professione. La sua classe dipende dall'arma che impugna.",
       does: 'Cosa fa',
       opens: 'Sblocca:',
       makes: 'Produce:',
@@ -583,7 +581,7 @@ export const itKnowledge = {
       notes: {
         freeLoad: 'Di norma un carico in mano aggiunge {value} a ogni passo.',
         workshops:
-          'Imparano più in fretta: arrivano a tanto con il lavoro che agli altri dà il 100%. Professioni e merci si sbloccano al ritmo normale.',
+          "È l'esperienza che hanno dopo il lavoro che agli altri dà il 100%. Professioni e merci si sbloccano al ritmo normale.",
         huntYield: 'Arrotondato per difetto.',
         practice: 'Un corso in ogni mestiere, circa {seconds} s. Vale per sempre.',
         mixedHerd: 'Probabilità delle altre specie: {chances}. Limite di animali dell’allevamento: {limit}.',
@@ -786,7 +784,7 @@ export const itKnowledge = {
     matrixRange: 'Gittata',
     matrixCadence: 'Colpo ogni',
     matrixFoot:
-      'Una persona ha {hitpoints} di salute. La colonna Mostro vale per serpente mannaro e lupo mannaro, un drago subisce Senza armatura; la salute di un animale è sulla sua scheda. Il bersaglio non ha esperienza in combattimento.',
+      'Una persona ha {hitpoints} di salute. La colonna Mostro vale per serpenti mannari e lupi mannari, mentre un drago subisce i danni come una persona senza armatura. Il bersaglio non ha esperienza in combattimento.',
     directions: {
       front: 'Fronte',
       backSide: 'Fianco posteriore ×1,25',
@@ -825,8 +823,7 @@ export const itKnowledge = {
       'Prezzi normali al pezzo, in punti di valore di scambio. Ultima colonna: dopo quel numero di pezzi venduti il prezzo si dimezza. Un trattino: solo acquisto.',
     expPieces: '+{amount} pezzi',
     calculatorTitle: 'Calcolatore dei danni',
-    calculatorAssumes:
-      'Presuppone che ogni colpo vada a segno. I valori al secondo derivano dalla durata delle animazioni.',
+    calculatorAssumes: 'Presuppone che ogni colpo vada a segno.',
     modeLabel: 'Modalità del calcolatore',
     modes: { blow: 'Attacca un bersaglio', duel: 'Duello' },
     modeHints: {

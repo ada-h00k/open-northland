@@ -18,8 +18,7 @@ export const plKnowledge = {
       mechanics: 'Mechaniki',
     },
     nothingFound: 'Nic nie znaleziono',
-    nothingFoundHint:
-      'Szukamy w nazwach towarów, budynków, zawodów, zwierząt, narodów i mechanik. Spróbuj krótszego słowa.',
+    nothingFoundHint: 'Spróbuj krótszego słowa.',
   },
   tree: {
     or: 'lub',
@@ -149,7 +148,7 @@ export const plKnowledge = {
     },
     armour: {
       protection: 'Ochrona przed bronią',
-      note: 'Bez bonusów. Ochrona to ile mniej wchodzi niż bez pancerza.',
+      note: 'Bez bonusów. Ochrona mówi, o ile mniejsze są obrażenia niż bez pancerza.',
       slows: 'Spowalnia',
       slowsNot: 'nie spowalnia',
     },
@@ -218,7 +217,7 @@ export const plKnowledge = {
     },
     building: {
       blessing: {
-        title: 'Błogosławieństwo',
+        title: 'Błogosławienie żołnierzy',
         lead: 'Kapłani biorą Oliwę ze Świątyni, podchodzą do żołnierzy i klękają przy nich. Dopóki się modlą, zdrowie rośnie wszystkim wokół: ludziom właściciela i jego sojuszników.',
         range: 'Zasięg',
         rangeValue: 'Żołnierze do {{blessing.range}} hexów od Świątyni',
@@ -250,7 +249,7 @@ export const plKnowledge = {
         order: 'Jak wydać rozkaz',
         orderValue: 'Zaznacz żołnierzy i kliknij prawym przyciskiem własne Koszary',
         who: 'Kto',
-        whoValue: 'Każdy żołnierz, z bronią czy bez; nie bohater',
+        whoValue: 'Każdy żołnierz, także bez broni, ale nie bohater',
         cost: 'Koszt',
         costValue: '{{coinDrill.coins}} moneta z Koszar za jedną musztrę',
         term: 'Czas',
@@ -260,10 +259,9 @@ export const plKnowledge = {
         limit: 'Limit',
         limitValue: 'Tylko poniżej {{coinDrill.limit}} pkt',
         cut: 'Przerwana',
-        cutValue: 'Gdy przerwie ją walka albo nowy rozkaz, moneta wraca, punktów nie ma',
+        cutValue: 'Walka albo nowy rozkaz oddaje Monetę, ale punktów nie ma',
         seats: 'Naraz',
-        seatsValue:
-          '{{barracks.seats}} żołnierzy, na tych samych miejscach co rekruci; reszta czeka pod drzwiami',
+        seatsValue: '{{barracks.seats}} żołnierzy razem z rekrutami, reszta czeka pod drzwiami',
       },
       workers: 'Pracownicy',
       seats: { one: '{count} miejsce', few: '{count} miejsca', many: '{count} miejsc' },
@@ -288,7 +286,7 @@ export const plKnowledge = {
     job: {
       soldier: 'Żołnierz',
       arms: 'Broń',
-      armsNote: 'Jest jeden żołnierz. Klasę daje mu broń w ręku: zmienia się razem z nią.',
+      armsNote: 'Żołnierz to jeden zawód. Jego klasa zależy od broni, którą trzyma.',
       does: 'Co robi',
       opens: 'Otwiera:',
       makes: 'Wytwarza:',
@@ -557,7 +555,7 @@ export const plKnowledge = {
       notes: {
         freeLoad: 'Zwykle ładunek w rękach dodaje {value} do każdego kroku.',
         workshops:
-          'Uczą się szybciej: mają tyle po pracy, która innym daje 100%. Zawody i towary odblokowują się w zwykłym tempie.',
+          'Tyle doświadczenia mają po pracy, która innym daje 100%. Zawody i towary odblokowują się w zwykłym tempie.',
         huntYield: 'Zaokrąglane w dół.',
         practice: 'Jeden kurs w każdym zawodzie, około {seconds} s. Działa na stałe.',
         mixedHerd: 'Szanse kolejnych gatunków: {chances}. Limit zwierząt na Fermie: {limit}.',
@@ -568,7 +566,7 @@ export const plKnowledge = {
         drillLimit: 'Pełne doświadczenie to {full} pkt.',
         spoils:
           'Wartość handlu dla Bazaru: żołnierz {soldier}, osadnik {civilian}, budynek {building} za każde {hitpoints} zdrowia. Każdy łup obniża stawkę za następne.',
-        fightDrain: 'Ponad spadek z upływu czasu. Nie dotyczy strzałów Myśliwego.',
+        fightDrain: 'Doliczane do zwykłego spadku z upływem czasu. Nie dotyczy strzałów Myśliwego.',
       },
     },
     wonder: {
@@ -752,7 +750,7 @@ export const plKnowledge = {
     matrixRange: 'Zasięg',
     matrixCadence: 'Cios co',
     matrixFoot:
-      'Człowiek ma {hitpoints} zdrowia. Kolumna Potwór to wężołak albo wilkołak, smok dostaje Bez pancerza; zdrowie zwierzęcia pokazuje jego karta. Cel nie ma doświadczenia w walce.',
+      'Człowiek ma {hitpoints} zdrowia. Kolumna Potwór dotyczy wężołaków i wilkołaków, a smoka rani się jak człowieka bez pancerza. Cel nie ma doświadczenia w walce.',
     directions: { front: 'Przód', backSide: 'Bok z tyłu ×1,25', behind: 'Tył ×1,5' },
     armourName: 'Pancerz',
     armourWeight: 'Ciężar',
@@ -784,10 +782,10 @@ export const plKnowledge = {
     marketPurchase: 'Kupno',
     marketDepth: 'Sztuk do połowy ceny',
     marketFoot:
-      'Zwykłe ceny za sztukę, w punktach wartości handlu. Ostatnia kolumna: po tylu sprzedanych sztukach cena spada o połowę. Kreska: tylko kupno.',
+      'Zwykłe ceny za sztukę, w punktach wartości handlu. Ostatnia kolumna mówi, po ilu sprzedanych sztukach cena spada o połowę. Kreska oznacza towar, który można tylko kupić.',
     expPieces: '+{amount} sztuki',
     calculatorTitle: 'Kalkulator obrażeń',
-    calculatorAssumes: 'Zakłada, że każdy cios trafia. Wartości na sekundę wynikają z długości animacji.',
+    calculatorAssumes: 'Zakłada, że każdy cios trafia.',
     modeLabel: 'Tryb kalkulatora',
     modes: { blow: 'Atak na cel', duel: 'Pojedynek' },
     modeHints: {
@@ -840,10 +838,10 @@ export const plKnowledge = {
       hero: 'bohater go nie zdobywa',
       notPerson: 'tylko na ludzi',
       notWorn: 'nie założono',
-      ranged: 'strzał nie rośnie',
+      ranged: 'nie wzmacnia strzałów',
       unguarded: 'bez tarczy i cech nacji',
       unseasoned: 'cel bez doświadczenia',
-      vehicle: 'pojazd go nie liczy',
+      vehicle: 'nie działa na pojazdy',
     },
     rankingTitle: 'Porównaj z innymi broniami przeciw temu celowi',
     neverKills: 'nie zabije',
