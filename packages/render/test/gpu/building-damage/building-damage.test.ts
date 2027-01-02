@@ -129,26 +129,6 @@ describe('visible damage ownership', () => {
     damage.destroy();
   });
 
-  it.each([
-    ['detailed', true],
-    ['plain', false],
-  ])('shows the flames of a fiery blow on a hardly hurt house, in the %s look', (_, detailed) => {
-    mockCanvas();
-    const damage = new BuildingDamage();
-    const house = subject();
-    let tick = 10;
-    const flames = (blaze?: 'small' | 'big') => {
-      tick += 10;
-      const hurt = { ref: 7, hpFrac: 0.99, ...(blaze === undefined ? {} : { blaze }) };
-      damage.draw([hurt], () => house, tick, undefined, detailed, true, 1);
-      const shown = house.container.children[1]?.children ?? [];
-      return shown.filter((child) => child.visible && child instanceof Sprite && child.anchor.y > 0.9).length;
-    };
-    expect(flames()).toBe(0);
-    expect(flames('small')).toBeGreaterThan(0);
-    damage.destroy();
-  });
-
   it('destroys owned fragment contexts while preserving shared effect textures', () => {
     mockCanvas();
     const art = new DamageEffectTextures();
@@ -168,7 +148,7 @@ describe('visible damage ownership', () => {
     const house = new Container();
     house.position.set(1234.7, 567.3);
     house.addChild(effects.container);
-    effects.draw([], 0.2, 5, undefined, 10, undefined, 1, [{ x: 3, y: 4, colour: 0xffffff }]);
+    effects.draw([], 0.2, 5, 10, undefined, 1, [{ x: 3, y: 4, colour: 0xffffff }]);
     const [rubble] = shapesIn(effects.container);
     const group = rubble?.parent;
     expect(group?.isRenderGroup).toBe(true);

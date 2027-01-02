@@ -13,7 +13,6 @@ import {
   DamageEffects,
   type DamageOrigin,
   LAND_VEHICLE_DAMAGE_STYLE,
-  PLAIN_BURNING_STYLE,
   PLAIN_DAMAGE_STYLE,
 } from './effects.js';
 import { DamagePaintCache } from './paint-cache.js';
@@ -94,8 +93,6 @@ interface DamageNode {
   readonly wounds: Map<AtlasFrame, VehicleWounds | null>;
   effects: DamageEffects;
   detailed: boolean;
-  /** Made while it burned. The plain look takes the fire's art only then. */
-  lit: boolean;
   readonly origins: DamageOrigin[];
   bodyOffset: number;
 }
@@ -201,7 +198,7 @@ export class BuildingDamage {
       // Retain a baked blend until the next small health increment.
       const bakedLevel = Math.round(level * 16) / 16;
       const bakeCost = Number.isInteger(bakedLevel) ? 1 : 2;
-      if (bakedLevel === 0 && item.blaze === undefined) continue;
+      if (bakedLevel === 0) continue;
       const subject = subjectOf(ref);
       if (subject?.damageBodies === undefined || subject.damageBodies.length === 0) continue;
       const stills = vehicle ? this.stillsOf?.(ref) : undefined;
@@ -219,19 +216,17 @@ export class BuildingDamage {
           surfaces: new Map(),
           parked: new Map(),
           wounds: new Map(),
-          effects: this.createEffects(ref, detailed, vehicle, item.blaze !== undefined),
+          effects: this.createEffects(ref, detailed, vehicle),
           detailed,
-          lit: item.blaze !== undefined,
           origins: [],
           bodyOffset: 0,
         };
         this.nodes.set(ref, node);
         subject.container.addChild(node.effects.container);
-      } else if (node.detailed !== detailed || (!detailed && !node.lit && item.blaze !== undefined)) {
+      } else if (node.detailed !== detailed) {
         node.effects.destroy();
-        node.effects = this.createEffects(ref, detailed, vehicle, item.blaze !== undefined);
+        node.effects = this.createEffects(ref, detailed, vehicle);
         node.detailed = detailed;
-        node.lit = item.blaze !== undefined;
         subject.container.addChild(node.effects.container);
       }
       this.seen.add(ref);
@@ -310,10 +305,9 @@ export class BuildingDamage {
       // Advance on service, not visits: otherwise layer and building rotations can lock in step.
       if (firstWorkedBody !== undefined)
         node.bodyOffset = (bodyStart + firstWorkedBody + 1) % subject.damageBodies.length;
-      const ground = this.placeOrigins(node, wounds?.on ?? stills?.playing, item.blaze !== undefined);
+      const ground = this.placeOrigins(node, wounds?.on ?? stills?.playing);
       node.effects.container.visible = ghost !== true;
-      if (ghost !== true)
-        node.effects.draw(node.origins, hpFrac, level, item.blaze, tick, wind, zoom, ground);
+      if (ghost !== true) node.effects.draw(node.origins, hpFrac, level, tick, wind, zoom, ground);
     }
     for (const [ref, node] of this.nodes) {
       if (this.seen.has(ref)) continue;
@@ -401,12 +395,11 @@ export class BuildingDamage {
     return this.art;
   }
 
-  private createEffects(ref: number, detailed: boolean, vehicle: boolean, burning: boolean): DamageEffects {
+  private createEffects(ref: number, detailed: boolean, vehicle: boolean): DamageEffects {
     if (detailed) {
       const style: DamageEffectStyle = vehicle ? LAND_VEHICLE_DAMAGE_STYLE : BUILDING_DAMAGE_STYLE;
       return new DamageEffects(this.effectArt(), ref, style);
     }
-    if (burning) return new DamageEffects(this.effectArt(), ref, PLAIN_BURNING_STYLE);
     this.baselineArt ??= new DamageEffectTextures(false);
     return new DamageEffects(this.baselineArt, ref, PLAIN_DAMAGE_STYLE);
   }
@@ -447,13 +440,8 @@ export class BuildingDamage {
     }
   }
 
-  /** `still` is a vehicle's picture its plume leaves; its frames change size as it works. A `burning` body
-   *  with no roof to show its flames on shows them at its middle. */
-  private placeOrigins(
-    node: DamageNode,
-    still: ResolvedLayer | undefined,
-    burning: boolean,
-  ): readonly GroundContact[] {
+  /** `still` is a vehicle's picture its plume leaves; its frames change size as it works. */
+  private placeOrigins(node: DamageNode, still: ResolvedLayer | undefined): readonly GroundContact[] {
     // A vehicle has no roof to break through: one plume leaves the middle of its body.
     if (still !== undefined) {
       const { frame, scale } = still;
@@ -478,7 +466,9 @@ export class BuildingDamage {
         node.origins.length = 0;
         return NO_GROUND;
       }
-      this.middleOrigin(node, sprite);
+      const x = sprite.x + sprite.width * PLAIN_ORIGIN_X;
+      const y = sprite.y + sprite.height * PLAIN_ORIGIN_Y;
+      this.plainOrigin(node, x, y, PLAIN_ORIGIN_SIZE);
       return NO_GROUND;
     }
     const { sprite, fractures } = largest;
@@ -495,14 +485,7 @@ export class BuildingDamage {
       count++;
     }
     node.origins.length = count;
-    if (count === 0 && burning) this.middleOrigin(node, sprite);
     return largest.ground;
-  }
-
-  private middleOrigin(node: DamageNode, sprite: Sprite): void {
-    const x = sprite.x + sprite.width * PLAIN_ORIGIN_X;
-    const y = sprite.y + sprite.height * PLAIN_ORIGIN_Y;
-    this.plainOrigin(node, x, y, PLAIN_ORIGIN_SIZE);
   }
 
   private plainOrigin(node: DamageNode, x: number, y: number, size: number): void {

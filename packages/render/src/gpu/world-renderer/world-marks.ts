@@ -7,6 +7,7 @@ import { type ImportMarker, importMarkersOf } from '../../data/scene/import-mark
 import { OverheadColumn } from '../../data/scene/overhead-column.js';
 import type { ElevationField, WaterField } from '../../data/terrain/index.js';
 import type { ViewDetail } from '../../data/view-detail.js';
+import type { WindSway } from '../../data/weather/climate.js';
 import { BloodLayer } from '../blood/layer.js';
 import type { FallenBody } from '../building-damage/building-damage.js';
 import type { DamageEffectTextures } from '../building-damage/effect-textures.js';
@@ -111,6 +112,8 @@ export interface WorldMarksFrame {
   readonly screenViewport?: Viewport;
   readonly fogVisible?: ((x: number, y: number) => boolean) | undefined;
   readonly fogExplored?: ((x: number, y: number) => boolean) | undefined;
+  /** The weather's wind this frame. */
+  readonly wind: WindSway;
   /** Interpolated render clock (`tick + alpha`) so fades, demolition and plumes glide at any frame rate. */
   readonly renderTime: number;
   /** The drawn ships, off the pool's culled draw list. */
@@ -437,6 +440,7 @@ export class WorldMarks {
       viewport,
       detail: frame.detail,
       fogVisible: frame.fogVisible,
+      wind: frame.wind,
       renderTime,
     });
     this.deflections.draw(frame);

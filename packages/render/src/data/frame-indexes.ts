@@ -5,7 +5,7 @@ import { collectRebuiltPositioned, touchedIdsOf } from './scene/build/scene-feed
 import { flagHoldersOf } from './scene/flag-owner.js';
 import { type ImportMarkerExemption, importMarkersOf } from './scene/import-markers.js';
 import {
-  bodiesAblazeOf,
+  ablazeOf,
   burningArrowsOf,
   enterableStoresOf,
   groundFiresOf,
@@ -40,7 +40,7 @@ export const RENDER_FRAME_INDEX_READERS: readonly FrameIndexReader[] = [
   { name: 'siege shots', read: (snapshot) => siegeShotsOf(snapshot) },
   { name: 'burning arrows', read: (snapshot) => burningArrowsOf(snapshot) },
   { name: 'ground fires', read: (snapshot) => groundFiresOf(snapshot) },
-  { name: 'bodies ablaze', read: (snapshot) => bodiesAblazeOf(snapshot) },
+  { name: 'ablaze', read: (snapshot) => ablazeOf(snapshot) },
   { name: 'fog ghost vehicles', read: (snapshot) => entitiesWith(snapshot, 'Vehicle') },
   { name: 'road network', read: (snapshot) => roadRevisionOf(snapshot) },
   { name: 'road shards', read: (snapshot) => entitiesWith(snapshot, 'RoadShard') },

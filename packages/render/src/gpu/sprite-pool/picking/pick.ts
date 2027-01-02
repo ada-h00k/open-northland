@@ -1,8 +1,8 @@
-import type { BlazeSize } from '@open-northland/data';
-import { Sprite } from 'pixi.js';
-import type { SelectionEllipse } from '../../../data/sprites/atlas.js';
+import { Sprite, type TextureSource } from 'pixi.js';
+import type { AtlasFrame, SelectionEllipse } from '../../../data/sprites/atlas.js';
 import { PalettedQuad, PalettedSprite } from '../../paletted-sprite/index.js';
 import { SelectionSprite } from '../../selection/sprite-effect.js';
+import type { ResolvedLayer } from '../layers/resolved-layer.js';
 import type {
   EntityBounds,
   PalettedPooledEntity,
@@ -33,17 +33,39 @@ export interface DrawnGeometry {
   readonly bodyOf?: (ref: number) => readonly SelectionSprite[] | undefined;
   /** A drawn ship's keel line ({@link keelOf}), valid until the next call. */
   readonly keelOf?: (ref: number) => readonly number[] | undefined;
+  /** A drawn building or vehicle as its fire sees it ({@link burnSiteOf}). */
+  readonly burnSiteOf?: (ref: number) => BurnSite | undefined;
+}
+
+/** The largest picture of a drawn building, and where the top left corner of its frame stands, world px. */
+export interface BurnPicture {
+  readonly source: TextureSource;
+  readonly frame: AtlasFrame;
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+  /** The share of it that stands, from the ground up: 1 for a finished building. */
+  readonly built: number;
+}
+
+/** Where a building or a vehicle stands on the screen for the fire on it, world px. */
+export interface BurnSite {
+  readonly x: number;
+  readonly y: number;
+  readonly depth: number;
+  readonly bounds: EntityBounds;
+  /** A building's; a vehicle has none. */
+  readonly picture: BurnPicture | undefined;
+  /** A ship's ({@link keelOf}). */
+  readonly keel: readonly number[] | undefined;
 }
 
 /** One drawn damaged building, gate or land vehicle, including a remembered appearance under fog. */
 export interface DamagedBuilding {
   readonly ref: number;
   readonly hpFrac: number;
-  /** The fire a fiery blow lit on it. */
-  readonly blaze?: BlazeSize;
   readonly ghost?: boolean;
-  /** A land vehicle: its body changes frame as it turns and works, and it smokes less and only a fiery blow
-   *  sets it alight. */
+  /** A land vehicle: its body changes frame as it turns and works, and it smokes less and never burns. */
   readonly vehicle?: boolean;
 }
 
@@ -51,8 +73,6 @@ export interface DamagedBuilding {
 export interface DamagedShip {
   readonly ref: number;
   readonly hpFrac: number;
-  /** The fire a fiery blow lit on it. */
-  readonly blaze?: BlazeSize;
   readonly ghost?: boolean;
 }
 
@@ -118,6 +138,39 @@ export function bodyLayersOf(
     out.push(spr);
   }
   return out;
+}
+
+/**
+ * What the fire on a building or a vehicle needs to know of it. `undefined` when it is not drawn this frame,
+ * or only as the player remembers it under the fog, where no fire shows.
+ */
+export function burnSiteOf(pe: PooledEntity | undefined, frameId: number): BurnSite | undefined {
+  const item = pe?.bound.item;
+  if (pe === undefined || item === undefined || item.ghost === true || item.portraitOnly === true)
+    return undefined;
+  const bounds = boundsOf(pe, frameId);
+  const anchor = anchorOf(pe, frameId);
+  if (bounds === undefined || anchor === undefined) return undefined;
+  const depth = pe.container.zIndex;
+  // The frame line of a ship is rebuilt at each heading, so its fire takes a copy.
+  const keel = pe.paletted ? keelOf(pe, frameId, []) : undefined;
+  const picture = pe.kind === 'building' && !pe.paletted ? pictureOf(pe, bounds) : undefined;
+  return { ...anchor, depth, bounds, picture, keel };
+}
+
+function pictureOf(pe: PlainPooledEntity, bounds: EntityBounds): BurnPicture | undefined {
+  let largest: ResolvedLayer | undefined;
+  for (const layer of pe.slotLayers) {
+    // A front part repeats pixels of the body, and an overlay or a shadow is no part of it.
+    if (layer.boundsExempt === true || layer.shadow === true || layer.front !== undefined) continue;
+    const area = layer.frame.width * layer.frame.height;
+    if (largest === undefined || area > largest.frame.width * largest.frame.height) largest = layer;
+  }
+  if (largest === undefined) return undefined;
+  const { source, frame, scale, reveal = 1 } = largest;
+  const x = pe.container.x + (largest.dx ?? 0) + frame.offsetX * scale;
+  const y = pe.container.y + (largest.dy ?? 0) + frame.offsetY * scale;
+  return bounds.maxX <= bounds.minX ? undefined : { source, frame, x, y, scale, built: reveal };
 }
 
 /** The world-space bounding box of an entity's sprite as drawn this frame; `undefined` leaves the picker

@@ -1,8 +1,7 @@
-import type { BlazeSize } from '@open-northland/data';
 import { systems } from '@open-northland/sim';
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { smokePuff } from '../../data/effects/smoke.js';
-import { clamp, clamp01, lerp } from '../../data/math.js';
+import { clamp01 } from '../../data/math.js';
 import type { WindSway } from '../../data/weather/climate.js';
 import { worldBatched } from '../world-batch/batcher.js';
 import { type DamageEffectTextures, FIRE_FRAMES, FIRE_VARIANTS } from './effect-textures.js';
@@ -26,12 +25,9 @@ export interface DamageEffectStyle {
   readonly chips: number;
   /** Multiplies each puff's opacity. */
   readonly smoke: number;
-  /** The damage level the first flame lights at, and how far past it, at most, a body's own draw puts it.
-   *  Infinite where damage alone lights none, and only a fiery blow does. */
+  /** The damage level the first flame lights at, and how far past it, at most, a body's own draw puts it. */
   readonly flameOnset: number;
   readonly flameJitter: number;
-  /** How large the flames of a big fire from a fiery blow stand, against their art. */
-  readonly blazeSize: number;
 }
 
 /** Where a house's first flame lights, a little past half its health, and how much one house's flames
@@ -64,7 +60,6 @@ export const BUILDING_DAMAGE_STYLE: DamageEffectStyle = {
   smoke: 1,
   flameOnset: HOUSE_FLAME_ONSET,
   flameJitter: HOUSE_FLAME_JITTER,
-  blazeSize: 1.5,
 };
 /** The look with the damage setting off: one thin plume. */
 export const PLAIN_DAMAGE_STYLE: DamageEffectStyle = {
@@ -76,13 +71,6 @@ export const PLAIN_DAMAGE_STYLE: DamageEffectStyle = {
   smoke: 1,
   flameOnset: HOUSE_FLAME_ONSET,
   flameJitter: HOUSE_FLAME_JITTER,
-  blazeSize: 1.2,
-};
-/** The same once a fiery blow sets the body alight, which is a state of it and not its damage. */
-export const PLAIN_BURNING_STYLE: DamageEffectStyle = {
-  ...PLAIN_DAMAGE_STYLE,
-  flames: 1,
-  flameOnset: Number.POSITIVE_INFINITY,
 };
 /** A ship burns like a house under fewer, thinner plumes, lit where the sim sets its hull afire. Tuned
  *  by eye. */
@@ -96,29 +84,19 @@ export const SHIP_DAMAGE_STYLE: DamageEffectStyle = {
   flameOnset: damageLevel(systems.SHIP_FIRE_HEALTH_PERCENT / PERCENT),
   // No lag: the flame lights the moment the hull starts to burn.
   flameJitter: 0,
-  blazeSize: 1.3,
 };
-/** A cart or a catapult splinters, and burns only from a fiery blow; its one thin plume is denser so it still
- *  reads. Tuned by eye. */
+/** A cart or a catapult splinters and never burns; its one thin plume is denser so it still reads.
+ *  Tuned by eye. */
 export const LAND_VEHICLE_DAMAGE_STYLE: DamageEffectStyle = {
   rubble: false,
   plumes: 1,
   puffs: 3,
-  flames: 1,
+  flames: 0,
   chips: 5,
   smoke: 1.8,
-  flameOnset: Number.POSITIVE_INFINITY,
-  flameJitter: 0,
-  blazeSize: 2,
+  flameOnset: HOUSE_FLAME_ONSET,
+  flameJitter: HOUSE_FLAME_JITTER,
 };
-
-/** How far each fire of a fiery blow catches, which lights that share of a body's flames; the ticks it takes
- *  to flare up or die down; the share of their full size its flames start from; and how thick its smoke is.
- *  Tuned by eye. */
-const BLAZE_LEVEL_OF: Readonly<Record<BlazeSize, number>> = { small: 0.5, big: 1 };
-const BLAZE_EASE_TICKS = 10;
-const BLAZE_LEAST_SIZE = 0.35;
-const BLAZE_SMOKE = 0.8;
 
 /** Puffs a plume draws below {@link DETAIL_ZOOM}. */
 const FAR_PUFFS = 3;
@@ -137,9 +115,6 @@ export class DamageEffects {
   private hitTick = -Infinity;
   private readonly pose = { x: 0, y: 0, radius: 0, alpha: 0, age: 0 };
   private lastHp: number | undefined;
-  /** How far the fire of a fiery blow has caught, 0..1, as of {@link blazeTick}. */
-  private blaze = 0;
-  private blazeTick: number | undefined;
 
   constructor(
     private readonly art: DamageEffectTextures,
@@ -183,7 +158,6 @@ export class DamageEffects {
     origins: readonly DamageOrigin[],
     hp: number,
     level: number,
-    blazeSize: BlazeSize | undefined,
     tick: number,
     wind: WindSway | undefined,
     zoom: number,
@@ -195,8 +169,7 @@ export class DamageEffects {
     this.rubble?.draw(ground, Math.round(level * 16) / 16, true);
     if (this.lastHp !== undefined && hp < this.lastHp - 0.0001) this.hitTick = tick;
     this.lastHp = hp;
-    const blaze = this.easeBlaze(blazeSize, tick);
-    const fire = Math.max(blaze, style.flames > 0 ? clamp01((level - style.flameOnset) / 0.75) : 0);
+    const fire = style.flames > 0 ? clamp01((level - style.flameOnset) / 0.75) : 0;
     const count = zoom < DETAIL_ZOOM ? 1 : style.plumes;
     const perPlume = zoom >= DETAIL_ZOOM ? style.puffs : Math.min(FAR_PUFFS, style.puffs);
     for (let i = 0; i < this.smoke.length; i++) {
@@ -205,10 +178,7 @@ export class DamageEffects {
       const e = Math.floor(i / style.puffs),
         p = i % style.puffs;
       const origin = origins[e];
-      const plume = Math.max(
-        clamp01((level - SMOKE_ONSET - e * 0.85) / 0.8),
-        BLAZE_SMOKE * clamp01(2 * (blaze * style.plumes - e)),
-      );
+      const plume = clamp01((level - SMOKE_ONSET - e * 0.85) / 0.8);
       puff.visible = plume > 0 && e < count && p < perPlume && origin !== undefined;
       if (!puff.visible || origin === undefined) continue;
       const pose = smokePuff(
@@ -235,8 +205,7 @@ export class DamageEffects {
       if (flame === undefined) continue;
       const origin = origins[i];
       const onset = style.flameOnset + i * 0.55 + noise(origin?.seed ?? this.seed, 110) * style.flameJitter;
-      const lit = Math.max(clamp01((level - onset) / 0.75), clamp01(2 * (blaze * style.flames - i)));
-      const weight = zoom >= DETAIL_ZOOM || i === 0 ? lit : 0;
+      const weight = zoom >= DETAIL_ZOOM || i === 0 ? clamp01((level - onset) / 0.75) : 0;
       this.flameWeights[i] = weight;
       flame.visible = weight > 0 && origin !== undefined;
       if (!flame.visible || origin === undefined) continue;
@@ -244,10 +213,9 @@ export class DamageEffects {
       const frame = Math.floor(tick * (1.1 + noise(origin.seed, 101) * 1.1) + phase * 4) % FIRE_FRAMES;
       const variant = Math.floor(noise(origin.seed, 102) * FIRE_VARIANTS);
       flame.texture = this.art.flames[variant * FIRE_FRAMES + frame] ?? Texture.EMPTY;
-      const worn =
+      const size =
         Math.max(0.3, Math.min(0.9, origin.size / 34)) *
         (0.85 + clamp01(level - 4) * 0.25 + clamp01(level - 5) * 0.25);
-      const size = blaze > 0 ? Math.max(worn, style.blazeSize * lerp(BLAZE_LEAST_SIZE, 1, blaze)) : worn;
       const breathe = 1 + Math.sin(tick * (0.07 + noise(origin.seed, 103) * 0.06) + phase) * 0.12;
       flame.position.set(origin.x, origin.y + 2);
       flame.scale.set(
@@ -290,15 +258,6 @@ export class DamageEffects {
       chip.tint = origin.colour;
       chip.alpha = Math.min(1, (13 - age) / 4);
     }
-  }
-
-  private easeBlaze(size: BlazeSize | undefined, tick: number): number {
-    const target = size === undefined ? 0 : BLAZE_LEVEL_OF[size];
-    const most = Math.max(0, tick - (this.blazeTick ?? tick)) / BLAZE_EASE_TICKS;
-    // One first seen alight burns in full, as after a look away or in a paused game.
-    this.blaze = this.blazeTick === undefined ? target : this.blaze + clamp(target - this.blaze, -most, most);
-    this.blazeTick = tick;
-    return this.blaze;
   }
 
   /** Throw the chips now, for a blow no health change reports: the one that destroys the body. */

@@ -323,8 +323,8 @@ export function groundFiresOf(snapshot: WorldSnapshot): readonly EntitySnapshot[
   return entitiesWith(snapshot, 'GroundFire');
 }
 
-/** The snapshot's living bodies, buildings and vehicles on fire (`Ablaze`), under the same terms as {@link groundFiresOf}. */
-export function bodiesAblazeOf(snapshot: WorldSnapshot): readonly EntitySnapshot[] {
+/** The snapshot's bodies, buildings and vehicles on fire (`Ablaze`), under the terms of {@link groundFiresOf}. */
+export function ablazeOf(snapshot: WorldSnapshot): readonly EntitySnapshot[] {
   return entitiesWith(snapshot, 'Ablaze');
 }
 

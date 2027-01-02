@@ -68,8 +68,10 @@ import { NightBearers } from './night-bearers.js';
 import { GHOST_TINT, type GhostOccluder, ghostTintOf, OcclusionGhosts, occludes } from './occlusion.js';
 import {
   anchorOf,
+  type BurnSite,
   bodyLayersOf,
   boundsOf,
+  burnSiteOf,
   type DamagedBuilding,
   type DamagedShip,
   type DrawnWalker,
@@ -1067,7 +1069,6 @@ export class SpritePool {
           this.damaged.push({
             ref: item.ref,
             hpFrac: item.hpFrac,
-            ...(item.blaze === undefined ? {} : { blaze: item.blaze }),
             ...(item.ghost === true ? { ghost: true } : {}),
           });
         if (kind === 'building' && houses !== undefined && standsFinished(item)) {
@@ -1085,7 +1086,6 @@ export class SpritePool {
             this.damaged.push({
               ref: item.ref,
               hpFrac: item.hpFrac,
-              ...(item.blaze === undefined ? {} : { blaze: item.blaze }),
               vehicle: true,
               ...(item.ghost === true ? { ghost: true } : {}),
             });
@@ -1093,7 +1093,6 @@ export class SpritePool {
             this.damagedShips.push({
               ref: item.ref,
               hpFrac: item.hpFrac,
-              ...(item.blaze === undefined ? {} : { blaze: item.blaze }),
               ...(item.ghost === true ? { ghost: true } : {}),
             });
         }
@@ -1317,6 +1316,12 @@ export class SpritePool {
   bodyOf(ref: number): readonly SelectionSprite[] | undefined {
     const pe = this.pool.get(ref);
     return bodyLayersOf(pe, this.currentFrameOf(pe), this.bodyScratch);
+  }
+
+  /** {@link burnSiteOf} for `ref`. */
+  burnSiteOf(ref: number): BurnSite | undefined {
+    const pe = this.pool.get(ref);
+    return burnSiteOf(pe, this.currentFrameOf(pe));
   }
 
   stats(): { drawn: number; pooled: number } {

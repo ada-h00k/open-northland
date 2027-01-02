@@ -124,7 +124,8 @@ export class FireBrush {
     puff.zIndex = depth;
   }
 
-  /** One sprite of a fire's own art; `lean` slants it about its foot, radians, to the left when positive. */
+  /** One sprite of a fire's own art; `lean` slants it about its foot, radians, to the left when positive, and
+   *  `slope` tilts the line it stands on, down to the right when positive. */
   sheetSprite(
     texture: Texture,
     { footY, nightLit }: SheetStand,
@@ -135,6 +136,7 @@ export class FireBrush {
     scaleY: number,
     alpha: number,
     lean = 0,
+    slope = 0,
   ): void {
     if (alpha <= 0) return;
     const sprite = this.flames.next();
@@ -142,7 +144,7 @@ export class FireBrush {
     sprite.anchor.set(0.5, footY);
     sprite.position.set(x, y);
     sprite.scale.set(scaleX, scaleY);
-    sprite.skew.set(lean, 0);
+    sprite.skew.set(lean, slope);
     sprite.nightLit = nightLit;
     sprite.alpha = alpha;
     sprite.zIndex = depth;

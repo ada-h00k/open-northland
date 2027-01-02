@@ -6,7 +6,7 @@ import { isIndexedSource } from '../pixel-art/registry.js';
 import type { DamagedShip } from '../sprite-pool/picking/pick.js';
 import { RecolouredPageSource, readFrameRgba } from '../textures/recoloured-pages.js';
 import type { DamageEffectTextures } from './effect-textures.js';
-import { DamageEffects, type DamageOrigin, PLAIN_BURNING_STYLE, SHIP_DAMAGE_STYLE } from './effects.js';
+import { DamageEffects, type DamageOrigin, PLAIN_DAMAGE_STYLE, SHIP_DAMAGE_STYLE } from './effects.js';
 import { damageLevel, MAX_DAMAGE_LEVEL } from './surface.js';
 
 /** A drawn ship: its pooled container at the feet anchor and its layers, the hull meshes among them. */
@@ -180,7 +180,7 @@ export class ShipDamage {
   ): void {
     this.seen.clear();
     this.listed.clear();
-    for (const { ref, hpFrac, blaze, ghost } of damaged) {
+    for (const { ref, hpFrac, ghost } of damaged) {
       const body = bodyOf(ref);
       if (body === undefined) continue;
       const level = damageLevel(hpFrac);
@@ -197,7 +197,7 @@ export class ShipDamage {
         node = undefined;
       }
       if (node === undefined) {
-        const style = detailed ? SHIP_DAMAGE_STYLE : PLAIN_BURNING_STYLE;
+        const style = detailed ? SHIP_DAMAGE_STYLE : PLAIN_DAMAGE_STYLE;
         node = { body, effects: new DamageEffects(this.art(), ref, style), detailed, origins: [] };
         this.nodes.set(ref, node);
       }
@@ -205,7 +205,7 @@ export class ShipDamage {
       const marks = node.effects.container;
       if (body.container.children.at(-1) !== marks) body.container.addChild(marks);
       placeDeckFires(node.origins, this.box);
-      node.effects.draw(node.origins, hpFrac, level, blaze, tick, wind, zoom, NO_GROUND);
+      node.effects.draw(node.origins, hpFrac, level, tick, wind, zoom, NO_GROUND);
     }
     for (const [ref, node] of this.nodes) {
       if (this.seen.has(ref)) continue;

@@ -1,4 +1,3 @@
-import type { BlazeSize } from '@open-northland/data';
 import type { WorkedBatch } from '../lighting/work-light.js';
 import type { InHouseClip } from './in-house.js';
 import type { ShotShape } from './projectiles/launch.js';
@@ -149,8 +148,6 @@ export interface DrawItem extends Readonly<StaticDrawFields> {
   readonly rage?: 'raging' | 'spent';
   /** For a settler: how hot the fire on the body is, 0..1 (`burnHeat`). */
   readonly ablaze?: number;
-  /** For a building or a vehicle: the size of the fire a fiery blow lit on it. */
-  readonly blaze?: BlazeSize;
   /** For a settler: lightning holds the body in its clip. */
   readonly shocked?: boolean;
   /** For a settler: how strong the poison in the body is, 1..`POISON_STRENGTH_STEPS`. For a projectile: 1
@@ -346,7 +343,6 @@ export function newDrawItem(
     frostTick: undefined,
     rage: undefined,
     ablaze: undefined,
-    blaze: undefined,
     shocked: undefined,
     poison: undefined,
     venom: undefined,

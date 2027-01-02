@@ -893,6 +893,7 @@ export class WorldRenderer {
       drawn: this.pool,
       elevation: this.elevation,
       viewport: vp,
+      wind: this.wind,
       renderTime,
       screenViewport: weatherView.viewport,
       fogVisible: fogFrame.fogVisible,

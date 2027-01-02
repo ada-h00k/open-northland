@@ -4,7 +4,7 @@ import { SelectionSprite } from '../../selection/sprite-effect.js';
 import { worldBatched } from '../../world-batch/batcher.js';
 
 /** What burns. With its id it names the sprites it keeps from frame to frame. */
-export type FireSource = 'arrow' | 'stone' | 'groundFire' | 'burst' | 'mark' | 'body';
+export type FireSource = 'arrow' | 'stone' | 'groundFire' | 'burst' | 'mark' | 'body' | 'structure';
 
 interface SpriteGroup {
   readonly sprites: SelectionSprite[];
@@ -33,6 +33,7 @@ export class FireSprites {
     burst: newGroups(),
     mark: newGroups(),
     body: newGroups(),
+    structure: newGroups(),
   };
   private readonly everyKind = Object.values(this.kinds);
   /** The fire {@link from} named last, and its group once it drew a sprite. */

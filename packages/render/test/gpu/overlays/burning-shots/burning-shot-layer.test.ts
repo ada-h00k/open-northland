@@ -6,7 +6,7 @@ import { LightSiteList } from '../../../../src/data/lighting/light-sites.js';
 import { ONE } from '../../../../src/data/projection/index.js';
 import { VIEW_DETAILS } from '../../../../src/data/view-detail.js';
 import type { DamageEffectTextures } from '../../../../src/gpu/building-damage/effect-textures.js';
-import type { BodyFireArt } from '../../../../src/gpu/overlays/burning-shots/body-fire-art.js';
+import type { BakedFireArt } from '../../../../src/gpu/overlays/burning-shots/baked-fire-art.js';
 import { BurningShotLayer } from '../../../../src/gpu/overlays/burning-shots/burning-shot-layer.js';
 import type { BurningShotFrame } from '../../../../src/gpu/overlays/burning-shots/frame.js';
 import { drawnGeometry, snapshotOf } from '../../../support/fixtures.js';
@@ -24,7 +24,7 @@ const bodyArt = {
   ready: () => true,
   cell: () => Texture.EMPTY,
   destroy: () => {},
-} as unknown as BodyFireArt;
+} as unknown as BakedFireArt;
 
 const shot = (id: number, fields: Record<string, unknown> = {}) => ({
   id,
@@ -55,7 +55,7 @@ const landing = {
 
 function fire() {
   const parent = new Container();
-  const layer = new BurningShotLayer(parent, () => art, bodyArt);
+  const layer = new BurningShotLayer(parent, () => art, bodyArt, bodyArt);
   const draw = (entities: Parameters<typeof snapshotOf>[0], over: Partial<BurningShotFrame> = {}) => {
     layer.draw({
       snapshot: snapshotOf(entities, TICK),
@@ -172,5 +172,60 @@ describe('BurningShotLayer', () => {
     const { shown } = draw([man], { drawn: at(2 * FEET.x), renderTime: 2 * TICK + 2 });
     expect(shown.length).toBeGreaterThan(0);
     for (const sprite of shown) expect(sprite.skew.x).toBe(0);
+  });
+
+  describe('on a building or a vehicle alight', () => {
+    const LONG = 20 * TICK;
+    const house = {
+      id: HOUSE,
+      components: { Building: {}, Ablaze: { size: 'big', pending: 100, perSecond: 25 } },
+    };
+    const standing = drawnGeometry({
+      burnSiteOf: () => ({
+        ...FEET,
+        depth: HOUSE_DEPTH,
+        bounds: { minX: FEET.x - 60, maxX: FEET.x + 60, minY: FEET.y - 90, maxY: FEET.y },
+        picture: undefined,
+        keel: undefined,
+      }),
+    });
+
+    it('burns before and behind it, lights the ground and dies down once the fire is out', () => {
+      const { draw } = fire();
+      const { shown, lights } = draw([house], { drawn: standing });
+      expect(lights).toEqual([['fire', HOUSE]]);
+      expect(shown.some((sprite) => sprite.zIndex > HOUSE_DEPTH)).toBe(true);
+      expect(shown.some((sprite) => sprite.zIndex < HOUSE_DEPTH)).toBe(true);
+      const spared = { id: HOUSE, components: { Building: {} } };
+      expect(draw([spared], { drawn: standing, renderTime: TICK + 1 }).lights).toEqual([['fire', HOUSE]]);
+      const out = draw([spared], { drawn: standing, renderTime: TICK + LONG });
+      expect(out.lights).toEqual([]);
+      expect(draw([spared], { drawn: standing, renderTime: TICK + 3 * LONG }).shown).toEqual([]);
+    });
+
+    it('spreads from its first flame while the game is watched', () => {
+      const { draw } = fire();
+      draw([], { drawn: standing });
+      draw([house], { drawn: standing, renderTime: TICK + 1 });
+      const caught = draw([house], { drawn: standing, renderTime: TICK + 4 }).shown.length;
+      expect(caught).toBeGreaterThan(0);
+      let spread = caught;
+      for (let time = TICK + 8; time < TICK + LONG; time += 4)
+        spread = draw([house], { drawn: standing, renderTime: time }).shown.length;
+      expect(spread).toBeGreaterThan(caught);
+    });
+
+    it('goes down over the ruins of one that fell, and shows none the pool does not draw', () => {
+      const { draw } = fire();
+      draw([house], { drawn: standing });
+      const lowest = (nodes: readonly Container[]): number => Math.min(...nodes.map((node) => node.y));
+      const stood = lowest(draw([house], { drawn: standing }).shown);
+      draw([], { renderTime: TICK + 1 });
+      const fallen = draw([], { renderTime: TICK + 20 });
+      expect(fallen.shown.length).toBeGreaterThan(0);
+      expect(lowest(fallen.shown)).toBeGreaterThan(stood);
+      expect(draw([], { renderTime: TICK + LONG }).shown).toEqual([]);
+      expect(draw([house], { renderTime: TICK + LONG })).toMatchObject({ shown: [], lights: [] });
+    });
   });
 });

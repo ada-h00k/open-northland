@@ -23,7 +23,6 @@ import {
   assignProjectileArc,
   assignSettlerFields,
   assignStockpileFields,
-  assignStructureBlaze,
   pushSignpostItems,
 } from './collect-fields.js';
 import type { DrawList } from './draw-list.js';
@@ -74,11 +73,9 @@ export function assembleItem(
     case 'vehicle':
       readVehicleFields(item, components); // its `state` came with the pose
       readVehicleDriver(item, components, build.snapshot, build.playedJobOf);
-      assignStructureBlaze(item, components);
       break;
     case 'building':
       assignBuildingFields(item, components);
-      assignStructureBlaze(item, components);
       break;
     case 'palisade':
       item.x += assignPalisadeFields(item, entity.id, components, build.palisades);

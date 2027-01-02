@@ -42,6 +42,18 @@ export {
   groundFireStrength,
 } from './burning-shots.js';
 export {
+  caughtStructure,
+  easeStructure,
+  type FirePuff,
+  firePuff,
+  roofFireFrame,
+  type StructureBlaze,
+  seatLit,
+  spreadOrder,
+  structureFall,
+  structureFlare,
+} from './burning-structures.js';
+export {
   type BuildingCollapse,
   COLLAPSE_LIFETIME_TICKS,
   COLLAPSE_SMOKE_LEAD_TICKS,
@@ -72,6 +84,20 @@ export {
   wreckAlpha,
 } from './marks.js';
 export { frac } from './random.js';
+export {
+  bakeRoofFires,
+  ROOF_CHAR_CELL,
+  ROOF_FIRE_COLUMNS,
+  ROOF_FIRE_FOOT,
+  ROOF_FIRE_FRAME_H,
+  ROOF_FIRE_FRAME_W,
+  ROOF_FIRE_ROWS,
+  ROOF_FIRE_TEXEL,
+  ROOF_GLOW_CELL,
+  type RoofFire,
+  roofFireCell,
+} from './roof-fire.js';
+export { type FireSeat, roofSeats } from './roof-seats.js';
 export {
   foldShipSinkings,
   type ShipSinking,

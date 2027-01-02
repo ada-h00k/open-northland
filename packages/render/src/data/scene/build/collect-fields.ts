@@ -137,15 +137,6 @@ export function assignSettlerFields(
   if (scriptedLook !== undefined) item.scriptedLook = scriptedLook;
 }
 
-/** The fire a fiery blow lit on a building or a vehicle. */
-export function assignStructureBlaze(
-  item: MutableDrawItem,
-  components: Readonly<Record<string, unknown>>,
-): void {
-  const fire = readAblaze(components);
-  if (fire !== null) item.blaze = fire.size;
-}
-
 export function assignBuildingFields(
   item: MutableDrawItem,
   components: Readonly<Record<string, unknown>>,
