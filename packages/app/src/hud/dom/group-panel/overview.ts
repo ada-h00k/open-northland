@@ -48,9 +48,9 @@ function createGearLine(deps: Pick<GroupPanelDeps, 'icons'>, select: SelectGear)
       if (item.goodId !== undefined && frame instanceof HTMLElement)
         deps.icons(frame, item.goodId, GEAR_ICON_PX);
       const summary =
-        item.sips === null
+        item.uses === null
           ? formatMessage(copy.itemTooltip, { good: item.label, count: item.count })
-          : formatMessage(copy.itemSipsTooltip, { good: item.label, count: item.count, sips: item.sips });
+          : formatMessage(copy.itemUsesTooltip, { good: item.label, count: item.count, uses: item.uses });
       setAttribute(
         node,
         'aria-label',

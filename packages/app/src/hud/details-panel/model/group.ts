@@ -37,7 +37,7 @@ import {
   playedJobIn,
   type UnitPanelModelContext,
 } from './context.js';
-import { countedUsesOf } from './good-effect.js';
+import { countedUsesOf, useCountText } from './good-effect.js';
 import { satisfactionBars } from './settler.js';
 import { type RefusableOrders, type SettlerRole, settlerRole } from './settler-household.js';
 import { vehicleClassOf } from './vehicle.js';
@@ -90,13 +90,13 @@ export interface GroupMemberModel {
   readonly bag: readonly GroupBagGood[];
 }
 
-/** One good worn or carried across the scope, with how many hold it; `sips` counts a draught's uses left. */
+/** One good worn or carried across the scope, with how many hold it; `uses` words what its pieces have left. */
 export interface GroupGearItem {
   readonly goodId: string | undefined;
   readonly ids: readonly number[];
   readonly label: string;
   readonly count: number;
-  readonly sips: number | null;
+  readonly uses: string | null;
 }
 
 /** Goods and holders in one slot; `bare` names the eligible members whose slot is empty. */
@@ -418,17 +418,17 @@ function vehicleFacts(ctx: UnitPanelModelContext, ent: SnapshotEntity, owned: bo
   };
 }
 
-/** Count goods across members, most common first; a draught sums the sips its bottles have left. */
+/** Count goods across members, most common first; a good with counted uses sums what its pieces have left. */
 function gearItems(
   ctx: UnitPanelModelContext,
   entries: readonly { readonly id: number; readonly goodType: number; readonly used?: number | undefined }[],
 ): GroupGearItem[] {
-  const tally = new Map<number, { ids: Set<number>; sips: number }>();
+  const tally = new Map<number, { ids: Set<number>; uses: number }>();
   for (const entry of entries) {
-    const row = tally.get(entry.goodType) ?? { ids: new Set<number>(), sips: 0 };
+    const row = tally.get(entry.goodType) ?? { ids: new Set<number>(), uses: 0 };
     row.ids.add(entry.id);
     const uses = countedUsesOf(goodDef(ctx, entry.goodType)?.equip);
-    if (uses !== undefined) row.sips += Math.round((uses * remainingPct(entry.used)) / FULL_PCT);
+    if (uses !== undefined) row.uses += Math.round((uses * remainingPct(entry.used)) / FULL_PCT);
     tally.set(entry.goodType, row);
   }
   return [...tally]
@@ -439,7 +439,10 @@ function gearItems(
         label: goodLabel(ctx, goodType),
         count: row.ids.size,
         ids: [...row.ids],
-        sips: countedUsesOf(def?.equip) === undefined ? null : row.sips,
+        uses:
+          def?.equip === undefined || countedUsesOf(def.equip) === undefined
+            ? null
+            : useCountText(def.equip, row.uses),
       };
     })
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));

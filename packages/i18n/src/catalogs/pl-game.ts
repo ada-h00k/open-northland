@@ -1201,7 +1201,7 @@ export const plGame = {
       gearNone: '-',
       gearNoneTooltip: 'Nikogo w tej zakładce to nie dotyczy',
       itemTooltip: '{good} · {count}',
-      itemSipsTooltip: '{good} · {count} · łyków: {sips}',
+      itemUsesTooltip: '{good} · {count} · {uses}',
       military: 'Wojsko',
       siegeStance: 'Katapulty',
       fleet: 'Statki',

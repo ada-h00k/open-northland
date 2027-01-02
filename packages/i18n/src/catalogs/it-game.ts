@@ -1236,7 +1236,7 @@ export const itGame = {
       gearNone: '-',
       gearNoneTooltip: 'Nessuno in questa scheda lo indossa',
       itemTooltip: '{good} · {count}',
-      itemSipsTooltip: '{good} · {count} · sorsi: {sips}',
+      itemUsesTooltip: '{good} · {count} · {uses}',
       military: 'Militare',
       siegeStance: 'Catapulte',
       fleet: 'Navi',

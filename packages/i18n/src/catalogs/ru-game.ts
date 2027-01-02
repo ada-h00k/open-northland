@@ -1281,7 +1281,7 @@ export const ruGame = {
       gearNone: '-',
       gearNoneTooltip: 'Никто на этой вкладке не носит это снаряжение',
       itemTooltip: '{good} · {count}',
-      itemSipsTooltip: '{good} · {count} · глотков: {sips}',
+      itemUsesTooltip: '{good} · {count} · {uses}',
       military: 'Войска',
       siegeStance: 'Катапульты',
       fleet: 'Корабли',

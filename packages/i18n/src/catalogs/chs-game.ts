@@ -1159,7 +1159,7 @@ export const chsGame = {
       gearNone: '-',
       gearNoneTooltip: '此标签页中无人佩戴此物',
       itemTooltip: '{good} · {count}',
-      itemSipsTooltip: '{good} · {count} · 口数：{sips}',
+      itemUsesTooltip: '{good} · {count} · {uses}',
       military: '军事',
       siegeStance: '投石机',
       fleet: '船只',

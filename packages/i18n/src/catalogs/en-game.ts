@@ -1223,7 +1223,7 @@ export const enGame = {
       gearNone: '-',
       gearNoneTooltip: 'Nobody in this tab wears this',
       itemTooltip: '{good} · {count}',
-      itemSipsTooltip: '{good} · {count} · sips: {sips}',
+      itemUsesTooltip: '{good} · {count} · {uses}',
       military: 'Military',
       siegeStance: 'Catapults',
       fleet: 'Ships',

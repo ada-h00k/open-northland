@@ -1298,7 +1298,7 @@ export const deGame = {
       gearNone: '-',
       gearNoneTooltip: 'Niemand in diesem Reiter trägt dies',
       itemTooltip: '{good} · {count}',
-      itemSipsTooltip: '{good} · {count} · Schlucke: {sips}',
+      itemUsesTooltip: '{good} · {count} · {uses}',
       military: 'Militär',
       siegeStance: 'Katapulte',
       fleet: 'Schiffe',

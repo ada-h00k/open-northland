@@ -1160,7 +1160,7 @@ export const chtGame = {
       gearNone: '-',
       gearNoneTooltip: '此分頁中沒有人穿戴這項裝備',
       itemTooltip: '{good} · {count}',
-      itemSipsTooltip: '{good} · {count} · 剩餘口數：{sips}',
+      itemUsesTooltip: '{good} · {count} · {uses}',
       military: '軍事',
       siegeStance: '投石機',
       fleet: '船隻',

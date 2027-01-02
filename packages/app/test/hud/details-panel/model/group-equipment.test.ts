@@ -57,6 +57,23 @@ describe('equipment subgroups', () => {
     expect(item?.count).toBe(1);
   });
 
+  it.each([
+    ['mead', '4 łyki'],
+    ['poison', '100 zatrutych ciosów'],
+  ])('words what is left of %s in the unit the good is counted in', (good, left) => {
+    const { snapshot, sim } = company();
+    const goodType = sim.content.goods.find((g) => g.id === good)?.typeId;
+    const holder = snapshot.entities.find((e) => e.components.Equipment !== undefined);
+    if (holder === undefined || goodType === undefined) throw new Error(`missing ${good} or its holder`);
+    const entity = {
+      ...holder,
+      components: { ...holder.components, Equipment: { misc: [{ goodType }] } },
+    };
+    const model = groupPanelModel(ctxOf(sim), snapshot, [entity]);
+    const item = model.scopes[0]?.gear.find((r) => r.gear === 'misc')?.items[0];
+    expect(item?.uses).toBe(left);
+  });
+
   it('clicks actual holders, excludes them with Shift, and updates ids when counts are unchanged', () => {
     const { all } = company();
     const chosen: { ids: readonly number[]; drop: boolean }[] = [];

@@ -231,6 +231,21 @@ export function useUnitOf(equip: EquipClass): UseUnit {
   return systems.isCarriedMeal(equip) ? 'portions' : 'sips';
 }
 
+/** `count` uses of a good in the unit it is counted in: "4 sips", "60 shots". */
+export function useCountText(equip: EquipClass, count: number): string {
+  const text = messages().knowledge.entry.equip;
+  const counted = {
+    sips: text.usesSip,
+    portions: text.usesPortion,
+    throws: text.usesThrow,
+    blows: text.usesBlow,
+    shots: text.usesShot,
+    pinches: text.usesPinch,
+    balms: text.usesBalm,
+  }[useUnitOf(equip)];
+  return countText(counted, count);
+}
+
 /** How long a piece lasts, in the unit its use is counted in; null for a good that does not say: a weapon, a
  *  piece of armour, a bundle. */
 export function equipDurability(equip: EquipClass): string | null {
@@ -241,16 +256,7 @@ export function equipDurability(equip: EquipClass): string | null {
   if (equip.category === 'tool') return formatMessage(text.usesTool, { count: equip.uses });
   // Its uses are the raw experience it adds; the experience article counts them in works.
   if (equip.experienceGainPct !== undefined) return text.usesExperience;
-  const counted = {
-    sips: text.usesSip,
-    portions: text.usesPortion,
-    throws: text.usesThrow,
-    blows: text.usesBlow,
-    shots: text.usesShot,
-    pinches: text.usesPinch,
-    balms: text.usesBalm,
-  }[useUnitOf(equip)];
-  return countText(counted, equip.uses);
+  return useCountText(equip, equip.uses);
 }
 
 function effectLine(equip: EquipClass, counted: boolean): string {
