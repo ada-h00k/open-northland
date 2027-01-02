@@ -1,7 +1,7 @@
 import { bcp47Tag, formatMessage, messages } from '@open-northland/i18n';
 import { TICKS_PER_SECOND } from '@open-northland/net-protocol';
+import { countdownText } from '../countdown.js';
 import type { SpeedBarLook } from '../dom/system/bar.js';
-import { shortTime } from '../ranked/hold.js';
 import { presetAtOrBelow } from '../tool-panel/game-speed.js';
 import {
   isHeldStatus,
@@ -57,7 +57,7 @@ export function voteText({ voteInSeconds, yes, needed, ballot, closesInSeconds }
   if (voteInSeconds > 0) return formatMessage(copy.voteIn, { seconds: voteInSeconds });
   return [
     ...(ballot === null ? [formatMessage(copy.voteTally, { yes, needed })] : []),
-    ...(closesInSeconds === null ? [] : [shortTime(closesInSeconds)]),
+    ...(closesInSeconds === null ? [] : [countdownText(closesInSeconds)]),
   ].join(' · ');
 }
 

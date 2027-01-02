@@ -4,6 +4,7 @@ import { type ClockState, isWatching } from '@open-northland/net-client';
 import { RANKED_PAUSES } from '@open-northland/net-protocol';
 import type { MatchOutcome } from '@open-northland/sim';
 import type { SystemConfirmCopy } from '@open-northland/ui/confirm';
+import { countdownText } from '../../../hud/countdown.js';
 import { type CentreNotice, createCentreNotice } from '../../../hud/dom/centre-notice.js';
 import type { LinkLostWait } from '../../../hud/dom/network/link-lost-screen.js';
 import { type BannerContent, createRankedBanner, holdBanner } from '../../../hud/dom/ranked/banner.js';
@@ -14,13 +15,7 @@ import {
 } from '../../../hud/dom/ranked/result.js';
 import type { WayOut } from '../../../hud/dom/system/menu.js';
 import { exitQuestion, rankedExit } from '../../../hud/ranked/exit.js';
-import {
-  countdownOwed,
-  ordersWait,
-  type RankedHold,
-  rankedHold,
-  shortTime,
-} from '../../../hud/ranked/hold.js';
+import { countdownOwed, ordersWait, type RankedHold, rankedHold } from '../../../hud/ranked/hold.js';
 import { orderRefusal, RANKED_NOTICE_MS } from '../../../hud/ranked/order-refusal.js';
 import { rankedOutcome, rankedResult } from '../../../hud/ranked/result.js';
 import type { MatchSession } from '../../../hud/ranked/session.js';
@@ -163,7 +158,7 @@ export function mountRankedMatch(deps: RankedMatchDeps): RankedMatch {
     awayAt = null;
     const left = Math.floor(self.awayLeftMs / MS_PER_SECOND);
     const detail =
-      left === 0 ? copy.away.ownNoneLeft : formatMessage(copy.away.ownLeft, { time: shortTime(left) });
+      left === 0 ? copy.away.ownNoneLeft : formatMessage(copy.away.ownLeft, { time: countdownText(left) });
     notice.show({ title: copy.away.back, detail });
   };
   const settle = (): void => {

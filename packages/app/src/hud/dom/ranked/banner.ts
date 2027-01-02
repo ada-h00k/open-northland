@@ -1,7 +1,8 @@
 import { formatMessage, messages } from '@open-northland/i18n';
 import { RANKED_PAUSES } from '@open-northland/net-protocol';
 import { button, element, setHidden, write } from '@open-northland/ui/parts/dom';
-import { type RankedHold, shortTime } from '../../ranked/hold.js';
+import { countdownText } from '../../countdown.js';
+import type { RankedHold } from '../../ranked/hold.js';
 import { isolated } from '../../ranked/words.js';
 import './ranked.css';
 
@@ -50,7 +51,7 @@ export function holdBanner(hold: RankedHold, actions: RankedBannerActions | null
         actions: actions === null ? [] : [{ label: pause.resume, primary: true, run: actions.resume }],
       };
     case 'away': {
-      const time = shortTime(hold.seconds);
+      const time = countdownText(hold.seconds);
       const nick = isolated(hold.nick);
       const [key, title, waits] = hold.slow
         ? (['slow', away.slowTitle, away.slow] as const)
@@ -75,7 +76,7 @@ export function holdBanner(hold: RankedHold, actions: RankedBannerActions | null
       return {
         key: `watched:${key}${over ? ':over' : ''}`,
         title: formatMessage(title, { nick: isolated(hold.nick) }),
-        detail: over ? away.ownOver : formatMessage(away.watched, { time: shortTime(hold.seconds) }),
+        detail: over ? away.ownOver : formatMessage(away.watched, { time: countdownText(hold.seconds) }),
         seconds: null,
         actions: [],
       };
@@ -87,7 +88,7 @@ export function holdBanner(hold: RankedHold, actions: RankedBannerActions | null
       return {
         key: `${waits ? 'kept' : 'claim'}${hold.slow ? ':slow' : ''}`,
         title: formatMessage(hold.slow ? away.slowTitle : away.claimTitle, { nick: isolated(hold.nick) }),
-        detail: waits ? away.kept : formatMessage(away.claimAsk, { time: shortTime(hold.seconds ?? 0) }),
+        detail: waits ? away.kept : formatMessage(away.claimAsk, { time: countdownText(hold.seconds ?? 0) }),
         seconds: null,
         actions: waits
           ? [takeWin]
@@ -107,7 +108,7 @@ export function holdBanner(hold: RankedHold, actions: RankedBannerActions | null
       return {
         key: `awaited:${hold.slow ? 'slow' : 'loads'}${hold.over ? ':over' : ''}`,
         title: hold.slow ? away.ownSlowTitle : away.ownTitle,
-        detail: hold.over ? away.ownOver : formatMessage(waits, { time: shortTime(hold.seconds) }),
+        detail: hold.over ? away.ownOver : formatMessage(waits, { time: countdownText(hold.seconds) }),
         seconds: null,
         actions: [],
       };

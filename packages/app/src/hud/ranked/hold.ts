@@ -7,17 +7,10 @@ import type { MatchSession } from './session.js';
  *  clock. */
 
 const MS_PER_SECOND = 1000;
-const SECONDS_PER_MINUTE = 60;
 
 /** Whole seconds until `at`, 0 once it passed. */
 export const secondsUntil = (at: number, now: number): number =>
   Math.max(0, Math.ceil((at - now) / MS_PER_SECOND));
-
-/** `seconds` as minutes and seconds, `0:41`. */
-export function shortTime(seconds: number): string {
-  const rest = String(seconds % SECONDS_PER_MINUTE).padStart(2, '0');
-  return `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${rest}`;
-}
 
 /** The one thing that holds the match up. */
 export type RankedHold =

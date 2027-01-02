@@ -1,6 +1,6 @@
 import type { RankedSession } from '@open-northland/net-client';
 import { describe, expect, it } from 'vitest';
-import { ordersWait, rankedHold, shortTime } from '../../../src/hud/ranked/hold.js';
+import { ordersWait, rankedHold } from '../../../src/hud/ranked/hold.js';
 import { rankedPlayer, rankedSession, watchedSession } from './session.js';
 
 const NOW = 1000;
@@ -62,8 +62,4 @@ describe('what holds a ranked match up', () => {
     const counting = { countdownOwed: 'resume', countdown: { cause: 'resume', endsAt: 5000 } } as const;
     expect([refused(counting), refused(counting, { now: 5000 })]).toEqual([true, false]);
   });
-});
-
-it('writes a short time in minutes and seconds', () => {
-  expect([41, 60, 299].map(shortTime)).toEqual(['0:41', '1:00', '4:59']);
 });
