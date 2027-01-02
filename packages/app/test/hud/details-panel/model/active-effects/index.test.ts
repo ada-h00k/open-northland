@@ -160,7 +160,7 @@ describe('active effects', () => {
       {
         kind: 'relief',
         title: 'Pokrzepiony',
-        text: 'Po Miodzie pitnym Energia i Wytrzymałość spadają o 40% wolniej.',
+        text: 'Po Miodzie Pitnym Energia i Wytrzymałość spadają o 40% wolniej.',
         secondsLeft: RELIEF_SECONDS,
         until: null,
       },
@@ -532,7 +532,7 @@ describe('active effects', () => {
       {
         kind: 'practised',
         title: 'Kurs mistrzowski',
-        text: 'Uczy się zawodu ×2: Kowal.',
+        text: 'Zdobywa doświadczenie ×2 w zawodzie: Kowal.',
         secondsLeft: null,
         until: null,
       },
