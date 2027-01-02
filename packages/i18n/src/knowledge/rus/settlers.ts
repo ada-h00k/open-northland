@@ -358,7 +358,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:ablaze|Слабо или сильно горит]]',
                 'Слабый огонь отнимает {{fire.small}} здоровья за {{fire.seconds}} с, сильный {{fire.big}}. Подробнее: [[article:draughts|Поджог]].',
-                '[[good:amulet_fire|Амулет Огня]], [[good:greek_fire|Греческий огонь]]',
+                '[[good:amulet_fire|Амулет Огня]], [[good:greek_fire|Греческий огонь]], [[building:catapult_byzantine|Византийская катапульта]]',
               ],
               [
                 '[[state:burning|В огне]]',

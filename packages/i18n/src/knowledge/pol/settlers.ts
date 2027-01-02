@@ -349,7 +349,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:ablaze|Lekko lub mocno płonie]]',
                 'Lekki ogień zabiera mu {{fire.small}} zdrowia w {{fire.seconds}} s, duży {{fire.big}}. Więcej: [[article:draughts|Podpalenie]].',
-                '[[good:amulet_fire|Amulet Ognia]], [[good:greek_fire|Ogień Grecki]]',
+                '[[good:amulet_fire|Amulet Ognia]], [[good:greek_fire|Ogień Grecki]], [[building:catapult_byzantine|Bizantyjska Katapulta]]',
               ],
               [
                 '[[state:burning|W ogniu]]',

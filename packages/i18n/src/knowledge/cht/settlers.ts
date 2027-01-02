@@ -328,7 +328,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:ablaze|輕微或猛烈燃燒]]',
                 '小火在{{fire.seconds}}秒內奪去{{fire.small}}點生命，大火奪去{{fire.big}}點。詳見[[article:draughts|點燃]]。',
-                '[[good:amulet_fire|火焰護符]]、[[good:greek_fire|希臘火]]',
+                '[[good:amulet_fire|火焰護符]]、[[good:greek_fire|希臘火]]、[[building:catapult_byzantine|拜占庭投石機]]',
               ],
               [
                 '[[state:burning|身處火中]]',

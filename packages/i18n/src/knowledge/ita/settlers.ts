@@ -359,7 +359,7 @@ export const SETTLERS: ArticleGroup = {
               [
                 '[[state:ablaze|Brucia appena o forte]]',
                 'Un fuoco piccolo toglie {{fire.small}} di salute in {{fire.seconds}} s, uno grande {{fire.big}}. Di più: [[article:draughts|Incendiare]].',
-                '[[good:amulet_fire|Amuleto del fuoco]], [[good:greek_fire|Fuoco greco]]',
+                '[[good:amulet_fire|Amuleto del fuoco]], [[good:greek_fire|Fuoco greco]], [[building:catapult_byzantine|Catapulta bizantina]]',
               ],
               [
                 '[[state:burning|Tra le fiamme]]',
