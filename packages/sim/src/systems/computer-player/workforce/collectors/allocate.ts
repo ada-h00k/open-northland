@@ -9,7 +9,7 @@ import { postingRank } from '../../../ai-shared/workforce/experience.js';
 import type { SpareForce } from '../../../ai-shared/workforce/pool.js';
 import type { SystemContext } from '../../../context.js';
 import { jobCanHarvestGood, liveWorkFlag } from '../../../economy/work-flag.js';
-import { BUILD_SEARCH_MAX_RADIUS_NODES } from '../../build-order/index.js';
+import { BUILD_SEARCH_MAX_RADIUS_NODES } from '../../build-order/order/limits.js';
 import {
   type AnchorGate,
   gathererReach,
