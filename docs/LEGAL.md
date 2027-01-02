@@ -50,6 +50,12 @@ under Creative Commons CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.
 `packages/app/public/audio/lightning-strike.ogg`, cut to its strike, levelled and encoded as Ogg Opus from
 Freesound's MP3 preview; its notice is in the same file.
 
+A crossbow is shot and loaded with recordings of the USC Cinema and Sunset Editorial collections
+(https://archive.org/details/SSE_Library_WEAPONS, https://archive.org/details/Red_Library_Impacts), under
+Creative Commons CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). The app ships them as
+`packages/app/public/audio/crossbow-shot-1.flac` to `crossbow-shot-3.flac`, `crossbow-load-1.flac` and
+`crossbow-load-2.flac`, cut, filtered, layered and levelled; their notice is in the same file.
+
 Text imported from game or mod tables is also generated content, including UI labels. Keep table/id
 bindings in code and load the wording through the pipeline. Project-authored UI text, intentional
 label overrides and independently written fallbacks may stay in the repository; a fallback must not
