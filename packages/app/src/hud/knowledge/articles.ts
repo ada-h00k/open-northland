@@ -7,6 +7,7 @@ import type {
 } from '@open-northland/i18n/knowledge/article';
 import { diag } from '@open-northland/platform/log';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
+import { tribeRecord } from './combat.js';
 import { factText } from './facts/index.js';
 
 export interface LoadedArticles {
@@ -108,6 +109,6 @@ export function tokensOf(text: string): readonly string[] {
 export function blockShown(block: ArticleBlock, base: KnowledgeBase, tribe: number): boolean {
   if (block.when !== undefined && factText(block.when, base) === undefined) return false;
   if (block.tribes === undefined) return true;
-  const slug = base.content.tribes.find((row) => row.typeId === tribe)?.id;
+  const slug = tribeRecord(base, tribe)?.id;
   return slug !== undefined && block.tribes.includes(slug);
 }

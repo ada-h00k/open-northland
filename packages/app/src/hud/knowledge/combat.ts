@@ -1,5 +1,5 @@
 import { EQUIP_CLASS_BY_SLUG } from '@open-northland/content/catalog/ids/economy/goods';
-import type { SoldierTraits } from '@open-northland/data';
+import type { SoldierTraits, TribeType } from '@open-northland/data';
 import { type Messages, messages } from '@open-northland/i18n';
 import { DEFAULT_NODE_ROUGHNESS, systems } from '@open-northland/sim';
 import type {
@@ -292,6 +292,10 @@ export function secondsForHits(hits: number, weapon: KnowledgeWeapon): number | 
   const clip = clipSeconds(weapon);
   return clip === null ? null : Math.ceil(hits / weapon.blows) * clip;
 }
+
+/** The content's own record of `tribe`. */
+export const tribeRecord = (base: KnowledgeBase, tribe: number): TribeType | undefined =>
+  base.content.tribes.find((row) => row.typeId === tribe);
 
 /** What `tribe`'s trained soldiers have by nature; null where they have nothing. */
 export function soldierTraitsOfTribe(base: KnowledgeBase, tribe: number): SoldierTraits | null {

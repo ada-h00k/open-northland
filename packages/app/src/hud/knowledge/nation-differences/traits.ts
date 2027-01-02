@@ -6,8 +6,8 @@ import { components, systems } from '@open-northland/sim';
 import type { KnowledgeBase } from '@open-northland/world-view/knowledge/model';
 import { PRACTISED_LEARNING_TIMES } from '../../experience-gain.js';
 import { riteWords } from '../../rite-words.js';
-import { CAP_POINTS, COMBAT_TARGETS, soldierTraitsOfTribe, stepSeconds } from '../combat.js';
-import { numberText, preciseSecondsText, stepsText, ticksText } from '../entry-format.js';
+import { CAP_POINTS, COMBAT_TARGETS, soldierTraitsOfTribe, stepSeconds, tribeRecord } from '../combat.js';
+import { numberText, pctText, preciseSecondsText, stepsText, ticksText } from '../entry-format.js';
 import { workDrainPerMinutePct } from '../facts/life.js';
 import { durationText, PERCENT, seconds } from '../facts/reader.js';
 import { CARRY_STEP_EXTRA_SECONDS } from '../facts/work.js';
@@ -23,7 +23,6 @@ type RowsPerTrait<Traits> = { readonly [Trait in keyof Traits]-?: RuleRows };
 const NO_NATION = -1;
 
 const copy = () => messages().knowledge.entry.nation;
-const pctText = (pct: number): string => `${numberText(pct)}%`;
 /** A chance or limit no nation has by the standard rule stays blank there. */
 const gainedPctText = (pct: number): string => (pct === 0 ? '' : pctText(pct));
 const numberOf = (flag: boolean | undefined): number => (flag === true ? 1 : 0);
@@ -31,7 +30,7 @@ const pointsText = (points: number): string =>
   formatMessage(copy().values.points, { points: numberText(points) });
 
 const nationOf = (base: KnowledgeBase, tribe: number): NationTraits | undefined =>
-  base.content.tribes.find((row) => row.typeId === tribe)?.nation;
+  tribeRecord(base, tribe)?.nation;
 
 /** The distinct numbers `pick` lists over the playable nations, in tribe order. */
 function acrossNations(
@@ -258,13 +257,12 @@ const SOLDIER_ROWS: RowsPerTrait<SoldierTraits> = {
     }),
 };
 
-const mixedHerdOfTribe = (base: KnowledgeBase, tribe: number) =>
-  base.content.tribes.find((row) => row.typeId === tribe)?.mixedHerd;
+const mixedHerdOfTribe = (base: KnowledgeBase, tribe: number) => tribeRecord(base, tribe)?.mixedHerd;
 
 const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'homeTax' | 'mixedHerd' | 'practiceHouses' | 'templeRites'>> =
   {
     homeTax: (base) => {
-      const taxOf = (tribe: number) => base.content.tribes.find((row) => row.typeId === tribe)?.homeTax;
+      const taxOf = (tribe: number) => tribeRecord(base, tribe)?.homeTax;
       const goods = new Set(base.content.tribes.flatMap((tribe) => tribe.homeTax?.goodType ?? []));
       return [...goods].flatMap((good) =>
         differencesOf(base, {
@@ -308,7 +306,7 @@ const TRIBE_ROWS: RowsPerTrait<Pick<TribeType, 'homeTax' | 'mixedHerd' | 'practi
       );
     },
     templeRites: (base) => {
-      const ritesOf = (tribe: number) => base.content.tribes.find((row) => row.typeId === tribe)?.templeRites;
+      const ritesOf = (tribe: number) => tribeRecord(base, tribe)?.templeRites;
       return base.content.buildings
         .filter((house) => house.prayerSite === PRAYER_SITE.temple)
         .flatMap((house) =>

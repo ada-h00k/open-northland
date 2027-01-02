@@ -4,7 +4,7 @@ import { tribeEmblem } from '@open-northland/world-view/art/tribe-emblems';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
 import { parseInline } from '../../../knowledge/articles.js';
-import { COMBAT_TARGETS, clipSeconds, landed, perSecond } from '../../../knowledge/combat.js';
+import { COMBAT_TARGETS, clipSeconds, landed, perSecond, tribeRecord } from '../../../knowledge/combat.js';
 import { tribeWeapons } from '../../../knowledge/entry-blocks.js';
 import { perSecondText, preciseSecondsText, wholeText } from '../../../knowledge/entry-format.js';
 import {
@@ -43,7 +43,7 @@ interface NationStory {
 }
 
 const nationSlug = ({ base }: KnowledgeContext, tribe: number): string | undefined =>
-  base.content.tribes.find((row) => row.typeId === tribe)?.id;
+  tribeRecord(base, tribe)?.id;
 
 /** What the nation is made to be good at; null for one the texts do not know. */
 export function nationDomains(context: KnowledgeContext, tribe: number): string | null {

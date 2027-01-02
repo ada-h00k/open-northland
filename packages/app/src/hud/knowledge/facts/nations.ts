@@ -10,11 +10,11 @@ import {
   JOB_SOLDIER_SWORD,
   JOB_SOLDIER_UNARMED,
 } from '@open-northland/content/catalog/jobs';
-import type { TempleRites } from '@open-northland/data';
+import type { TempleRitesRule } from '@open-northland/data';
 import { type components, systems } from '@open-northland/sim';
 import { coinDrillPointsOf } from '@open-northland/world/game/coin-drill';
 import { PCT_PER_TENTH } from '../../rite-words.js';
-import { soldierTraitsOfTribe } from '../combat.js';
+import { soldierTraitsOfTribe, tribeRecord } from '../combat.js';
 import { combatDrainPerMinutePct, workDrainPerMinutePct } from './life.js';
 import {
   duration,
@@ -94,9 +94,9 @@ const pairOnEveryTrip =
 
 /** The rites of the Byzantine priests, `read` off their record. */
 const byzantineRites =
-  (read: (rites: TempleRites) => number): FactReader =>
+  (read: (rites: TempleRitesRule) => number): FactReader =>
   (base) => {
-    const rites = base.content.tribes.find((row) => row.typeId === BYZANTINE)?.templeRites;
+    const rites = tribeRecord(base, BYZANTINE)?.templeRites;
     return rites === undefined ? undefined : read(rites);
   };
 

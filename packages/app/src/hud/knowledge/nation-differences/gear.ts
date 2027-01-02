@@ -16,7 +16,7 @@ import {
   WEAPON_TABLE_TARGETS,
   weaponsOf,
 } from '../combat.js';
-import { numberText, preciseSecondsText, stepsText, wholeText } from '../entry-format.js';
+import { numberText, pctText, preciseSecondsText, stepsText, wholeText } from '../entry-format.js';
 import { PERCENT } from '../facts/reader.js';
 import { nationHas } from '../nations.js';
 import {
@@ -31,7 +31,6 @@ import {
 import { armourSubject, goodSubject } from './subjects.js';
 
 const copy = () => messages().knowledge.entry.nation;
-const pctText = (pct: number): string => `${numberText(pct)}%`;
 /** How many pieces more or fewer than the standard, left blank for as many. */
 const addedPieces = (pieces: number): string =>
   pieces === 0
