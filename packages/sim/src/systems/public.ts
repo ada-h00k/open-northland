@@ -419,7 +419,7 @@ export {
   WILDLIFE_DAMAGE_COLUMN,
   weaponGoodsByStrength,
 } from './readviews/combat.js';
-export { heroMayChangeSlot, tradeMayCarry } from './readviews/equip-pick.js';
+export { heroMayCarry, heroMayChangeSlot, tradeMayCarry } from './readviews/equip-pick.js';
 export {
   cookingWareOf,
   EDIBLE_FORM_BY_DISH,

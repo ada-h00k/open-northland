@@ -455,11 +455,7 @@ export const MILITARY: ArticleGroup = {
         {
           h: '背包',
         },
-        {
-          list: [
-            '英雄的背包只装：[[good:amulet_strength|力量护符]]、[[good:amulet_defense|防御护符]]、[[good:amulet_crithit|精准护符]]、[[good:amulet_speed|疾风护符]]、[[good:amulet_frost|寒霜护符]]、[[good:amulet_fire|火焰护符]]、[[good:amulet_thunder|雷霆护符]]、[[good:desert_cloak|沙漠斗篷]]、[[good:balm_heal|治疗药膏]]、[[good:poison|毒药]]、[[good:potion_heal_small|小型治疗药水]]、[[good:potion_heal_big|治疗药水]]、[[good:potion_berserker|狂战士药剂]]、[[good:potion_agility|朦胧药水]]、[[good:javelin|标枪]]、[[good:throwing_axe|飞斧]]。',
-          ],
-        },
+        { data: 'heroBag' },
       ],
       see: ['article:damage', 'article:chests', 'article:fog', 'article:exp-combat'],
     },

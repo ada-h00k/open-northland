@@ -476,11 +476,7 @@ export const MILITARY: ArticleGroup = {
         {
           h: 'Rucksack',
         },
-        {
-          list: [
-            'In den Rucksack nimmt ein Held nur: [[good:amulet_strength|Stärkeamulett]], [[good:amulet_defense|Verteidigungsamulett]], [[good:amulet_crithit|Trefferamulett]], [[good:amulet_speed|Windamulett]], [[good:amulet_frost|Frostamulett]], [[good:amulet_fire|Feueramulett]], [[good:amulet_thunder|Donneramulett]], [[good:desert_cloak|Wüstenumhang]], [[good:balm_heal|Heilbalsam]], [[good:poison|Gift]], [[good:potion_heal_small|Kleiner Heiltrank]], [[good:potion_heal_big|Heiltrank]], [[good:potion_berserker|Berserkertrank]], [[good:potion_agility|Trank des Verschwimmens]], [[good:javelin|Wurfspeer]], [[good:throwing_axe|Wurfbeil]].',
-          ],
-        },
+        { data: 'heroBag' },
       ],
       see: ['article:damage', 'article:chests', 'article:fog', 'article:exp-combat'],
     },

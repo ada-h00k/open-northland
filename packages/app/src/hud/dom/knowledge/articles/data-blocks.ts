@@ -1,12 +1,12 @@
 import { isMilitaryJob } from '@open-northland/content/catalog/jobs';
-import { formatMessage, messages } from '@open-northland/i18n';
+import { bcp47Tag, formatMessage, messages } from '@open-northland/i18n';
 import type { ArticleDataBlock } from '@open-northland/i18n/knowledge/article';
 import { systems } from '@open-northland/sim';
 import { element, setStyleVar, write } from '@open-northland/ui/parts/dom';
 import { goodIconMarkup } from '@open-northland/ui/parts/good-slot';
 import { createSegmented } from '@open-northland/ui/parts/segmented';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
-import type { KnowledgeWeapon } from '@open-northland/world-view/knowledge/model';
+import type { KnowledgeGood, KnowledgeWeapon } from '@open-northland/world-view/knowledge/model';
 import { buildingHitpoints } from '../../../knowledge/base.js';
 import { weaponGroups, weaponLabel } from '../../../knowledge/calculator.js';
 import {
@@ -26,7 +26,7 @@ import { formatFactNumber, lessonSeconds } from '../../../knowledge/facts/reader
 import { mostShared } from '../../../knowledge/nation-differences/model.js';
 import { nationsBlock } from '../nations/comparison.js';
 import { towersTable } from '../nations/houses.js';
-import { goLink, goodCell, NO_VALUE, plainTable } from './blocks.js';
+import { goLink, goodCell, goodMark, listBlock, NO_VALUE, plainTable } from './blocks.js';
 import { checkbox } from './calculator/controls.js';
 
 const SECONDS_DIGITS = 1;
@@ -240,6 +240,18 @@ function armour(context: KnowledgeContext): HTMLElement {
   return plainTable([copy.armourName, copy.armourWeight], rows);
 }
 
+/** Links to `goods` as a list in the reader's language. */
+const goodList = (goods: readonly KnowledgeGood[]): string =>
+  new Intl.ListFormat(bcp47Tag(), { type: 'conjunction', style: 'narrow' }).format(goods.map(goodMark));
+
+/** Every good a hero may put in his bag, in one sentence. */
+function heroBag(context: KnowledgeContext): HTMLElement {
+  const { base } = context;
+  const goods = base.goods.filter((good) => systems.heroMayCarry(base.content, good.typeId));
+  const text = formatMessage(messages().knowledge.mechanics.heroBag, { goods: goodList(goods) });
+  return listBlock('ul', 'kn-steps', [text], { context });
+}
+
 function jobs({ base }: KnowledgeContext): HTMLElement {
   const copy = messages().knowledge.mechanics;
   // A soldier's kind follows the weapon he takes and a hero is found, never taught, so neither shows one.
@@ -332,6 +344,7 @@ function experience(): HTMLElement {
 const DATA_BLOCKS: Readonly<Record<ArticleDataBlock, (context: KnowledgeContext) => HTMLElement>> = {
   armour,
   experience,
+  heroBag,
   homes,
   jobs,
   market,

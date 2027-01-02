@@ -468,11 +468,7 @@ export const MILITARY: ArticleGroup = {
         {
           h: 'Bag',
         },
-        {
-          list: [
-            "A hero puts only these in his bag: [[good:amulet_strength|Amulet of Strength]], [[good:amulet_defense|Amulet of Defence]], [[good:amulet_crithit|Amulet of Precision]], [[good:amulet_speed|Wind Amulet]], [[good:amulet_frost|Amulet of Frost]], [[good:amulet_fire|Amulet of Fire]], [[good:amulet_thunder|Amulet of Thunder]], [[good:desert_cloak|Desert Cloak]], [[good:balm_heal|Healing Balm]], [[good:poison|Poison]], [[good:potion_heal_small|Small Healing Potion]], [[good:potion_heal_big|Healing Potion]], [[good:potion_berserker|Berserker's Brew]], [[good:potion_agility|Blur Potion]], [[good:javelin|Javelin]], [[good:throwing_axe|Throwing axe]].",
-          ],
-        },
+        { data: 'heroBag' },
       ],
       see: ['article:damage', 'article:chests', 'article:fog', 'article:exp-combat'],
     },

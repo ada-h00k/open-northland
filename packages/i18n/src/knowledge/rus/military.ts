@@ -472,11 +472,7 @@ export const MILITARY: ArticleGroup = {
         {
           h: 'Сумка',
         },
-        {
-          list: [
-            'В сумку герой берёт только: [[good:amulet_strength|Амулет Силы]], [[good:amulet_defense|Амулет Защиты]], [[good:amulet_crithit|Амулет Точности]], [[good:amulet_speed|Амулет Ветра]], [[good:amulet_frost|Амулет мороза]], [[good:amulet_fire|Амулет Огня]], [[good:amulet_thunder|Амулет грома]], [[good:desert_cloak|Плащ пустыни]], [[good:balm_heal|Целебный Бальзам]], [[good:poison|Яд]], [[good:potion_heal_small|Малое Целебное Зелье]], [[good:potion_heal_big|Целебное Зелье]], [[good:potion_berserker|Отвар Берсерка]], [[good:potion_agility|Зелье Размытия]], [[good:javelin|Дротик]], [[good:throwing_axe|Метательный топорик]].',
-          ],
-        },
+        { data: 'heroBag' },
       ],
       see: ['article:damage', 'article:chests', 'article:fog', 'article:exp-combat'],
     },
