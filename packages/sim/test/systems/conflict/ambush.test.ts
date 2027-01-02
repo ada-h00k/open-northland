@@ -17,7 +17,7 @@ import type { Entity } from '../../../src/ecs/world.js';
 import { fx, nodeHxOfPosition, positionOfNode, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
 import { MILITARY_MODE } from '../../../src/systems/readviews/index.js';
 import { withLooks } from '../../fixtures/content/looks.js';
-import { addSettlerOfTribe } from '../../fixtures/settler.js';
+import { settlerAt } from '../../fixtures/settler.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
 // The first blow of a man who hid in the desert cloak. Hiding itself is hiding.test.ts's.
@@ -137,13 +137,7 @@ function content(sword: { length: number; frames: readonly number[] }): ContentS
 }
 
 function manAt(sim: Simulation, hx: number, tribe: number, jobType: number): Entity {
-  const e = sim.world.create();
-  sim.world.add(e, Position, positionOfNode(hx, AT.hy));
-  const sated = fx.fromInt(0);
-  const needs = { hunger: sated, fatigue: sated, piety: sated, enjoyment: sated };
-  addSettlerOfTribe(sim, e, { tribe, jobType, ...needs });
-  sim.world.add(e, Health, { hitpoints: HITPOINTS, max: HITPOINTS });
-  return e;
+  return settlerAt(sim, { jobType, tribe, position: positionOfNode(hx, AT.hy), hitpoints: HITPOINTS });
 }
 
 /** A man of `jobType` who has hidden in his cloak, with the goods of `carried` beside it. */

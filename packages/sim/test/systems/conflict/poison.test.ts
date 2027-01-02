@@ -1,10 +1,8 @@
 import type { EquipPoison } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
-  addPerson,
   Equipment,
   Health,
-  Owner,
   Poison,
   Position,
   Projectile,
@@ -20,9 +18,9 @@ import { looseSettlerShot } from '../../../src/systems/settlers/atomics/effects/
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
 
-const VIKING = 1;
 const WOODCUTTER = 1;
 const STRIKER_PLAYER = 0;
 const VICTIM_PLAYER = 1;
@@ -60,20 +58,12 @@ function poisonContent() {
 }
 
 function personAt(sim: Simulation, x: number, player: number): Entity {
-  const e = sim.world.create();
-  sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(1) });
-  const sated = fx.fromInt(0);
-  addPerson(sim.world, e, {
-    tribe: VIKING,
+  return settlerAt(sim, {
     jobType: WOODCUTTER,
-    hunger: sated,
-    fatigue: sated,
-    piety: sated,
-    enjoyment: sated,
+    position: { x: fx.fromInt(x), y: fx.fromInt(1) },
+    owner: player,
+    hitpoints: POOL,
   });
-  sim.world.add(e, Owner, { player });
-  sim.world.add(e, Health, { hitpoints: POOL, max: POOL });
-  return e;
 }
 
 function carryVial(sim: Simulation, e: Entity): void {

@@ -4,11 +4,9 @@ import {
   ActionPace,
   Agility,
   actionPacePct,
-  addPerson,
   Equipment,
   FULL_PACE_PCT,
   Health,
-  Owner,
   Position,
   Projectile,
 } from '../../../src/components/index.js';
@@ -17,9 +15,9 @@ import { fx, type SimEvent, Simulation, TICKS_PER_SECOND } from '../../../src/in
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
 
-const VIKING = 1;
 const WOODCUTTER = 1;
 const POTION = 90;
 const SIPS = 2;
@@ -70,20 +68,12 @@ function agilityContent(chancePct: number, arms?: Arms): ContentSet {
 }
 
 function person(sim: Simulation, x: number, player: number): Entity {
-  const e = sim.world.create();
-  sim.world.add(e, Position, { x: fx.div(fx.fromInt(2 * x), fx.fromInt(2)), y: fx.fromInt(1) });
-  const sated = fx.fromInt(0);
-  addPerson(sim.world, e, {
-    tribe: VIKING,
+  return settlerAt(sim, {
     jobType: WOODCUTTER,
-    hunger: sated,
-    fatigue: sated,
-    piety: sated,
-    enjoyment: sated,
+    position: { x: fx.div(fx.fromInt(2 * x), fx.fromInt(2)), y: fx.fromInt(1) },
+    owner: player,
+    hitpoints: HITPOINTS,
   });
-  sim.world.add(e, Owner, { player });
-  sim.world.add(e, Health, { hitpoints: HITPOINTS, max: HITPOINTS });
-  return e;
 }
 
 function setup(chancePct = CERTAIN_PCT, arms?: Arms) {

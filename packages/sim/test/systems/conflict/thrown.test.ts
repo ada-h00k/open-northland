@@ -25,7 +25,7 @@ import { hexNodeDistance } from '../../../src/systems/spatial/metric.js';
 import { entityNode } from '../../../src/systems/spatial/nodes.js';
 import { withLooks } from '../../fixtures/content/looks.js';
 import { ctxOf } from '../../fixtures/context.js';
-import { addSettlerOfTribe } from '../../fixtures/settler.js';
+import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap, terrainOf } from '../../fixtures/terrain.js';
 
 // A player's swordsman with a javelin in his bag and an unowned enemy of another tribe who stands still.
@@ -196,19 +196,12 @@ function content(fallbackClip = false): ContentSet {
 }
 
 function fighterAt(sim: Simulation, x: number, tribe: number, jobType: number): Entity {
-  const e = sim.world.create();
-  sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(0) });
-  const sated = fx.fromInt(0);
-  addSettlerOfTribe(sim, e, {
-    tribe,
+  return settlerAt(sim, {
     jobType,
-    hunger: sated,
-    fatigue: sated,
-    piety: sated,
-    enjoyment: sated,
+    tribe,
+    position: { x: fx.fromInt(x), y: fx.fromInt(0) },
+    hitpoints: TARGET_HP,
   });
-  sim.world.add(e, Health, { hitpoints: TARGET_HP, max: TARGET_HP });
-  return e;
 }
 
 function throwerAt(

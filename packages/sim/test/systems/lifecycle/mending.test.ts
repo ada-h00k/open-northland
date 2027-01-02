@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addPerson, Equipment, Health, Mending, Owner, Position } from '../../../src/components/index.js';
+import { Equipment, Health, Mending } from '../../../src/components/index.js';
 import { TICKS_PER_SECOND } from '../../../src/core/loop.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import {
@@ -15,9 +15,9 @@ import { woundBearer } from '../../../src/systems/equipment/index.js';
 import { REGENERATION_HITPOINTS_PER_TICK } from '../../../src/systems/index.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
 
-const VIKING = 1;
 const WOODCUTTER = 1;
 const PLAYER = 0;
 const BALM = 998;
@@ -54,19 +54,12 @@ function healingContent() {
 }
 
 function bearer(sim: Simulation, carried: readonly number[]): Entity {
-  const e = sim.world.create();
-  sim.world.add(e, Position, { x: fx.fromInt(3), y: fx.fromInt(1) });
-  const sated = fx.fromInt(0);
-  addPerson(sim.world, e, {
-    tribe: VIKING,
+  const e = settlerAt(sim, {
     jobType: WOODCUTTER,
-    hunger: sated,
-    fatigue: sated,
-    piety: sated,
-    enjoyment: sated,
+    position: { x: fx.fromInt(3), y: fx.fromInt(1) },
+    owner: PLAYER,
+    hitpoints: POOL,
   });
-  sim.world.add(e, Owner, { player: PLAYER });
-  sim.world.add(e, Health, { hitpoints: POOL, max: POOL });
   const slot = (i: number) => {
     const goodType = carried[i];
     return goodType === undefined ? null : { goodType, degreeOfUse: UNUSED };

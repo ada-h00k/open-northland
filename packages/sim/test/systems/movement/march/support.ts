@@ -1,9 +1,7 @@
 import type { ContentSet } from '@open-northland/data';
 import {
-  addPerson,
   Equipment,
   ensureEquipment,
-  Owner,
   Position,
   WALK_DIRECTION,
   WalkFacing,
@@ -13,7 +11,6 @@ import { ZERO } from '../../../../src/core/fixed.js';
 import type { Entity } from '../../../../src/ecs/world.js';
 import {
   DEFAULT_NODE_ROUGHNESS,
-  fx,
   type GroupDestination,
   nodeOfPosition,
   playerCommand,
@@ -22,10 +19,10 @@ import {
   type TerrainMap,
 } from '../../../../src/index.js';
 import { testContent } from '../../../fixtures/content.js';
+import { settlerAt } from '../../../fixtures/settler.js';
 
 export const P0 = 0;
 export const P1 = 1;
-const VIKING = 1;
 export const SOLDIER = 31;
 const GRASS = 0;
 const WATER = 1;
@@ -54,17 +51,7 @@ export function field(
 }
 
 export function soldierAt(sim: Simulation, x: number, y: number, owner = P0): Entity {
-  const e = sim.world.create();
-  sim.world.add(e, Position, positionOfNode(x, y));
-  addPerson(sim.world, e, {
-    tribe: VIKING,
-    jobType: SOLDIER,
-    hunger: fx.fromInt(0),
-    fatigue: fx.fromInt(0),
-    piety: fx.fromInt(0),
-    enjoyment: fx.fromInt(0),
-  });
-  sim.world.add(e, Owner, { player: owner });
+  const e = settlerAt(sim, { jobType: SOLDIER, position: positionOfNode(x, y), owner });
   sim.world.add(e, WalkFacing, { direction: WALK_DIRECTION.E, target: WALK_DIRECTION.E });
   return e;
 }

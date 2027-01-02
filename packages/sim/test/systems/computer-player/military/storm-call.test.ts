@@ -1,11 +1,9 @@
 import type { ContentSet, SandstormPower } from '@open-northland/data';
 import { expect, it } from 'vitest';
 import {
-  addPerson,
   Building,
   Engagement,
   FOG_MODE,
-  Health,
   Owner,
   Position,
   Sandstorm,
@@ -14,7 +12,7 @@ import {
   setDiplomacyStance,
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import { fx, ONE, Simulation } from '../../../../src/index.js';
+import { ONE, Simulation } from '../../../../src/index.js';
 import { positionOfNode } from '../../../../src/nav/halfcell.js';
 import {
   STORM_BATTLE_FOES,
@@ -25,6 +23,7 @@ import {
 import type { SystemContext } from '../../../../src/systems/context.js';
 import { standingHouse } from '../../../fixtures/buildings.js';
 import { testContent } from '../../../fixtures/content.js';
+import { settlerAt } from '../../../fixtures/settler.js';
 import { grassNodeMap } from '../../../fixtures/terrain.js';
 import { ctxOf } from '../support.js';
 
@@ -84,20 +83,12 @@ function battle(men: number, foes: number, charge = POWER.chargeFull): Battle {
 }
 
 function fighter(sim: Simulation, hx: number, player: number): Entity {
-  const e = sim.world.create();
-  const sated = fx.fromInt(0);
-  sim.world.add(e, Position, positionOfNode(hx, ROW));
-  addPerson(sim.world, e, {
-    tribe: VIKING,
+  return settlerAt(sim, {
     jobType: SOLDIER,
-    hunger: sated,
-    fatigue: sated,
-    piety: sated,
-    enjoyment: sated,
+    position: positionOfNode(hx, ROW),
+    owner: player,
+    hitpoints: 1000,
   });
-  sim.world.add(e, Owner, { player });
-  sim.world.add(e, Health, { hitpoints: 1000, max: 1000 });
-  return e;
 }
 
 const orders = ({ sim, ctx, house }: Battle) => stormCallOrders(sim.world, ctx, SEAT, [house]);

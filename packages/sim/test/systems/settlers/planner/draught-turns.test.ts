@@ -2,7 +2,6 @@ import { type ContentSet, parseContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
 import {
   AssistantDraughtOrders,
-  addPerson,
   Equipment,
   ensureEquipment,
   Owner,
@@ -18,6 +17,7 @@ import { fx, Simulation } from '../../../../src/index.js';
 import { defaultStance, WEAPON_MAIN_TYPE } from '../../../../src/systems/readviews/index.js';
 import { armedContent } from '../../../fixtures/content/armed.js';
 import { withLooks } from '../../../fixtures/content/looks.js';
+import { settlerAt } from '../../../fixtures/settler.js';
 import { grassCellMap, waterColumnMap } from '../../../fixtures/terrain.js';
 
 const VIKING = 1;
@@ -125,19 +125,11 @@ function setup(stock: number, { river = false, good = WARD_POTION, secondWeapon 
   const sim = new Simulation({ seed: 1, content: lineContent(), map });
   setNeedsEnabled(sim.world, false);
   const man = (y: number, x = FAR_BANK_X): Entity => {
-    const e = sim.world.create();
-    sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(y) });
-    const sated = fx.fromInt(0);
-    addPerson(sim.world, e, {
-      tribe: VIKING,
+    return settlerAt(sim, {
       jobType: WOODCUTTER,
-      hunger: sated,
-      fatigue: sated,
-      piety: sated,
-      enjoyment: sated,
+      position: { x: fx.fromInt(x), y: fx.fromInt(y) },
+      owner: PLAYER,
     });
-    sim.world.add(e, Owner, { player: PLAYER });
-    return e;
   };
   const soldier = (y: number, weapon: number, x = FAR_BANK_X): Entity => {
     const e = man(y, x);

@@ -3,10 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addCurrentAtomic,
   CurrentAtomic,
-  Health,
   isReloading,
-  Owner,
-  Position,
   Settler,
   Unloaded,
 } from '../../../src/components/index.js';
@@ -15,7 +12,7 @@ import { fx, Simulation } from '../../../src/index.js';
 import { fightExperienceEffects } from '../../../src/systems/progression/fight-effects.js';
 import { settlerIdentity } from '../../../src/systems/readviews/index.js';
 import { withLooks } from '../../fixtures/content/looks.js';
-import { addSettlerOfTribe } from '../../fixtures/settler.js';
+import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
 
 // A weapon that shoots as its clip opens and is loaded again in the rest of it (`reloadsAfterShot`).
@@ -109,20 +106,13 @@ function personAt(
   jobType: number,
   player: number,
 ): Entity {
-  const e = sim.world.create();
-  sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(y) });
-  const sated = fx.fromInt(0);
-  addSettlerOfTribe(sim, e, {
-    tribe,
+  return settlerAt(sim, {
     jobType,
-    hunger: sated,
-    fatigue: sated,
-    piety: sated,
-    enjoyment: sated,
+    tribe,
+    position: { x: fx.fromInt(x), y: fx.fromInt(y) },
+    owner: player,
+    hitpoints: HITPOINTS,
   });
-  sim.world.add(e, Owner, { player });
-  sim.world.add(e, Health, { hitpoints: HITPOINTS, max: HITPOINTS });
-  return e;
 }
 
 /** A crossbowman with two enemies in his reach, each standing where he can hit neither with one bolt. */

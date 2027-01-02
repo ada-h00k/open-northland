@@ -2,9 +2,7 @@ import { type ContentSet, hexDistanceBetween, type SandstormPower } from '@open-
 import { describe, expect, it } from 'vitest';
 import {
   actionPacePct,
-  addPerson,
   Building,
-  Health,
   Owner,
   Position,
   SandBlown,
@@ -29,6 +27,7 @@ import { positionOfNode } from '../../../src/nav/halfcell.js';
 import { stormCentreAt } from '../../../src/systems/conflict/storm-hold.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
+import { settlerAt } from '../../fixtures/settler.js';
 import { grassNodeMap } from '../../fixtures/terrain.js';
 
 /** The nation of the house that calls the storms, and another. */
@@ -87,20 +86,13 @@ function chargedHouse(sim: Simulation, amount = POWER.chargeFull): Entity {
 }
 
 function person(sim: Simulation, hx: number, player: number, jobType = SOLDIER, tribe = FRANK): Entity {
-  const e = sim.world.create();
-  const sated = fx.fromInt(0);
-  sim.world.add(e, Position, positionOfNode(hx, ROW));
-  addPerson(sim.world, e, {
-    tribe,
+  return settlerAt(sim, {
     jobType,
-    hunger: sated,
-    fatigue: sated,
-    piety: sated,
-    enjoyment: sated,
+    tribe,
+    position: positionOfNode(hx, ROW),
+    owner: player,
+    hitpoints: 1000,
   });
-  sim.world.add(e, Owner, { player });
-  sim.world.add(e, Health, { hitpoints: 1000, max: 1000 });
-  return e;
 }
 
 function call(sim: Simulation, building: Entity, x = CENTRE, player = CALLER): void {

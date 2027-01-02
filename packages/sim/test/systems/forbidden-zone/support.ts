@@ -1,5 +1,4 @@
 import {
-  addPerson,
   Building,
   Owner,
   Position,
@@ -21,6 +20,7 @@ import { stampResourceFootprintData } from '../../../src/systems/footprint/index
 import { forbiddenZoneOf } from '../../../src/systems/forbidden-zone/index.js';
 import { standingHouse } from '../../fixtures/buildings.js';
 import { testContent } from '../../fixtures/content.js';
+import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap, terrainOf } from '../../fixtures/terrain.js';
 import { VIKING } from '../settlers/drives/gatherer-flag/support.js';
 
@@ -78,20 +78,12 @@ export function wall(x: number): [number, number][] {
 }
 
 export function person(sim: Simulation, jobType: number, x: number, y: number): Entity {
-  const e = sim.world.create();
   const anchor = cellAnchorNode(x, y);
-  sim.world.add(e, Position, { x: fx.div(fx.fromInt(anchor.hx), fx.fromInt(2)), y: fx.fromInt(y) });
-  const none = fx.fromInt(0);
-  addPerson(sim.world, e, {
-    tribe: VIKING,
+  return settlerAt(sim, {
     jobType,
-    hunger: none,
-    fatigue: none,
-    piety: none,
-    enjoyment: none,
+    position: { x: fx.div(fx.fromInt(anchor.hx), fx.fromInt(2)), y: fx.fromInt(y) },
+    owner: PLAYER,
   });
-  sim.world.add(e, Owner, { player: PLAYER });
-  return e;
 }
 
 export function soldierJob(sim: Simulation): number {

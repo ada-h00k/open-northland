@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   addCurrentAtomic,
-  addPerson,
   CurrentAtomic,
   Equipment,
   FROST_FULL,
@@ -30,6 +29,7 @@ import { resolveCombatHit } from '../../../../../../../src/systems/settlers/atom
 import { createVehicle } from '../../../../../../../src/systems/vehicles/index.js';
 import { testContent } from '../../../../../../fixtures/content.js';
 import { ctxOf } from '../../../../../../fixtures/context.js';
+import { settlerAt } from '../../../../../../fixtures/settler.js';
 import { grassCellMap } from '../../../../../../fixtures/terrain.js';
 
 // A thrown good's stun, landed on its own the way a missile's blow lands.
@@ -51,35 +51,27 @@ const NODE_BUDGET = 200;
 const MEAD_STOP_LEGS = 3;
 const GOAL = cellAnchorNode(10, 1);
 
-function settlerAt(sim: Simulation, x: number, y: number): Entity {
-  const e = sim.world.create();
-  sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(y) });
-  const sated = fx.fromInt(0);
-  addPerson(sim.world, e, {
-    tribe: VIKING,
+function manAt(sim: Simulation, x: number, y: number): Entity {
+  return settlerAt(sim, {
     jobType: WOODCUTTER,
-    hunger: sated,
-    fatigue: sated,
-    piety: sated,
-    enjoyment: sated,
+    position: { x: fx.fromInt(x), y: fx.fromInt(y) },
+    owner: HUMAN_PLAYER,
+    hitpoints: HITPOINTS,
   });
-  sim.world.add(e, Owner, { player: HUMAN_PLAYER });
-  sim.world.add(e, Health, { hitpoints: HITPOINTS, max: HITPOINTS });
-  return e;
 }
 
 /** The stage: a thrower of the other side and the target, both on one grass strip. */
 function stage(): { sim: Simulation; thrower: Entity; target: Entity } {
   const sim = new Simulation({ seed: 1, content: testContent(), map: grassCellMap(12, 4) });
-  const thrower = settlerAt(sim, 1, 1);
+  const thrower = manAt(sim, 1, 1);
   sim.world.mut(thrower, Owner).player = ENEMY_PLAYER;
-  return { sim, thrower, target: settlerAt(sim, 3, 1) };
+  return { sim, thrower, target: manAt(sim, 3, 1) };
 }
 
 /** A settler who fights, though no soldier, walking an errand of his own toward {@link GOAL} that no order
  *  of the player's gave him. A blow does not turn him on its striker as it turns a soldier. */
 function errandWalker(sim: Simulation): Entity {
-  const walker = settlerAt(sim, 3, 1);
+  const walker = manAt(sim, 3, 1);
   sim.world.add(walker, Stance, { mode: MILITARY_MODE.DEFEND, anchorCell: null });
   const cell = sim.terrain?.nodeAt(GOAL.hx, GOAL.hy);
   if (cell === undefined) throw new Error('setup: the fixture map has no goal cell');
@@ -167,7 +159,7 @@ describe("a thrown good's stun", () => {
       targetEntity: null,
       targetTile: null,
     });
-    const thrower = settlerAt(sim, 1, 1);
+    const thrower = manAt(sim, 1, 1);
     sim.world.mut(thrower, Owner).player = ENEMY_PLAYER;
     const pending: PendingHitReaction[] = [];
     const ctx = ctxOf(sim);

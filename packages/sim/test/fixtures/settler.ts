@@ -2,8 +2,10 @@ import { type ContentSet, heroPersonOf, type PersonStage } from '@open-northland
 import {
   addPerson,
   addWildlife,
+  Health,
   Hero,
   type NeedLevels,
+  Owner,
   Position,
   type SettlerInitialState,
   SettlerNeeds as SettlerNeedsComponent,
@@ -36,6 +38,10 @@ export interface SettlerSpec {
   readonly needs?: SettlerNeeds;
   /** Where to place it. Omit to build a Position-less settler (e.g. XP-only progression tests). */
   readonly position?: { readonly x: Fixed; readonly y: Fixed };
+  /** The player who owns him; without one he has no `Owner`. */
+  readonly owner?: number;
+  /** His full and present hitpoints; without them he has no `Health`. */
+  readonly hitpoints?: number;
 }
 
 /**
@@ -59,6 +65,10 @@ export function settlerAt(sim: Simulation, spec: SettlerSpec): Entity {
     piety: spec.needs?.piety ?? ZERO,
     enjoyment: spec.needs?.enjoyment ?? ZERO,
   });
+  if (spec.owner !== undefined) sim.world.add(e, Owner, { player: spec.owner });
+  if (spec.hitpoints !== undefined) {
+    sim.world.add(e, Health, { hitpoints: spec.hitpoints, max: spec.hitpoints });
+  }
   return e;
 }
 

@@ -1,23 +1,15 @@
 import type { ContentSet } from '@open-northland/data';
 import { describe, expect, it } from 'vitest';
-import {
-  actionPacePct,
-  addPerson,
-  Equipment,
-  Health,
-  Owner,
-  Position,
-  Rage,
-} from '../../../src/components/index.js';
+import { actionPacePct, Equipment, Rage } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, Simulation, TICKS_PER_SECOND } from '../../../src/index.js';
 import { RAGE_RENEWAL_SECONDS } from '../../../src/systems/conflict/rage.js';
 import { resolveCombatHit } from '../../../src/systems/settlers/atomics/effects/combat/hit/resolution.js';
 import { testContent } from '../../fixtures/content.js';
 import { ctxOf } from '../../fixtures/context.js';
+import { settlerAt } from '../../fixtures/settler.js';
 import { grassCellMap } from '../../fixtures/terrain.js';
 
-const VIKING = 1;
 const WOODCUTTER = 1;
 const SOLDIER = 31;
 const BOW = 91;
@@ -63,20 +55,12 @@ function brewContent(soldiersShoot = false): ContentSet {
 }
 
 function fighter(sim: Simulation, x: number, player: number, jobType = SOLDIER): Entity {
-  const e = sim.world.create();
-  sim.world.add(e, Position, { x: fx.fromInt(x), y: fx.fromInt(1) });
-  const sated = fx.fromInt(0);
-  addPerson(sim.world, e, {
-    tribe: VIKING,
+  return settlerAt(sim, {
     jobType,
-    hunger: sated,
-    fatigue: sated,
-    piety: sated,
-    enjoyment: sated,
+    position: { x: fx.fromInt(x), y: fx.fromInt(1) },
+    owner: player,
+    hitpoints: 1000,
   });
-  sim.world.add(e, Owner, { player });
-  sim.world.add(e, Health, { hitpoints: 1000, max: 1000 });
-  return e;
 }
 
 function carryBrew(sim: Simulation, e: Entity): void {
