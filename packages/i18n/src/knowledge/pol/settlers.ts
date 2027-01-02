@@ -674,65 +674,74 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           table: {
-            head: ['Przełącznik', 'Na starcie', 'Kto dostaje'],
+            head: ['Przełącznik', 'Kto dostaje'],
             rows: [
-              ['[[good:shoes|Buty]]', 'wyłączony', 'dorosły mężczyzna'],
+              ['[[good:shoes|Buty]]', 'dorosły mężczyzna'],
               [
                 'Żelazne Narzędzia, Drewniane Narzędzia',
-                'wyłączone',
-                'każdy pracujący oprócz żołnierza, [[job:scout|Zwiadowcy]] i Cywila',
+
+                'każdy, kto ma zawód, oprócz żołnierza, Kapłana i [[job:scout|Zwiadowcy]]',
               ],
               [
                 'Żelazne Narzędzia: Wymieniaj drewniane',
-                'włączony',
+
                 'pracujący z Drewnianym Narzędziem, gdy Żelazne Narzędzia są włączone',
               ],
               [
                 '[[good:javelin|Oszczep]]',
-                'wyłączony',
+
                 'Żołnierze z mieczem lub włócznią, Łucznicy i Kusznicy po włączeniu ich broni',
               ],
               [
                 '[[good:throwing_axe|Toporek]]',
-                'wyłączony',
+
                 'Żołnierze z mieczem lub włócznią, Łucznicy i Kusznicy po włączeniu ich broni',
               ],
-              ['[[good:food_simple|Żywność]]', 'wyłączony', 'Żołnierze'],
-              ['[[good:mead|Miód Pitny]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
-              ['[[good:spice|Przyprawy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
-              ['Mikstury Lecznicze', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
-              ['[[good:balm_heal|Balsam Leczniczy]]', 'wyłączony', 'Cywile, Pracownicy, Żołnierze'],
+              ['[[good:food_simple|Żywność]]', 'Żołnierze'],
+              ['[[good:mead|Miód Pitny]]', 'Cywile, Pracownicy, Żołnierze'],
+              ['[[good:spice|Przyprawy]]', 'Cywile, Pracownicy, Żołnierze'],
+              ['Mikstury Lecznicze', 'Cywile, Pracownicy, Żołnierze'],
+              ['[[good:balm_heal|Balsam Leczniczy]]', 'Cywile, Pracownicy, Żołnierze'],
               [
                 '[[good:parchment|Pergamin]]',
-                'wyłączony',
+
                 'Cywile, Pracownicy (bez Zwiadowców), Żołnierze; Pracownikom i Żołnierzom można ustawić limit doświadczenia',
               ],
-              ['[[good:potion_berserker|Wywar Berserkera]]', 'wyłączony', 'Żołnierze walczący wręcz'],
-              ['[[good:potion_agility|Mikstura Rozmycia]]', 'wyłączony', 'Żołnierze walczący wręcz'],
-              ['[[good:greek_fire|Ogień Grecki]]', 'wyłączony', 'Łucznicy i Kusznicy'],
-              ['[[good:poison|Trucizna]]', 'wyłączony', 'Żołnierze'],
-              ['[[good:desert_cloak|Płaszcz Pustyni]]', 'wyłączony', 'Żołnierze'],
-              ['[[good:beer|Piwo]]', 'wyłączony', 'Cywile, Pracownicy (Żołnierze nigdy)'],
+              ['[[good:potion_berserker|Wywar Berserkera]]', 'Żołnierze walczący wręcz'],
+              ['[[good:potion_agility|Mikstura Rozmycia]]', 'Żołnierze walczący wręcz'],
+              ['[[good:greek_fire|Ogień Grecki]]', 'Łucznicy i Kusznicy'],
+              ['[[good:poison|Trucizna]]', 'Żołnierze'],
+              ['[[good:desert_cloak|Płaszcz Pustyni]]', 'Żołnierze'],
+              ['[[good:beer|Piwo]]', 'Cywile, Pracownicy (Żołnierze nigdy)'],
               [
                 'Amulet: Wędrowca, Siły, Obrony, Precyzji, Wiatru',
-                'wyłączone',
+
                 'Cywile, Pracownicy, Żołnierze',
               ],
               [
                 'Absolwenci szkół automatycznie przydzielani do warsztatów',
-                'wyłączony',
+
                 'absolwent [[building:school|Szkoły]]',
               ],
               [
                 'Kurs mistrzowski w szkole (Bizantyjczycy)',
-                'wyłączony',
+
                 'pracownik z małym doświadczeniem: [[article:trades|Zawody i szkoła]]',
               ],
-              ['Zbieracze automatycznie przenoszą flagę', 'wyłączony', '[[job:collector|Zbieracz]] z flagą'],
-              ['Zakładaj rodziny', 'wyłączony', 'bezdomna kobieta, kobieta z domem, wyprowadzona rodzina'],
+              ['Zbieracze automatycznie przenoszą flagę', '[[job:collector|Zbieracz]] z flagą'],
+              ['Zakładaj rodziny', 'bezdomna kobieta, kobieta z domem, wyprowadzona rodzina'],
             ],
-            foot: 'Przy Miodzie Pitnym, miksturach, Balsamie Leczniczym, Pergaminie i amuletach przyciski "Cywile" (bez zawodu), "Pracownicy" i "Żołnierze" wybierają odbiorców; gdy wszystkie są wyłączone, wyłączony jest cały przełącznik. Wyłączenie nie odbiera tego, co już wydano. Gdy towar wyłączonego przełącznika leży w magazynie i komuś go brakuje, przypomni o nim powiadomienie, a o fladze wtedy, gdy Zbieraczowi skończy się przy niej surowiec. Wiersz towaru, którego twój naród nie wytwarza, jak Wywar Berserkera poza Wikingami, widać tylko wtedy, gdy masz go w magazynie. Przycisk "Zapamiętaj" u góry okna zachowuje te ustawienia na następne gry: z liczników tylko ∞, a towar, którego w oknie nie widać, zostaje tak, jak był zapamiętany.',
           },
+        },
+        {
+          list: [
+            'Na początku gry włączone jest tylko "Wymieniaj drewniane".',
+            'Gdy w tabeli są Cywile, Pracownicy i Żołnierze, przyciskami o tych nazwach wybierasz, kto dostaje towar. Cywile to mężczyźni bez zawodu. Gdy wyłączysz wszystkie trzy, wyłączysz cały przełącznik.',
+            'Po wyłączeniu przełącznika osadnicy zatrzymują to, co już dostali.',
+            'Gdy przełącznik jest wyłączony, a towar leży w magazynie i komuś go brakuje, przypomni ci o tym powiadomienie. O fladze przypomni, gdy Zbieraczowi skończy się przy niej surowiec.',
+            'Towaru, którego twoja nacja nie wytwarza, nie ma na liście, dopóki nie trafi do twojego magazynu.',
+            'Przycisk "Zapamiętaj" u góry okna zachowuje te ustawienia na następne gry. Z liczników zostaje tylko ∞, a towar, którego nie widać w oknie, zostaje tak, jak był zapamiętany.',
+          ],
         },
         {
           h: 'Narodziny',
@@ -785,11 +794,11 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Asystent nie wyposaża kobiet, dzieci ani [[article:heroes|bohaterów]]. Załodze wieży rozdaje tylko [[good:mead|Miód Pitny]], [[good:spice|Przyprawy]] i [[good:greek_fire|Ogień Grecki]].',
             'Zapasu poniżej [[article:hauling|minimum magazynu]] Asystent nie rozdaje.',
-            'Przy włączonej Żywności żołnierz nosi jedną sztukę, a przy włączonej pod nią "Drugiej sztuce" dwie. Kto ma mniej, bierze [[good:food_simple|żywność]] z magazynu, zanim pójdzie po Miód Pitny albo Przyprawy, a potem uzupełnia to, co zjadł. Żołnierz z Amuletem Wędrowca nie dostaje ani żywności, ani Miodu Pitnego, ani Przypraw, a z Odżywczą Miksturą nie dostaje żywności.',
-            'Wypełnia puste miejsca, a Żelazne Narzędzia mają pierwszeństwo przed drewnianymi. Z przełącznikiem "Wymieniaj drewniane" posyła też pracującego z Drewnianym Narzędziem po Żelazne: [[article:tools|Narzędzia]]. Innych rzeczy na lepsze nie wymienia.',
-            'Osadnik ma {{amulet.slots}} miejsca na napoje i amulety: [[article:draughts|Napoje i amulety]].',
-            '[[good:potion_berserker|Wywar Berserkera]], [[good:potion_agility|Miksturę Rozmycia]], [[good:greek_fire|Ogień Grecki]], [[good:poison|Truciznę]], [[good:javelin|Oszczepy]], [[good:throwing_axe|Toporki]] i [[good:desert_cloak|Płaszcz Pustyni]] Asystent rozdaje tylko żołnierzom, w kolejności ich broni ustawionej pod przełącznikiem: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną bronią nie dostaje nikt.',
-            'Broń, której twoja nacja nie wytwarza, na przykład zdobyczna [[good:crossbow|Kusza]], pojawia się w kolejkach broni dopiero, gdy ją masz, i staje na końcu.',
+            'Przy włączonej Żywności żołnierz nosi jedną sztukę, a gdy pod nią włączysz "Drugą sztukę", dwie. Po [[good:food_simple|żywność]] idzie, zanim pójdzie po Miód Pitny albo Przyprawy. Potem uzupełnia to, co zjadł.',
+            'Kto nosi Amulet Wędrowca, nie dostaje żywności, Miodu Pitnego ani Przypraw, a kto nosi Odżywczą Miksturę, nie dostaje żywności. Kto ma już [[good:potion_heal_small|Małą Miksturę Leczniczą]], nie idzie po [[good:potion_heal_big|dużą]].',
+            'Asystent uzupełnia tylko to, czego komuś brakuje, i nie wymienia rzeczy na lepsze. Wyjątkiem są narzędzia: z przełącznikiem "Wymieniaj drewniane" posyła pracującego z Drewnianym Narzędziem po Żelazne. [[article:tools|Narzędzia]] żelazne rozdaje też przed drewnianymi.',
+            '[[good:potion_berserker|Wywar Berserkera]], [[good:potion_agility|Miksturę Rozmycia]], [[good:greek_fire|Ogień Grecki]], [[good:poison|Truciznę]], [[good:javelin|Oszczepy]], [[good:throwing_axe|Toporki]] i [[good:desert_cloak|Płaszcz Pustyni]] dostają tylko żołnierze. Pod przełącznikiem ustawiasz kolejność ich broni: gdy sztuk brakuje, pierwsi dostają ci z wcześniejszą bronią, a z przekreśloną nie dostaje nikt.',
+            'Zdobyczna broń, której twoja nacja nie wytwarza, na przykład [[good:crossbow|Kusza]], pojawia się w kolejkach broni dopiero, gdy ją masz, i staje na końcu.',
           ],
         },
         {
@@ -797,7 +806,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Absolwent idzie na wolne miejsce w swoim zawodzie, także do warsztatu w budowie. Gotowy warsztat ma pierwszeństwo przed placem budowy, warsztat bez nikogo z jego zawodu przed obsadzonym, potem ten, który robi wyrób, którego się uczył, a wśród równych najbliższy.',
+            'Absolwent idzie na wolne miejsce w swoim zawodzie. Wybiera najpierw gotowy warsztat, a dopiero potem plac budowy. Z gotowych woli taki, w którym nikt z jego zawodu jeszcze nie pracuje, potem taki, który robi wyrób z jego kursu, a na końcu najbliższy.',
             'Gdy wolnego miejsca nie ma, czeka przy Szkole. [[job:collector|Zbieracza]], [[job:hunter|Myśliwego]], [[job:fisher|Rybaka]] i żołnierzy Asystent nie przydziela.',
           ],
         },
@@ -805,7 +814,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Jak Zbieracze sami przenoszą flagę: [[article:work-flag|Flaga robocza]].',
         },
         {
-          p: 'Okno "Poddani" pokazuje, ilu osadnikom brakuje domu, pracy, narzędzi, butów, pergaminu, pary, dzieci lub broni. Lista "Wybierz przedmiot" pokazuje osadników, którym brakuje wybranej, przydatnej im rzeczy ("Bez"), albo tych, którzy mają ją przy sobie ("Ma"), na przykład miód pitny, miksturę lub amulet.',
+          p: 'Okno "Poddani" pokazuje, ilu osadnikom brakuje domu, pracy, narzędzi, butów, pergaminu, pary, dzieci lub broni. Na liście "Wybierz przedmiot" wybierasz rzecz i widzisz, komu by się przydała, a jej nie ma ("Bez"), albo kto ją nosi ("Ma").',
         },
       ],
       see: [

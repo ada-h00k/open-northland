@@ -694,65 +694,74 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           table: {
-            head: ['Schalter', 'Anfangs', 'Empfänger'],
+            head: ['Schalter', 'Empfänger'],
             rows: [
-              ['[[good:shoes|Schuhe]]', 'aus', 'erwachsene Männer'],
+              ['[[good:shoes|Schuhe]]', 'erwachsene Männer'],
               [
                 'Eisenwerkzeug, Holzwerkzeug',
-                'aus',
-                'alle Berufstätigen außer Soldat, [[job:scout|Kundschafter]] und Zivilist',
+
+                'alle mit Beruf außer Soldat, Priester und [[job:scout|Kundschafter]]',
               ],
               [
                 'Eisenwerkzeug: Holzwerkzeug ersetzen',
-                'an',
+
                 'Berufstätige mit Holzwerkzeug, solange Eisenwerkzeug an ist',
               ],
               [
                 '[[good:javelin|Wurfspeer]]',
-                'aus',
+
                 'Soldaten mit Schwert oder Speer, Bogen- und Armbrustschützen, sobald ihre Waffe eingeschaltet ist',
               ],
               [
                 '[[good:throwing_axe|Wurfbeil]]',
-                'aus',
+
                 'Soldaten mit Schwert oder Speer, Bogen- und Armbrustschützen, sobald ihre Waffe eingeschaltet ist',
               ],
-              ['[[good:food_simple|Nahrung]]', 'aus', 'Soldaten'],
-              ['[[good:mead|Met]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
-              ['[[good:spice|Gewürze]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
-              ['Heiltränke', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
-              ['[[good:balm_heal|Heilbalsam]]', 'aus', 'Zivilisten, Arbeiter, Soldaten'],
+              ['[[good:food_simple|Nahrung]]', 'Soldaten'],
+              ['[[good:mead|Met]]', 'Zivilisten, Arbeiter, Soldaten'],
+              ['[[good:spice|Gewürze]]', 'Zivilisten, Arbeiter, Soldaten'],
+              ['Heiltränke', 'Zivilisten, Arbeiter, Soldaten'],
+              ['[[good:balm_heal|Heilbalsam]]', 'Zivilisten, Arbeiter, Soldaten'],
               [
                 '[[good:parchment|Pergament]]',
-                'aus',
+
                 'Zivilisten, Arbeiter (ohne Kundschafter), Soldaten; für Arbeiter und Soldaten lässt sich eine Erfahrungsgrenze setzen',
               ],
-              ['[[good:potion_berserker|Berserkertrank]]', 'aus', 'Soldaten im Nahkampf'],
-              ['[[good:potion_agility|Trank des Verschwimmens]]', 'aus', 'Soldaten im Nahkampf'],
-              ['[[good:greek_fire|Griechisches Feuer]]', 'aus', 'Bogen- und Armbrustschützen'],
-              ['[[good:poison|Gift]]', 'aus', 'Soldaten'],
-              ['[[good:desert_cloak|Wüstenumhang]]', 'aus', 'Soldaten'],
-              ['[[good:beer|Bier]]', 'aus', 'Zivilisten, Arbeiter (Soldaten nie)'],
+              ['[[good:potion_berserker|Berserkertrank]]', 'Soldaten im Nahkampf'],
+              ['[[good:potion_agility|Trank des Verschwimmens]]', 'Soldaten im Nahkampf'],
+              ['[[good:greek_fire|Griechisches Feuer]]', 'Bogen- und Armbrustschützen'],
+              ['[[good:poison|Gift]]', 'Soldaten'],
+              ['[[good:desert_cloak|Wüstenumhang]]', 'Soldaten'],
+              ['[[good:beer|Bier]]', 'Zivilisten, Arbeiter (Soldaten nie)'],
               [
                 'Amulett des Wanderers, Stärkeamulett, Verteidigungsamulett, Trefferamulett, Windamulett',
-                'aus',
+
                 'Zivilisten, Arbeiter, Soldaten',
               ],
               [
                 'Schulabgänger automatisch Werkstätten zuweisen',
-                'aus',
+
                 'Absolventen der [[building:school|Schule]]',
               ],
               [
                 'Meisterkurs in der Schule (Byzantiner)',
-                'aus',
+
                 'Arbeiter mit wenig Erfahrung: [[article:trades|Berufe und Schule]]',
               ],
-              ['Abbauer versetzen ihre Fahne automatisch', 'aus', '[[job:collector|Abbauer]] mit Fahne'],
-              ['Familien gründen', 'aus', 'obdachlose Frau, Frau mit Wohnhaus, ausgezogene Familie'],
+              ['Abbauer versetzen ihre Fahne automatisch', '[[job:collector|Abbauer]] mit Fahne'],
+              ['Familien gründen', 'obdachlose Frau, Frau mit Wohnhaus, ausgezogene Familie'],
             ],
-            foot: 'Bei Met, Tränken, Heilbalsam, Pergament und Amuletten wählen die Knöpfe „Zivilisten“ (ohne Beruf), „Arbeiter“ und „Soldaten“ die Empfänger; sind alle drei aus, ist der Schalter aus. Abschalten nimmt nichts weg, was schon ausgegeben ist. Liegt die Ware eines abgeschalteten Schalters im Lager und fehlt sie jemandem, erinnert dich eine Meldung daran, an den Fahnenschalter dann, wenn ein Abbauer an seiner Fahne nichts mehr findet. Die Zeile einer Ware, die dein Volk nicht herstellt, etwa der Berserkertrank außerhalb der Wikinger, erscheint nur, solange deine Lager welche haben. „Merken“ oben im Fenster behält diese Einstellungen für deine nächsten Spiele: von den Zählern nur ∞, und eine Ware, die das Fenster nicht zeigt, bleibt so, wie sie gemerkt war.',
           },
+        },
+        {
+          list: [
+            'Zu Spielbeginn ist nur „Holzwerkzeug ersetzen“ an.',
+            'Wo in der Tabelle Zivilisten, Arbeiter und Soldaten stehen, wählst du mit den gleichnamigen Knöpfen, wer die Ware bekommt. Zivilisten sind Männer ohne Beruf. Sind alle drei aus, ist der Schalter aus.',
+            'Schaltest du etwas ab, behalten die Siedler, was sie schon haben.',
+            'Ist ein Schalter aus, während die Ware im Lager liegt und jemandem fehlt, erinnert dich eine Meldung daran. An den Fahnenschalter erinnert sie, wenn ein Abbauer an seiner Fahne nichts mehr findet.',
+            'Eine Ware, die dein Volk nicht herstellt, steht erst in der Liste, wenn deine Lager welche haben.',
+            '„Merken“ oben im Fenster behält diese Einstellungen für deine nächsten Spiele. Von den Zählern bleibt nur ∞, und eine Ware, die das Fenster nicht zeigt, bleibt so, wie sie gemerkt war.',
+          ],
         },
         {
           h: 'Geburten',
@@ -808,10 +817,10 @@ export const SETTLERS: ArticleGroup = {
           list: [
             'Der Assistent rüstet Frauen, Kinder und [[article:heroes|Helden]] nicht aus. Der Turmbesatzung gibt er nur [[good:mead|Met]], [[good:spice|Gewürze]] und [[good:greek_fire|Griechisches Feuer]].',
             'Vorrat unter dem [[article:hauling|Lagerminimum]] verteilt der Assistent nicht.',
-            'Ist Nahrung an, trägt ein Soldat ein Stück, mit „Ein zweites Stück“ darunter zwei. Wer weniger hat, holt sich [[good:food_simple|Nahrung]] aus einem Lager, bevor er Met oder Gewürze holt, und ersetzt später, was er gegessen hat. Ein Soldat mit einem Amulett des Wanderers bekommt weder Nahrung noch Met noch Gewürze, einer mit einem Nahrungstrank keine Nahrung.',
-            'Er füllt leere Plätze, Eisenwerkzeug geht vor Holzwerkzeug. Mit „Holzwerkzeug ersetzen“ schickt er außerdem Berufstätige mit Holzwerkzeug nach Eisenwerkzeug: [[article:tools|Werkzeug]]. Sonst tauscht er nichts gegen Besseres.',
-            'Ein Siedler hat {{amulet.slots}} Plätze für Getränke und Amulette: [[article:draughts|Getränke und Amulette]].',
-            '[[good:potion_berserker|Berserkertrank]], [[good:potion_agility|Trank des Verschwimmens]], [[good:greek_fire|Griechisches Feuer]], [[good:poison|Gift]], [[good:javelin|Wurfspeere]], [[good:throwing_axe|Wurfbeile]] und den [[good:desert_cloak|Wüstenumhang]] gibt der Assistent nur Soldaten, in der Reihenfolge ihrer Waffen unter dem Schalter: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst, und wer eine durchgestrichene Waffe trägt, bekommt keinen.',
+            'Ist Nahrung an, trägt ein Soldat ein Stück, mit „Ein zweites Stück“ darunter zwei. [[good:food_simple|Nahrung]] holt er vor Met und Gewürzen und ersetzt später, was er gegessen hat.',
+            'Wer ein Amulett des Wanderers trägt, bekommt weder Nahrung noch Met noch Gewürze, und wer einen Nahrungstrank trägt, keine Nahrung. Wer schon einen [[good:potion_heal_small|Kleinen Heiltrank]] hat, geht keinen [[good:potion_heal_big|großen]] holen.',
+            'Der Assistent füllt nur leere Plätze und tauscht nichts gegen Besseres. Die Ausnahme ist Werkzeug: Mit „Holzwerkzeug ersetzen“ schickt er Berufstätige mit Holzwerkzeug nach Eisenwerkzeug. Beim [[article:tools|Werkzeug]] gibt er auch das eiserne vor dem hölzernen aus.',
+            '[[good:potion_berserker|Berserkertrank]], [[good:potion_agility|Trank des Verschwimmens]], [[good:greek_fire|Griechisches Feuer]], [[good:poison|Gift]], [[good:javelin|Wurfspeere]], [[good:throwing_axe|Wurfbeile]] und den [[good:desert_cloak|Wüstenumhang]] bekommen nur Soldaten. Unter dem Schalter legst du die Reihenfolge ihrer Waffen fest: Ist der Vorrat knapp, gehen die mit einer früheren Waffe zuerst, und wer eine durchgestrichene Waffe trägt, bekommt nichts.',
             'Eine Waffe, die dein Volk nicht herstellt, etwa eine erbeutete [[good:crossbow|Armbrust]], erscheint in den Waffenreihen erst, wenn du eine hast, und steht dann am Ende.',
           ],
         },
@@ -820,7 +829,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Der Absolvent geht auf einen freien Platz seines Berufs, auch in eine Werkstatt im Bau. Eine fertige Werkstatt geht einer Baustelle vor, eine ohne jemanden seines Berufs einer besetzten, dann eine, die das gelernte Produkt herstellt, und unter gleichen die nächste.',
+            'Der Absolvent geht auf einen freien Platz seines Berufs. Eine fertige Werkstatt nimmt er vor einer im Bau. Danach zählt, ob dort noch niemand seines Berufs arbeitet, dann, ob sie das gelernte Produkt herstellt, und zuletzt die Nähe.',
             'Ohne freien Platz wartet er an der Schule. [[job:collector|Abbauer]], [[job:hunter|Jäger]], [[job:fisher|Fischer]] und Soldaten teilt der Assistent nicht zu.',
           ],
         },
@@ -828,7 +837,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Wie Abbauer ihre Fahne selbst versetzen: [[article:work-flag|Arbeitsfahne]].',
         },
         {
-          p: 'Das Fenster „Untertanen“ zeigt, wie vielen Siedlern ein Wohnhaus, Arbeit, Werkzeug, Schuhe, Pergament, ein Partner, Kinder oder Waffen fehlen. Die Liste „Gegenstand wählen“ zeigt Siedler, denen ein gewählter, für sie nützlicher Gegenstand fehlt („Ohne“), oder die, die ihn bei sich tragen („Mit“), etwa Met, einen Trank oder ein Amulett.',
+          p: 'Das Fenster „Untertanen“ zeigt, wie vielen Siedlern ein Wohnhaus, Arbeit, Werkzeug, Schuhe, Pergament, ein Partner, Kinder oder Waffen fehlen. Wähle in der Liste „Gegenstand wählen“ etwas aus, um zu sehen, wem es nützen würde und fehlt („Ohne“) oder wer es bei sich trägt („Mit“).',
         },
       ],
       see: [

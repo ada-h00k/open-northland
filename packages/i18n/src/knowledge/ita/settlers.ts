@@ -691,77 +691,86 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           table: {
-            head: ['Interruttore', "All'inizio", 'Chi lo riceve'],
+            head: ['Interruttore', 'Chi lo riceve'],
             rows: [
-              ['[[good:shoes|Scarpe]]', 'spento', 'uomo adulto'],
+              ['[[good:shoes|Scarpe]]', 'uomo adulto'],
               [
                 'Attrezzi di ferro, Attrezzi di legno',
-                'spento',
-                'chiunque abbia un lavoro, tranne soldati, [[job:scout|esploratori]] e civili',
+
+                'chiunque abbia un mestiere, tranne soldati, sacerdoti ed [[job:scout|esploratori]]',
               ],
               [
                 'Attrezzi di ferro: Sostituisci quelli di legno',
-                'acceso',
+
                 'un lavoratore con un attrezzo di legno, se «Attrezzi di ferro» è acceso',
               ],
               [
                 '[[good:javelin|Giavellotto]]',
-                'spento',
+
                 'Soldati con spada o lancia, arcieri e balestrieri se la loro arma è attivata',
               ],
               [
                 '[[good:throwing_axe|Ascia da lancio]]',
-                'spento',
+
                 'Soldati con spada o lancia, arcieri e balestrieri se la loro arma è attivata',
               ],
-              ['[[good:food_simple|Cibo]]', 'spento', 'Soldati'],
-              ['[[good:mead|Idromele]]', 'spento', 'civili, lavoratori, soldati'],
-              ['[[good:spice|Spezie]]', 'spento', 'civili, lavoratori, soldati'],
-              ['Pozioni di guarigione', 'spento', 'civili, lavoratori, soldati'],
-              ['[[good:beer|Birra]]', 'spento', 'civili, lavoratori (mai i soldati)'],
-              ['[[good:balm_heal|Balsamo curativo]]', 'spento', 'civili, lavoratori, soldati'],
+              ['[[good:food_simple|Cibo]]', 'Soldati'],
+              ['[[good:mead|Idromele]]', 'civili, lavoratori, soldati'],
+              ['[[good:spice|Spezie]]', 'civili, lavoratori, soldati'],
+              ['Pozioni di guarigione', 'civili, lavoratori, soldati'],
+              ['[[good:beer|Birra]]', 'civili, lavoratori (mai i soldati)'],
+              ['[[good:balm_heal|Balsamo curativo]]', 'civili, lavoratori, soldati'],
               [
                 '[[good:parchment|Pergamena]]',
-                'spento',
+
                 'civili, lavoratori (non esploratori), soldati; per lavoratori e soldati puoi impostare un limite di esperienza',
               ],
               [
                 '[[good:potion_berserker|Infuso del berserker]]',
-                'spento',
+
                 'Soldati che combattono corpo a corpo',
               ],
               [
                 '[[good:potion_agility|Pozione della sfocatura]]',
-                'spento',
+
                 'Soldati che combattono corpo a corpo',
               ],
-              ['[[good:greek_fire|Fuoco greco]]', 'spento', 'Arcieri e balestrieri'],
-              ['[[good:poison|Veleno]]', 'spento', 'Soldati'],
-              ['[[good:desert_cloak|Mantello del deserto]]', 'spento', 'Soldati'],
+              ['[[good:greek_fire|Fuoco greco]]', 'Arcieri e balestrieri'],
+              ['[[good:poison|Veleno]]', 'Soldati'],
+              ['[[good:desert_cloak|Mantello del deserto]]', 'Soldati'],
               [
                 'Amuleto: viandante, forza, difesa, precisione, vento',
-                'spento',
+
                 'civili, lavoratori, soldati',
               ],
               [
                 'Diplomati della scuola assegnati automaticamente alle botteghe',
-                'spento',
+
                 'diplomato della [[building:school|Scuola]]',
               ],
               [
                 'Corso da maestro a scuola (Bizantini)',
-                'spento',
+
                 'lavoratore con poca esperienza: [[article:trades|Professioni e scuola]]',
               ],
               [
                 'Gli estrattori spostano la bandierina in automatico',
-                'spento',
+
                 '[[job:collector|Estrattore]] con bandierina',
               ],
-              ['Fonda famiglie', 'spento', 'donna senza casa, donna con una casa, famiglia trasferita'],
+              ['Fonda famiglie', 'donna senza casa, donna con una casa, famiglia trasferita'],
             ],
-            foot: "Per idromele, pozioni, balsamo curativo, pergamena e amuleti, i pulsanti «Civili» (senza mestiere), «Lavoratori» e «Soldati» scelgono chi li riceve; con tutti e tre spenti, l'interruttore è spento. Spegnerne uno non ritira nulla. Un avviso ti ricorda un interruttore spento quando il suo bene è in magazzino e a qualcuno manca, e quello della bandierina quando un estrattore esaurisce le risorse vicino alla sua bandierina. La riga di un bene che il tuo popolo non produce, come l'Infuso del berserker fuori dai Vichinghi, compare solo finché ne hai in magazzino. «Ricorda» in cima alla finestra conserva queste impostazioni per le prossime partite: dei contatori solo ∞, e un bene che la finestra non mostra resta com'era ricordato.",
           },
+        },
+        {
+          list: [
+            "All'inizio della partita è acceso solo «Sostituisci quelli di legno».",
+            "Dove la tabella nomina Civili, Lavoratori e Soldati, con i pulsanti dallo stesso nome scegli chi riceve il bene. I civili sono gli uomini senza mestiere. Con tutti e tre spenti, l'interruttore è spento.",
+            'Quando spegni un interruttore, i coloni tengono quello che hanno già.',
+            'Se un interruttore è spento mentre il suo bene è in magazzino e a qualcuno manca, un avviso te lo ricorda. Quello della bandierina lo ricorda quando un estrattore esaurisce le risorse vicino alla sua bandierina.',
+            "Un bene che la tua nazione non produce non è nell'elenco finché non ne hai in magazzino.",
+            "«Ricorda» in cima alla finestra conserva queste impostazioni per le prossime partite. Dei contatori resta solo ∞, e un bene che la finestra non mostra resta com'era ricordato.",
+          ],
         },
         {
           h: 'Nascite',
@@ -817,10 +826,10 @@ export const SETTLERS: ArticleGroup = {
           list: [
             "L'assistente non equipaggia donne, bambini o [[article:heroes|eroi]]. Alla guarnigione di una torre dà solo l'[[good:mead|Idromele]], le [[good:spice|Spezie]] e il [[good:greek_fire|Fuoco greco]].",
             "L'assistente non distribuisce scorte al di sotto della [[article:hauling|scorta minima]].",
-            "Con Cibo acceso un soldato ne porta un pezzo, e due se sotto è acceso «Un secondo pezzo». Chi ne ha meno preleva [[good:food_simple|cibo]] da un magazzino prima di andare a prendere l'idromele o le spezie, e più tardi sostituisce quello che ha mangiato. Un soldato con un Amuleto del viandante non riceve né cibo né idromele né spezie, e uno con una pozione nutriente non riceve cibo.",
-            "Riempie gli spazi vuoti, e gli attrezzi di ferro vengono prima di quelli di legno. Con «Sostituisci quelli di legno» manda anche un lavoratore con un attrezzo di legno a prenderne uno di ferro: [[article:tools|Attrezzi]]. Non sostituisce nient'altro con qualcosa di meglio.",
-            'Un colono ha {{amulet.slots}} spazi per pozioni e amuleti: [[article:draughts|Pozioni e amuleti]].',
-            "L'Assistente dà [[good:potion_berserker|l'Infuso del berserker]], la [[good:potion_agility|Pozione della sfocatura]], il [[good:greek_fire|Fuoco greco]], il [[good:poison|Veleno]], i [[good:javelin|Giavellotti]], le [[good:throwing_axe|Asce da lancio]] e il [[good:desert_cloak|Mantello del deserto]] solo ai soldati, nell'ordine delle loro armi impostato sotto l'interruttore: quando le scorte sono poche vanno prima quelli con un'arma che viene prima, e chi porta un'arma barrata non ne riceve.",
+            "Con Cibo acceso un soldato ne porta un pezzo, e due se sotto è acceso «Un secondo pezzo». Prende il [[good:food_simple|cibo]] prima dell'idromele e delle spezie, e più tardi sostituisce quello che ha mangiato.",
+            'Chi porta un Amuleto del viandante non riceve cibo, idromele né spezie, e chi porta una pozione nutriente non riceve cibo. Chi ha già una [[good:potion_heal_small|Pozione di guarigione piccola]] non va a prenderne una [[good:potion_heal_big|grande]].',
+            "L'assistente riempie solo gli spazi vuoti e non sostituisce nulla con qualcosa di meglio. Fanno eccezione gli [[article:tools|attrezzi]]: con «Sostituisci quelli di legno» manda un lavoratore con un attrezzo di legno a prenderne uno di ferro. Inoltre distribuisce quelli di ferro prima di quelli di legno.",
+            "Solo i soldati ricevono [[good:potion_berserker|l'Infuso del berserker]], la [[good:potion_agility|Pozione della sfocatura]], il [[good:greek_fire|Fuoco greco]], il [[good:poison|Veleno]], i [[good:javelin|Giavellotti]], le [[good:throwing_axe|Asce da lancio]] e il [[good:desert_cloak|Mantello del deserto]]. Sotto l'interruttore imposti l'ordine delle loro armi: quando le scorte sono poche vanno prima quelli con un'arma che viene prima, e chi porta un'arma barrata non riceve nulla.",
             "Un'arma che la tua nazione non produce, come una [[good:crossbow|Balestra]] presa in bottino, compare nelle file delle armi solo quando ne hai una, e sta per ultima.",
           ],
         },
@@ -829,7 +838,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'Un diplomato va a un posto libero della sua professione, anche in una bottega ancora in costruzione. Una bottega finita viene prima di un cantiere, una dove nessuno della sua professione lavora ancora prima di una già occupata, poi una che produce ciò che ha studiato, e a parità la più vicina.',
+            'Un diplomato va a un posto libero della sua professione. Sceglie prima una bottega finita e solo dopo una ancora in costruzione. Tra queste preferisce quella dove nessuno della sua professione lavora ancora, poi quella che produce ciò che ha studiato, infine la più vicina.',
             "Senza posti liberi aspetta alla scuola. L'assistente non assegna [[job:collector|estrattori]], [[job:hunter|cacciatori]], [[job:fisher|pescatori]] o soldati.",
           ],
         },
@@ -837,7 +846,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'Come gli estrattori spostano da soli la bandierina: [[article:work-flag|Bandierina di lavoro]].',
         },
         {
-          p: 'La finestra «Cittadini» mostra quanti coloni non hanno abitazione, lavoro, attrezzi, scarpe, pergamena, partner, figli o armi. L’elenco «Scegli un oggetto» mostra i coloni privi di una cosa scelta che sarebbe loro utile («Senza») o quelli che la portano con sé («Con»), per esempio idromele, una pozione o un amuleto.',
+          p: "La finestra «Cittadini» mostra quanti coloni non hanno abitazione, lavoro, attrezzi, scarpe, pergamena, partner, figli o armi. Scegli una cosa nell'elenco «Scegli un oggetto» per vedere a chi servirebbe e manca («Senza») o chi la porta con sé («Con»).",
         },
       ],
       see: [

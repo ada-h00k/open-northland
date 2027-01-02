@@ -683,65 +683,74 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           table: {
-            head: ['Switch', 'At start', 'Who gets it'],
+            head: ['Switch', 'Who gets it'],
             rows: [
-              ['[[good:shoes|Shoes]]', 'off', 'adult man'],
+              ['[[good:shoes|Shoes]]', 'adult man'],
               [
                 'Iron tools, Wooden tools',
-                'off',
-                'anyone with a job except soldiers, [[job:scout|Scouts]] and Civilians',
+
+                'anyone with a trade except soldiers, Priests and [[job:scout|Scouts]]',
               ],
               [
                 'Iron tools: Replace wooden ones',
-                'on',
+
                 'a worker with a Wooden Tool, while Iron tools is on',
               ],
               [
                 '[[good:javelin|Javelin]]',
-                'off',
+
                 'Soldiers with a sword or a spear, bowmen and crossbowmen once their weapon is turned on',
               ],
               [
-                '[[good:throwing_axe|Throwing axe]]',
-                'off',
+                '[[good:throwing_axe|Throwing Axe]]',
+
                 'Soldiers with a sword or a spear, bowmen and crossbowmen once their weapon is turned on',
               ],
-              ['[[good:food_simple|Food]]', 'off', 'Soldiers'],
-              ['[[good:mead|Mead]]', 'off', 'Civilians, Workers, Soldiers'],
-              ['[[good:spice|Spices]]', 'off', 'Civilians, Workers, Soldiers'],
-              ['Healing potions', 'off', 'Civilians, Workers, Soldiers'],
-              ['[[good:balm_heal|Healing Balm]]', 'off', 'Civilians, Workers, Soldiers'],
+              ['[[good:food_simple|Food]]', 'Soldiers'],
+              ['[[good:mead|Mead]]', 'Civilians, Workers, Soldiers'],
+              ['[[good:spice|Spices]]', 'Civilians, Workers, Soldiers'],
+              ['Healing potions', 'Civilians, Workers, Soldiers'],
+              ['[[good:balm_heal|Healing Balm]]', 'Civilians, Workers, Soldiers'],
               [
                 '[[good:parchment|Parchment]]',
-                'off',
+
                 'Civilians, Workers (not Scouts), Soldiers; you can set an experience limit for Workers and Soldiers',
               ],
-              ["[[good:potion_berserker|Berserker's Brew]]", 'off', 'Soldiers who fight hand to hand'],
-              ['[[good:potion_agility|Blur Potion]]', 'off', 'Soldiers who fight hand to hand'],
-              ['[[good:greek_fire|Greek Fire]]', 'off', 'Archers and Crossbowmen'],
-              ['[[good:poison|Poison]]', 'off', 'Soldiers'],
-              ['[[good:desert_cloak|Desert Cloak]]', 'off', 'Soldiers'],
-              ['[[good:beer|Beer]]', 'off', 'Civilians, Workers (never Soldiers)'],
+              ["[[good:potion_berserker|Berserker's Brew]]", 'Soldiers who fight hand to hand'],
+              ['[[good:potion_agility|Blur Potion]]', 'Soldiers who fight hand to hand'],
+              ['[[good:greek_fire|Greek Fire]]', 'Archers and Crossbowmen'],
+              ['[[good:poison|Poison]]', 'Soldiers'],
+              ['[[good:desert_cloak|Desert Cloak]]', 'Soldiers'],
+              ['[[good:beer|Beer]]', 'Civilians, Workers (never Soldiers)'],
               [
                 "Amulet: Wanderer's, Strength, Defence, Precision, Wind",
-                'off',
+
                 'Civilians, Workers, Soldiers',
               ],
               [
                 'School graduates assigned to workshops automatically',
-                'off',
+
                 '[[building:school|School]] graduate',
               ],
               [
                 'Master course at school (Byzantines)',
-                'off',
+
                 'worker with little experience: [[article:trades|Professions and School]]',
               ],
-              ['Extractors move their flag automatically', 'off', '[[job:collector|Extractor]] with a flag'],
-              ['Found families', 'off', 'homeless Woman, Woman with a dwelling, family that moved out'],
+              ['Extractors move their flag automatically', '[[job:collector|Extractor]] with a flag'],
+              ['Found families', 'homeless Woman, Woman with a dwelling, family that moved out'],
             ],
-            foot: 'For Mead, potions, Healing Balm, Parchment and amulets, the "Civilians" (no trade), "Workers" and "Soldiers" buttons choose who receives them; with all three off, the switch is off. Switching one off takes nothing back. A notice reminds you of a switch that is off once its good lies in store and someone lacks it, and of the flag switch once an Extractor runs out by his flag. A row for a good your nation does not make, such as Berserker\'s Brew outside the Vikings, shows only while your stores hold some. "Remember" at the top of the window keeps these settings for your next games: of the counters only ∞, and a good the window does not show stays as it was remembered.',
           },
+        },
+        {
+          list: [
+            'At the start of a game only "Replace wooden ones" is on.',
+            'Where the table names Civilians, Workers and Soldiers, the buttons of those names choose who receives the good. Civilians are men with no trade. With all three off, the switch is off.',
+            'When you turn a switch off, settlers keep what they already have.',
+            'If a switch is off while its good lies in store and someone lacks it, a notice reminds you. It reminds you of the flag switch once an Extractor runs out by his flag.',
+            'A good your nation does not make is not in the list until your stores hold some.',
+            '"Remember" at the top of the window keeps these settings for your next games. Of the counters only ∞ stays, and a good the window does not show stays as it was remembered.',
+          ],
         },
         {
           h: 'Births',
@@ -797,10 +806,10 @@ export const SETTLERS: ArticleGroup = {
           list: [
             "The Assistant doesn't equip women, children or [[article:heroes|heroes]]. A tower crew gets only [[good:mead|Mead]], [[good:spice|Spices]] and [[good:greek_fire|Greek Fire]] from it.",
             "The Assistant doesn't hand out stock below the [[article:hauling|storage minimum]].",
-            'With Food on, a soldier carries one piece. Turn on "A second piece" under it and he carries two. One who has fewer takes [[good:food_simple|Food]] from a store before he fetches Mead or Spices, and later replaces what he ate. A soldier with a Wanderer\'s Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food.',
-            'It fills empty slots, and Iron tools come before wooden ones. With "Replace wooden ones" it also sends a worker holding a Wooden Tool for an Iron one: [[article:tools|Tools]]. It swaps nothing else for something better.',
-            'A settler has {{amulet.slots}} slots for potions and amulets: [[article:draughts|Potions and Amulets]].',
-            "The Assistant hands [[good:potion_berserker|Berserker's Brew]], the [[good:potion_agility|Blur Potion]], [[good:greek_fire|Greek Fire]], [[good:poison|Poison]], [[good:javelin|Javelins]], [[good:throwing_axe|Throwing axes]] and the [[good:desert_cloak|Desert Cloak]] to soldiers alone, in the order of their weapons set under the switch: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
+            'With Food on, a soldier carries one piece. Turn on "A second piece" under it and he carries two. He fetches [[good:food_simple|Food]] before Mead or Spices, and later replaces what he ate.',
+            "Whoever carries a Wanderer's Amulet gets no Food, Mead or Spices, and one with a Nourishing potion gets no Food. A man who already has a [[good:potion_heal_small|Small Healing Potion]] is not sent for a [[good:potion_heal_big|big one]].",
+            'The Assistant only fills empty slots and swaps nothing for something better. Tools are the exception: with "Replace wooden ones" it sends a worker holding a Wooden Tool for an Iron one. It also hands out iron [[article:tools|tools]] before wooden ones.',
+            "Only soldiers get [[good:potion_berserker|Berserker's Brew]], the [[good:potion_agility|Blur Potion]], [[good:greek_fire|Greek Fire]], [[good:poison|Poison]], [[good:javelin|Javelins]], [[good:throwing_axe|Throwing Axes]] and the [[good:desert_cloak|Desert Cloak]]. Under the switch you set the order of their weapons: while the stock is short, those with an earlier weapon go first, and nobody with a crossed-out weapon gets one.",
             'A weapon your nation does not make, such as a looted [[good:crossbow|Crossbow]], shows in the weapon lines only once you have one, and stands last.',
           ],
         },
@@ -809,7 +818,7 @@ export const SETTLERS: ArticleGroup = {
         },
         {
           list: [
-            'A graduate goes to a free post in his profession, even in a workshop still being built. A finished workshop comes before a site, one where nobody of his profession works yet before a staffed one, then one making the product he studied, and among equal ones the nearest.',
+            'A graduate goes to a free post in his profession. He takes a finished workshop before one still being built. Among them he prefers one where nobody of his profession works yet, then one making the product he studied, and then the nearest.',
             "With no free post he waits at the School. The Assistant doesn't place [[job:collector|Extractors]], [[job:hunter|Hunters]], [[job:fisher|Fishermen]] or soldiers.",
           ],
         },
@@ -817,7 +826,7 @@ export const SETTLERS: ArticleGroup = {
           p: 'How Extractors move their own flag: [[article:work-flag|Work flag]].',
         },
         {
-          p: 'The "Subjects" window shows how many settlers lack a dwelling, a job, tools, shoes, parchment, a partner, children or weapons. The "Choose an item" list shows the settlers who go without a chosen thing they could use ("Without") or those who carry it ("Has"), such as mead, a potion or an amulet.',
+          p: 'The "Subjects" window shows how many settlers lack a dwelling, a job, tools, shoes, parchment, a partner, children or weapons. Pick a thing in the "Choose an item" list to see who could use it but has none ("Without") or who carries it ("Has").',
         },
       ],
       see: [
