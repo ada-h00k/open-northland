@@ -4,6 +4,7 @@ import {
   Chat,
   JobAssignment,
   MarketTrade,
+  NeedOrder,
   Resting,
   SettlerNeeds,
   Stranded,
@@ -12,7 +13,7 @@ import {
   VisitRest,
 } from '../../../../src/components/index.js';
 import type { Entity } from '../../../../src/ecs/world.js';
-import { fx } from '../../../../src/index.js';
+import { fx, playerCommand } from '../../../../src/index.js';
 import { VISIT_IDLE_REST_TICKS } from '../../../../src/systems/social/index.js';
 import { entityNode } from '../../../../src/systems/spatial/nodes.js';
 import { ctxOf } from '../../../fixtures/context.js';
@@ -32,6 +33,7 @@ import {
   order,
   owned,
   PLANK,
+  PLAYER,
   SHELF,
   type Town,
   TRADING_TICKS,
@@ -97,6 +99,28 @@ describe('a market with nothing to sell', () => {
     for (let t = 0; t < TRADING_TICKS && sim.world.tryGet(customer, Chat)?.kind !== stage; t++) sim.step();
     expect(sim.world.get(customer, Chat).kind).toBe(stage);
   }
+
+  it.each(['merchant', 'customer'] as const)(
+    'answers an order to talk given to the %s on the way with that very deal',
+    (ordered) => {
+      const place = town({ porter: false });
+      const { sim, merchants } = place;
+      const [merchant] = merchants as [Entity];
+      const customer = owned(sim, settlerAt(sim, FAR, MARKET_Y, OPERATOR));
+      order(place, PLANK, 'buy');
+      runToTalk(place, customer, 'visit');
+      const entity = ordered === 'merchant' ? merchant : customer;
+      sim.enqueue(playerCommand(PLAYER, { kind: 'orderNeed', entity, need: 'enjoyment' }));
+      sim.step();
+      expect(sim.world.has(entity, NeedOrder)).toBe(true);
+      for (let t = 0; t < TRADING_TICKS && sim.world.has(merchant, Chat); t++) {
+        sim.step();
+        expect(offDoor(place, merchant)).toBeLessThanOrEqual(AT_STALLS_NODES);
+      }
+      expect(tradeValueOf(place)).toBe(MARKET.talkValue);
+      expect(sim.world.has(entity, NeedOrder)).toBe(false);
+    },
+  );
 
   it('calls a craftsman from his bench, whose batch waits for him, and lets him go back to it', () => {
     const place = town({ porter: false });

@@ -11,6 +11,7 @@ import {
   Fleeing,
   IdleSince,
   inPastimeChat,
+  isMerchantChat,
   LISTEN_ATOMIC_ID,
   LostWay,
   needsEnabled,
@@ -201,10 +202,11 @@ export function freeForChat(world: World, tick: number, e: Entity): boolean {
   return !bodyNeedAtOrPast(world.get(e, SettlerNeeds), NEED_DRIVE_THRESHOLD, tick);
 }
 
-/** Turn a pastime chat into one that holds both halves. */
+/** Turn a chat into one that holds both halves for company. A merchant's talk holds them already and keeps
+ *  its deal. */
 function holdChat(world: World, e: Entity): void {
   const chat = world.get(e, Chat);
-  if (chat.kind === 'company') return;
+  if (chat.kind === 'company' || isMerchantChat(chat.kind)) return;
   world.mut(e, Chat).kind = 'company';
   const mirrored = world.tryMut(chat.partner, Chat);
   if (mirrored !== undefined) mirrored.kind = 'company';
