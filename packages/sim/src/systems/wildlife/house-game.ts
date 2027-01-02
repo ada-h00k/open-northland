@@ -38,6 +38,7 @@ import { entityNode } from '../spatial/nodes.js';
 import { settleWildRange, stampAnimalBody, stampAnimalFlags } from '../spawn/animals.js';
 import { assignedWorkers } from '../stores/assigned-workers.js';
 import {
+  forEachBearing,
   GAME_LEASH_NODES,
   type OpenNode,
   onFirmGround,
@@ -308,16 +309,12 @@ function countryRound(terrain: TerrainGraph, spot: NodeId): GroundClimate {
   const y = terrain.yOf(spot);
   const land = terrain.componentOf(spot);
   const counts = new Map<GroundClimate, number>([[terrain.climateAt(x, y), 1]]);
-  for (const range of COUNTRY_RINGS_NODES) {
-    for (let bearing = 0; bearing < COUNTRY_BEARINGS; bearing++) {
-      const step = Math.floor((bearing * hexRingLength(range)) / COUNTRY_BEARINGS);
-      const hx = hexRingHx(x, y, range, step);
-      const hy = hexRingHy(y, range, step);
-      if (!terrain.inBounds(hx, hy) || terrain.componentOf(terrain.nodeAt(hx, hy)) !== land) continue;
-      const climate = terrain.climateAt(hx, hy);
-      counts.set(climate, (counts.get(climate) ?? 0) + 1);
-    }
-  }
+  const count = (hx: number, hy: number): void => {
+    if (terrain.componentOf(terrain.nodeAt(hx, hy)) !== land) return;
+    const climate = terrain.climateAt(hx, hy);
+    counts.set(climate, (counts.get(climate) ?? 0) + 1);
+  };
+  for (const range of COUNTRY_RINGS_NODES) forEachBearing(terrain, x, y, range, COUNTRY_BEARINGS, count);
   let most: GroundClimate = GROUND_CLIMATES[0];
   for (const climate of GROUND_CLIMATES)
     if ((counts.get(climate) ?? 0) > (counts.get(most) ?? 0)) most = climate;

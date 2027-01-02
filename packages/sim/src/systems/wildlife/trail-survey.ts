@@ -58,6 +58,24 @@ function walkCap(range: number): number {
   return Math.floor((3 * range) / 2) + TRAIL_BUILDING_CLEARANCE_NODES;
 }
 
+/** Visit the ring `range` map points round `(x, y)` at that many even `bearings`, but for the nodes off the map. */
+export function forEachBearing(
+  terrain: TerrainGraph,
+  x: number,
+  y: number,
+  range: number,
+  bearings: number,
+  visit: (hx: number, hy: number, range: number) => void,
+): void {
+  const length = hexRingLength(range);
+  for (let bearing = 0; bearing < bearings; bearing++) {
+    const step = Math.floor((bearing * length) / bearings);
+    const hx = hexRingHx(x, y, range, step);
+    const hy = hexRingHy(y, range, step);
+    if (terrain.inBounds(hx, hy)) visit(hx, hy, range);
+  }
+}
+
 /** How far (map points) round a sign the ground is the same land, so that no track runs out on the water. */
 const SIGN_LAND_NODES = 2;
 
@@ -97,23 +115,19 @@ function wildPctRound(
   const land = terrain.componentOf(terrain.nodeAt(x, y));
   let ground = 0;
   let wild = 0;
-  for (let range = TRAIL_NEAREST_NODES; range <= TRAIL_FARTHEST_NODES; range += SURVEY_RING_STEP_NODES) {
-    const length = hexRingLength(range);
-    for (let bearing = 0; bearing < SURVEY_BEARINGS; bearing++) {
-      const step = Math.floor((bearing * length) / SURVEY_BEARINGS);
-      const hx = hexRingHx(x, y, range, step);
-      const hy = hexRingHy(y, range, step);
-      if (!terrain.inBounds(hx, hy)) continue;
-      const node = terrain.nodeAt(hx, hy);
-      if (terrain.componentOf(node) !== land) continue;
-      ground++;
-      if (isWild(node, hx, hy)) wild++;
-    }
-  }
+  const count = (hx: number, hy: number): void => {
+    const node = terrain.nodeAt(hx, hy);
+    if (terrain.componentOf(node) !== land) return;
+    ground++;
+    if (isWild(node, hx, hy)) wild++;
+  };
+  for (let range = TRAIL_NEAREST_NODES; range <= TRAIL_FARTHEST_NODES; range += SURVEY_RING_STEP_NODES)
+    forEachBearing(terrain, x, y, range, SURVEY_BEARINGS, count);
   return ground === 0 ? 0 : Math.floor((PERCENT * wild) / ground);
 }
 
-/** Whether a walk of no more than {@link walkCap} leads from where `ring` is centred to a node of it. */
+/** Whether a walk of no more than {@link walkCap} leads from where `ring` is centred to a node of it, which
+ *  lies on the map. */
 type InWalk = (hx: number, hy: number, range: number) => boolean;
 
 function walksFrom(
@@ -126,8 +140,7 @@ function walksFrom(
   const x = terrain.xOf(center);
   const y = terrain.yOf(center);
   const costs = walkLengthsFrom(world, ctx.content, terrain, x, y, walkCap(far));
-  return (hx, hy, range) =>
-    costs !== null && terrain.inBounds(hx, hy) && enteredCost(costs, hx, hy) <= walkCap(range);
+  return (hx, hy, range) => costs !== null && enteredCost(costs, hx, hy) <= walkCap(range);
 }
 
 /** Look over the ground round `house` again when its last survey has run out. */
@@ -164,17 +177,13 @@ export function openNodes(world: World, ctx: SystemContext, terrain: TerrainGrap
   const x = terrain.xOf(ring.center);
   const y = terrain.yOf(ring.center);
   const nodes: OpenNode[] = [];
-  for (let range = ring.near; range <= ring.far; range += SURVEY_RING_STEP_NODES) {
-    const length = hexRingLength(range);
-    for (let bearing = 0; bearing < SURVEY_BEARINGS; bearing++) {
-      const step = Math.floor((bearing * length) / SURVEY_BEARINGS);
-      const hx = hexRingHx(x, y, range, step);
-      const hy = hexRingHy(y, range, step);
-      if (!inWalk(hx, hy, range) || !onFirmGround(terrain, hx, hy)) continue;
-      const gap = sectors.nearestWithin(hx, hy, WILD_GROUND_NODES) ?? WILD_GROUND_NODES;
-      nodes.push({ node: terrain.nodeAt(hx, hy), range, gap });
-    }
-  }
+  const keepOpen = (hx: number, hy: number, range: number): void => {
+    if (!inWalk(hx, hy, range) || !onFirmGround(terrain, hx, hy)) return;
+    const gap = sectors.nearestWithin(hx, hy, WILD_GROUND_NODES) ?? WILD_GROUND_NODES;
+    nodes.push({ node: terrain.nodeAt(hx, hy), range, gap });
+  };
+  for (let range = ring.near; range <= ring.far; range += SURVEY_RING_STEP_NODES)
+    forEachBearing(terrain, x, y, range, SURVEY_BEARINGS, keepOpen);
   return nodes;
 }
 
