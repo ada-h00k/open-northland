@@ -607,7 +607,7 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
   const y = rng.int(NODE_H);
   // Every roll is an explicit case, so a modulus that drifts past the case list throws below instead
   // of silently dropping a command kind from the stream.
-  const roll = rng.int(93);
+  const roll = rng.int(94);
   switch (roll) {
     case 31:
       // An AI-seat flip: valid players (the AiControl carrier created/updated/destroyed - the
@@ -1378,6 +1378,19 @@ function nextCommand(rng: Rng, content: ContentSet): Command {
         kind: 'debugShock',
         target: (rng.int(TARGET_ID_RANGE) + 1) as Entity,
         ticks: pick(rng, [0, 1, TICKS_PER_SECOND]),
+      };
+    case 93:
+      // The forbidden zone: strokes close and open ground under the fuzzed settlers, off the map and for the
+      // out-of-range player too (refused, still logged), so walks turn back and men walk out mid-stream.
+      return {
+        kind: 'paintForbiddenZone',
+        player: pick(rng, OWNERS),
+        stamps: [
+          { x, y },
+          { x: x + rng.int(6), y },
+        ],
+        radius: rng.int(4),
+        closed: rng.int(3) > 0,
       };
     default:
       throw new Error(`fuzz roll ${roll} has no case: widen the switch or the modulus above`);

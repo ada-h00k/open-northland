@@ -19,7 +19,7 @@ import type { System, SystemContext } from '../context.js';
 import { resourceWorkCell } from '../footprint/index.js';
 import { atomicClipName, atomicDurationForName } from '../readviews/animations.js';
 import { personJobOf, settlerIdentity } from '../readviews/index.js';
-import { navigationLimitFor } from '../signposts/index.js';
+import { orderedLimitFor } from '../signposts/index.js';
 import { entityNode } from '../spatial/nodes.js';
 import { deferOrderDuringAtomic, isPersonOrderable } from './guards.js';
 import { moveUnit } from './movement.js';
@@ -49,7 +49,7 @@ export function orderOpenChest(
   const stance = resourceWorkCell(world, ctx, terrain, command.chest, entityNode(world, terrain, e));
   // Refused ahead of the park, like the walk's own confinement check, so a refused order neither parks
   // nor displaces an earlier parked one.
-  const limit = navigationLimitFor(world, ctx.content, terrain, e);
+  const limit = orderedLimitFor(world, ctx.content, terrain, e);
   if (limit !== null && !limit.allowsNode(stance)) return false;
   // A non-interruptible atomic parks the whole command, as an inner moveUnit alone would strand the marker.
   if (deferOrderDuringAtomic(world, ctx, e, command)) return true;

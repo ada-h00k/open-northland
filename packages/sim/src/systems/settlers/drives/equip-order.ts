@@ -14,6 +14,7 @@ import type { NodeId, TerrainGraph } from '../../../nav/terrain/index.js';
 import type { SystemContext } from '../../context.js';
 import { displacedFrom, unitCarriedOff } from '../../equipment/index.js';
 import { dynamicBlockOverlay } from '../../footprint/index.js';
+import { assistantZone, outsideZone } from '../../forbidden-zone/index.js';
 import { atomicDuration } from '../../readviews/animations.js';
 import { heroMayCarry, heroMayChangeSlot, tradeMayCarry } from '../../readviews/equip-pick.js';
 import { sourceFormsOf } from '../../readviews/food.js';
@@ -96,7 +97,11 @@ export function planEquipOrder(
     here,
     // The store is re-picked every tick, so without a gate an unconfined settler would re-target across
     // the map the moment his store ran dry.
-    gate: equipErrandConfinement(world, terrain, e, here, limit),
+    gate: outsideZone(
+      equipErrandConfinement(world, terrain, e, here, limit),
+      order.issuer === 'player' ? null : assistantZone(world, terrain, e),
+      here,
+    ),
     rank: rankFromSpot(limit, here),
     avoid: unreachableGoalVeto(world, ctx, e),
     owner: ownerOf(world, e),

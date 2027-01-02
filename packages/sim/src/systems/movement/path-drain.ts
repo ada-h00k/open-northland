@@ -20,6 +20,7 @@ import type { SystemContext } from '../context.js';
 import { buildingDoorwayNodes } from '../footprint/index.js';
 import { ROUTE_REGION_POCKET_CAP, type RouteRegions, routeRegions } from '../footprint/route-regions.js';
 import { type WalkBlockMask, walkBlockMask } from '../footprint/walk-block-mask.js';
+import { type ForbiddenZoneView, ZonedBlocks } from '../forbidden-zone/index.js';
 import { isValidNodeId } from '../spatial/nodes.js';
 import { ChaseStands } from './chase-route.js';
 import { ColliderWalkBlocks, type UnitWalkBlocks, unitWalkBlocks } from './collision/index.js';
@@ -292,6 +293,20 @@ export class PathDrain {
       this.groupReachability.rememberFailure(mask, overlay, start, goal);
     }
     return path;
+  }
+
+  /** The land route from `start` to `goal` round a forbidden zone, for a walk whose own way crosses it; null
+   *  when structures close every way round. */
+  routeRound(zone: ForbiddenZoneView, overlay: BlockOverlay, start: NodeId, goal: NodeId): NodeId[] | null {
+    return findPath(
+      this.terrain,
+      start,
+      goal,
+      new ZonedBlocks(overlay, zone),
+      this.spent,
+      'land',
+      this.goalSlice,
+    );
   }
 
   /**

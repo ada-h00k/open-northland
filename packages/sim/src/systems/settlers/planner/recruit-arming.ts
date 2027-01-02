@@ -29,6 +29,7 @@ import { pileUnderEnemyTowers } from '../../conflict/tower-reach.js';
 import type { SystemContext } from '../../context.js';
 import { nationLine } from '../../equipment/nation-line.js';
 import { buildingBlockedCells } from '../../footprint/index.js';
+import { assistantZone, outsideZone } from '../../forbidden-zone/index.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { moveAnchor } from '../../orders/combat.js';
 import { takeRallyPost } from '../../orders/rally-point.js';
@@ -454,7 +455,11 @@ export function chainRecruitArmor(
     world.remove(e, AssistantRecruit); // already dressed - the booking is complete
     return null;
   }
-  const limit = goodsSearchLimitAt(world, ctx.content, terrain, owner, terrain.xOf(here), terrain.yOf(here));
+  const limit = outsideZone(
+    goodsSearchLimitAt(world, ctx.content, terrain, owner, terrain.xOf(here), terrain.yOf(here)),
+    assistantZone(world, terrain, e),
+    here,
+  );
   const pick = pickReachableArmor(
     world,
     ctx,
@@ -631,7 +636,11 @@ function fetchRouteFor(search: ArmingSearch, e: Entity, owner: number): FetchRou
   return {
     here,
     rank: rankFromSpot(navigationLimitFor(world, ctx.content, terrain, e), here),
-    limit: goodsSearchLimitAt(world, ctx.content, terrain, owner, n.hx, n.hy),
+    limit: outsideZone(
+      goodsSearchLimitAt(world, ctx.content, terrain, owner, n.hx, n.hy),
+      assistantZone(world, terrain, e),
+      here,
+    ),
     veto: unreachableGoalVeto(world, ctx, e),
   };
 }

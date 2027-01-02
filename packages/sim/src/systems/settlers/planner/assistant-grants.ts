@@ -42,6 +42,7 @@ import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
 import { isWornAtMost, packingPlaceIn } from '../../equipment/index.js';
 import { isMeleeFighter } from '../../equipment/melee-fighter.js';
 import { hasWeaponLine } from '../../equipment/weapon-line.js';
+import { assistantZone } from '../../forbidden-zone/index.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
 import {
@@ -217,6 +218,8 @@ function awaitsLined(world: World, ctx: SystemContext, spec: GrantSpec, e: Entit
   if (ctx.terrain === undefined) return true;
   const here = nodeUnder(world, ctx.terrain, e);
   if (here === null) return false;
+  const zone = assistantZone(world, ctx.terrain, e);
+  if (zone !== null && !zone.mayWalk(here, source)) return false;
   return goodsSearchGate(world, ctx.content, ctx.terrain, ownerOf(world, e), here).allowsNode(source);
 }
 

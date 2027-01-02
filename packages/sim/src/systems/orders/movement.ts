@@ -53,7 +53,7 @@ import { startDrop } from '../settlers/atomics/start.js';
 import { releaseTowerPost } from '../settlers/drives/tower-post.js';
 import { stepOut } from '../settlers/indoors.js';
 import { announceLostWay, liftLostWalk, markLostWay } from '../settlers/lost-way.js';
-import { navigationLimitFor } from '../signposts/index.js';
+import { orderedLimitFor } from '../signposts/index.js';
 import { entityNode } from '../spatial/nodes.js';
 import { recordAiOrder } from './ai-lifecycle.js';
 import { moveAnchor } from './combat.js';
@@ -203,7 +203,7 @@ function startPlayerWalk(
   // refused and the unit stays put. Approximation: the original starts the walk and lets its guided
   // pathfinder fail it, raising the same "lost" note.
   if (confined) {
-    const limit = navigationLimitFor(world, ctx.content, terrain, e);
+    const limit = orderedLimitFor(world, ctx.content, terrain, e);
     if (limit !== null && !limit.allowsNode(goal)) {
       // A settler busy with something else is not left standing lost: the refusal is news for a moment.
       // A walk to a chat partner is not business.

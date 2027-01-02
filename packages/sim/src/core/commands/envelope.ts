@@ -4,6 +4,7 @@ import { isPlainRecord, valueShapeName } from '../plain-value.js';
 import type { AssistantCommand } from './assistant.js';
 import type { ButtonCommand } from './button.js';
 import type { DiplomacyCommand } from './diplomacy.js';
+import type { ForbiddenZoneCommand } from './forbidden-zone.js';
 import type { Command } from './index.js';
 import type { MatchCommand } from './match.js';
 import type { PlayerPlacementCommand } from './placement.js';
@@ -20,6 +21,7 @@ export type PlayerCommand =
   | PlayerPlacementCommand
   | UnitOrderCommand
   | AssistantCommand
+  | ForbiddenZoneCommand
   | TributeCommand
   | ButtonCommand
   | QuestionCommand
@@ -168,6 +170,7 @@ export const COMMAND_ISSUER: {
   setCustomRules: 'trusted',
   setPapersEnabled: 'trusted',
   setBioGroundWaived: 'trusted',
+  paintForbiddenZone: 'seat',
   setAssistantCounter: 'seat',
   setAssistantGrant: 'seat',
   setAssistantGrantAudience: 'seat',

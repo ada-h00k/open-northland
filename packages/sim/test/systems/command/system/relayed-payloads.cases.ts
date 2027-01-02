@@ -339,6 +339,10 @@ function seatPayloads(t: Targets): { readonly [K in PlayerCommand['kind']]: read
     setAssistantExperienceLimit: [{ player: SEAT, percent: 60 }],
     setAssistantPostGraduates: [{ player: SEAT, enabled: true }],
     setAssistantMoveFlags: [{ player: SEAT, enabled: true }],
+    paintForbiddenZone: [
+      { player: SEAT, stamps: [{ x: 4, y: 4 }], radius: 2, closed: true },
+      { player: SEAT, stamps: [], radius: 0, closed: false },
+    ],
     setAssistantUpgradeTools: [{ player: SEAT, enabled: true }],
     setAssistantFoundFamilies: [{ player: SEAT, enabled: true }],
     setAssistantPractice: [{ player: SEAT, enabled: true }],

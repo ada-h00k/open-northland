@@ -21,6 +21,7 @@ import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../nav/terrain/
 import { BattleFront, holdsGround } from '../conflict/battle-alert.js';
 import type { System, SystemContext } from '../context.js';
 import { dynamicBlockOverlay } from '../footprint/index.js';
+import { type ForbiddenZoneView, forbiddenZoneOf } from '../forbidden-zone/index.js';
 import { carriesNeeds, NEED_CRITICAL_THRESHOLD, needLevel } from '../lifecycle/needs/index.js';
 import { clearNavState, isTravelling, redirectRoute } from '../movement/nav-state.js';
 import { isScoutJob } from '../readviews/index.js';
@@ -307,6 +308,8 @@ function spiralPick(
     scout.x,
     scout.y,
     order.unreachable,
+    forbiddenZoneOf(world, terrain, player),
+    from,
   );
   const o = terrain.coordsOf(order.origin);
   const centre = cellOfNode(o.x, o.y);
@@ -385,6 +388,8 @@ class UnexploredPick {
     private readonly ax: number,
     private readonly ay: number,
     unreachable: readonly NodeId[],
+    private readonly zone: ForbiddenZoneView | null,
+    private readonly from: NodeId,
   ) {
     this.avoided = unreachable.map((n) => terrain.coordsOf(n));
   }
@@ -401,6 +406,7 @@ class UnexploredPick {
         const node = terrain.nodeAt(x, y);
         if (!terrain.isWalkable(node) || this.blocked.has(node)) continue;
         if (ground !== NO_COMPONENT && terrain.componentOf(node) !== ground) continue;
+        if (this.zone !== null && !this.zone.mayWalk(this.from, node)) continue;
         const dist = (x - this.ax) ** 2 + (y - this.ay) ** 2;
         const wins =
           dist < this.bestDist || (dist === this.bestDist && this.best !== null && node < this.best);

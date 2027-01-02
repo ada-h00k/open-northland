@@ -129,6 +129,7 @@ export {
   type SyncDigestInputsJson,
 } from './inspect/digest-inputs-json.js';
 export { MirrorTruth } from './inspect/entity-digest.js';
+export { forbiddenZoneView } from './inspect/forbidden-zone.js';
 export { HashTrace } from './inspect/hashtrace.js';
 export { homeFamilyCapacityView, homeWareStock, lodgingPiecesView } from './inspect/home-capacity.js';
 export { householdGoodPolicyView } from './inspect/household-policy.js';

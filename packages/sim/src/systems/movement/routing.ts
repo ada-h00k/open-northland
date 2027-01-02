@@ -26,6 +26,7 @@ import { RACE_SLICE_EXPLORED, straightenColumnSteps } from '../../nav/pathfindin
 import type { NodeId, TerrainGraph } from '../../nav/terrain/index.js';
 import { ROW_STEP, worldDistance, worldX } from '../../nav/world-metric.js';
 import type { System, SystemContext } from '../context.js';
+import { walkZone } from '../forbidden-zone/index.js';
 import { routeFound } from '../settlers/lost-way.js';
 import { isValidNodeId } from '../spatial/nodes.js';
 import { type ChaseAsk, chasedUnitNode } from './chase-route.js';
@@ -152,6 +153,9 @@ export function drainPathRequests(
           goalOpen,
           liveBand,
         ));
+    const zone = path === null || traversal !== 'land' ? null : walkZone(world, ctx.content, terrain, e);
+    if (path !== null && zone?.crossedBy(path) === true)
+      path = zone.mayWalk(start, goal) ? drain.routeRound(zone, searched ?? structures, start, goal) : null;
     // A soldier who sets out after his mates walks beside them, not in their line.
     if (joinsBand && lane === null && bodies !== null && path !== null && path.length >= MARCH_MIN_NODES) {
       mates ??= new MarchingMates(world, ctx.content, requests);

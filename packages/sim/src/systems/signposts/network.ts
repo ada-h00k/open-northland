@@ -29,6 +29,7 @@ import {
   type WalkLengths,
 } from '../../nav/node-circle.js';
 import { NO_COMPONENT, type NodeId, type TerrainGraph } from '../../nav/terrain/index.js';
+import { type ForbiddenZoneView, outsideZone, tradeZone } from '../forbidden-zone/index.js';
 import {
   isCarrierJobRow,
   isDruidJob,
@@ -260,9 +261,9 @@ function verifyNetwork(world: World): string[] {
 export type NavigationLimit = SpatialGate;
 
 /**
- * The navigation limit confining settler `e`, or null when it is unlimited: signpost navigation off, a
- * mapless sim, a non-settler or unowned target, an exempt job, a person in animal form, or a human whose
- * script behaviour lifts the walk range.
+ * The navigation limit confining settler `e`, or null when it is unlimited: a mapless sim, a non-settler or
+ * unowned target, a person in animal form, a human whose script behaviour lifts the walk range, or, while
+ * its owner's forbidden zone does not bind it, signpost navigation off or an exempt job.
  */
 export function navigationLimitFor(
   world: World,
@@ -270,17 +271,22 @@ export function navigationLimitFor(
   terrain: TerrainGraph,
   e: Entity,
 ): NavigationLimit | null {
-  if (!signpostNavigationEnabled(world)) return null;
   const p = world.tryGet(e, Position);
   if (p === undefined) return null;
-  return navigationLimitFrom(
-    world,
-    content,
-    terrain,
-    e,
-    nodeHxOfPosition(p.x, p.y),
-    nodeHyOfPosition(p.x, p.y),
-  );
+  return limitFrom(world, content, terrain, e, nodeHxOfPosition(p.x, p.y), nodeHyOfPosition(p.x, p.y), false);
+}
+
+/** {@link navigationLimitFor} for a walk the player orders to a place he names, which his forbidden zone
+ *  does not hold back. */
+export function orderedLimitFor(
+  world: World,
+  content: ContentSet,
+  terrain: TerrainGraph,
+  e: Entity,
+): NavigationLimit | null {
+  const p = world.tryGet(e, Position);
+  if (p === undefined) return null;
+  return limitFrom(world, content, terrain, e, nodeHxOfPosition(p.x, p.y), nodeHyOfPosition(p.x, p.y), true);
 }
 
 /** {@link navigationLimitFor} as it will be once `e` stands on `(hx, hy)`, for a rider about to step out. */
@@ -292,13 +298,25 @@ export function navigationLimitFrom(
   hx: number,
   hy: number,
 ): NavigationLimit | null {
-  if (!signpostNavigationEnabled(world)) return null;
+  return limitFrom(world, content, terrain, e, hx, hy, false);
+}
+
+function limitFrom(
+  world: World,
+  content: ContentSet,
+  terrain: TerrainGraph,
+  e: Entity,
+  hx: number,
+  hy: number,
+  ordered: boolean,
+): NavigationLimit | null {
   if (hasMissionBehaviour(world, e, MISSION_BEHAVIOUR.UNLIMITED_WALK_RANGE)) return null;
   if (world.has(e, AnimalForm)) return null;
   const owner = world.tryGet(e, Owner);
   if (!world.has(e, Settler) || owner === undefined) return null;
   const jobType = personJobOf(world, content, e);
-  return computeNavigationLimit(world, content, terrain, jobType, owner.player, hx, hy);
+  const zone = ordered ? null : tradeZone(world, content, terrain, owner.player, jobType);
+  return computeNavigationLimit(world, content, terrain, jobType, owner.player, hx, hy, zone);
 }
 
 /**
@@ -319,6 +337,8 @@ class WalkConfinement implements NavigationLimit, WalkLengths {
     private readonly carrier: boolean,
     /** The signpost network revision it was made under: a later one hands the settler a new object. */
     readonly revision: number,
+    /** The forbidden zone it keeps out of; a walk's length is measured as if there were none. */
+    readonly zone: ForbiddenZoneView | null,
   ) {}
 
   private reach: WalkReach | null = null;
@@ -358,6 +378,7 @@ class WalkConfinement implements NavigationLimit, WalkLengths {
   }
 
   allowsNode(node: NodeId): boolean {
+    if (this.zone !== null && !this.zone.mayWalk(this.from, node)) return false;
     const walk = this.walk();
     if (walk === null) return this.byDistance()?.allowsNode(node) === true;
     const { world, content, terrain } = this;
@@ -468,8 +489,8 @@ export function jobLimitAt(
   hx: number,
   hy: number,
 ): NavigationLimit | null {
-  if (!signpostNavigationEnabled(world)) return null;
-  return computeNavigationLimit(world, content, terrain, jobType, player, hx, hy);
+  const zone = tradeZone(world, content, terrain, player, jobType);
+  return computeNavigationLimit(world, content, terrain, jobType, player, hx, hy, zone);
 }
 
 function computeNavigationLimit(
@@ -480,10 +501,12 @@ function computeNavigationLimit(
   player: number,
   hx: number,
   hy: number,
+  zone: ForbiddenZoneView | null,
 ): NavigationLimit | null {
-  if (!confinedJob(content, jobType)) return null;
+  if (!signpostNavigationEnabled(world) || !confinedJob(content, jobType))
+    return outsideZone(null, zone, terrain.nodeAtClamped(hx, hy));
   const carrier = walkRangeOf(content, jobType) === CARRIER_WALK_RANGE_NODES;
-  return confinementAt(world, content, terrain, carrier, player, hx, hy);
+  return confinementAt(world, content, terrain, carrier, player, hx, hy, zone);
 }
 
 function confinementAt(
@@ -494,6 +517,7 @@ function confinementAt(
   player: number,
   hx: number,
   hy: number,
+  zone: ForbiddenZoneView | null,
 ): NavigationLimit {
   const revision = signpostNetworkRevision(world);
   let held = walkConfinements.get(world);
@@ -503,8 +527,8 @@ function confinementAt(
   }
   const key = spotKey(terrain, 2 * player + (carrier ? 1 : 0), hx, hy);
   const known = key === null ? undefined : held.get(key);
-  if (known?.revision === revision && known.terrain === terrain) return known;
-  const made = new WalkConfinement(world, content, terrain, player, hx, hy, carrier, revision);
+  if (known?.revision === revision && known.terrain === terrain && known.zone === zone) return known;
+  const made = new WalkConfinement(world, content, terrain, player, hx, hy, carrier, revision, zone);
   if (key !== null) held.set(key, made);
   return made;
 }

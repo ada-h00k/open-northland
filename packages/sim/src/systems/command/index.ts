@@ -35,6 +35,7 @@ import { forceFinishConstruction } from '../economy/construction.js';
 import { carriesFoodAmulet } from '../equipment/effects.js';
 import { setHouseholdGoodUse } from '../family/home-quality.js';
 import { moveOutOfUnfurnishedHomes } from '../family/lodging.js';
+import { paintForbiddenZone } from '../forbidden-zone/paint.js';
 import { razePalisade } from '../lifecycle/cleanup.js';
 import { sateEveryNeed } from '../lifecycle/needs/index.js';
 import { callRite, setTempleFire } from '../lifecycle/temple/index.js';
@@ -568,6 +569,9 @@ function applyCommand(
       return;
     case 'setAssistantCounter':
       setAssistantCounter(world, ctx, command);
+      return;
+    case 'paintForbiddenZone':
+      paintForbiddenZone(world, ctx, command);
       return;
     case 'setAssistantPostGraduates':
       setAssistantPostGraduates(world, command);

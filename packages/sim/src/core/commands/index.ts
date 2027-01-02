@@ -3,6 +3,7 @@ import type { AiControlCommand } from './ai-control.js';
 import type { AssistantCommand } from './assistant.js';
 import type { ButtonCommand } from './button.js';
 import type { DiplomacyCommand } from './diplomacy.js';
+import type { ForbiddenZoneCommand } from './forbidden-zone.js';
 import type { MatchCommand } from './match.js';
 import type { PlacementCommand } from './placement.js';
 import type { QuestionCommand } from './question.js';
@@ -53,6 +54,7 @@ export type Command =
   | RulesCommand
   | AiControlCommand
   | AssistantCommand
+  | ForbiddenZoneCommand
   | TributeCommand
   | ButtonCommand
   | QuestionCommand

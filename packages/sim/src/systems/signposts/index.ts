@@ -7,6 +7,7 @@ export {
   navigationLimitFor,
   navigationLimitFrom,
   networkLimitAt,
+  orderedLimitFor,
   rankFromNode,
   rankFromSpot,
   signpostNetwork,

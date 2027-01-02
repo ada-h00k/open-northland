@@ -4,6 +4,7 @@ import {
   CARRIER_WALK_ROUTE_STEPS,
   CustomRules,
   DeliveryFlag,
+  ForbiddenZone,
   GroundDrop,
   HaulFlag,
   hasMissionBehaviour,
@@ -160,6 +161,8 @@ function porterScanVersion(world: World, ctx: SystemContext): number {
     world.componentGeneration(SupplyRun) +
     world.componentGeneration(PickupClaim) +
     world.componentGeneration(Signpost) +
+    world.componentGeneration(ForbiddenZone) +
+    world.componentValueGeneration(ForbiddenZone) +
     world.componentGeneration(StorageMinimums) +
     world.componentValueGeneration(StorageMinimums) +
     world.componentGeneration(MarketTrade) + // a market's orders decide which of its goods leave it
