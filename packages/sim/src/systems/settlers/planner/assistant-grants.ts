@@ -38,9 +38,8 @@ import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
 import { isMeleeDraught } from '../../equipment/battle-draught.js';
-import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
+import { isMeleeFighter, isRangedFighter } from '../../equipment/fighter-arms.js';
 import { isWornAtMost, packingPlaceIn } from '../../equipment/index.js';
-import { isMeleeFighter } from '../../equipment/melee-fighter.js';
 import { hasWeaponLine } from '../../equipment/weapon-line.js';
 import { assistantZone, outsideZone } from '../../forbidden-zone/index.js';
 import { isTravelling } from '../../movement/nav-state.js';
@@ -176,7 +175,7 @@ interface GrantSpec {
   readonly soldierOnly: boolean;
   /** A hand-to-hand draught ({@link isMeleeDraught}), which goes only to a {@link isMeleeFighter}. */
   readonly melee: boolean;
-  /** Burning shots, which go only to one armed at range ({@link mayShootGreekFire}). */
+  /** Burning shots, which go only to one armed at range ({@link isRangedFighter}). */
   readonly burns: boolean;
   /** A good with a weapon line ({@link hasWeaponLine}): fighters alone take it, in the turn of their
    *  weapon. */
@@ -202,7 +201,7 @@ function stockExceeds(stock: FetchableStock, player: number, spec: GrantSpec, un
 function bearsLined(world: World, ctx: SystemContext, spec: GrantSpec, e: Entity): boolean {
   if (spec.thrown) return mayTakeThrow(world, ctx, e);
   if (spec.melee) return isMeleeFighter(world, ctx, e);
-  return spec.burns ? mayShootGreekFire(world, ctx, e) : isFighter(world, ctx.content, e);
+  return spec.burns ? isRangedFighter(world, ctx, e) : isFighter(world, ctx.content, e);
 }
 
 /** Whether fighter `e` still awaits a unit of the lined good `spec` lying at `source`: one he may take

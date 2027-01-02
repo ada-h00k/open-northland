@@ -7,8 +7,7 @@ import { takesGrantedThrow } from '../../conflict/thrown.js';
 import type { SystemContext } from '../../context.js';
 import { isMeleeDraught } from '../../equipment/battle-draught.js';
 import { packingPlaceIn } from '../../equipment/bundle.js';
-import { mayShootGreekFire } from '../../equipment/fire-shooter.js';
-import { isMeleeFighter } from '../../equipment/melee-fighter.js';
+import { isMeleeFighter, isRangedFighter } from '../../equipment/fighter-arms.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
 import { heldJobOf, isSoldier, mayChangeEquipment } from '../../readviews/index.js';
@@ -70,7 +69,7 @@ export function bagUseOf(world: World, ctx: SystemContext, player: number, good:
 /** The soldiers a battle good serves, or null for a good that is none. */
 function soldierTest(equip: EquipClass): Serves | null {
   if (isMeleeDraught(equip)) return ofSoldiers(isMeleeFighter);
-  if (equip.burningShots === true) return ofSoldiers(mayShootGreekFire);
+  if (equip.burningShots === true) return ofSoldiers(isRangedFighter);
   if (equip.thrown !== undefined) return takesGrantedThrow;
   const fights = equip.poisonOnHit !== undefined || equip.mend !== undefined;
   return fights ? ofSoldiers(() => true) : null;

@@ -3,8 +3,8 @@ import { contentIndex } from '../../core/content-index.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
+import { isMeleeFighter } from '../equipment/fighter-arms.js';
 import { carriedGoodWith, spendSip } from '../equipment/index.js';
-import { isMeleeFighter } from '../equipment/melee-fighter.js';
 
 /** A blow in the last seconds of a rage drinks the next sip and extends it; an earlier one saves the
  *  sip. Our rule. */
