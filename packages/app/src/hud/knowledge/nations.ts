@@ -86,7 +86,7 @@ export function nationHas(base: KnowledgeBase, ref: EntryRef, tribe: number): bo
 }
 
 /** Whether `tribe` may have the house. */
-const mayBuild = (base: KnowledgeBase, house: KnowledgeBuilding, tribe: number): boolean =>
+export const mayBuild = (base: KnowledgeBase, house: KnowledgeBuilding, tribe: number): boolean =>
   nationHas(base, { kind: 'building', id: house.id }, tribe);
 
 /** The `rows` whose house `tribe` may have. Only where it may have none do other nations' houses answer. */

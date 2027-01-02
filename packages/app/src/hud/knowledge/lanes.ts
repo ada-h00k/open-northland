@@ -1,6 +1,5 @@
 import { formatMessage, type Messages, messages } from '@open-northland/i18n';
 import type { EntryRef, KnowledgeBase, KnowledgeTree } from '@open-northland/world-view/knowledge/model';
-import { nationMakes } from './base.js';
 import { nationHas } from './nations.js';
 
 export type LaneId = keyof Messages['knowledge']['lanes'];
@@ -206,8 +205,9 @@ const BUILDING_IDS = laneIds(BUILDING_LANES);
  *  make or build has no place in this nation's tree. */
 export function treeHolds(base: KnowledgeBase, tree: KnowledgeTree, ref: EntryRef, tribe: number): boolean {
   if (tree === 'goods') {
-    const good = ref.kind === 'good' && GOOD_IDS.has(ref.id) ? base.goodById.get(ref.id) : undefined;
-    return good !== undefined && nationMakes(base, tribe, good.typeId);
+    return (
+      ref.kind === 'good' && GOOD_IDS.has(ref.id) && base.goodById.has(ref.id) && nationHas(base, ref, tribe)
+    );
   }
   return (
     ref.kind === 'building' &&

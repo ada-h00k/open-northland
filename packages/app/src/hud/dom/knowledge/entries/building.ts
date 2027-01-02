@@ -5,13 +5,7 @@ import { systems } from '@open-northland/sim';
 import { button } from '@open-northland/ui/parts/dom';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type { KnowledgeBuilding, KnowledgeTech } from '@open-northland/world-view/knowledge/model';
-import {
-  buildingCost,
-  buildingHitpoints,
-  buildingTech,
-  buildingWorkers,
-  nationMakes,
-} from '../../../knowledge/base.js';
+import { buildingCost, buildingHitpoints, buildingTech, buildingWorkers } from '../../../knowledge/base.js';
 import { materialBuildings, totalCost } from '../../../knowledge/build-cost.js';
 import {
   type BuildingBlock,
@@ -73,10 +67,8 @@ function statusBlock(context: KnowledgeContext, building: KnowledgeBuilding): En
 /** The recipes whose goods the picked nation may have; none leaves no block. */
 function outputBlock(context: KnowledgeContext, building: KnowledgeBuilding): EntryBlock | null {
   const { base } = context;
-  const made = building.recipes.filter(
-    (recipe) =>
-      recipe.outputs.every((output) => nationHasGood(base, output.goodType, context.tribe())) &&
-      (recipe.madeGood === null || nationMakes(base, context.tribe(), recipe.madeGood)),
+  const made = building.recipes.filter((recipe) =>
+    recipe.outputs.every((output) => nationHasGood(base, output.goodType, context.tribe())),
   );
   if (made.length === 0) return null;
   return {

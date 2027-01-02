@@ -3,6 +3,7 @@ import type { KnowledgeBase, KnowledgeBuilding } from '@open-northland/world-vie
 import { buildingCost } from './base.js';
 import { producersOf, recipesOf } from './chains.js';
 import { levelChain } from './entry-blocks.js';
+import { mayBuild } from './nations.js';
 
 /** What the whole line costs `tribe` from its first level through `building`: what the sim charges for the
  *  house the tribe builds, else the levels' shared costs merged per good in first-seen order. */
@@ -37,14 +38,6 @@ export function rawUnits(base: KnowledgeBase, bill: readonly GoodQuantity[]): nu
   return unitsOf(bill, new Set());
 }
 
-/** The houses `tribe` may raise; a tribe with no permission table may raise them all. */
-function permittedHouse(base: KnowledgeBase, tribe: number): (building: KnowledgeBuilding) => boolean {
-  const houses = base.content.tribes.find((t) => t.typeId === tribe)?.permissions?.house;
-  if (houses === undefined) return () => true;
-  const allowed = new Set(houses);
-  return (building) => allowed.has(building.typeId);
-}
-
 /** The houses that make a good: its recipes' houses, else the ones that fill it with no recipe. A gathered
  *  good has neither. */
 function makersOf(base: KnowledgeBase, goodType: number): readonly KnowledgeBuilding[] {
@@ -67,14 +60,13 @@ export function materialBuildings(
   building: KnowledgeBuilding,
   tribe: number,
 ): readonly KnowledgeBuilding[] {
-  const permitted = permittedHouse(base, tribe);
   // The building's own line is already named by its upgrade.
   const ownLine = new Set(levelChain(base, building).map((level) => level.typeId));
   const byLine = new Map<number, LineLevel>();
   for (const { goodType } of buildingCost(building, tribe)) {
     const lowestByLine = new Map<number, LineLevel>();
     for (const house of makersOf(base, goodType)) {
-      if (ownLine.has(house.typeId) || !permitted(house)) continue;
+      if (ownLine.has(house.typeId) || !mayBuild(base, house, tribe)) continue;
       const line = levelChain(base, house);
       const root = line[0]?.typeId ?? house.typeId;
       const level = line.findIndex((row) => row.typeId === house.typeId);

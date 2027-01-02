@@ -14,35 +14,10 @@ import {
   UNPERMITTED_JOB,
   VIKING,
 } from '../../../../content/test/support/knowledge-content.js';
-import { buildingTech, createKnowledgeBase, nationMakes } from '../../../src/hud/knowledge/base.js';
+import { buildingTech, createKnowledgeBase } from '../../../src/hud/knowledge/base.js';
 import { jobFamily } from '../../../src/hud/knowledge/entry-blocks.js';
 
 const base = () => createKnowledgeBase(knowledgeContent());
-
-describe('the nations that make a good', () => {
-  it('names them for a house-made good the content forbids to one playable nation', () => {
-    const content = knowledgeContent();
-    const made = content.buildings.flatMap((b) => b.recipes.flatMap((r) => r.outputs))[0]?.goodType ?? -1;
-    const forbidding = {
-      ...content,
-      tribes: content.tribes.map((tribe) => {
-        const all = {
-          job: content.jobs.map((j) => j.typeId),
-          house: [],
-          good: content.goods.map((g) => g.typeId),
-        };
-        const good = tribe.typeId === FRANK ? all.good.filter((id) => id !== made) : all.good;
-        return { ...tribe, permissions: { ...all, good } };
-      }),
-    };
-    const knowledge = createKnowledgeBase(forbidding);
-    expect(nationMakes(knowledge, VIKING, made)).toBe(true);
-    expect(nationMakes(knowledge, FRANK, made)).toBe(false);
-    expect(new Set(knowledge.goodMakers.keys())).toEqual(
-      new Set([made, knowledge.goodByType.get(made)?.typeId]),
-    );
-  });
-});
 
 it("reads the needs of another nation's own house, the works among them, from that nation", () => {
   const content = knowledgeContent();

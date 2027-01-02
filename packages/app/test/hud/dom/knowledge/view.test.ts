@@ -7,10 +7,7 @@ import type {
 } from '@open-northland/world-view/knowledge/context';
 import type { EntryRef, KnowledgeSettlement } from '@open-northland/world-view/knowledge/model';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  knowledgeContent,
-  nationScopedContent,
-} from '../../../../../content/test/support/knowledge-content.js';
+import { nationScopedContent } from '../../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeView } from '../../../../src/hud/dom/knowledge/view.js';
 import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
 
@@ -83,7 +80,10 @@ const art: KnowledgeArt = {
 describe('the Knowledge view', () => {
   let view: KnowledgeView;
 
-  function mount(settlement: KnowledgeSettlement | null = null, content = knowledgeContent()): KnowledgeView {
+  function mount(
+    settlement: KnowledgeSettlement | null = null,
+    content = nationScopedContent(),
+  ): KnowledgeView {
     view = createKnowledgeView({ base: createKnowledgeBase(content), art, settlement });
     document.body.append(view.element);
     view.open();

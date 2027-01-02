@@ -576,31 +576,6 @@ function buildWeapons(
   );
 }
 
-/** The nations allowed each good a house makes, where the content forbids it to some of `playable`. */
-function goodMakers(
-  { content, shownType }: Joins,
-  playable: readonly TribeType[],
-): Map<number, ReadonlySet<number>> {
-  const makers = new Map<number, ReadonlySet<number>>();
-  const made = new Set(
-    content.buildings.flatMap((b) => b.recipes.flatMap((r) => r.outputs.map((o) => o.goodType))),
-  );
-  for (const goodType of made) {
-    const allowed = playable.filter((tribe) => tribe.permissions?.good.includes(goodType) ?? true);
-    if (allowed.length === playable.length) continue;
-    const tribes = new Set(allowed.map((tribe) => tribe.typeId));
-    // Under the content's own type, which a recipe names, and the type the reference shows it as.
-    makers.set(goodType, tribes);
-    makers.set(shownType(goodType), tribes);
-  }
-  return makers;
-}
-
-/** Whether `tribe` may make good `goodType` in its houses. */
-export function nationMakes(base: KnowledgeBase, tribe: number, goodType: number): boolean {
-  return base.goodMakers.get(goodType)?.has(tribe) ?? true;
-}
-
 function tribeRow(tribe: TribeType): KnowledgeTribe {
   const peoples: Readonly<Record<string, string | undefined>> = messages().knowledge.entry.nation.names;
   return {
@@ -751,7 +726,6 @@ export function createKnowledgeBase(content: ContentSet, help: ObjectHelp | null
     animals: animalRows(joins),
     goodRequirements: requirements.good,
     goodTrades: edges.goodTrades,
-    goodMakers: goodMakers(joins, playable),
     goodById: new Map(everyGood.map((g) => [g.id, g])),
     goodByType: goodsByType(goods, joins.typeOfGood),
     mealByType: new Map(meals.map((g) => [g.typeId, g])),

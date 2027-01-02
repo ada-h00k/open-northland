@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
+import type { KnowledgeTribe } from '@open-northland/world-view/knowledge/model';
 import { describe, expect, it, vi } from 'vitest';
 import { knowledgeContent } from '../../../../../../content/test/support/knowledge-content.js';
 import { createTreeView } from '../../../../../src/hud/dom/knowledge/tree/view.js';
 import { createKnowledgeBase } from '../../../../../src/hud/knowledge/base.js';
+import { entryNations, nationHas } from '../../../../../src/hud/knowledge/nations.js';
 import { goodKey } from '../../../../../src/hud/knowledge/tree-layout.js';
 
 vi.mock('../../../../../src/hud/dom/knowledge/entries/view.js', () => ({
@@ -29,11 +31,11 @@ const context: KnowledgeContext = {
 describe('the tree', () => {
   it('leaves out the card of a good the shown nation may not make', () => {
     const { base } = context;
-    const [made, makers] =
-      [...base.goodMakers].find(([type]) => base.goodByType.get(type)?.typeId === type) ?? [];
-    const good = made === undefined ? undefined : base.goodByType.get(made);
-    const maker = base.tribes.find((tribe) => makers?.has(tribe.typeId));
-    const other = base.tribes.find((tribe) => makers?.has(tribe.typeId) === false);
+    const good = base.goods.find(({ id }) => entryNations(base, { kind: 'good', id }) !== null);
+    const mayMake = (tribe: KnowledgeTribe): boolean =>
+      good !== undefined && nationHas(base, { kind: 'good', id: good.id }, tribe.typeId);
+    const maker = base.tribes.find(mayMake);
+    const other = base.tribes.find((tribe) => !mayMake(tribe));
     if (good === undefined || maker === undefined || other === undefined) throw new Error('a forbidden good');
     const cardsOf = (tribe: number): (string | undefined)[] => {
       const view = createTreeView({ ...context, tribe: () => tribe }, 'goods', {
