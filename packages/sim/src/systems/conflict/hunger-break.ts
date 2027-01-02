@@ -19,10 +19,8 @@ import type { BattleFront } from './battle-alert.js';
 /**
  * Whether hunger keeps `e` out of the fight this tick, by a drink, a meal break or a meal the player ordered.
  * Asked between blows, where the planner never sees a unit that trades them back to back. An engaged unit
- * breaks off only on a node, which leaves it on the lattice. One the planner already stood idle or laid down
- * is the fight's, since nothing is feeding it. Where the planner finds no food in reach it leaves a
- * {@link MealBreakRetry}, and the unit fights on until that runs out. Named addition, not taken from the
- * original.
+ * breaks off only on a node, which leaves it on the lattice. With no food in reach the planner leaves a
+ * {@link MealBreakRetry}, and the unit fights on until that runs out. Our rule.
  */
 export function hungerKeepsFromFight(
   world: World,

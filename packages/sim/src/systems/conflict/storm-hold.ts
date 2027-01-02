@@ -58,9 +58,8 @@ const PERCENT = 100;
 
 /**
  * The spread, in nodes, the sandstorms give a shot over `distance` nodes from `from` to its mark `to`, 0 for
- * one they let fly. A storm blows its share of the shots off that leave from it, cross it or come down in
- * it, going by where it holds the flight hardest: its start, middle or end. Our rule. Draws from the stream
- * only for a shot a storm reaches.
+ * one they let fly, going by where the flight is held hardest: its start, middle or end. Our rule. Draws from
+ * the stream only for a shot a storm reaches.
  */
 export function blownSpread(
   world: World,

@@ -7,9 +7,11 @@ import { armedAtRange } from './weapons.js';
 
 const PERCENT = 100;
 
-/** An arrow is about to take hitpoints of `e`, be it his last: with no agility at work, one who carries an
- *  agility draught drinks a sip and gains its effect, this arrow's dodge included, and its haste. A running
- *  one saves the sip, and archers and crossbowmen never drink. The owner's ruling. */
+/**
+ * An arrow is about to take hitpoints of `e`, be it his last: with no agility at work, one who carries an
+ * agility draught drinks a sip and gains its effect, this arrow's dodge included, and its haste. A running
+ * one saves the sip, and archers and crossbowmen never drink. Our rule.
+ */
 export function quickenByArrow(world: World, ctx: SystemContext, e: Entity): void {
   if (world.has(e, Agility)) return;
   const draught = carriedGoodWith(world, ctx.content, e, 'agility');

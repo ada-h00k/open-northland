@@ -48,13 +48,11 @@ export function claimedByAnotherHunter(
 }
 
 /**
- * Whether the hunter's ground still holds a carcass node its trade can harvest - the one-kill gate's probe:
- * standing work means no new target. The box query is a superset of the map-point disc, so each hit is
- * re-checked at its exact distance. It must not out-claim the harvest drive: a carcass the hunter provably
- * cannot bank - a colleague's claimed kill, one with no spot beside it the harvest scan would send it to
- * ({@link collectorStanceGates}), or a body holding no good its production counters leave open - counts as no
- * work, else a body it may never pluck would stall its hunting for good. The box walk still visits every
- * resource in it, but another trade's node is dropped by its indexed harvest atomic before any store read.
+ * Whether the hunter's ground still holds a carcass node its trade can harvest: standing work means no new
+ * target. It must not out-claim the harvest drive: a carcass the hunter cannot bank (a colleague's kill, one
+ * with no spot beside it ({@link collectorStanceGates}), or no good its counters leave open) counts as no
+ * work, else it would stall his hunting for good. The box query is a superset of the map-point disc, so each
+ * hit is re-checked.
  */
 export function huntingGroundHoldsCarcass(
   world: World,

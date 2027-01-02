@@ -11,10 +11,9 @@ import type { SystemContext } from '../context.js';
 import { spawnCarcasses } from '../settlers/atomics/effects/combat/hit/carcass.js';
 
 /**
- * Credit `killer`, of side `side`, with `target`, whose pool his blow or his poison just emptied. A hunter's
- * prey leaves its cadaver, anything but wildlife names the side for the counts kept as the cleanup reaps it,
- * and only a human, in an animal's body too, enters the kill tally a mission goal reads. A dead killer is
- * tolerated.
+ * Credits `killer`, of side `side`, with `target`, whose pool his blow or his poison just emptied. A hunter's
+ * prey leaves its cadaver, and only a human, in an animal's body too, enters the kill tally a mission goal
+ * reads. A dead killer is tolerated.
  */
 export function creditKill(
   world: World,

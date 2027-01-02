@@ -501,8 +501,8 @@ export function chase(
     letGo(world, ctx, e, here, target.entity, aside, defend);
     return true;
   }
-  // Owner rule: a man turned aside fights within a DEFEND leash of his order's target. An enemy past it is
-  // let go unremembered, so it is answered again once it comes back within.
+  // Our rule: a man turned aside fights within a DEFEND leash of his order's target. An enemy past it is let
+  // go unremembered, so it is answered again once it comes back within.
   if (
     asideFrom !== null &&
     hexNodeDistance(terrain, entityNode(world, terrain, asideFrom), dest) >

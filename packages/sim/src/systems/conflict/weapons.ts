@@ -240,8 +240,10 @@ export function weaponDamageVsTarget(
     : weaponDamageVsMaterial(weapon, material);
 }
 
-/** How many times its vehicle column a siege stone deals to a ship. Owner rule: ships hold twice the
- *  original's pool, and a catapult on the shore stays the answer to a fleet. */
+/**
+ * How many times its vehicle column a siege stone deals to a ship. Our rule: ships hold twice the original's
+ * pool, and a catapult on the shore stays the answer to a fleet.
+ */
 export const SHIP_SIEGE_DAMAGE_FACTOR = 2;
 
 /** A blow's resolved damage against `target`: a `siege` stone's {@link SHIP_SIEGE_DAMAGE_FACTOR} on a ship,

@@ -5,15 +5,17 @@ import type { SystemContext } from '../context.js';
 import { isSoldier, isWarship, vehicleTribeTraits, WEAPON_MAIN_TYPE } from '../readviews/index.js';
 import { armedWith, loosesMissile, type MissileWeapon, vehicleWeapon } from './weapons.js';
 
-/** How many bowmen shoot from one deck: the first ones by seat; the rest hold fire. Owner rule; a tribe's
- *  `deckArchers` departure replaces it for its own ships. */
+/**
+ * How many bowmen shoot from one deck: the first ones by seat; the rest hold fire. Our rule; a tribe's
+ * `deckArchers` departure replaces it for its own ships.
+ */
 export const DECK_ARCHER_LIMIT = 10;
 
 /**
- * Hand `visit` the bowmen who shoot from `ship`'s deck: up to its tribe's deck archers,
- * {@link DECK_ARCHER_LIMIT} by default, of the live soldiers inside it armed with a bow, in seat order, each
- * with his seat and bow. Heroes and hunters do not shoot, nor does anyone aboard anything but a warship.
- * `visit` returns true to stop the walk, and so does this.
+ * Hand `visit` the bowmen who shoot from `ship`'s deck: its tribe's deck archers, {@link DECK_ARCHER_LIMIT}
+ * by default, of the live soldiers inside it armed with a bow, in seat order, each with his seat and bow.
+ * Heroes and hunters do not shoot, and only a warship has a deck. `visit` returns true to stop the walk, and
+ * so does this.
  */
 export function visitDeckArchers(
   world: World,

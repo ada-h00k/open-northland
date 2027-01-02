@@ -24,21 +24,26 @@ import { armedAtRange } from './weapons.js';
  *  behavior). */
 export const VEHICLE_SCAN_RADIUS_POINTS = 40;
 
-/** How a siege vehicle ranks the enemies its band reaches, first rank first (owner rule, where the original
- *  prefers enemies indoors, then houses): the military houses, a house shooting from inside and armed
- *  vehicles, then fighters that shoot, the other fighters, the other houses, and everyone else. */
+/**
+ * How a siege vehicle ranks the enemies its band reaches, first rank first (our rule, where the original
+ * prefers enemies indoors, then houses): the military houses, a house shooting from inside and armed
+ * vehicles, then fighters that shoot, the other fighters, the other houses, and everyone else.
+ */
 const VEHICLE_TARGET_RANK = { MILITARY: 0, SHOOTER: 1, FIGHTER: 2, HOUSE: 3, OTHER: 4 } as const;
 type VehicleTargetRank = (typeof VEHICLE_TARGET_RANK)[keyof typeof VEHICLE_TARGET_RANK];
 const VEHICLE_TARGET_RANKS = Object.keys(VEHICLE_TARGET_RANK).length;
 
-/** The priority ranks: with none of them inside the band, an enemy of one of them past its far reach is
- *  worth leaving a lesser one inside the band for (owner rule). */
+/**
+ * The priority ranks: with none of them inside the band, an enemy of one of them past its far reach is worth
+ * leaving a lesser one inside the band for.
+ */
 const VEHICLE_PRIORITY_RANKS = VEHICLE_TARGET_RANK.SHOOTER + 1;
 
-/** How far past its far reach, in map points, a vehicle outside `hold` takes up a priority target to
- *  drive into range of it, ahead of a lesser one inside its band (owner rule, about half a catapult's
- *  reach): pressing on an enemy line, it rolls up to the tower or the archers behind the men it could
- *  shoot. */
+/**
+ * How far past its far reach, in map points, a vehicle outside `hold` takes up a priority target to drive
+ * into range of it, ahead of a lesser one inside its band (our rule, about half a catapult's reach): pressing
+ * on an enemy line, it rolls up to the tower or the archers behind the men it could shoot.
+ */
 export const VEHICLE_PRIORITY_REACH_POINTS = 13;
 
 /** How many enemies inside the near reach keep a vehicle with nothing in its band where it stands (owner

@@ -42,10 +42,9 @@ export function groundDistance(terrain: TerrainGraph, anchorCell: NodeId, node: 
 }
 
 /**
- * The area an owned hunter hunts and harvests: the circle of its own flag, a work flag or the one its post
- * took, else the {@link HUNTER_WORK_FLAG_RADIUS} circle around the workplace it is employed at. It
- * stretches out to the animal the signs of a hunters' house's hunter led him to. Null for an unposted hunter
- * without a flag, which hunts by plain sight and forages unbounded.
+ * The area an owned hunter hunts and harvests: the circle of its own flag, else the
+ * {@link HUNTER_WORK_FLAG_RADIUS} circle around its workplace, stretched out to the animal the signs led him
+ * to. Null for an unposted hunter without a flag, which hunts by plain sight and forages unbounded.
  */
 export function huntingGround(world: World, terrain: TerrainGraph, e: Entity): HuntingGround | null {
   const ground = areaOf(world, terrain, e);

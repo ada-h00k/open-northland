@@ -100,16 +100,13 @@ export function answerQueuedAlarms(
 
 /**
  * The side's answer to one alarm. Original behavior: a soldier or hero under ATTACK or DEFEND turns on the
- * attacker and under any other stance does nothing; everyone else near enough runs from it whatever its
- * stance. A struck person with {@link MISSION_BEHAVIOUR.BLOW_RAISES_NO_ALARM} answers alone.
+ * attacker and under any other stance does nothing; everyone else near enough runs. A struck person with
+ * {@link MISSION_BEHAVIOUR.BLOW_RAISES_NO_ALARM} answers alone.
  *
- * Intentional deviations: a civilian set to ATTACK or DEFEND stays ({@link runsFromBlows}), and a computer
- * seat's people strike back at an unarmed attacker ({@link strikeBack}). Each (player, attacker) pair is
- * answered once a tick, so a second victim of one area shot does not widen the circle. Nobody asleep answers
- * but the struck person, whom the blow wakes, and nobody indoors but a man on his tower: a soldier asleep at
- * home would wake to chase a raider long gone (whether the original's alarm reaches indoors is unconfirmed).
- * A melee fighter with room only at the enemy he holds keeps it ({@link onlyHeldHasRoom}), except at a shot,
- * which lands once the pass is over: `pass` is null then.
+ * Deviations: a civilian set to ATTACK or DEFEND stays ({@link runsFromBlows}), and a computer seat's people
+ * strike back at an unarmed attacker ({@link strikeBack}). Nobody asleep or indoors answers but the struck
+ * person and a man on his tower (whether the original's alarm reaches indoors is unconfirmed). Each (player,
+ * attacker) pair is answered once a tick. `pass` is null for a shot, which lands once the pass is over.
  */
 function answerAlarm(
   world: World,

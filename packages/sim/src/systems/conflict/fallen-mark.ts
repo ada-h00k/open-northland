@@ -19,10 +19,9 @@ export function placesOf(world: World, drained: readonly Entity[]): ReadonlyMap<
 }
 
 /**
- * Write into every bow and crossbow swing at one of `places` that is gone from the world where it fell, so the
- * shot still flies there. Our rule: the original looses nothing at a target that died during the draw, and the
- * arrow on the string vanishes. A thrown good stays in the hand instead (`losesThrow`). Runs only on a tick
- * something died on.
+ * Writes into every bow and crossbow swing at one of `places` that is gone from the world where it fell, so
+ * the shot still flies there. Our rule: in the original the arrow on the string vanishes. A thrown good stays
+ * in the hand instead (`losesThrow`). Runs only on a tick something died on.
  */
 export function rememberFallenMarks(world: World, places: ReadonlyMap<Entity, FallenMark>): void {
   if (places.size === 0) return;

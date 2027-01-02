@@ -20,9 +20,8 @@ import { mannedPostOf, postShotReach } from './tower-post.js';
 /**
  * Whether `e` is a loose pile ({@link isLoosePile}) a bowman manning a tower shoots at: within his
  * {@link postShotReach} of the post's nearest wall ({@link postReachDistance}), and his player fights
- * `player` ({@link fightsPlayer}). Owner ruling: a
- * settler's own pickups pass over it, since walking up to it means being shot at; an empty tower keeps
- * nobody away. False for a building and for an unowned `player`.
+ * `player` ({@link fightsPlayer}). Our rule: a settler's own pickups pass over it, since walking up to it
+ * means being shot at; an empty tower keeps nobody away. False for a building and for an unowned `player`.
  */
 export function pileUnderEnemyTowers(
   world: World,

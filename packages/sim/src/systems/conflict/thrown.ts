@@ -63,9 +63,8 @@ interface ReadyThrow {
 
 /**
  * What fighter `e` throws at `target`, `dist` map points off: the first live thrown good of his misc row
- * whose own wait since its last throw is over and whose band holds the target, when the target is a body
- * outside the band of the weapon he holds. Our rule: the throw opens a fight, it never replaces a blow in
- * reach.
+ * whose own wait is over and whose band holds the target, when the target is a body outside the band of the
+ * weapon he holds. Our rule: the throw opens a fight, it never replaces a blow in reach.
  */
 export function readyThrow(
   world: World,
@@ -127,8 +126,10 @@ export function spendThrow(world: World, ctx: SystemContext, e: Entity, goodType
   return true;
 }
 
-/** The weapon classes whose soldier the assistant hands a thrown good before the player changes its weapon
- *  line. Owner's ruling: a bowman already fights from further than a throw reaches. */
+/**
+ * The weapon classes whose soldier the assistant hands a thrown good before the player changes its weapon
+ * line. A bowman already fights from further than a throw reaches.
+ */
 const THROWER_WEAPON_CLASSES: ReadonlySet<number> = new Set([WEAPON_MAIN_TYPE.SPEAR, WEAPON_MAIN_TYPE.SWORD]);
 
 /** Whether the assistant may hand settler `e` a thrown good, leaving it to the good's weapon line whether the

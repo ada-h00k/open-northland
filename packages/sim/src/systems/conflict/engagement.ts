@@ -61,11 +61,13 @@ import { type ArmedWith, armedWith } from './weapons.js';
 // Re-exported so the combat modules keep one import site for the stance ladder.
 export { stanceMode };
 
-/** DEFEND stance - how far (map points) from its anchor a defender looks for an enemy. Original behavior.
- *  Owner rule: a weapon that reaches farther guards its reach instead ({@link guardRadius}), so a bow
- *  standing guard shoots whatever enters its range. The pick ranks what it finds by distance from the
- *  defender, where the original ranks it from the anchor (approximation: they differ only while the
- *  defender stands off its anchor). */
+/**
+ * DEFEND stance - how far (map points) from its anchor a defender looks for an enemy. Original behavior. Our
+ * rule: a weapon that reaches farther guards its reach instead ({@link guardRadius}), so a bow standing guard
+ * shoots whatever enters its range. The pick ranks what it finds by distance from the defender, where the
+ * original ranks it from the anchor (approximation: they differ only while the defender stands off its
+ * anchor).
+ */
 export const DEFEND_RADIUS_NODES = 18;
 
 /** How far (map points) from its anchor a defender armed with `weapon` takes up an enemy. */
@@ -347,8 +349,8 @@ export class EngagementSpecs {
       // A garrison's bow reaches from its post's walls, which stand up to the post's span off its own node.
       const span = stance.post === null ? 0 : postSpan(world, ctx, terrain, stance.post, weapon);
       const guardReach = guardRadius(weapon);
-      // Owner rule: an advancing fighter takes up whatever its weapon reaches, a bow's reach past its
-      // sight included.
+      // Our rule: an advancing fighter takes up whatever its weapon reaches, a bow's reach past its sight
+      // included.
       spec.searchRadius =
         kind === 'post'
           ? weapon.maxRange + span
@@ -569,11 +571,10 @@ export function resolveTarget(
 }
 
 /**
- * The enemy within reach a breaker fights before its wall, which it takes up again once none is left. A
- * fighter's own breach and a march's take a first-tier one first, then any other but a plain building; a
- * breach on the way to an ordered target turns only where the order lets its fighter turn aside
- * ({@link turnsAsideUnder}), and only to a first-tier one. A melee fighter looks only on its own breach and
- * keeps chopping otherwise, while a shooter looks on any, since its shots fly over the wall. Owner rule.
+ * The enemy within reach a breaker fights before its wall, which it takes up again once none is left. An own
+ * breach or a march's turns to any enemy but a plain building, first tier first; one on the way to an ordered
+ * target only to a first-tier one, and only where the order lets it ({@link turnsAsideUnder}). A melee
+ * fighter looks only on its own breach, a shooter on any, since its shots fly over the wall. Our rule.
  */
 function breakerRival(
   world: World,
@@ -623,9 +624,9 @@ const PICK_TIERS: readonly PickTier[] = [
 const COMBAT_TIER: readonly PickTier[] = PICK_TIERS.slice(0, 1);
 
 /**
- * Owner rule: a first-tier threat interrupts a lower-priority target. Search near the weapon band
- * between blows, or across sight every REPATH_CADENCE ticks while approaching. The original keeps
- * its target until it falls; this lets a besieger answer nearby threats.
+ * Our rule: a first-tier threat interrupts a lower-priority target. Search near the weapon band between
+ * blows, or across sight every REPATH_CADENCE ticks while approaching. The original keeps its target until it
+ * falls; this lets a besieger answer nearby threats.
  */
 function priorityTargetToTurnTo(
   world: World,
@@ -796,7 +797,7 @@ function heldOrPicked(
   // nearest wall of all.
   const pickedAt = focusedOn(world, ctx, terrain, here, picked.entity, focusOf(pass).found);
   if (held === null || heldTarget === undefined) return pickedAt;
-  // Owner rule: a rescan never trades the held enemy for one of a lower rank, however nearer.
+  // Our rule: a rescan never trades the held enemy for one of a lower rank, however nearer.
   if (ranksAbove(world, ctx, pass, heldTarget, picked.entity)) return held;
   if (asker === null) return pickedAt.dist >= held.dist ? held : pickedAt;
   if (engagement?.waiting === true && !travelling && !withinBand(hold.band, pickedAt.dist)) {
@@ -929,10 +930,9 @@ function rescanDue(
 }
 
 /**
- * How many map points one friend already standing at an enemy adds to that enemy's pick score.
- * Approximation: owner rule, no counterpart in the original, which stacks every attacker on the nearest
- * enemy. Here bodies collide, so a fighter picks the enemy fewest of its own side already stand at, and
- * two lines meet as a front that the larger side wraps rather than a pile on one man.
+ * How many map points one friend already standing at an enemy adds to that enemy's pick score. Our rule,
+ * approximate; the original stacks every attacker on the nearest enemy. Here bodies collide, so two lines
+ * meet as a front that the larger side wraps rather than a pile on one man.
  */
 export const CROWDING_WEIGHT = 2;
 
@@ -973,13 +973,11 @@ function crowdingOf(
 const OPEN_CROWDING: Crowding = { occupied: 0, sealed: false };
 
 /**
- * The enemy a fighter about to strike turns to instead: one within reach, or a step outside it that a step
- * the fighter may take brings into reach ({@link stepInto}), of a kind no worse than `heldTarget`, with
- * strictly fewer bodies standing at it than the held one; among those the nearest, then the lowest id. Null
- * keeps the held one. Asked on the ticks a swing could start, so before a walker's first blow and after every
- * one, and never mid-swing, and it costs one band scan a step wider than the weapon's reach, so the work
- * follows the fighters in contact. Owner rule: the original never lets go of a live target it can reach;
- * here it is what keeps three swords off one man once the lines have mixed.
+ * The enemy a fighter about to strike turns to instead: one within reach or a step outside it ({@link
+ * stepInto}), of a kind no worse than `heldTarget`, with strictly fewer bodies standing at it; the nearest,
+ * then the lowest id. Null keeps the held one. Asked only on the ticks a swing could start, never mid-swing.
+ * Our rule: the original never lets go of a live target it can reach; this keeps three swords off one man
+ * once the lines have mixed.
  */
 function lessCrowdedInReach(
   world: World,
@@ -1063,9 +1061,9 @@ const askerSteps = new StepBuffer();
 
 /**
  * The pick: the first kind in {@link PICK_TIERS} with a candidate, and among its {@link PICK_CANDIDATES}
- * nearest within {@link PICK_SPREAD_NODES} of the nearest, one at random. Original behavior. A melee
- * `asker` instead takes the lowest {@link crowdedScore} of them, drawn at random among equal scores, and
- * an enemy nobody can step up to any more only when the kind offers no other: the owner's rule.
+ * nearest within {@link PICK_SPREAD_NODES} of the nearest, one at random. Original behavior. A melee `asker`
+ * instead takes the lowest {@link crowdedScore} of them, drawn at random among equal scores, and an enemy
+ * nobody can step up to any more only when the kind offers no other (our rule).
  */
 function pickByTier(
   world: World,

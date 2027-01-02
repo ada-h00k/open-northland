@@ -170,11 +170,13 @@ export function isFighterTarget(world: World, ctx: SystemContext, t: Entity): bo
   return isBattleFighter(world, ctx.content, t);
 }
 
-/** Fighters, armed vehicles, towers, the barracks and actively defending buildings share the first combat
- *  priority. Original behavior: a fighter's first scan takes soldiers and heroes, then catapults, crewed or
- *  not, then the military houses: headquarters, barracks and towers. Owner rule: fighters, towers and the
- *  barracks rank equal. Approximation: an armed vehicle, ranked between them, joins them, and the
- *  headquarters stays in the pick's next tier. */
+/**
+ * Fighters, armed vehicles, towers, the barracks and actively defending buildings share the first combat
+ * priority. Original behavior: a fighter's first scan takes soldiers and heroes, then catapults, crewed or
+ * not, then the military houses: headquarters, barracks and towers. Our rule: fighters, towers and the
+ * barracks rank equal. Approximation: an armed vehicle, ranked between them, joins them, and the headquarters
+ * stays in the pick's next tier.
+ */
 export function isPriorityCombatTarget(
   world: World,
   ctx: SystemContext,
@@ -187,14 +189,14 @@ export function isPriorityCombatTarget(
   return building !== undefined && (ranksWithTowers(ctx, building.buildingType) || firing().has(t));
 }
 
-/** Whether a fighter under `order` may turn aside to an enemy of a higher {@link STRIKE_RANK} than its
- *  target and take the target up again afterwards: an assault on a target below the first combat tier,
- *  unless it is a breach, whose breaker stays on its wall (`palisades/breach.ts`). Any other attack order
- *  holds its target through every blow, alarm and enemy in reach, as the original's does; an attack-move
- *  fights the defenders first. Owner rule: the computer's sieges, strikes, raids and leashed defence send
- *  assaults, where the original's computer sends the same plain order and picks each next target itself.
- *  Approximation: in the original a blow whose ordered target is out of reach lands on the last striker in
- *  reach. */
+/**
+ * Whether a fighter under `order` may turn aside to an enemy of a higher {@link STRIKE_RANK} than its target
+ * and take the target up again afterwards: an assault on a target below the first combat tier, unless it is a
+ * breach (`palisades/breach.ts`). Any other attack order holds its target, as the original's does. Our rule:
+ * the computer sends assaults, where the original's sends the plain order and picks each next target itself.
+ * Approximation: in the original a blow whose ordered target is out of reach lands on the last striker in
+ * reach.
+ */
 export function turnsAsideUnder(
   world: World,
   ctx: SystemContext,

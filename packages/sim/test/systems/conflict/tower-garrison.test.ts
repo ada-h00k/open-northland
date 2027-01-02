@@ -45,11 +45,11 @@ import { ctxOf, grassMap } from '../../fixtures/needs.js';
 import { needsOf, setNeeds } from '../../fixtures/settler.js';
 
 /**
- * The tower garrison: a bow soldier posted to a watchtower walks in, holds it, and shoots from cover at
- * the tower's extended reach without ever stepping out. The pack's `houses.ini` gives the towers one post
- * for every bowman (`logicworker 41 4` on `tower 00`, `41 8` on `tower 01`). The reach bonus, its origin at
- * the tower's nearest wall and the doubled pace are owner rules; the shelter from enemy fire is the
- * approximation the feature names (see `systems/conflict/tower-post.ts`).
+ * The tower garrison: a bow soldier posted to a watchtower walks in, holds it, and shoots from cover at the
+ * tower's extended reach without ever stepping out. The pack's `houses.ini` gives the towers one post for
+ * every bowman (`logicworker 41 4` on `tower 00`, `41 8` on `tower 01`). The reach bonus, its origin at the
+ * tower's nearest wall and the doubled pace are our rules; the shelter from enemy fire is the approximation
+ * the feature names (see `systems/conflict/tower-post.ts`).
  *
  * The fixture mirrors that shape at fixture scale: a `tower` kind employing the base soldier class plus a
  * hauler, and a bow for that class whose plain reach is short enough that the tower's bonus is what decides.

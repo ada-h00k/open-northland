@@ -19,18 +19,22 @@ import { PICK_CANDIDATES, PICK_SPREAD_NODES, PICK_TIER_RANKS, tierRank } from '.
 import { isValidTarget } from './targeting.js';
 import { attackClipSoundCues, attackClipTiming, type MissileWeapon, missileOf } from './weapons.js';
 
-// Deck fire, a named addition (owner rule): bow soldiers aboard a warship loose arrows from its deck at the
-// enemies its owner sees, so a landing fleet is not helpless, yet weaker than the same men ashore.
+// Deck fire, our rule: bow soldiers aboard a warship loose arrows from its deck at the enemies its owner
+// sees, so a landing fleet is not helpless, yet weaker than the same men ashore.
 
-/** How many map points short of its reach ashore a bow carries from a deck. Owner rule. */
+/** How many map points short of its reach ashore a bow carries from a deck. Our rule. */
 export const DECK_RANGE_PENALTY_POINTS = 2;
 
-/** How many nodes wider than the bowman's own aim a deck shot scatters, so even a veteran lands at most one
- *  arrow in four on a lone man. Owner rule: a rolling deck makes a poor stand. */
+/**
+ * How many nodes wider than the bowman's own aim a deck shot scatters, so even a veteran lands at most one
+ * arrow in four on a lone man. Our rule: a rolling deck makes a poor stand.
+ */
 const DECK_SCATTER_NODES = 1;
 
-/** How many times its clip a bowman waits between shots on a deck, as a fraction: half as long again as
- *  ashore. Owner rule: a deck is a slower stand as well as a worse one. */
+/**
+ * How many times its clip a bowman waits between shots on a deck, as a fraction: half as long again as
+ * ashore. Our rule: a deck is a slower stand as well as a worse one.
+ */
 const DECK_SHOT_INTERVAL_NUMERATOR = 3;
 const DECK_SHOT_INTERVAL_DENOMINATOR = 2;
 

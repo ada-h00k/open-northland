@@ -70,8 +70,10 @@ const MARCH_REST_TICKS = 5 * TICKS_PER_SECOND;
 /** A vehicle too far from its target drives to a node this many map points inside its far reach
  *  (original behavior: `maxRange - 5`). */
 export const APPROACH_BAND_DEPTH = 5;
-/** Deviation (owner's choice): a vehicle looses its stone this many ticks after its clip's attack event,
- *  so one that has just stopped stands a moment before the shot. The clip's length, the cadence, stays. */
+/**
+ * Deviation: a vehicle looses its stone this many ticks after its clip's attack event, so one that has just
+ * stopped stands a moment before the shot. The clip's length, the cadence, stays.
+ */
 export const VEHICLE_SHOT_SETTLE_TICKS = 12;
 /** The scatter roll is a percent; the base accuracy every commander has before any catapult
  *  experience (original behavior: `skill + 10`). */
@@ -102,12 +104,10 @@ export function engageVehicle(
   if (world.get(e, Health).hitpoints <= 0) return;
   const weapon = vehicleWeapon(ctx, state);
   if (weapon === null) return;
-  // Carried, uncrewed, with its commander outside or its crew awaited: nothing is aimed, so a held target
-  // is let go rather than keeping the combat pass awake for a vehicle that cannot fire. An ordered attack
-  // that waits on its boarding is the one exception: the boarding pass hands it back once the crew is in.
-  // A march held for the same boarding waits too; one whose crew stepped out or lost its commander is
-  // over, so it neither drives off on its own once a new crew boards nor keeps the pass awake.
-  // A second man still on his way to a manned vehicle interrupts nothing.
+  // Carried, uncrewed, with its commander outside or its crew awaited: nothing is aimed, so a held target is
+  // let go rather than keeping the combat pass awake for a vehicle that cannot fire. An ordered attack, or a
+  // march, held for its boarding is the one exception. A march whose crew stepped out is over, so the vehicle
+  // does not drive off on its own once a new crew boards.
   const boarding = state.task === 'waitsForHuman';
   if (state.carrier !== null || (boarding && !readyToGo(ctx, state)) || !commanderAboard(state)) {
     endClip(world, e);
@@ -328,9 +328,9 @@ function actOnTarget(
   }
   const dist = hexNodeDistance(terrain, here, targetNode);
   const inRange = dist >= weapon.minRange && dist <= weapon.maxRange;
-  // Deviation (owner's choice): of the vehicles whose discs share a cell only one fires, since a stacked
-  // battery would be too strong. The others drive apart to firing nodes of their own, in any stance;
-  // movement alone lets a catapult pass close by another.
+  // Deviation: of the vehicles whose discs share a cell only one fires, since a stacked battery would be too
+  // strong. The others drive apart to firing nodes of their own, in any stance; movement alone lets a
+  // catapult pass close by another.
   const stacked = inRange && yieldsFiringSpot(world, ctx, terrain, e, type, firedHere);
   if (inRange && !stacked) {
     if (cutRouteAtRest(world, ctx, terrain, e)) return; // fire once the drive is done
@@ -611,10 +611,10 @@ function scatter(
 }
 
 /**
- * The miss `(dx, dy)` off `aim`, kept within `maxRange` map points of the vehicle at `from`, so a
- * stone never strikes what stands out of range. Deviation (owner's rule): a miss past the range falls
- * as far short of the aim instead, and one the map-point metric still counts as out of range is drawn
- * back toward the vehicle onto the range. A miss inside the range may still land past the aim.
+ * The miss `(dx, dy)` off `aim`, kept within `maxRange` map points of the vehicle at `from`, so a stone never
+ * strikes what stands out of range. Deviation: a miss past the range falls as far short of the aim instead,
+ * and one the map-point metric still counts as out of range is drawn back toward the vehicle onto the range.
+ * A miss inside the range may still land past the aim.
  */
 function withinReach(
   from: HalfCellNode,

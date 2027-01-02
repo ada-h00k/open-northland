@@ -26,15 +26,15 @@ import { armedWith, type WeaponReach } from './weapons.js';
 
 /**
  * How much reach (map points) a manned post adds to a garrison's bow, for spotting a target and for the shot
- * alike. Owner rule: a posted bow reaches at least as far as the farthest bow a person carries
- * ({@link farthestHandBowReach}), so no archer on the ground outranges a manned tower, and its reach counts
- * from the post's nearest wall, the face an attacker measures its own reach to. Only a man standing on his
- * post has it; a posted man with a melee weapon gains neither.
+ * alike. Our rule: a posted bow reaches at least as far as the farthest bow a person carries ({@link
+ * farthestHandBowReach}), so no archer on the ground outranges a manned tower, and its reach counts from the
+ * post's nearest wall, the face an attacker measures its own reach to. Only a man standing on his post has
+ * it; a posted man with a melee weapon gains neither.
  */
 export const TOWER_RANGE_BONUS_NODES = 4;
 
 /**
- * How fast a manned post shoots, in percent of the bow's own pace. Owner rule: an archer on a tower is worth
+ * How fast a manned post shoots, in percent of the bow's own pace. Our rule: an archer on a tower is worth
  * two on the ground. The pace carries that evenly, where better aim would do nothing for a veteran, who
  * already never strays.
  */
@@ -42,17 +42,16 @@ export const TOWER_SHOT_PACE_PCT = 200;
 
 /**
  * The percent of a swing on the ground that one from a post counts for, in what it teaches and in what it
- * tires. Owner rule: the post's pace wins shots alone, so a posted archer learns and hungers as fast as one on
+ * tires. Our rule: the post's pace wins shots alone, so a posted archer learns and hungers as fast as one on
  * the ground.
  */
 export const POSTED_SWING_SHARE_PCT = (FULL_PACE_PCT * FULL_PACE_PCT) / TOWER_SHOT_PACE_PCT;
 
 /**
- * The post `e` is entitled to man: the built building its {@link JobAssignment} binds it to, when that
- * building offers a fighter's post of his trade and the weapon he fights with (the towers' `logicworker 41`
- * posts, a soldier's with any bow; `jobtypes.ini` marks the bow classes `canHaveWorkHouseFlag 1`). Null for
- * every settler that is not a posted fighter. Re-derived rather than remembered, so a garrison whose tower
- * fell or whose weapon changed stops qualifying the same tick.
+ * The post `e` is entitled to man: the built building its {@link JobAssignment} binds it to, when that offers
+ * a fighter's post of his trade and weapon (the towers' `logicworker 41` posts; `jobtypes.ini` marks the bow
+ * classes `canHaveWorkHouseFlag 1`). Re-derived rather than remembered, so a garrison whose tower fell or
+ * whose weapon changed stops qualifying the same tick.
  */
 export function towerPostFor(world: World, ctx: ContentContext, e: Entity): Entity | null {
   if (!isFighter(world, ctx.content, e)) return null;
