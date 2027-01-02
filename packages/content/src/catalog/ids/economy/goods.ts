@@ -168,8 +168,8 @@ const AMULET_SHOCK_ON_HIT = {
 const AMULET_FIRE_ON_HIT = {
   damage: 20,
   ignite: { bare: 40, metal: 12, structure: 30 },
-  small: { burn: 350, seconds: 4 },
-  big: { burn: 1400, seconds: 4 },
+  small: { burn: 500, seconds: 10 },
+  big: { burn: 1500, seconds: 10 },
   house: { small: { burn: 1000, seconds: 10 }, big: { burn: 4000, seconds: 10 } },
   vehicle: { small: { burn: 500, seconds: 10 }, big: { burn: 2000, seconds: 10 } },
 } as const;
@@ -224,7 +224,8 @@ const BEER_COMPANY_HOLD_SECONDS = 720;
 /** The shots a jar of Greek fire lights, one use each. Our balance. */
 const GREEK_FIRE_SHOTS = 60;
 /** The fire of a jar's shots: the fire amulet's, a third as often and without its damage at once. Our balance:
- *  all a jar gives a bowman stays below the strength amulet. */
+ *  a jar gives a bowman less than the strength amulet does, but no amulet or draught brings a house down as
+ *  fast. */
 const GREEK_FIRE_SHOT_FIRE = {
   ...AMULET_FIRE_ON_HIT,
   damage: 0,
