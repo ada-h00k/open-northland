@@ -16,7 +16,7 @@ export const deNetworkRanked = {
     waits: '{nick} wartet',
   },
   nations: {
-    title: 'Deine Nation',
+    title: 'Dein Volk',
     draw: 'Aus mehreren losen',
   },
   colors: {
@@ -61,7 +61,7 @@ export const deNetworkRanked = {
     noVetoes: 'Die Karte wird aus allen ausgelost.',
     pickOne: 'Klicke auf die Karte, auf der ihr spielt.',
     speed: 'Tempo',
-    setUp: 'Wähle Karte, Tempo und Nation',
+    setUp: 'Wähle Karte, Tempo und Volk',
     readyHint: 'Melde dich bereit, wenn dir alles passt',
     awaited: '{nick} wartet auf dich',
     waitingReady: 'Warten, bis {nick} bereit ist',
@@ -82,7 +82,7 @@ export const deNetworkRanked = {
     setback: 'Die Partie hat nicht begonnen: {reason}.',
     mapLeftPool: 'Die gewählte Karte ist nicht mehr im Kartenpool, deshalb entscheidet wieder das Veto.',
     preparing: 'Das Spiel wird vorbereitet…',
-    revealNext: 'Die Karte, eure Startplätze und Nationen seht ihr beim Start.',
+    revealNext: 'Die Karte, eure Startplätze und Völker seht ihr beim Start.',
   },
   draw: {
     drawing: 'Die Karte wird ausgelost',

@@ -187,7 +187,7 @@ export const deSurfaces = {
       teamColour: 'Teamfarbe',
       teamColourLocked: 'die Farben sind auf dieser Karte festgelegt',
       teamColourTaken: 'belegt von Spieler {seat}',
-      tribe: 'Stamm',
+      tribe: 'Volk',
       difficultyHeader: 'Schwierigkeit',
       difficulty: {
         easy: 'Leicht',
@@ -199,7 +199,7 @@ export const deSurfaces = {
       tribeMapDefault: 'Kartenvorgabe',
       tribeMapChoice: 'Die Karte empfiehlt: {tribe}',
       tribeTitle:
-        'Der Stamm dieses Spielerplatzes bestimmt dessen Siedler und Gebäude. Die Karte wurde für den mit einem Stern markierten Stamm entworfen.',
+        'Das Volk dieses Platzes: seine Siedler und Gebäude. Die Karte wurde für das mit einem Stern markierte Volk entworfen.',
       mapOptionsTitle: 'Kartenoptionen',
       settingsTitle: 'Spieleinstellungen',
       mapLabel: 'Karte',
@@ -942,7 +942,7 @@ export const deSurfaces = {
       moveFlags:
         'Im Assistentenfenster ({key}) versetzt „{flagsOption}“ die Arbeitsfahnen der Abbauer näher an die Rohstoffe, wenn die bisherigen Vorräte erschöpft sind.',
       lobbyNation:
-        'Klicke in der Lobby auf das Hauptquartiersymbol neben einem Spieler, um dessen Stamm zu ändern.',
+        'Klicke in der Lobby auf das Hauptquartiersymbol neben einem Spieler, um dessen Volk zu ändern.',
       roads:
         '{key} aktiviert das Straßenwerkzeug. Auf Straßen gehen Siedler etwa doppelt so schnell wie auf Gras.',
       upgrade:
@@ -957,7 +957,7 @@ export const deSurfaces = {
       porterFlag:
         'Träger in Lagerhäusern und Werkstätten können eine Sammelfahne erhalten und Waren in ihrer Nähe abholen, Abbauer, Jäger, Fischer, Farmer und Kräutergärtner mit Arbeitsplatz eine Fahne, an der sie arbeiten. Setze sie in der Zeile „{area}“ im Siedlerfenster.',
       nationSwitch:
-        'Wenn du Siedler eines anderen Stammes hast, kannst du im Baufenster ({key}) zu dessen Gebäuden wechseln.',
+        'Wenn du Siedler eines anderen Volkes hast, kannst du im Baufenster ({key}) zu dessen Gebäuden wechseln.',
     },
   },
   common: {

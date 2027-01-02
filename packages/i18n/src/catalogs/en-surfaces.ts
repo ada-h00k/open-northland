@@ -166,14 +166,14 @@ export const enSurfaces = {
       teamColour: 'Team colour',
       teamColourLocked: 'this map fixes its colours',
       teamColourTaken: 'taken by player {seat}',
-      tribe: 'Tribe',
+      tribe: 'Nation',
       difficultyHeader: 'Level',
       difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard', extreme: 'Extreme' },
       levelBonus: '+{output} to every item, children grow up {speed}× as fast',
       tribeMapDefault: 'map default',
       tribeMapChoice: 'The map recommends: {tribe}',
       tribeTitle:
-        'The tribe this seat plays: its settlers and buildings belong to that tribe. The map was designed for the starred one.',
+        'The nation this seat plays: its settlers and buildings. The map was designed for the starred one.',
       mapOptionsTitle: 'Map options',
       settingsTitle: 'Match settings',
       mapLabel: 'Map',
@@ -894,7 +894,8 @@ export const enSurfaces = {
         'In the assistant window ({key}), "{graduatesOption}" sends freshly trained settlers from the schools to the workshops.',
       moveFlags:
         'In the assistant window ({key}), "{flagsOption}" moves extractors\' flags closer to resources as they run out.',
-      lobbyNation: "In the lobby, click the headquarters icon beside a player to change that player's tribe.",
+      lobbyNation:
+        "In the lobby, click the headquarters icon beside a player to change that player's nation.",
       roads: '{key} is the road tool. Settlers walk about twice as fast on a road as on grass.',
       upgrade:
         '{key} upgrades the selected building. With several levels open to it, it shows them to pick from.',
@@ -908,7 +909,7 @@ export const enSurfaces = {
       porterFlag:
         'Warehouse and workshop carriers can get a pickup flag and gather goods around it, and posted extractors, hunters, fishermen, farmers and herbalists a flag to work at. Set it in the "{area}" row of the settler panel.',
       nationSwitch:
-        "With settlers of another tribe, the build window ({key}) can switch to that tribe's buildings.",
+        "With settlers of another nation, the build window ({key}) can switch to that nation's buildings.",
     },
   },
   common: {

@@ -9,9 +9,9 @@ export const deCampaign = {
   start: 'Mission starten',
   tribeNote: 'empfohlen',
   tribeChoice: 'Die Kampagne empfiehlt: {tribe}',
-  nation: 'Nation',
+  nation: 'Volk',
   tribeTitle:
-    'Die Nation, mit der du diese Mission spielst: ihre Siedler und Gebäude. Die Kampagne wurde für die mit einem Stern markierte Nation entworfen.',
+    'Das Volk, mit dem du diese Mission spielst: seine Siedler und Gebäude. Die Kampagne wurde für das mit einem Stern markierte Volk entworfen.',
   skip: 'Mission überspringen',
   confirm: 'Nächste Mission freischalten?',
   cancel: 'Abbrechen',

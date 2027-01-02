@@ -89,7 +89,7 @@ export const deRankedGame = {
     title: 'Ranglistentraining',
     about: '1 gegen 1 mit dem Computer',
     ordinaryAbout: 'Eigene Plätze und Regeln',
-    opponentNation: 'Nation des Computers',
+    opponentNation: 'Volk des Computers',
     opponentColor: 'Farbe des Computers',
     places: 'Plätze auf der Karte',
     placesDrawn: 'beim Start ausgelost',

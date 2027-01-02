@@ -106,7 +106,7 @@ export const itSurfaces = {
         style: 'Tipo',
         resources: 'Risorse',
         terrain: 'Terreno',
-        nation: 'Nazione consigliata',
+        nation: 'Popolo consigliato',
       },
       traits: {
         style: {
@@ -133,7 +133,7 @@ export const itSurfaces = {
           byzantine: 'Bizantini',
           saracen: 'Saraceni',
           egypt: 'Egitto',
-          several: 'più nazioni',
+          several: 'più popoli',
         },
       },
       originalGames: {
@@ -180,14 +180,14 @@ export const itSurfaces = {
       teamColour: 'Colore della squadra',
       teamColourLocked: 'questa mappa fissa i suoi colori',
       teamColourTaken: 'preso dal giocatore {seat}',
-      tribe: 'Tribù',
+      tribe: 'Popolo',
       difficultyHeader: 'Livello',
       difficulty: { easy: 'Facile', medium: 'Medio', hard: 'Difficile', extreme: 'Estremo' },
       levelBonus: '+{output} per ogni pezzo, i bambini crescono {speed}× più in fretta',
       tribeMapDefault: 'predefinita della mappa',
       tribeMapChoice: 'La mappa consiglia: {tribe}',
       tribeTitle:
-        'La tribù di questo posto: i suoi coloni ed edifici appartengono a quella tribù. La mappa è stata pensata per quella con la stella.',
+        'Il popolo di questo posto: i suoi coloni e i suoi edifici. La mappa è stata pensata per quello con la stella.',
       mapOptionsTitle: 'Opzioni della mappa',
       settingsTitle: 'Impostazioni della partita',
       mapLabel: 'Mappa',
@@ -941,7 +941,7 @@ export const itSurfaces = {
       moveFlags:
         "Nella finestra dell'assistente ({key}), «{flagsOption}» avvicina le bandierine degli estrattori alle risorse man mano che si esauriscono.",
       lobbyNation:
-        "Nella lobby, clicca l'icona del quartier generale accanto a un giocatore per cambiarne la tribù.",
+        "Nella lobby, clicca l'icona del quartier generale accanto a un giocatore per cambiarne il popolo.",
       roads:
         "{key} è lo strumento strada. Su una strada i coloni camminano circa due volte più veloci che sull'erba.",
       upgrade:
@@ -956,7 +956,7 @@ export const itSurfaces = {
       porterFlag:
         'I trasportatori di magazzini e botteghe possono ricevere una bandierina di raccolta e radunare merci intorno a essa, mentre estrattori, cacciatori, pescatori, contadini ed erboristi con un luogo di lavoro possono riceverne una presso cui lavorare. Impostala nella riga «{area}» del pannello del colono.',
       nationSwitch:
-        "Con coloni di un'altra tribù, la finestra di costruzione ({key}) può passare agli edifici di quella tribù.",
+        'Con coloni di un altro popolo, la finestra di costruzione ({key}) può passare ai suoi edifici.',
     },
   },
   common: {

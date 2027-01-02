@@ -161,14 +161,14 @@ export const plSurfaces = {
       teamColour: 'Kolor drużyny',
       teamColourLocked: 'ta mapa ma stałe kolory',
       teamColourTaken: 'ma go gracz {seat}',
-      tribe: 'Plemię',
+      tribe: 'Nacja',
       difficultyHeader: 'Poziom',
       difficulty: { easy: 'Łatwy', medium: 'Średni', hard: 'Trudny', extreme: 'Ekstremalny' },
       levelBonus: '+{output} do każdej sztuki, dzieci dorastają {speed}× szybciej',
       tribeMapDefault: 'ustawienia mapy',
       tribeMapChoice: 'Mapa zaleca: {tribe}',
       tribeTitle:
-        'Plemię, którym gra to miejsce: jego osadnicy i budynki należą do tego plemienia. Mapę zaprojektowano pod plemię oznaczone gwiazdką.',
+        'Nacja, którą gra to miejsce: jej osadnicy i budynki. Mapę zaprojektowano pod nację oznaczoną gwiazdką.',
       mapOptionsTitle: 'Opcje mapy',
       settingsTitle: 'Ustawienia rozgrywki',
       mapLabel: 'Mapa',
@@ -890,7 +890,7 @@ export const plSurfaces = {
         'W oknie asystenta ({key}) opcja „{graduatesOption}” sama wysyła świeżo wyszkolonych osadników ze szkół do warsztatów.',
       moveFlags:
         'W oknie asystenta ({key}) opcja „{flagsOption}” sama przesuwa flagi zbieraczy bliżej surowców, kiedy te się kończą.',
-      lobbyNation: 'W lobby kliknij ikonę kwatery głównej przy graczu, żeby zmienić jego plemię.',
+      lobbyNation: 'W lobby kliknij ikonę kwatery głównej przy graczu, żeby zmienić jego nację.',
       roads:
         '{key} to narzędzie dróg. Po drodze osadnicy chodzą mniej więcej dwa razy szybciej niż po trawie.',
       upgrade:
@@ -904,8 +904,7 @@ export const plSurfaces = {
       scoutExplore: 'Zwiadowca akcją „Badaj” samodzielnie eksploruje mapę.',
       porterFlag:
         'Tragarze magazynu i warsztatu mogą dostać flagę odbioru, spod której zbierają towary, a zbieracze, myśliwi, rybacy, farmerzy i zielarze przypisani do budynku flagę, przy której pracują. Ustawisz ją w wierszu „{area}” panelu osadnika.',
-      nationSwitch:
-        'Mając osadników innego plemienia, w oknie budowy ({key}) przełączysz się na jego budynki.',
+      nationSwitch: 'Gdy masz osadników innej nacji, w oknie budowy ({key}) przełączysz się na jej budynki.',
     },
   },
   common: {

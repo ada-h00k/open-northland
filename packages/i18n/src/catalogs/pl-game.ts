@@ -180,7 +180,7 @@ export const plGame = {
     practiceNoTrade: 'Ten zawód nic nie zyska w szkole',
     practiceProgress: 'Kurs mistrzowski: {target}, pozostało {seconds} s',
     technologyForbidden: 'Niedostępne w tej misji',
-    technologyForeign: 'Ten naród nie uczy się tego zawodu',
+    technologyForeign: 'Ta nacja nie uczy się tego zawodu',
     technologyRequires: 'Wymagane odkrycia:',
     technologyExperience: 'Wymaga doświadczenia lub szkolenia',
     technologyGoodProgress: '{good} ({jobs}, doświadczenie {current}/{required})',
@@ -726,8 +726,8 @@ export const plGame = {
       papersEmptyText: 'Papiery znajdziesz w skrzyniach na mapie.',
       papersBannedText: 'W tej grze papiery są wyłączone.',
       viewLabel: 'Widok',
-      nationLabel: 'Budynki plemienia',
-      nationHint: 'Budynki plemienia: {tribe}',
+      nationLabel: 'Nacja',
+      nationHint: 'Budynki nacji: {tribe}',
       gridView: 'Kafelki',
       listView: 'Lista',
       availableNow: 'Dostępne teraz',
@@ -2953,7 +2953,7 @@ export const plGame = {
       people: 'Dziecko dorasta tak jak urodzone w osadzie.',
       soldiers: 'Broń decyduje o rodzaju żołnierza; broń i pancerz trafiają do jego wyposażenia.',
       heroes:
-        'Każdy bohater ma swoje plemię i postać z kampanii, niezależnie od właściciela. Ich grafika wczytuje się tylko wtedy, gdy narzędzia debugowania były włączone przy starcie gry.',
+        'Każdy bohater ma nację i postać z kampanii, niezależnie od właściciela. Ich grafika wczytuje się tylko wtedy, gdy narzędzia debugowania były włączone przy starcie gry.',
       creatures:
         'Potwory walczą naturalną bronią, więc pancerz ich nie dotyczy. Ich grafika wczytuje się tylko wtedy, gdy narzędzia debugowania były włączone przy starcie gry.',
       animals: 'Stado nie ma właściciela; jego liczebność i rozrzut biorą się z danych gatunku.',
