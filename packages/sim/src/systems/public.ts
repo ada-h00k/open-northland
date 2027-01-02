@@ -149,7 +149,7 @@ export {
   experienceBonusTenths,
   MASTERY_BONUS_TENTHS,
   OUTPUT_TENTHS_PER_UNIT,
-  toolBonusTenths,
+  percentToTenths,
 } from './economy/production/bonus-output.js';
 export { BREEDING_PAIR } from './economy/production/cycles.js';
 export {

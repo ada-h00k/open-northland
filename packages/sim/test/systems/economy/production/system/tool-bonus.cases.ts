@@ -20,9 +20,9 @@ import {
   EXPERIENCE_XP_PER_WORK,
   experienceBonusTenths,
   experiencePercent,
+  percentToTenths,
   productionSystem,
   recipesByProductOf,
-  toolBonusTenths,
 } from '../../../../../src/systems/index.js';
 import { carryParchment, withParchment } from '../../../../fixtures/content/parchment.js';
 import { testContent } from '../../../../fixtures/content.js';
@@ -42,8 +42,8 @@ const CARPENTER_GENERAL_TRACK = 3;
 const TRAINED_XP = Math.trunc(EXPERIENCE_MASTERY_WORKS / 8) * EXPERIENCE_XP_PER_WORK;
 const TRAINED_TENTHS = experienceBonusTenths(experiencePercent(TRAINED_XP));
 
-const WOODEN_TENTHS = toolBonusTenths(20);
-const IRON_TENTHS = toolBonusTenths(70);
+const WOODEN_TENTHS = percentToTenths(20);
+const IRON_TENTHS = percentToTenths(70);
 
 function wearTool(sim: Simulation, e: Entity, goodType: number): void {
   sim.world.add(e, Equipment, {

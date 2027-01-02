@@ -44,8 +44,8 @@ export {
   experienceBonusTenths,
   MASTERY_BONUS_TENTHS,
   OUTPUT_TENTHS_PER_UNIT,
+  percentToTenths,
   shelveSlaughterWare,
-  toolBonusTenths,
 } from './production/bonus-output.js';
 export {
   BREEDING_PAIR,

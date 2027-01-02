@@ -43,9 +43,9 @@ export function experienceBonusTenths(experiencePct: number): number {
   return Math.trunc((experiencePct * MASTERY_BONUS_TENTHS) / PERCENT);
 }
 
-/** The tenths a whole-percent credit adds per cycle, truncated: a tool's, a raise's or a computer level's. */
-export function toolBonusTenths(toolPct: number): number {
-  return Math.trunc((toolPct * OUTPUT_TENTHS_PER_UNIT) / PERCENT);
+/** The tenths `pct` of a unit comes to, truncated: what a tool, a raise or a computer level adds per cycle. */
+export function percentToTenths(pct: number): number {
+  return Math.trunc((pct * OUTPUT_TENTHS_PER_UNIT) / PERCENT);
 }
 
 /** What a raise adds to a worker who carries none, or is short of full experience. */
@@ -87,11 +87,11 @@ function workBonusOf(
   const withNation = experienceBonusTenths(steps?.withNation ?? 0);
   const owner = ownerOf(world, worker);
   const bonus: WorkBonus = {
-    skill: skill + toolBonusTenths(raisedPct),
+    skill: skill + percentToTenths(raisedPct),
     nationSkill: withNation - skill,
-    tool: toolBonusTenths(toolProductionBonusPct(world, ctx, worker)),
+    tool: percentToTenths(toolProductionBonusPct(world, ctx, worker)),
     goldenAge: goldenAgeTenths(world, ctx, owner, goodType),
-    level: toolBonusTenths(seatBonusOf(world, owner).outputPct),
+    level: percentToTenths(seatBonusOf(world, owner).outputPct),
   };
   return { track: steps?.track ?? null, bonus };
 }
