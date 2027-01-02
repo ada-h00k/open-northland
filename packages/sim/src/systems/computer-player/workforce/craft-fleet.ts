@@ -159,7 +159,17 @@ export function seatFleet(
   const house = vehicleHouseOfGood(ctx.content, good);
   const vehicleType =
     house === undefined ? undefined : contentIndex(ctx.content).buildings.get(house)?.vehicleType;
-  if (house === undefined || vehicleType === undefined) return 0;
+  return fleetOfType(world, ctx, player, vehicleType, freeOnly);
+}
+
+function fleetOfType(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  vehicleType: number | undefined,
+  freeOnly: boolean,
+): number {
+  if (vehicleType === undefined) return 0;
   let owned = 0;
   for (const e of vehicleIndex(world).ownedBy(player)) {
     if (world.get(e, Vehicle).vehicleType !== vehicleType || strandedShip(world, ctx, player, e)) continue;
@@ -185,23 +195,15 @@ export function fleetReserve(
   const index = contentIndex(ctx.content);
   const house = smallestShipHouse(index);
   const joinery = index.buildingTypeBySlug.get(ROLE_JOINERY_ID);
-  const vehicleType = house === null ? undefined : index.buildings.get(house)?.vehicleType;
-  if (house === null || joinery === undefined || vehicleType === undefined) return NO_RESERVE;
+  if (house === null || joinery === undefined) return NO_RESERVE;
   const shipYard = homeBuildings(world, ctx, player).some(
     (e) => world.get(e, Building).buildingType === joinery && isBuilt(world, e) && roleOf(e) === 'ship',
   );
   if (!shipYard) return NO_RESERVE;
-  const tradeVehicle = tradeShipVehicle(ctx);
-  let standing = 0;
-  let trading = 0;
-  for (const e of vehicleIndex(world).ownedBy(player)) {
-    const type = world.get(e, Vehicle).vehicleType;
-    if ((type !== vehicleType && type !== tradeVehicle) || strandedShip(world, ctx, player, e)) continue;
-    if (type === vehicleType) standing++;
-    else trading++;
-  }
-  const missing = Math.max(0, wanted.landing() - standing);
-  const trade = Math.max(0, wanted.trade() - trading);
+  const lacking = (needed: number, vehicleType: number | undefined): number =>
+    Math.max(0, needed - fleetOfType(world, ctx, player, vehicleType, false));
+  const missing = lacking(wanted.landing(), smallShipVehicle(ctx));
+  const trade = lacking(wanted.trade(), tradeShipVehicle(ctx));
   if (missing === 0 && trade === 0) return NO_RESERVE;
   const collected = collectedGoods(ctx.content);
   const reserve = new Map<number, number>();

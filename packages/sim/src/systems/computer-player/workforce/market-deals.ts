@@ -97,7 +97,7 @@ function tradeReads(world: World, ctx: SystemContext, seat: TradingSeat): TradeR
   const { player, supply, profile } = seat;
   let reads = readsBySupply.get(supply);
   if (reads === undefined) {
-    reads = { world, ctx, player, supply, fleet: seatFleetReserve(world, ctx, player, profile) };
+    reads = { world, ctx, player, supply, fleet: seatFleetReserve(world, ctx, player, supply, profile) };
     readsBySupply.set(supply, reads);
   }
   return reads;

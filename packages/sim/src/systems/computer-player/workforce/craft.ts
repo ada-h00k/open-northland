@@ -184,7 +184,7 @@ export function tuneCraftCounters(
 ): PlayerCommand[] {
   const plans = seatCraftPlans(world, ctx, player, profile);
   const rolePlans = seatHasSide(world, player, 'noRoom') ? NO_CATAPULT_ROLE_PLANS : profile.joineryRolePlans;
-  const { needsShips, roleOf, ships } = shipReads(world, ctx, player, profile);
+  const { needsShips, roleOf, ships, reserve } = shipReads(world, ctx, player, supply, profile);
   const planOf = workplacePlans(world, ctx, player, plans, rolePlans, roleOf, needsShips);
   const crews = seatCrews(world, ctx, player, planOf);
   const brewing = new Map<number, boolean>();
@@ -205,7 +205,7 @@ export function tuneCraftCounters(
     player,
     tribe: seatNation(world, player),
     supply,
-    reserve: fleetReserve(world, ctx, player, roleOf, ships),
+    reserve: reserve(),
     apprentices,
     reads,
     stockReads: stockReads(world, ctx, player, reads),
@@ -223,21 +223,40 @@ export function tuneCraftCounters(
   return commands;
 }
 
-/** What the seat's crafts read of its ships, each computed when first asked. */
+/** What the seat's crafts and its market read of its ships, each computed when first asked. */
 interface ShipReads {
   readonly needsShips: () => boolean;
   readonly roleOf: (joinery: Entity) => JoineryRole;
   readonly ships: ShipsWanted;
+  /** The {@link fleetReserve}. */
+  readonly reserve: () => ReadonlyMap<number, number>;
 }
 
-function shipReads(world: World, ctx: SystemContext, player: number, profile: ComputerProfile): ShipReads {
+/** Each decision reads one {@link SeatSupply}, so its ship reads are taken once. */
+const shipReadsBySupply = new WeakMap<SeatSupply, ShipReads>();
+
+function shipReads(
+  world: World,
+  ctx: SystemContext,
+  player: number,
+  supply: SeatSupply,
+  profile: ComputerProfile,
+): ShipReads {
+  const known = shipReadsBySupply.get(supply);
+  if (known !== undefined) return known;
   let shipsNeeded: boolean | undefined;
   const needsShips = (): boolean => (shipsNeeded ??= seatNeedsShips(world, ctx, player));
-  return {
+  const roleOf = joineryRoles(world, ctx, player, needsShips);
+  const ships = shipsWanted(world, ctx, player, profile, needsShips);
+  let reserve: ReadonlyMap<number, number> | undefined;
+  const reads: ShipReads = {
     needsShips,
-    roleOf: joineryRoles(world, ctx, player, needsShips),
-    ships: shipsWanted(world, ctx, player, profile, needsShips),
+    roleOf,
+    ships,
+    reserve: () => (reserve ??= fleetReserve(world, ctx, player, roleOf, ships)),
   };
+  shipReadsBySupply.set(supply, reads);
+  return reads;
 }
 
 /** The units of each good the seat leaves in stock for the ships it lacks ({@link fleetReserve}). */
@@ -245,10 +264,10 @@ export function seatFleetReserve(
   world: World,
   ctx: SystemContext,
   player: number,
+  supply: SeatSupply,
   profile: ComputerProfile,
 ): ReadonlyMap<number, number> {
-  const { roleOf, ships } = shipReads(world, ctx, player, profile);
-  return fleetReserve(world, ctx, player, roleOf, ships);
+  return shipReads(world, ctx, player, supply, profile).reserve();
 }
 
 /** What every crew of the seat reads this decision. */
