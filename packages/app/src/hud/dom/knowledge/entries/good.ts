@@ -1,4 +1,4 @@
-import { formatMessage, messages } from '@open-northland/i18n';
+import { messages } from '@open-northland/i18n';
 import { systems } from '@open-northland/sim';
 import type { KnowledgeContext } from '@open-northland/world-view/knowledge/context';
 import type {
@@ -7,7 +7,11 @@ import type {
   KnowledgeRecipe,
   KnowledgeVehicle,
 } from '@open-northland/world-view/knowledge/model';
-import { SECONDS_PER_TICK } from '../../../knowledge/base.js';
+import {
+  equipDurability,
+  goodEffectClauses,
+  stepSavedClause,
+} from '../../../details-panel/model/good-effect.js';
 import {
   buildingsCosting,
   housesMaking,
@@ -22,10 +26,7 @@ import {
 import { ANIMAL_TARGET, COMBAT_TARGETS, stepSeconds, targetName } from '../../../knowledge/combat.js';
 import { type GoodBlock, goodBlocks, rawCostAddsSteps } from '../../../knowledge/entry-blocks.js';
 import {
-  equipDurability,
-  equipEffects,
   mealText,
-  preciseSecondsText,
   rangeText,
   requirementText,
   secondsText,
@@ -250,10 +251,7 @@ function effectBlock(good: KnowledgeGood): EntryBlock | null {
   const rows: (readonly [string, Child])[] = [];
   const parts: Child[] = [];
   if (equip !== null) {
-    const effects = [
-      ...equipEffects(equip, (ticks) => ticks * SECONDS_PER_TICK),
-      ...(equip.category === 'boots' ? bootEffects() : []),
-    ];
+    const effects = [...goodEffectClauses(equip), ...(equip.category === 'boots' ? bootEffects() : [])];
     // One clause reads as a label; several read as sentences and close with a full stop.
     const [first, ...more] = effects;
     if (first !== undefined) parts.push(paragraph(more.length === 0 ? first : `${effects.join('. ')}.`));
@@ -294,8 +292,7 @@ function throwTable(damage: Readonly<Record<string, number>>): HTMLElement {
 
 function bootEffects(): readonly string[] {
   const saved = stepSeconds(0, false) - stepSeconds(0);
-  const text = copy().equip;
-  return [formatMessage(text.step, { time: preciseSecondsText(saved) }), text.barefoot];
+  return [stepSavedClause(saved), copy().equip.barefoot];
 }
 
 function costBlock(context: KnowledgeContext, good: KnowledgeGood): EntryBlock {

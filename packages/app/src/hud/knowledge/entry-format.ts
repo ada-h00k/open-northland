@@ -1,6 +1,4 @@
-import type { EquipClass, EquipMend } from '@open-northland/data';
-import { bcp47Tag, countText, formatMessage, formatNumber, messages, pluralForm } from '@open-northland/i18n';
-import { systems, TICKS_PER_SECOND } from '@open-northland/sim';
+import { bcp47Tag, formatMessage, formatNumber, messages, pluralForm } from '@open-northland/i18n';
 import { orOpeningHouses } from '@open-northland/world/game/technology';
 import type {
   KnowledgeMeal,
@@ -8,17 +6,8 @@ import type {
   KnowledgeStatus,
   KnowledgeWeapon,
 } from '@open-northland/world-view/knowledge/model';
-import {
-  agilityEffectClauses,
-  burningShotsClause,
-  fireClauses,
-  frostClause,
-  rageEffectClauses,
-  shockClauses,
-} from '../details-panel/model/good-effect.js';
 import { SECONDS_PER_TICK } from './base.js';
 import { clipSeconds, isRanged, perSecond } from './combat.js';
-import { durationText } from './facts/reader.js';
 
 const PERCENT = 100;
 const WHOLE_DIGITS = 0;
@@ -28,8 +17,6 @@ const PRECISE_DIGITS = 2;
 const STATUS_NAME_LIMIT = 3;
 
 const copy = () => messages().knowledge.entry;
-
-const SECONDS_PER_MINUTE = 60;
 
 const formatted = (value: number, least: number, most: number): string => formatNumber(value, most, least);
 
@@ -151,118 +138,6 @@ export function requirementText(requirement: KnowledgeRequirement): string {
     skills: skillList(requirement.experience),
     amount: requirement.amount,
   });
-}
-
-/** What a good does for its bearer, one clause each; `secondsOf` is what a good's ticks come to. */
-export function equipEffects(equip: EquipClass, secondsOf: (ticks: number) => number): readonly string[] {
-  const text = copy().equip;
-  const pct = (template: string, value: number | undefined): readonly string[] =>
-    value === undefined ? [] : [formatMessage(template, { pct: value })];
-  const factor = (template: string, value: number | undefined): readonly string[] =>
-    value === undefined ? [] : [formatMessage(template, { factor: factorText(value).slice(1) })];
-  const { restorePct, needDrainRelief, productionBonusPct, criticalHit, walkStepTicksSaved } = equip;
-  const { companyHoldSeconds, mealBonusPct } = equip;
-  return [
-    ...factor(text.work, equip.workFactorPct),
-    ...(productionBonusPct === undefined
-      ? []
-      : [formatMessage(text.production, { amount: numberTextOfFactor(productionBonusPct / PERCENT) })]),
-    ...pct(text.energy, restorePct?.hunger),
-    ...pct(text.stamina, restorePct?.fatigue),
-    ...(mealBonusPct === undefined
-      ? []
-      : [formatMessage(text.mealBonus, { hunger: mealBonusPct.hunger, fatigue: mealBonusPct.fatigue })]),
-    ...(needDrainRelief === undefined
-      ? []
-      : [
-          formatMessage(text.drainRelief, {
-            pct: needDrainRelief.pct,
-            time: durationText(secondsOf(needDrainRelief.ticks)),
-          }),
-        ]),
-    ...(equip.holdsBodyNeeds === true ? [text.holdsNeeds] : []),
-    ...(equip.hidesAfterSeconds === undefined
-      ? []
-      : [formatMessage(text.hides, { seconds: equip.hidesAfterSeconds })]),
-    ...factor(text.ambush, equip.ambush?.damagePct),
-    ...(equip.soldierOnly === true ? [text.soldierOnly] : []),
-    ...(equip.mend === undefined ? [] : [mendText(equip.mend)]),
-    ...factor(text.experienceGain, equip.experienceGainPct),
-    ...(equip.fullExperienceBonusPct === undefined
-      ? []
-      : [
-          formatMessage(text.fullExperienceBonus, {
-            factor: factorText(PERCENT + equip.fullExperienceBonusPct).slice(1),
-            amount: numberTextOfFactor(equip.fullExperienceBonusPct / PERCENT),
-          }),
-        ]),
-    ...factor(text.dealt, equip.damageDealtPct),
-    ...factor(text.taken, equip.damageTakenPct),
-    ...(criticalHit === undefined
-      ? []
-      : [
-          formatMessage(text.critical, {
-            chance: criticalHit.chancePct,
-            factor: factorText(criticalHit.damagePct).slice(1),
-            seconds: systems.CRITICAL_STUN_TICKS / TICKS_PER_SECOND,
-          }),
-        ]),
-    ...(walkStepTicksSaved === undefined
-      ? []
-      : [formatMessage(text.step, { time: preciseSecondsText(secondsOf(walkStepTicksSaved)) })]),
-    ...(equip.frostOnHitPct === undefined ? [] : [frostClause()]),
-    ...(equip.fireOnHit === undefined ? [] : fireClauses(equip.fireOnHit)),
-    ...(equip.shockOnHit === undefined ? [] : shockClauses(equip.shockOnHit)),
-    ...(equip.burningShots === true ? [burningShotsClause()] : []),
-    ...(equip.rage === undefined ? [] : rageEffectClauses(equip.rage)),
-    ...(equip.agility === undefined ? [] : agilityEffectClauses(equip.agility)),
-    ...(equip.thrown?.stunSeconds === undefined
-      ? []
-      : [formatMessage(messages().hud.goodEffect.stun, { seconds: equip.thrown.stunSeconds })]),
-    ...(equip.poisonOnHit === undefined
-      ? []
-      : [
-          formatMessage(messages().hud.goodEffect.poison, {
-            pct: equip.poisonOnHit.damagePct,
-            seconds: equip.poisonOnHit.seconds,
-          }),
-          formatMessage(messages().hud.goodEffect.poisonHealing, {
-            pct: PERCENT - equip.poisonOnHit.healingPct,
-          }),
-        ]),
-    ...factor(text.stepPenalty, equip.walkStepPenaltyPct),
-    ...(companyHoldSeconds === undefined
-      ? []
-      : [
-          formatMessage(text.companyHold, {
-            minutes: numberTextOfFactor(companyHoldSeconds / SECONDS_PER_MINUTE),
-          }),
-        ]),
-  ];
-}
-
-function mendText(mend: EquipMend): string {
-  const text = copy().equip;
-  return mend.kind === 'potion'
-    ? formatMessage(text.mend, { pct: mend.healthMaxPct, seconds: mend.seconds })
-    : formatMessage(text.mendSteady, { hp: mend.hitpointsPerSecond, seconds: mend.seconds });
-}
-
-/** How long a piece lasts, a good eaten on a stop in portions and a burning-shots good in shots; null for
- *  one that never wears out. */
-export function equipDurability(equip: EquipClass): string | null {
-  const text = copy().equip;
-  if (!equip.wears || equip.uses === undefined) return null;
-  if (equip.category === 'boots') return formatMessage(text.usesBoots, { count: wholeText(equip.uses) });
-  if (equip.category === 'tool') return formatMessage(text.usesTool, { count: equip.uses });
-  if (equip.thrown !== undefined) return countText(text.usesThrow, equip.uses);
-  if (equip.poisonOnHit !== undefined) return countText(text.usesBlow, equip.uses);
-  if (equip.burningShots === true) return countText(text.usesShot, equip.uses);
-  if (equip.mealBonusPct !== undefined) return countText(text.usesPinch, equip.uses);
-  // Its uses are the raw experience it adds; the experience article counts them in works.
-  if (equip.experienceGainPct !== undefined) return text.usesExperience;
-  if (equip.mend?.kind === 'balm') return countText(text.usesBalm, equip.uses);
-  return countText(systems.isCarriedMeal(equip) ? text.usesPortion : text.usesSip, equip.uses);
 }
 
 /** A meal away from home and at home. */

@@ -1,12 +1,12 @@
-import type {
-  EquipAgility,
-  EquipClass,
-  EquipFire,
-  EquipRage,
-  EquipShock,
-  WeaponType,
-} from '@open-northland/data';
-import { currentLocale, formatMessage, formatNumber, type Locale, messages } from '@open-northland/i18n';
+import type { EquipClass, WeaponType } from '@open-northland/data';
+import {
+  countText,
+  currentLocale,
+  formatMessage,
+  formatNumber,
+  type Locale,
+  messages,
+} from '@open-northland/i18n';
 import { components, systems, TICKS_PER_MINUTE, TICKS_PER_SECOND } from '@open-northland/sim';
 
 const WHOLE_PCT = 100;
@@ -14,8 +14,10 @@ const WHOLE_PCT = 100;
 const CLAUSE_SEPARATOR = ' · ';
 /** Decimals a relief's minutes show at most. */
 const MINUTE_DIGITS = 1;
-/** Decimals a part of a piece or a pace shows at most. */
-const PIECE_DIGITS = 1;
+/** Decimals a factor or a part of a piece shows at most. */
+const FACTOR_DIGITS = 2;
+/** Decimals the time saved on a step always shows. */
+const STEP_DIGITS = 2;
 const SECONDS_PER_MINUTE = 60;
 
 interface EffectLines {
@@ -75,170 +77,169 @@ export function countedUsesOf(equip: EquipClass | undefined): number | undefined
   return equip?.experienceGainPct === undefined ? equip?.uses : undefined;
 }
 
-/** What a rage draught does, one clause each: the rage, the spent spell after it and who drinks it. */
-export function rageEffectClauses(rage: EquipRage): readonly string[] {
-  const copy = messages().hud.goodEffect;
-  return [
-    formatMessage(copy.rage, {
+/** An {@link EquipClass} field that does something for the bearer or says who carries the good. */
+type EffectField = Exclude<keyof EquipClass, 'category' | 'wears' | 'uses'>;
+
+const factorNumber = (factor: number): string => formatNumber(factor, FACTOR_DIGITS);
+const copyOf = () => messages().hud.goodEffect;
+
+/** The time a good or a pair of boots takes off each step. */
+export const stepSavedClause = (seconds: number): string =>
+  formatMessage(copyOf().walk, { seconds: formatNumber(seconds, STEP_DIGITS, STEP_DIGITS) });
+
+/** What each field of a good says to the player, one clause a fact, in the order they are shown. The item
+ *  tooltip and the Knowledge card both read it. */
+const EFFECT_CLAUSES: {
+  readonly [Field in EffectField]: (value: NonNullable<EquipClass[Field]>) => readonly string[];
+} = {
+  workFactorPct: (pct) => [formatMessage(copyOf().work, { factor: factorNumber(pct / WHOLE_PCT) })],
+  productionBonusPct: (pct) => [
+    formatMessage(copyOf().production, { amount: factorNumber(pct / WHOLE_PCT) }),
+  ],
+  restorePct: ({ hunger, fatigue }) => [
+    ...(hunger === undefined ? [] : [formatMessage(copyOf().hunger, { pct: hunger })]),
+    ...(fatigue === undefined ? [] : [formatMessage(copyOf().fatigue, { pct: fatigue })]),
+  ],
+  mealBonusPct: ({ hunger, fatigue }) => [formatMessage(copyOf().mealBonus, { hunger, fatigue })],
+  needDrainRelief: ({ pct, ticks }) => [
+    formatMessage(copyOf().drainRelief, {
+      pct,
+      minutes: formatNumber(ticks / TICKS_PER_MINUTE, MINUTE_DIGITS),
+    }),
+  ],
+  companyHoldSeconds: (seconds) => [
+    formatMessage(copyOf().companyHold, {
+      minutes: formatNumber(seconds / SECONDS_PER_MINUTE, MINUTE_DIGITS),
+    }),
+  ],
+  holdsBodyNeeds: (holds) => (holds ? [copyOf().holdsNeeds] : []),
+  mend: (mend) => [
+    mend.kind === 'potion'
+      ? formatMessage(copyOf().mend, { pct: mend.healthMaxPct, seconds: mend.seconds })
+      : formatMessage(copyOf().mendSteady, { hp: mend.hitpointsPerSecond, seconds: mend.seconds }),
+  ],
+  experienceGainPct: (pct) => [
+    formatMessage(copyOf().experienceGain, { times: factorNumber(pct / WHOLE_PCT) }),
+  ],
+  fullExperienceBonusPct: (pct) => [
+    formatMessage(copyOf().fullExperienceBonus, {
+      factor: factorNumber(1 + pct / WHOLE_PCT),
+      amount: factorNumber(pct / WHOLE_PCT),
+    }),
+  ],
+  hidesAfterSeconds: (seconds) => [formatMessage(copyOf().hides, { seconds })],
+  ambush: ({ damagePct, rushPacePct, meleeSeconds }) => [
+    formatMessage(copyOf().ambush, { factor: factorNumber(damagePct / WHOLE_PCT) }),
+    ...(rushPacePct > WHOLE_PCT
+      ? [formatMessage(copyOf().ambushRush, { walk: rushPacePct - WHOLE_PCT, seconds: meleeSeconds })]
+      : []),
+  ],
+  damageDealtPct: (pct) => [formatMessage(copyOf().damageDealt, { pct: pct - WHOLE_PCT })],
+  criticalHit: ({ chancePct, damagePct }) => [
+    formatMessage(copyOf().criticalHit, {
+      chance: chancePct,
+      times: factorNumber(damagePct / WHOLE_PCT),
+      seconds: systems.CRITICAL_STUN_TICKS / TICKS_PER_SECOND,
+    }),
+  ],
+  damageTakenPct: (pct) => [formatMessage(copyOf().damageTaken, { pct: WHOLE_PCT - pct })],
+  walkStepTicksSaved: (ticks) => [stepSavedClause(ticks / TICKS_PER_SECOND)],
+  walkStepPenaltyPct: (pct) => [formatMessage(copyOf().walkPenalty, { pct: WHOLE_PCT - pct })],
+  frostOnHitPct: () => [
+    formatMessage(copyOf().frost, {
+      slow: components.FROST_DRAG_PCT,
+      seconds: components.FROZEN_TICKS / TICKS_PER_SECOND,
+    }),
+  ],
+  // The amounts against a man in metal armour, then those against everyone else.
+  fireOnHit: (fire) => {
+    const { hit, small, big } = systems.fireVs(fire, systems.ARMOR_MATERIAL.PLATE);
+    const burning = { small, smallSeconds: fire.small.seconds, big, bigSeconds: fire.big.seconds };
+    return [
+      formatMessage(copyOf().fire, { hit }),
+      copyOf().fireIgnites,
+      formatMessage(copyOf().fireBurns, burning),
+      formatMessage(copyOf().fireUnmailed, { ...systems.fireVs(fire, systems.ARMOR_MATERIAL.NONE) }),
+    ];
+  },
+  shockOnHit: ({ damagePct, metalFactor, bolt }) => [
+    formatMessage(copyOf().shock, { pct: damagePct, metal: damagePct * metalFactor }),
+    formatMessage(copyOf().lightning, { chance: bolt.chancePctPerTenth }),
+    formatMessage(copyOf().bolt, { pct: bolt.damagePct, metal: bolt.damagePct * metalFactor }),
+    formatMessage(copyOf().boltHold, { seconds: bolt.holdSeconds }),
+  ],
+  burningShots: () => [
+    formatMessage(copyOf().burning, {
+      body: components.BURNING_ARROW_VS_BODY_PCT - WHOLE_PCT,
+      structure: components.BURNING_ARROW_VS_STRUCTURE_PCT - WHOLE_PCT,
+    }),
+  ],
+  thrown: ({ stunSeconds }) => [
+    copyOf().thrown,
+    ...(stunSeconds === undefined ? [] : [formatMessage(copyOf().stun, { seconds: stunSeconds })]),
+  ],
+  poisonOnHit: ({ damagePct, seconds, healingPct }) => [
+    formatMessage(copyOf().poison, { pct: damagePct, seconds }),
+    formatMessage(copyOf().poisonHealing, { pct: WHOLE_PCT - healingPct }),
+  ],
+  rage: (rage) => [
+    formatMessage(copyOf().rage, {
       seconds: rage.seconds,
       attack: rage.attackPacePct - WHOLE_PCT,
       walk: rage.walkPacePct - WHOLE_PCT,
       taken: WHOLE_PCT - rage.damageTakenPct,
     }),
-    ...(rage.spentSeconds > 0 ? [formatMessage(copy.rageSpent, { seconds: rage.spentSeconds })] : []),
-    copy.rageMelee,
-  ];
-}
-
-/** What an agility draught does, one clause each: the dodged arrows, the haste and who never drinks it. */
-export function agilityEffectClauses(agility: EquipAgility): readonly string[] {
-  const copy = messages().hud.goodEffect;
-  return [
-    formatMessage(copy.agility, { seconds: agility.seconds, chance: agility.dodgeChancePct }),
-    formatMessage(copy.agilityHaste, {
+    ...(rage.spentSeconds > 0 ? [formatMessage(copyOf().rageSpent, { seconds: rage.spentSeconds })] : []),
+    copyOf().rageMelee,
+  ],
+  agility: (agility) => [
+    formatMessage(copyOf().agility, { seconds: agility.seconds, chance: agility.dodgeChancePct }),
+    formatMessage(copyOf().agilityHaste, {
       seconds: agility.hasteSeconds,
       walk: agility.walkPacePct - WHOLE_PCT,
     }),
-    copy.agilityRanged,
-  ];
+    copyOf().agilityRanged,
+  ],
+  soldierOnly: (only) => (only ? [copyOf().soldierOnly] : []),
+  // How the bearer takes it, and what a bundle packs, which both places list good by good.
+  stopsToDrink: () => [],
+  bundle: () => [],
+};
+
+const EFFECT_FIELDS = Object.keys(EFFECT_CLAUSES) as readonly EffectField[];
+
+function fieldClauses<Field extends EffectField>(equip: EquipClass, field: Field): readonly string[] {
+  const value = equip[field];
+  return value === undefined || value === null ? [] : EFFECT_CLAUSES[field](value);
 }
 
-/** What the arrows a burning-shots good sets alight add to their damage, by what they hit. */
-export function burningShotsClause(): string {
-  return formatMessage(messages().hud.goodEffect.burning, {
-    body: components.BURNING_ARROW_VS_BODY_PCT - WHOLE_PCT,
-    structure: components.BURNING_ARROW_VS_STRUCTURE_PCT - WHOLE_PCT,
-  });
+/** What a good does for its bearer, one clause each. */
+export function goodEffectClauses(equip: EquipClass): readonly string[] {
+  return EFFECT_FIELDS.flatMap((field) => fieldClauses(equip, field));
 }
 
-/** What the frost of a bearer's blows does to the one they hit: the slowest pace, then the freeze. */
-export function frostClause(): string {
-  return formatMessage(messages().hud.goodEffect.frost, {
-    slow: components.FROST_DRAG_PCT,
-    seconds: components.FROZEN_TICKS / TICKS_PER_SECOND,
-  });
-}
-
-/** What the fire of a bearer's blows takes at once and by burning, from a man in metal armor, then from
- *  everyone else. */
-export function fireClauses(fire: EquipFire): string[] {
-  const copy = messages().hud.goodEffect;
-  const { hit, small, big } = systems.fireVs(fire, systems.ARMOR_MATERIAL.PLATE);
-  const burning = { small, smallSeconds: fire.small.seconds, big, bigSeconds: fire.big.seconds };
-  return [
-    formatMessage(copy.fire, { hit }),
-    formatMessage(copy.fireIgnites, burning),
-    formatMessage(copy.fireUnmailed, { ...systems.fireVs(fire, systems.ARMOR_MATERIAL.NONE) }),
-  ];
-}
-
-/** What the electricity of a bearer's blows adds, then what its lightning does. */
-export function shockClauses(shock: EquipShock): readonly string[] {
-  const copy = messages().hud.goodEffect;
-  const { damagePct, metalFactor, bolt } = shock;
-  return [
-    formatMessage(copy.shock, { pct: damagePct, metal: damagePct * metalFactor }),
-    formatMessage(copy.lightning, {
-      chance: bolt.chancePctPerTenth,
-      pct: bolt.damagePct,
-      metal: bolt.damagePct * metalFactor,
-      seconds: bolt.holdSeconds,
-    }),
-  ];
+/** How long a piece lasts, in the unit its use is counted in; null for a good that does not say: a weapon, a
+ *  piece of armour, a bundle. */
+export function equipDurability(equip: EquipClass): string | null {
+  const text = messages().knowledge.entry.equip;
+  if (!equip.wears) return equip.category === 'misc' ? copyOf().lasting : null;
+  if (equip.uses === undefined) return null;
+  if (equip.category === 'boots') return formatMessage(text.usesBoots, { count: formatNumber(equip.uses) });
+  if (equip.category === 'tool') return formatMessage(text.usesTool, { count: equip.uses });
+  if (equip.thrown !== undefined) return countText(text.usesThrow, equip.uses);
+  if (equip.poisonOnHit !== undefined) return countText(text.usesBlow, equip.uses);
+  if (equip.burningShots === true) return countText(text.usesShot, equip.uses);
+  if (equip.mealBonusPct !== undefined) return countText(text.usesPinch, equip.uses);
+  // Its uses are the raw experience it adds; the experience article counts them in works.
+  if (equip.experienceGainPct !== undefined) return text.usesExperience;
+  if (equip.mend?.kind === 'balm') return countText(text.usesBalm, equip.uses);
+  return countText(systems.isCarriedMeal(equip) ? text.usesPortion : text.usesSip, equip.uses);
 }
 
 function effectLine(equip: EquipClass, counted: boolean): string {
-  const copy = messages().hud.goodEffect;
-  const parts: string[] = [];
-  const restore = equip.restorePct;
-  if (restore?.hunger !== undefined) parts.push(formatMessage(copy.hunger, { pct: restore.hunger }));
-  if (restore?.fatigue !== undefined) parts.push(formatMessage(copy.fatigue, { pct: restore.fatigue }));
-  const relief = equip.needDrainRelief;
-  if (relief !== undefined) {
-    const minutes = formatNumber(relief.ticks / TICKS_PER_MINUTE, MINUTE_DIGITS);
-    parts.push(formatMessage(copy.drainRelief, { pct: relief.pct, minutes }));
-  }
-  const meal = equip.mealBonusPct;
-  if (meal !== undefined)
-    parts.push(formatMessage(copy.mealBonus, { hunger: meal.hunger, fatigue: meal.fatigue }));
-  if (equip.holdsBodyNeeds === true) parts.push(copy.holdsNeeds);
-  if (equip.hidesAfterSeconds !== undefined) {
-    parts.push(formatMessage(copy.hides, { seconds: equip.hidesAfterSeconds }));
-  }
-  if (equip.ambush !== undefined) {
-    const { damagePct, rushPacePct, meleeSeconds } = equip.ambush;
-    parts.push(formatMessage(copy.ambush, { factor: formatNumber(damagePct / WHOLE_PCT, PIECE_DIGITS) }));
-    if (rushPacePct > WHOLE_PCT)
-      parts.push(formatMessage(copy.ambushRush, { walk: rushPacePct - WHOLE_PCT, seconds: meleeSeconds }));
-  }
-  if (equip.damageDealtPct !== undefined) {
-    parts.push(formatMessage(copy.damageDealt, { pct: equip.damageDealtPct - WHOLE_PCT }));
-  }
-  if (equip.criticalHit !== undefined) {
-    parts.push(
-      formatMessage(copy.criticalHit, {
-        chance: equip.criticalHit.chancePct,
-        times: equip.criticalHit.damagePct / WHOLE_PCT,
-        seconds: systems.CRITICAL_STUN_TICKS / TICKS_PER_SECOND,
-      }),
-    );
-  }
-  if (equip.damageTakenPct !== undefined) {
-    parts.push(formatMessage(copy.damageTaken, { pct: WHOLE_PCT - equip.damageTakenPct }));
-  }
-  if (equip.walkStepTicksSaved !== undefined) parts.push(copy.walk);
-  if (equip.frostOnHitPct !== undefined) parts.push(frostClause());
-  if (equip.fireOnHit !== undefined) parts.push(...fireClauses(equip.fireOnHit));
-  if (equip.shockOnHit !== undefined) parts.push(...shockClauses(equip.shockOnHit));
-  if (equip.burningShots === true) parts.push(burningShotsClause());
-  if (equip.rage !== undefined) parts.push(...rageEffectClauses(equip.rage));
-  if (equip.agility !== undefined) parts.push(...agilityEffectClauses(equip.agility));
-  if (equip.thrown !== undefined) parts.push(copy.thrown);
-  if (equip.thrown?.stunSeconds !== undefined) {
-    parts.push(formatMessage(copy.stun, { seconds: equip.thrown.stunSeconds }));
-  }
-  const poison = equip.poisonOnHit;
-  if (poison !== undefined) {
-    parts.push(formatMessage(copy.poison, { pct: poison.damagePct, seconds: poison.seconds }));
-    parts.push(formatMessage(copy.poisonHealing, { pct: WHOLE_PCT - poison.healingPct }));
-  }
-  if (equip.companyHoldSeconds !== undefined) {
-    const minutes = formatNumber(equip.companyHoldSeconds / SECONDS_PER_MINUTE, MINUTE_DIGITS);
-    parts.push(formatMessage(copy.companyHold, { minutes }));
-  }
-  const mend = equip.mend;
-  if (mend !== undefined) {
-    parts.push(
-      mend.kind === 'potion'
-        ? formatMessage(copy.mend, { pct: mend.healthMaxPct, seconds: mend.seconds })
-        : formatMessage(copy.mendSteady, { hp: mend.hitpointsPerSecond, seconds: mend.seconds }),
-    );
-  }
-  if (equip.experienceGainPct !== undefined) {
-    parts.push(formatMessage(copy.experienceGain, { times: equip.experienceGainPct / WHOLE_PCT }));
-  }
-  if (equip.fullExperienceBonusPct !== undefined) {
-    const share = equip.fullExperienceBonusPct / WHOLE_PCT;
-    parts.push(
-      formatMessage(copy.fullExperienceBonus, {
-        factor: formatNumber(1 + share, PIECE_DIGITS),
-        amount: formatNumber(share, PIECE_DIGITS),
-      }),
-    );
-  }
-  if (parts.length === 0) return '';
-  const uses = countedUsesOf(equip);
-  if (!equip.wears) parts.push(copy.lasting);
-  else if (counted && uses !== undefined) {
-    // A burning-shots good wears one use per shot, a seasoning one per pinch; a meal is one portion, which
-    // needs no count.
-    const usesCopy = equip.mend?.kind === 'balm' ? copy.applications : copy.uses;
-    if (equip.thrown !== undefined) parts.push(formatMessage(copy.throws, { count: uses }));
-    else if (meal !== undefined) parts.push(formatMessage(copy.pinches, { count: uses }));
-    else if (poison !== undefined) parts.push(formatMessage(copy.doses, { count: uses }));
-    else if (equip.burningShots === true) parts.push(formatMessage(copy.shots, { count: uses }));
-    else if (!systems.isCarriedMeal(equip)) parts.push(formatMessage(usesCopy, { count: uses }));
-  }
-  const effect = parts.join(CLAUSE_SEPARATOR);
-  return equip.soldierOnly === true ? formatMessage(copy.soldierOnly, { effect }) : effect;
+  const clauses = goodEffectClauses(equip);
+  if (clauses.length === 0) return '';
+  // A meal is one portion, which needs no count.
+  const lasts = (counted || !equip.wears) && !systems.isCarriedMeal(equip) ? equipDurability(equip) : null;
+  return [...clauses, ...(lasts === null ? [] : [lasts])].join(CLAUSE_SEPARATOR);
 }
