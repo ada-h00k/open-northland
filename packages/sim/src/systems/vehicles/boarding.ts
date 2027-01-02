@@ -45,15 +45,8 @@ import {
   touchCrew,
 } from './crew.js';
 import { startDock } from './dock.js';
-import {
-  dropHeldGoal,
-  endDrive,
-  endMarch,
-  leavesWithCommander,
-  refuseMove,
-  startHeldDrive,
-  startVehicleDrive,
-} from './movement.js';
+import { endDrive, refuseMove, startHeldDrive, startVehicleDrive } from './drive.js';
+import { dropHeldGoal, endMarch, leavesWithCommander } from './movement.js';
 import { type VehicleWorkFilter, vehiclesAtWork } from './registry.js';
 import { snapVehicleTarget } from './route.js';
 import { cargoHandHasWork } from './stock.js';

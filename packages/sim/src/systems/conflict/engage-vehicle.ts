@@ -35,18 +35,15 @@ import { isAreaWeapon, playedIdentity } from '../readviews/index.js';
 import { hexNodeDistance } from '../spatial/metric.js';
 import { entityNode } from '../spatial/nodes.js';
 import { touchesAnotherVehicle, vehicleBodyClear, vehicleRestBlocks } from '../vehicles/blocks.js';
-import { facingOfStep } from '../vehicles/helm.js';
 import {
-  commanderAboard,
   cutRouteAtRest,
-  endMarch,
-  neverFalls,
-  readyToGo,
   refuseMove,
   rejoinMarch,
   startVehicleDrive,
   startVehicleDriveToNearest,
-} from '../vehicles/movement.js';
+} from '../vehicles/drive.js';
+import { facingOfStep } from '../vehicles/helm.js';
+import { commanderAboard, endMarch, neverFalls, readyToGo } from '../vehicles/movement.js';
 import { freeGoal } from '../vehicles/route.js';
 import { exploreAround, SIEGE_SHOT_SIGHT_NODES } from '../vision/index.js';
 import type { CombatPass } from './pass.js';

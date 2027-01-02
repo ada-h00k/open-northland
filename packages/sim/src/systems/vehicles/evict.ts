@@ -16,7 +16,7 @@ import { vehicleTraversal } from '../readviews/vehicles.js';
 import type { NodeBuckets } from '../spatial/nodes.js';
 import { nodeOf, vehicleGroundBlocks, vehicleWalkBlocks } from './blocks.js';
 import { shoreMooring } from './create.js';
-import { endDrive, startVehicleDrive } from './movement.js';
+import { endDrive, startVehicleDrive } from './drive.js';
 import { vehicleIndex } from './registry.js';
 
 /** Project rule: placing or enlarging a house pushes overlapping vehicles and vehicles it walls in onto free

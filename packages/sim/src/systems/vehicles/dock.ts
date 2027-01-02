@@ -22,14 +22,8 @@ import { isShipVehicle } from '../readviews/vehicles.js';
 import { vehicleGroundBlocks, vehicleWalkBlocks } from './blocks.js';
 import { pinnedTraderAshore, turnToVehicle } from './crew.js';
 import { dockRing } from './dock-ring.js';
-import {
-  crewInside,
-  dropHeldGoal,
-  endDrive,
-  moorVehicle,
-  refuseMove,
-  startVehicleDrive,
-} from './movement.js';
+import { endDrive, refuseMove, startVehicleDrive } from './drive.js';
+import { crewInside, dropHeldGoal, moorVehicle } from './movement.js';
 import { vehicleRouteTo } from './route.js';
 import { type SeaRegions, seaRegions } from './sea-regions.js';
 

@@ -19,7 +19,8 @@ import type { SystemContext } from '../context.js';
 import { vehicleAnchor } from '../footprint/index.js';
 import { ownersAtPeace } from '../match/peace.js';
 import { recordAiOrder } from '../orders/ai-lifecycle.js';
-import { cutRoute, dropHeldGoal, endMarch, readyToGo, refuseMove, settleAttackTask } from './movement.js';
+import { cutRoute, refuseMove } from './drive.js';
+import { dropHeldGoal, endMarch, readyToGo, settleAttackTask } from './movement.js';
 
 // The player's siege orders on a vehicle: its stance and what it fires at. The combat pass acts on
 // both (`conflict/engage-vehicle.ts`).
