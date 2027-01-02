@@ -4,17 +4,15 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
 import { isTraderJob } from '../readviews/jobs.js';
 import { personJobOf } from '../readviews/people/stage.js';
-import { carriesPairs } from '../readviews/tribes/nation-traits.js';
+import { carriesPairs } from '../../core/content-index/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
 import { tradeExperiencePercent } from './bonus.js';
 import { creditOf, keepCredit } from './credit.js';
 
 /**
- * The pair a practised carrier or trader lifts. Our rule: his experience percent is the share of his trips on
- * which he may take two of one good. Each trip adds his percent; once they make a whole one his next lift may
- * be a pair, and the right waits for a trip that finds a second unit. One waits at most, so a man who carried
- * single loads for an hour does not carry pairs for the next. A job its nation names in `carryPairs` takes two
- * on every trip and earns no right to it.
+ * The pair a practised carrier or trader lifts. Our rule: each trip adds his experience percent, and once they
+ * make a whole trip his next lift may be a pair. One such right waits at most, so an hour of single loads does
+ * not pay for an hour of pairs. A job its nation names in `carryPairs` takes two every time and earns no right.
  */
 
 /** The units of one good a pair lift takes. */

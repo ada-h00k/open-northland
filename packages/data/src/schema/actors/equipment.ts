@@ -270,11 +270,9 @@ const ANY_SLOT_FIELDS: ReadonlySet<string> = new Set([
  * fixed values where known and authored balance otherwise. What boots do for the walk is not a field: the
  * original's step cost drops by a fixed two ticks while a live pair is worn (`sim` `walkStepTicks`).
  *
- * The carried effects (`damageDealtPct`, `criticalHit`, `damageTakenPct`, `fireOnHit`, `shockOnHit`,
- * `walkStepTicksSaved`, `walkStepPenaltyPct`, `holdsBodyNeeds`, `hidesAfterSeconds`, `ambush`, and the
- * draught stop `needDrainRelief` / `stopsToDrink`) act while
- * the good sits live in a misc slot. A second copy adds nothing: the original asks only whether one is
- * carried. A second `poisonOnHit` good is opened once the first is spent.
+ * Every field but {@link ANY_SLOT_FIELDS} acts while the good sits live in a misc slot. A second copy adds
+ * nothing: the original asks only whether one is carried. A second `poisonOnHit` good is opened once the first
+ * is spent.
  */
 export const EquipClass = z
   .strictObject({
@@ -350,9 +348,8 @@ export const EquipClass = z
     mealBonusPct: EquipMealBonusPct.optional(),
     /** The healing over time a wounded bearer starts with one rated use (the healing potions, the balm). */
     mend: EquipMend.optional(),
-    /** Percent of the experience each work and each blow earns its bearer, on every trade's tracks and on his
-     *  fight, catapult and defence counters, but not of a coin drill or a lesson (the parchment). What it adds above the
-     *  whole gain spends the good's rated uses, so it wears by what it taught. Our item. */
+    /** Percent of the experience each work and each blow earns its bearer, but not of a coin drill or a lesson
+     *  (the parchment). What it adds above the whole gain spends the good's rated uses. Our item. */
     experienceGainPct: z.number().int().min(101).optional(),
     /** Whole percent the good gives as a tool to a bearer whose trade already reads full experience, beside the
      *  tool he holds: of a piece to each a workshop makes, by half to a quick field, and of the bare-handed

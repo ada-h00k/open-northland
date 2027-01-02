@@ -19,9 +19,9 @@ import { frameListsByFacing } from '../settler-gfx/index.js';
 
 /** The vehicle job's standing wait (`[gfxanimatomic]` action 2): a ship with its sails set. */
 const WAIT_ACTION = 2;
-/** The ships' second hull (action 4): sails furled, crates on deck (observation of the `ls_vehicles`
- *  frames, docs/formats/VEHICLES.md "Graphics"), drawn while the ship lies moored. A land vehicle's is the picture its building site
- *  rises as, the Byzantine catapult without its fires. */
+/** The ships' second hull (action 4), sails furled and crates on deck, drawn while the ship lies moored
+ *  (docs/formats/VEHICLES.md "Graphics"). A land vehicle's is the picture its building site rises as, the
+ *  Byzantine catapult without its fires. */
 const MOORED_WAIT_ACTION = 4;
 /** The pipeline's suffix for an indexed body atlas (`stages/vehicle-colors.ts`). */
 const INDEXED_SUFFIX = 'indexed';

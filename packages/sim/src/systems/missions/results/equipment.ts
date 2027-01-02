@@ -32,13 +32,9 @@ const FIRST_MISC_PLACE = 0;
 
 /**
  * Our line, not the original's: give every living member of group `humanId` a fresh `good` in the slot its
- * equip class names, by the rules a person takes goods by. The good in a slot goes, as a gear step replaces
- * it; a carried good is packed with what the bag holds, else takes the first free place, and is lost on a
- * person with room for neither. A bundle comes full, and fills the one he carries. A weapon is taken up as at
- * a store, so a soldier's class follows it, but he keeps his stance and post. A member who may not hold the
- * good, a woman, a child or a hero outside his bag, is left as he is, and so is one the map marks with the
- * hero glow, who keeps what he was placed with. A good no slot takes acts on nobody. With `sharePct` each
- * member who could take the good draws once, in member order, whether he gets it; without it nobody draws.
+ * equip class names (docs/formats/MAP-FORMAT.md, rule semantics 30). It replaces what the slot holds; a
+ * carried good is lost on a person whose bag has no room, and a member who may not take it is left as he is.
+ * With `sharePct` each member who could take it draws once, in member order; without it nobody draws.
  */
 export function equipScriptedHumans(
   pass: MissionPass,

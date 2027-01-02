@@ -62,8 +62,8 @@ export const WHOLE_WORK: WorkShare = { numerator: 1, denominator: 1 };
 
 /**
  * Ticks of work each carried unit counts for where work teaches by its time: a gathered unit or a catch
- * brought home, material brought to a wall, a road or a vehicle. Our rule, an approximation measured on real content: a lone operator fetches a unit from a
- * store 8 to 16 cells away in 280 to 410 ticks, and with the house's carrier about 150 to 250.
+ * brought home, material brought to a wall, a road or a vehicle. Our rule, an approximation: a lone operator
+ * fetches a unit from a store 8 to 16 cells away in 280 to 410 ticks.
  */
 export const CARRIED_UNIT_WORK_TICKS = 300;
 

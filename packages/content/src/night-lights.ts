@@ -20,8 +20,8 @@ export function nightLightLookup(ir: ContentIr | null, defaultAtlas: string): Ni
   return (layer, bob) => byBody.get(`${bobSetOf(layer ?? defaultAtlas)}:${bob}`);
 }
 
-/** Where each vehicle type carries its lantern, by the compass point its hull is drawn at: on a tribe's own body, or on the
- *  one the other tribes share. A tribe without graphics of the type draws `baseTribe`'s. */
+/** Where each vehicle type carries its lantern, by the compass point its hull is drawn at: on a tribe's own
+ *  body, or on the one the other tribes share. A tribe without graphics of the type draws `baseTribe`'s. */
 export function vehicleLanternLookup(ir: ContentIr | null, baseTribe: number): VehicleLanternLookup {
   const shared = new Map<number, Lanterns>();
   const own = new Map<string, Lanterns>();

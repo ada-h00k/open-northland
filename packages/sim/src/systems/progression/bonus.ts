@@ -4,7 +4,7 @@ import type { Entity, World } from '../../ecs/world.js';
 import type { ContentContext, SystemContext } from '../context.js';
 import { carriedExperienceRaise } from '../equipment/experience-raise.js';
 import { personJobOf } from '../readviews/people/stage.js';
-import { experienceMaxPctOf } from '../readviews/tribes/nation-traits.js';
+import { experienceMaxPctOf } from '../../core/content-index/nation-traits.js';
 import { isCarrierJob } from '../stores/index.js';
 import {
   DEFENCE_EXPERIENCE_FULL,
@@ -19,13 +19,10 @@ import {
 } from './experience-counters.js';
 
 /**
- * The experience curve. A track accrues its `experienceFactor` per completed work and the curve reads that
- * total, so the factor is the track's learning rate: a factor-100 trade learns a whole work from each, the
- * builder (7) one from some fourteen swings.
- *
- * Our rule: a person starts at 0 percent and reaches 100 after {@link EXPERIENCE_MASTERY_WORKS} works. What a
- * work adds falls evenly on the way, the first one {@link FIRST_WORK_WEIGHT} times the last. The original's
- * hyperbola gave 51 percent after 5 works and 100 after 162.
+ * The experience curve. Our rule: a person starts at 0 percent and reaches 100 after
+ * {@link EXPERIENCE_MASTERY_WORKS} works. What a work adds falls evenly on the way, the first one
+ * {@link FIRST_WORK_WEIGHT} times the last; the original's hyperbola gave 51 percent after 5 works. A track's
+ * `experienceFactor` is its learning rate: 100 teaches a whole work, the builder's 7 a fourteenth.
  */
 
 const PERCENT = 100;
