@@ -27,5 +27,5 @@ export {
   speciesTendedBy,
   tribeKeepsSpecies,
 } from './keepers.js';
-export { slayDepositGoods, slayYield, stockDepositsAt } from './slay-clip.js';
+export { slayWaresWithoutRoom, slayYield, stockDepositsAt } from './slay-clip.js';
 export { livestockSummonSystem } from './summon.js';

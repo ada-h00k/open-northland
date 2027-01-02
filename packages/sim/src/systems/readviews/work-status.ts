@@ -37,6 +37,7 @@ import { sandstormPowerOf, stormChargeOf } from '../economy/production/storm-cha
 import { liveHaulFlag, liveWorkFlag } from '../economy/work-flag.js';
 import { zoneRefusedWalk } from '../forbidden-zone/index.js';
 import { doesPriestTask, graceHold, holdsBlessingOil, templeHasOil } from '../lifecycle/temple/index.js';
+import { slayWaresWithoutRoom } from '../livestock/index.js';
 import { marketPurseFull, marketWorkOf } from '../market/index.js';
 import { operatorRecipeEnabled } from '../progression/index.js';
 import { jobCanBuild } from '../settlers/atomics/start.js';
@@ -70,6 +71,7 @@ import { gatherWorkStatus } from './gather-work-status.js';
 import { GoodSources } from './good-sources.js';
 import { type HerdHold, herdHoldOf } from './herd-hold.js';
 import { isPriestJob, isScoutJob } from './jobs.js';
+import { settlerIdentity } from './people/identity.js';
 import { personJobOf } from './people/stage.js';
 import { inputReach, type StoreReach, storeReach } from './store-reach.js';
 
@@ -280,11 +282,20 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
   // A breeding recipe the herd holds back waits for animals, not inputs: its breeder fetches none.
   const herdHeld = new Set<PoolEntry>();
   let firstHold: HerdHold | undefined;
+  // The wares of a slaughter their full shelves hold back, which the breeder carries out or waits for.
+  let slaughterWares: Recipe['outputs'] | undefined;
   for (const entry of inRotation) {
     if (!operatorRecipeEnabled(world, ctx, workplace, entity, entry.recipe)) continue;
     if (canStartCycle(world, ctx, workplace, entry.recipe)) return undefined;
     const herd = herdHoldOf(world, ctx, workplace, entry.recipe);
-    if (herd === 'slaughter') return undefined;
+    if (herd === 'slaughter') {
+      const identity = settlerIdentity(world, ctx.content, entity);
+      const wares = slayWaresWithoutRoom(world, ctx, workplace, identity, entry.good);
+      if (wares.length === 0) return undefined;
+      herdHeld.add(entry);
+      slaughterWares ??= wares;
+      continue;
+    }
     if (herd !== null) {
       herdHeld.add(entry);
       firstHold ??= herd;
@@ -334,6 +345,7 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
     if (missingInputs.length > 0) return { kind: 'waitingInput', goodType: waiting.good, missingInputs };
     return onTheWay ? undefined : { kind: 'unknown', reason: 'productionGate' };
   }
+  if (slaughterWares !== undefined) return fullShelfStatus(world, ctx, entity, workplace, slaughterWares);
   if (firstHold !== undefined) return { kind: 'herdNotReady', ...firstHold };
   const enabled = inRotation.filter((entry) =>
     operatorRecipeEnabled(world, ctx, workplace, entity, entry.recipe),
@@ -342,25 +354,35 @@ export function workStatus(world: World, ctx: SystemContext, entity: Entity): Wo
   const power = sandstormPowerOf(world, ctx, workplace);
   if (power !== undefined && stormChargeOf(world, workplace) >= power.chargeFull)
     return { kind: 'stormCharged' };
+  const products = enabled.flatMap((entry) => entry.recipe.outputs);
+  return fullShelfStatus(world, ctx, entity, workplace, products);
+}
+
+/** What `worker` reads when the shelves of `workplace` have no room for a line of `products`. */
+function fullShelfStatus(
+  world: World,
+  ctx: SystemContext,
+  worker: Entity,
+  workplace: Entity,
+  products: Recipe['outputs'],
+): WorkStatus {
   const stock = world.get(workplace, Stockpile).amounts;
   const sinks = StoreSinks.of(world, ctx);
-  const outputs = enabled
-    .flatMap((entry) =>
-      entry.recipe.outputs.map((output) => ({
-        goodType: output.goodType,
-        required: output.amount,
-        available: stock.get(output.goodType) ?? 0,
-        capacity: stockCapacity(world, ctx, workplace, output.goodType),
-      })),
-    )
+  const outputs = products
+    .map((output) => ({
+      goodType: output.goodType,
+      required: output.amount,
+      available: stock.get(output.goodType) ?? 0,
+      capacity: stockCapacity(world, ctx, workplace, output.goodType),
+    }))
     .filter((output) => output.capacity - output.available < output.required)
     .map((output) => ({
       ...output,
       destination: storeReach(
         world,
         ctx,
-        entity,
-        sinks.sinks(carriedGoodForm(world, ctx, entity, output.goodType), false),
+        worker,
+        sinks.sinks(carriedGoodForm(world, ctx, worker, output.goodType), false),
       ),
     }));
   if (outputs.length === 0) return { kind: 'unknown', reason: 'productionGate' };

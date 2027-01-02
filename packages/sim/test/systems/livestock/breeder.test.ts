@@ -19,6 +19,7 @@ import {
   Settler,
   Stockpile,
   setSignpostNavigation,
+  setStockAmount,
   workGoodKey,
   writeProductionCount,
   YoungAnimal,
@@ -66,7 +67,10 @@ import {
   livestockSim,
   livestockSimOf,
   MEAT,
+  MEAT_CAPACITY,
   SLAY_ATOMIC,
+  SLAY_CLIP_TICKS,
+  SLAY_DEPOSITS,
   threeSpeciesContent,
   WATER,
   WHEAT,
@@ -75,6 +79,8 @@ import {
 } from './support.js';
 
 const P0 = 0;
+/** The pieces of meat one slaughter puts in the farm. */
+const CUTS_PER_ANIMAL = SLAY_DEPOSITS.filter(([, good]) => good === MEAT).length;
 /** Another civilization than the farm's own (tribe 1). */
 const FRANK_TRIBE = 2;
 const FARM_AT = { hx: 20, hy: 20 } as const;
@@ -556,11 +562,9 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
 
     const stock = sim.world.get(farm, Stockpile).amounts;
     expect(stock.get(WOOL)).toBe(2); // one fleece off the animal, one off the hand that skinned it
-    // Two cuts land while the shelf is below its capacity of 3, each paying 2.5 at mastery: the second
-    // cut's bonus lands past the capacity, and no third cut goes onto the full shelf.
-    const CUTS_BELOW_CAPACITY = 2;
+    // Each cut pays 2.5 at mastery, and what the shelf has no room for lies past its capacity of 3.
     const masterCutTenths = OUTPUT_TENTHS_PER_UNIT + MASTERY_BONUS_TENTHS;
-    expect(stock.get(MEAT)).toBe((CUTS_BELOW_CAPACITY * masterCutTenths) / OUTPUT_TENTHS_PER_UNIT);
+    expect(stock.get(MEAT)).toBe((CUTS_PER_ANIMAL * masterCutTenths) / OUTPUT_TENTHS_PER_UNIT);
   });
 
   it('wears a full breeder’s parchment by the slaughter it adds wares to, not by the calf', () => {
@@ -629,5 +633,40 @@ describe('the breeder cycle - adopt, take, flush, slaughter, breed', () => {
     const moved = (sim.world.get(farm, Stockpile).amounts.get(WOOL) ?? 0) < WOOL_CAPACITY;
     expect(carried?.goodType === WOOL || moved).toBe(true);
     expect([...sim.world.query(FarmAnimal)]).toHaveLength(3);
+  });
+
+  it.each([
+    ['wool', WOOL, WOOL_CAPACITY],
+    ['meat', MEAT, MEAT_CAPACITY - CUTS_PER_ANIMAL + 1],
+  ] as const)(
+    'slaughters none while the %s of one more animal has no room, and goes on once it has',
+    (_name, ware, stocked) => {
+      const sim = livestockSim();
+      const { farm, breeder } = farmWithBreeder(sim, [[ware, stocked]]);
+      for (let i = 0; i < 3; i++) cowAt(sim, 21 + i, 20, { owner: P0, farm });
+      const ticks = 200;
+      for (let i = 0; i < ticks; i++) sim.step();
+      expect([...sim.world.query(FarmAnimal)]).toHaveLength(3);
+      expect(sim.world.get(farm, Stockpile).amounts.get(ware)).toBe(stocked);
+      expect(sim.workStatus(breeder)).toMatchObject({ kind: 'outputFull', outputs: [{ goodType: ware }] });
+
+      setStockAmount(sim.world, farm, ware, stocked - 1);
+      for (let i = 0; i < ticks; i++) sim.step();
+      expect([...sim.world.query(FarmAnimal)]).toHaveLength(2);
+      const stock = sim.world.get(farm, Stockpile).amounts;
+      expect(stock.get(ware)).toBe(ware === WOOL ? stocked : stocked - 1 + CUTS_PER_ANIMAL);
+    },
+  );
+
+  it('keeps every ware of an animal under the knife when the shelf fills meanwhile', () => {
+    const sim = livestockSim();
+    const { farm, breeder } = farmWithBreeder(sim);
+    const doomed = cowAt(sim, FARM_AT.hx, FARM_AT.hy, { owner: P0, farm });
+    for (let i = 0; i < 2; i++) cowAt(sim, 4 + i, 4, { owner: P0, farm });
+    sim.world.mut(doomed, FarmAnimal).summoner = breeder;
+    plan(sim);
+    setStockAmount(sim.world, farm, MEAT, MEAT_CAPACITY);
+    for (let i = 0; i < SLAY_CLIP_TICKS; i++) sim.step();
+    expect(sim.world.get(farm, Stockpile).amounts.get(MEAT)).toBe(MEAT_CAPACITY + CUTS_PER_ANIMAL);
   });
 });

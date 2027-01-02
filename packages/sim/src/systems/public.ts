@@ -258,7 +258,7 @@ export { FARM_HERD_LEASH_NODES, LIVESTOCK_GRAZE_RANGE_NODES } from './livestock/
 export { LIVESTOCK_CAPTURE_RANGE } from './livestock/capture.js';
 export { ANIMAL_ADULT_AGE_TICKS } from './livestock/growth.js';
 export { SCATTER_RANGE } from './livestock/scatter.js';
-export { slayDepositGoods, slayYield } from './livestock/slay-clip.js';
+export { slayYield } from './livestock/slay-clip.js';
 export { RANGE_SCAN_TURNS } from './map-ai/conditions.js';
 // A market's prices, which the building panel and the Knowledge window state.
 export {

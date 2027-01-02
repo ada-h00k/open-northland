@@ -29,7 +29,8 @@ import {
   isAdultAnimal,
   mixedHerdOf,
   recountHerdRows,
-  slayDepositGoods,
+  slayWaresWithoutRoom,
+  slayYield,
   speciesGoodOf,
   speciesHerdOf,
   speciesTendedBy,
@@ -265,19 +266,17 @@ function takeFromNeighbour(plan: PlannerContext, farm: Entity, good: number): bo
 }
 
 /**
- * Carry out a ware the slaughter fills, so the next one has shelf room: the goods this species' slay clip
- * deposits, the full one first. A ware no store would take is left where it is rather than parking the
- * breeder (departure: the original flushes and ends the cycle either way).
+ * Carry out a ware whose shelf has no room for what the next slaughter of this species puts there. A ware no
+ * store would take is left where it is rather than parking the breeder (departure: the original flushes and
+ * ends the cycle either way).
  */
 function flushFullWare(plan: PlannerContext, farm: Entity, good: number): boolean {
   const { world, ctx, entity: e } = plan;
   const deliverable = deliverableGoodProbe(plan);
-  const depositGoods = slayDepositGoods(ctx, settlerIdentity(world, ctx.content, e), good);
-  for (let i = 0; i < depositGoods.length; i++) {
-    const ware = depositGoods[i] as number;
-    // A ware a carrier already walks to lift is not full for the breeder.
-    if (unclaimedStockOf(world, ctx, plan.supply, farm, ware) < stockCapacity(world, ctx, farm, ware))
-      continue;
+  for (const [ware, units] of slayYield(ctx, settlerIdentity(world, ctx.content, e), good)) {
+    // The units a carrier already walks to lift take no room from the breeder.
+    const held = unclaimedStockOf(world, ctx, plan.supply, farm, ware);
+    if (held + units <= stockCapacity(world, ctx, farm, ware)) continue;
     if (!deliverable(ware)) continue;
     walkPickupBatch(plan, farm, ware);
     return true;
@@ -290,6 +289,7 @@ function flushFullWare(plan: PlannerContext, farm: Entity, good: number): boolea
  * takes it in hand from {@link SUMMON_RANGE} away and waits while it walks itself to the door, then steps
  * onto the door tile with it, takes it in and plays the slay clip, whose own frame events put the wares in
  * the house. An animal another breeder already leads away is left to it, and neither counts toward the pair.
+ * He takes none in hand while a ware of it has no room in the farm.
  */
 function planSlay(plan: PlannerContext, farm: Entity, good: number): boolean {
   const { world, ctx, terrain, entity: e, here } = plan;
@@ -302,6 +302,8 @@ function planSlay(plan: PlannerContext, farm: Entity, good: number): boolean {
   const held = world.get(target, FarmAnimal);
   const at = entityNode(world, terrain, target);
   if (held.summoner !== e) {
+    const identity = settlerIdentity(world, ctx.content, e);
+    if (slayWaresWithoutRoom(world, ctx, farm, identity, good).length > 0) return false;
     if (hexRange(plan, here, at) > SUMMON_RANGE) {
       world.add(e, MoveGoal, { cell: livestockApproach(plan, at, SUMMON_RANGE) });
       return true;

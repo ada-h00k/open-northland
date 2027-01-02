@@ -5,15 +5,12 @@ import type { SystemContext } from '../../../context.js';
 import { shelveSlaughterWare } from '../../../economy/production.js';
 import { stockDepositsAt } from '../../../livestock/index.js';
 import { trySettlerIdentity } from '../../../readviews/index.js';
-import { stockCapacity } from '../../../stores/index.js';
 
 /**
  * Put the goods the running slaughter clip names at this frame into the work house, the original's
  * `PUT_GOOD_IN_STOCK` event: it is gated on the worker being attached to the house, not on the ware being
- * discovered, so a settlement with no hunter still gets leather off its own cattle.
- *
- * A unit past the shelf's capacity is lost (approximation): the breeder's cycle carries a full ware out
- * before it slaughters, so a full shelf here means something else filled it mid-clip.
+ * discovered, so a settlement with no hunter still gets leather off its own cattle. Every unit is kept,
+ * past the shelf's capacity if need be: the slaughter was begun with room for it.
  */
 export function applyAtomicStockEvents(
   world: World,
@@ -27,9 +24,6 @@ export function applyAtomicStockEvents(
   if (!world.has(farm, Stockpile)) return;
   const settler = trySettlerIdentity(world, ctx.content, e);
   if (settler === undefined) return;
-  for (const good of stockDepositsAt(ctx, settler, atomic.atomicId, clipTick)) {
-    const have = world.get(farm, Stockpile).amounts.get(good) ?? 0;
-    if (have >= stockCapacity(world, ctx, farm, good)) continue;
+  for (const good of stockDepositsAt(ctx, settler, atomic.atomicId, clipTick))
     shelveSlaughterWare(world, ctx, farm, e, good);
-  }
 }
