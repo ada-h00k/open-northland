@@ -1,12 +1,25 @@
-import type { ContentSet, EquipClass } from '@open-northland/data';
+import {
+  CARRIED_EFFECTS,
+  type ContentSet,
+  carriedFieldsWhere,
+  type EquipClass,
+  type LineArms,
+} from '@open-northland/data';
 import { contentIndex } from '../../core/content-index.js';
 import { isRangedWeapon, WEAPON_MAIN_TYPE, weaponGoodsByStrength } from '../readviews/index.js';
-import { isBattleDraught, isMeleeDraught } from './battle-draught.js';
+
+const LINED_FIELDS = carriedFieldsWhere(({ line }) => line !== undefined);
+
+/** The fighters a weapon line of `equip` lists, or null for a good without one. */
+export function lineArmsOf(equip: EquipClass | undefined): LineArms | null {
+  const field = LINED_FIELDS.find((lined) => equip?.[lined] !== undefined);
+  return field === undefined ? null : (CARRIED_EFFECTS[field].line ?? null);
+}
 
 /** Whether the assistant hands `equip` out by a weapon line, in the turn of the weapon its bearer holds: a
  *  battle draught, a thrown good or a good that hides who keeps still. */
 export function hasWeaponLine(equip: EquipClass | undefined): boolean {
-  return isBattleDraught(equip) || equip?.thrown !== undefined || equip?.hidesAfterSeconds !== undefined;
+  return lineArmsOf(equip) !== null;
 }
 
 const linedGoods = new WeakMap<ContentSet, readonly number[]>();
@@ -42,11 +55,10 @@ const lines = new WeakMap<ContentSet, Map<number, DefaultWeaponLine>>();
 const NO_LINE: DefaultWeaponLine = { order: [], off: [] };
 
 /**
- * The default weapon line of `goodType`: every weapon good whose bearer may take it, class by class and the
- * strongest first; empty for a good without a line. A hand-to-hand draught ({@link isMeleeDraught}) leaves out
- * the weapons that shoot and burning shots keep only them, as each does nothing for the others; a poison
- * serves them all. A thrown good lists them all with those that shoot off, so a bowman takes one only once his
- * player says so. Owner's ruling. The line is shared: read it, never edit it.
+ * The default weapon line of `goodType`: the weapon goods of the fighters it works for ({@link lineArmsOf}),
+ * class by class and the strongest first; empty for a good without a line. A thrown good lists them all with
+ * those that shoot off, so a bowman takes one only once his player says so. Our rule. The line is shared: read
+ * it, never edit it.
  */
 export function defaultWeaponLine(content: ContentSet, goodType: number): DefaultWeaponLine {
   let byGood = lines.get(content);
@@ -63,17 +75,16 @@ export function defaultWeaponLine(content: ContentSet, goodType: number): Defaul
 }
 
 function buildLine(content: ContentSet, equip: EquipClass | undefined): DefaultWeaponLine {
-  if (!hasWeaponLine(equip)) return NO_LINE;
+  const arms = lineArmsOf(equip);
+  if (arms === null) return NO_LINE;
   const shoots = new Set<number>();
   for (const weapon of content.weapons) {
     if (weapon.goodType !== undefined && isRangedWeapon(weapon)) shoots.add(weapon.goodType);
   }
-  const melee = isMeleeDraught(equip);
-  const ranged = equip?.burningShots === true;
   const classes = equip?.hidesAfterSeconds === undefined ? LINE_CLASSES : HIDING_LINE_CLASSES;
   const order = classes
     .flatMap((mainType) => weaponGoodsByStrength(content, mainType))
-    .filter((good) => (shoots.has(good) ? !melee : !ranged));
+    .filter((good) => arms === 'any' || shoots.has(good) === (arms === 'ranged'));
   const off =
     equip?.thrown === undefined ? [] : order.filter((good) => shoots.has(good)).sort((a, b) => a - b);
   return { order, off };

@@ -6,10 +6,10 @@ import { homeSettlers } from '../../ai-shared/home-roster.js';
 import { assistantGrantGroupOf, learnsAtWork } from '../../assistant/grant-trades.js';
 import { takesGrantedThrow } from '../../conflict/thrown.js';
 import type { SystemContext } from '../../context.js';
-import { isMeleeDraught } from '../../equipment/battle-draught.js';
 import { packingPlaceIn } from '../../equipment/bundle.js';
 import { drinkEquivalents, holdsAnyOf } from '../../equipment/drink-equivalents.js';
-import { isMeleeFighter, isRangedFighter } from '../../equipment/fighter-arms.js';
+import { isFighterArmed } from '../../equipment/fighter-arms.js';
+import { lineArmsOf } from '../../equipment/weapon-line.js';
 import { ownedFightersOf } from '../../movement/collision/owned-fighters.js';
 import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
 import { heldJobOf, isSoldier, mayChangeEquipment } from '../../readviews/index.js';
@@ -62,17 +62,13 @@ export function bagUseOf(world: World, ctx: SystemContext, player: number, good:
   return { users, carrying };
 }
 
-/** The soldiers a battle good serves, or null for a good that is none. */
+/** The soldiers a battle good or a healing one serves, or null for any other good. Approximation: the cloak
+ *  counts for every man, though the assistant hands it to fighters alone. */
 function soldierTest(equip: EquipClass): Serves | null {
-  if (isMeleeDraught(equip)) return ofSoldiers(isMeleeFighter);
-  if (equip.burningShots === true) return ofSoldiers(isRangedFighter);
   if (equip.thrown !== undefined) return takesGrantedThrow;
-  const fights = equip.poisonOnHit !== undefined || equip.mend !== undefined;
-  return fights ? ofSoldiers(() => true) : null;
-}
-
-function ofSoldiers(serves: Serves): Serves {
-  return (world, ctx, e) => isSoldier(world, ctx.content, e) && serves(world, ctx, e);
+  const arms = lineArmsOf(equip) ?? (equip.mend === undefined ? null : 'any');
+  if (arms === null || equip.hidesAfterSeconds !== undefined) return null;
+  return (world, ctx, e) => isSoldier(world, ctx.content, e) && isFighterArmed(world, ctx, e, arms);
 }
 
 function civilTest(world: World, ctx: SystemContext, player: number, equip: EquipClass): Serves {

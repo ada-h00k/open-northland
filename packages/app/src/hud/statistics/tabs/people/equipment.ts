@@ -1,4 +1,4 @@
-import type { ContentSet, EquipCategory, EquipClass } from '@open-northland/data';
+import type { CarriedField, ContentSet, EquipCategory, EquipClass } from '@open-northland/data';
 import { systems } from '@open-northland/sim';
 import type { ResidentKind } from '../../../tool-panel/residents/rows.js';
 import type { SeatPerson } from '../../seat-people.js';
@@ -43,21 +43,11 @@ const SOCIABLE: ReadonlySet<ResidentKind> = new Set(['worker', 'civilian']);
 /** Whether an item does something for a person. */
 type Helps = (person: SeatPerson) => boolean;
 
-/** What a carried good does, one field an effect; the fields left out say how it is held and used up,
- *  `fullExperienceBonusPct` comes only with `experienceGainPct`, and `restorePct` is told apart by the bar it
- *  fills. */
+/** What a carried good does, one field an effect; the fields left out say how it is held and used up, and
+ *  `fullExperienceBonusPct` comes only with `experienceGainPct`. */
 type CarriedEffect = Exclude<
-  keyof EquipClass,
-  | 'bundle'
-  | 'category'
-  | 'fullExperienceBonusPct'
-  | 'productionBonusPct'
-  | 'restorePct'
-  | 'soldierOnly'
-  | 'stopsToDrink'
-  | 'uses'
-  | 'wears'
-  | 'workFactorPct'
+  CarriedField,
+  'bundle' | 'fullExperienceBonusPct' | 'soldierOnly' | 'stopsToDrink'
 >;
 
 const has = (equip: EquipClass, effect: CarriedEffect): boolean =>

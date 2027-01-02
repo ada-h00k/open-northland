@@ -1,4 +1,11 @@
-import type { ContentSet, EquipClass, EquipFire, EquipPoison, EquipShock } from '@open-northland/data';
+import type {
+  CarriedField,
+  ContentSet,
+  EquipClass,
+  EquipFire,
+  EquipPoison,
+  EquipShock,
+} from '@open-northland/data';
 import {
   Equipment,
   type EquipmentData,
@@ -35,7 +42,7 @@ export function carriesFoodAmulet(world: World, content: ContentSet, e: Entity):
 }
 
 /** A carried effect of `e`'s misc row: the first live slot's value, so a second copy adds nothing. */
-function carriedEffect<K extends keyof EquipClass>(
+function carriedEffect<K extends CarriedField>(
   world: World,
   content: ContentSet,
   e: Entity,

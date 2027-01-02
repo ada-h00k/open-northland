@@ -1,4 +1,9 @@
-import type { ContentSet, EquipCategory, EquipClass } from '@open-northland/data';
+import {
+  type ContentSet,
+  carriedFieldsWhere,
+  type EquipCategory,
+  type EquipClass,
+} from '@open-northland/data';
 import {
   Age,
   Female,
@@ -67,26 +72,13 @@ export function heroMayCarry(content: ContentSet, goodType: number): boolean {
   return equip !== undefined && heroMayCarryClass(equip);
 }
 
+const HERO_FIELDS = carriedFieldsWhere(
+  ({ serves }) => serves === 'fight' || serves === 'health' || serves === 'walk',
+);
+
 /** {@link heroMayCarry} for a good's equip class. */
 export function heroMayCarryClass(equip: EquipClass): boolean {
-  if (!heroMayChangeSlot(equip.category)) return false;
-  return (
-    equip.mend !== undefined ||
-    equip.damageDealtPct !== undefined ||
-    equip.criticalHit !== undefined ||
-    equip.damageTakenPct !== undefined ||
-    equip.walkStepTicksSaved !== undefined ||
-    equip.walkStepPenaltyPct !== undefined ||
-    equip.frostOnHitPct !== undefined ||
-    equip.fireOnHit !== undefined ||
-    equip.shockOnHit !== undefined ||
-    equip.hidesAfterSeconds !== undefined ||
-    equip.rage !== undefined ||
-    equip.agility !== undefined ||
-    equip.thrown !== undefined ||
-    equip.poisonOnHit !== undefined ||
-    equip.burningShots === true
-  );
+  return heroMayChangeSlot(equip.category) && HERO_FIELDS.some((field) => equip[field] !== undefined);
 }
 
 /** Whether the settler may change what it holds in a `group` slot: any slot for a grown man who is no

@@ -1,4 +1,4 @@
-import type { ContentSet, EquipCategory, EquipClass } from '@open-northland/data';
+import type { ContentSet, EquipCategory, EquipClass, LineArms } from '@open-northland/data';
 import {
   AnimalForm,
   type AssistantGrantGroup,
@@ -40,17 +40,15 @@ import { mayTakeThrow } from '../../conflict/thrown.js';
 import { doorstepOf, towerPostFor } from '../../conflict/tower-post.js';
 import type { SystemContext } from '../../context.js';
 import { holdsSiteClaim, isSoloSite } from '../../economy/site-claim.js';
-import { isMeleeDraught } from '../../equipment/battle-draught.js';
 import { drinkEquivalents, holdsAnyOf } from '../../equipment/drink-equivalents.js';
-import { isMeleeFighter, isRangedFighter } from '../../equipment/fighter-arms.js';
+import { isFighterArmed } from '../../equipment/fighter-arms.js';
 import { isWornAtMost, packingPlaceIn } from '../../equipment/index.js';
-import { hasWeaponLine } from '../../equipment/weapon-line.js';
+import { lineArmsOf } from '../../equipment/weapon-line.js';
 import { assistantGoodsGate } from '../../forbidden-zone/assistant-goods.js';
 import { isTravelling } from '../../movement/nav-state.js';
 import { settlerUnderExperienceLimit } from '../../progression/raise-limit.js';
 import {
   heldJobOf,
-  isFighter,
   isFighterJob,
   isSoldier,
   isSoldierJob,
@@ -119,13 +117,9 @@ interface GrantSpec {
   readonly leavesPost: boolean;
   /** A good kept to soldiers, which no other man is sent for. */
   readonly soldierOnly: boolean;
-  /** A hand-to-hand draught ({@link isMeleeDraught}), which goes only to a {@link isMeleeFighter}. */
-  readonly melee: boolean;
-  /** Burning shots, which go only to one armed at range ({@link isRangedFighter}). */
-  readonly burns: boolean;
-  /** A good with a weapon line ({@link hasWeaponLine}): fighters alone take it, in the turn of their
-   *  weapon. */
-  readonly lined: boolean;
+  /** The fighters its weapon line lists, who alone take it, in the turn of their weapon; null for a good
+   *  without a line. */
+  readonly line: LineArms | null;
   /** A thrown good, which only {@link mayTakeThrow} soldiers are handed. */
   readonly thrown: boolean;
   /** A company draught: no fighter is sent for it, as a fighter's company bar does not fall. */
@@ -146,8 +140,7 @@ function stockExceeds(stock: FetchableStock, player: number, spec: GrantSpec, un
 /** Whether `e` is one the good `spec` with a weapon line is handed to, his weapon's place aside. */
 function bearsLined(world: World, ctx: SystemContext, spec: GrantSpec, e: Entity): boolean {
   if (spec.thrown) return mayTakeThrow(world, ctx, e);
-  if (spec.melee) return isMeleeFighter(world, ctx, e);
-  return spec.burns ? isRangedFighter(world, ctx, e) : isFighter(world, ctx.content, e);
+  return isFighterArmed(world, ctx, e, spec.line ?? 'any');
 }
 
 /** Whether fighter `e` still awaits a unit of the lined good `spec` lying at `source`: one he may take
@@ -172,7 +165,7 @@ function awaitsLined(world: World, ctx: SystemContext, spec: GrantSpec, e: Entit
 function keepsPost(world: World, spec: GrantSpec, post: Entity | null): boolean {
   if (post === null) return false;
   if (!spec.leavesPost) return true;
-  return spec.burns && assignedWorkers(world, post).some((mate) => world.has(mate, EquipOrder));
+  return spec.line === 'ranged' && assignedWorkers(world, post).some((mate) => world.has(mate, EquipOrder));
 }
 
 /** The node `e` stands on; null for one off the map or a world without one. */
@@ -237,7 +230,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
     for (let w = 0; w < wanted.length; w++) {
       const spec = wanted[w] as GrantSpec;
       if (keepsPost(world, spec, post)) continue;
-      if (spec.lined && !bearsLined(world, ctx, spec, e)) continue;
+      if (spec.line !== null && !bearsLined(world, ctx, spec, e)) continue;
       if (fighter && spec.forCompany) continue;
       const slot = grantSlotFor(ctx.content, spec, eq, taker, kept, upgrade);
       if (slot === null) continue;
@@ -249,7 +242,7 @@ export function dispatchAssistantGrants(pass: PlannerPass): void {
       const goodType = spec.goodType;
       const underway = (heldAtStart?.get(goodType) ?? 0) + stampedHere.of(owner, goodType);
       if (!stockExceeds(stock, owner, spec, underway)) continue;
-      const place = spec.lined ? reads.turns.placeOf(owner, goodType, e) : 0;
+      const place = spec.line !== null ? reads.turns.placeOf(owner, goodType, e) : 0;
       if (place === null) continue;
       route ??= grantRouteFor(pass, e, owner);
       const here = route.here;
@@ -486,9 +479,7 @@ function collectGrantSpecs(world: World, ctx: SystemContext): ReadonlyMap<number
           equip.mealBonusPct !== undefined ||
           equip.burningShots === true,
         soldierOnly: equip.soldierOnly === true,
-        melee: isMeleeDraught(equip),
-        burns: equip.burningShots === true,
-        lined: hasWeaponLine(equip),
+        line: lineArmsOf(equip),
         thrown: equip.thrown !== undefined,
         forCompany: equip.companyHoldSeconds !== undefined,
         raisesExperience: equip.experienceGainPct !== undefined,
@@ -669,7 +660,7 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
   let turns: DraughtTurns<GrantSpec> | undefined;
   for (let i = 0; i < wanted.length; i++) {
     const spec = wanted[i] as GrantSpec;
-    if (spec.lined && !bearsLined(world, ctx, spec, e)) continue;
+    if (spec.line !== null && !bearsLined(world, ctx, spec, e)) continue;
     const slot = grantSlotFor(ctx.content, spec, eq, taker, kept, upgrade);
     const held = underway?.get(spec.goodType) ?? 0;
     if (slot === null || !stockExceeds(stock, owner, spec, held)) continue;
@@ -678,7 +669,7 @@ export function owedAssistantGrants(world: World, ctx: SystemContext, e: Entity)
       !settlerUnderExperienceLimit(world, ctx, e, jobType, assistantExperienceLimit(world, owner))
     )
       continue;
-    if (spec.lined) {
+    if (spec.line !== null) {
       turns ??= new DraughtTurns(world, ctx, awaitsLined);
       const place = turns.placeOf(owner, spec.goodType, e);
       if (place === null) continue;

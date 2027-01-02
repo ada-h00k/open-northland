@@ -253,14 +253,15 @@ const EquipAmbush = z.strictObject({
 });
 
 /** The {@link EquipClass} fields a good of any slot may set; the rest belong to carried (`misc`) goods. */
-const ANY_SLOT_FIELDS: ReadonlySet<string> = new Set([
+const ANY_SLOT_FIELDS = [
   'category',
   'wears',
   'uses',
   'productionBonusPct',
   'workFactorPct',
   'restorePct',
-]);
+] as const;
+const ANY_SLOT: ReadonlySet<string> = new Set(ANY_SLOT_FIELDS);
 
 /**
  * A good's equipment classification. The manual pins the wear split ("Partly used items (potions,
@@ -364,7 +365,7 @@ export const EquipClass = z
   .refine(
     (e) =>
       e.category === 'misc' ||
-      Object.entries(e).every(([field, value]) => value === undefined || ANY_SLOT_FIELDS.has(field)),
+      Object.entries(e).every(([field, value]) => value === undefined || ANY_SLOT.has(field)),
     { message: 'only a misc good has the fields of carried goods' },
   )
   .refine((e) => (e.rage === undefined && e.agility === undefined) || e.wears, {
@@ -409,6 +410,54 @@ export const EquipClass = z
     message: 'a bundle is used up by what it holds, with no uses or restore of its own',
   });
 export type EquipClass = z.infer<typeof EquipClass>;
+
+/** An {@link EquipClass} field that only a carried (`misc`) good may set. */
+export type CarriedField = Exclude<keyof EquipClass, (typeof ANY_SLOT_FIELDS)[number]>;
+
+/** The fighters a good's weapon line can list: those armed hand to hand, those armed at range, or both. */
+export type LineArms = 'melee' | 'ranged' | 'any';
+
+export interface CarriedEffect {
+  /** What the effect works on; null for a field that only shapes how the good is carried and used, or another
+   *  field's effect. */
+  readonly serves: 'fight' | 'health' | 'walk' | 'needs' | 'work' | null;
+  /** Set on a good that goes to fighters alone, by a weapon line: whom it works for. */
+  readonly line?: LineArms;
+}
+
+/** What each field of a carried good is. Of several with a line on one good, the first here decides it. */
+export const CARRIED_EFFECTS: Readonly<Record<CarriedField, CarriedEffect>> = {
+  rage: { serves: 'fight', line: 'melee' },
+  agility: { serves: 'fight', line: 'melee' },
+  burningShots: { serves: 'fight', line: 'ranged' },
+  poisonOnHit: { serves: 'fight', line: 'any' },
+  thrown: { serves: 'fight', line: 'any' },
+  hidesAfterSeconds: { serves: 'fight', line: 'any' },
+  ambush: { serves: null },
+  damageDealtPct: { serves: 'fight' },
+  criticalHit: { serves: 'fight' },
+  damageTakenPct: { serves: 'fight' },
+  frostOnHitPct: { serves: 'fight' },
+  fireOnHit: { serves: 'fight' },
+  shockOnHit: { serves: 'fight' },
+  mend: { serves: 'health' },
+  walkStepTicksSaved: { serves: 'walk' },
+  walkStepPenaltyPct: { serves: 'walk' },
+  needDrainRelief: { serves: 'needs' },
+  holdsBodyNeeds: { serves: 'needs' },
+  companyHoldSeconds: { serves: 'needs' },
+  mealBonusPct: { serves: 'needs' },
+  experienceGainPct: { serves: 'work' },
+  fullExperienceBonusPct: { serves: null },
+  stopsToDrink: { serves: null },
+  soldierOnly: { serves: null },
+  bundle: { serves: null },
+};
+
+/** The fields of {@link CARRIED_EFFECTS} that `pick` takes, in its order. */
+export function carriedFieldsWhere(pick: (effect: CarriedEffect) => boolean): readonly CarriedField[] {
+  return (Object.keys(CARRIED_EFFECTS) as CarriedField[]).filter((field) => pick(CARRIED_EFFECTS[field]));
+}
 
 /** A weapon's chance to block an arrow that comes at its bearer (`arrowblockchance`), and the logic sound
  *  type the block plays (`soundtype_ArrowBlock`, an id like those of `soundtype_Hit`). Our rule. */

@@ -3,7 +3,7 @@ import { contentIndex } from '../../core/content-index.js';
 import { TICKS_PER_SECOND } from '../../core/loop.js';
 import type { Entity, World } from '../../ecs/world.js';
 import type { SystemContext } from '../context.js';
-import { isMeleeFighter } from '../equipment/fighter-arms.js';
+import { isFighterArmed } from '../equipment/fighter-arms.js';
 import { carriedGoodWith, spendSip } from '../equipment/index.js';
 
 /** A blow in the last seconds of a rage drinks the next sip and extends it; an earlier one saves the
@@ -24,7 +24,7 @@ export function stirRage(world: World, ctx: SystemContext, e: Entity): void {
     if (running.until - ctx.tick > RAGE_RENEWAL_SECONDS * TICKS_PER_SECOND) return;
   }
   const draught = carriedGoodWith(world, ctx.content, e, 'rage');
-  if (draught === null || world.has(e, Age) || !isMeleeFighter(world, ctx, e)) return;
+  if (draught === null || world.has(e, Age) || !isFighterArmed(world, ctx, e, 'melee')) return;
   const health = world.tryGet(e, Health);
   if (health === undefined || health.hitpoints <= 0) return;
   spendSip(world, ctx, e, draught);
