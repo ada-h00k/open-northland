@@ -1,10 +1,16 @@
 import { BYZANTINE, EGYPTIAN, FRANK, SARACEN } from '@open-northland/content/catalog/civilizations';
-import { JOB_COLLECTOR } from '@open-northland/content/catalog/jobs';
-import type { NationTraits } from '@open-northland/data';
+import {
+  JOB_BREEDER,
+  JOB_BUILDER,
+  JOB_COLLECTOR,
+  JOB_FISHER,
+  JOB_SCOUT,
+} from '@open-northland/content/catalog/jobs';
+import { type ContentSet, NationTraits, SoldierTraits, type TribeType } from '@open-northland/data';
 import { messages } from '@open-northland/i18n';
-import { systems } from '@open-northland/sim';
+import { components, systems } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { knowledgeContent, VIKING } from '../../../../../content/test/support/knowledge-content.js';
+import { HOUSE, knowledgeContent, VIKING } from '../../../../../content/test/support/knowledge-content.js';
 import { PRACTISED_LEARNING_TIMES } from '../../../../src/hud/experience-gain.js';
 import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
 import {
@@ -12,11 +18,16 @@ import {
   nationDifferences,
   verdictOf,
 } from '../../../../src/hud/knowledge/nation-differences/index.js';
-import { nationContent, SLOW_COUPLE_TICKS } from '../../../support/nation-content.js';
+import {
+  BYZANTINE_DRILL_POINTS,
+  COMMON_DRILL_POINTS,
+  nationContent,
+  SLOW_COUPLE_TICKS,
+  SWORD_DRAIN_PCT,
+  VIKING_SWORD_DRAIN_PCT,
+} from '../../../support/nation-content.js';
 
 const TRAIT_GROUPS = ['economy', 'experience', 'soldiers'];
-/** A house's own hit points tell nations apart without any trait. */
-const GROUPS_WITH_HOUSES = [...TRAIT_GROUPS, 'buildings'];
 
 const HUNDREDTHS = 100;
 const rounded = (amount: number | undefined): number =>
@@ -38,58 +49,138 @@ const numbersOf = (row: NationDifference, tribe: number): string => {
   return [`${rule}:`, ...names, ...numbers, ...more].join(' ');
 };
 
+const NATIONS = [
+  ['viking', VIKING],
+  ['frank', FRANK],
+  ['byzantine', BYZANTINE],
+  ['saracen', SARACEN],
+  ['egypt', EGYPTIAN],
+] as const;
+
+type Rule = keyof ReturnType<typeof messages>['knowledge']['entry']['nation']['rows'];
+
+/** The rows of `rules` in the fixture's content, under each nation that departs from the standard. */
+function departures(...rules: readonly Rule[]): Record<string, readonly string[]> {
+  const { rows: labels } = messages().knowledge.entry.nation;
+  const wanted = rules.map((rule) => labels[rule]);
+  const rows = nationDifferences(createKnowledgeBase(nationContent())).filter(
+    (row) => TRAIT_GROUPS.includes(row.group) && wanted.includes(row.label),
+  );
+  return Object.fromEntries(
+    NATIONS.flatMap(([name, tribe]) => {
+      const own = rows.filter((row) => verdictOf(row, tribe) !== 'same');
+      return own.length === 0 ? [] : [[name, own.map((row) => numbersOf(row, tribe))]];
+    }),
+  );
+}
+
+/** The fixture's content with `traits` in place of each tribe's own. */
+function withTraits(traits: (tribe: TribeType) => Pick<TribeType, 'nation' | 'soldier'>): ContentSet {
+  const content = nationContent();
+  return { ...content, tribes: content.tribes.map((tribe) => ({ ...tribe, ...traits(tribe) })) };
+}
+
 describe('the nations of the content', () => {
-  it('have every trait stated beside the standard rule', () => {
-    const rows = nationDifferences(createKnowledgeBase(nationContent())).filter((row) =>
-      GROUPS_WITH_HOUSES.includes(row.group),
-    );
-    const of = (tribe: number) =>
-      rows.filter((row) => verdictOf(row, tribe) !== 'same').map((row) => numbersOf(row, tribe));
-    const { CIVILIAN_VISION_NODES, COIN_DRILL_LIMIT } = systems;
-    const { hunger, sleep } = messages().hud;
-    const slowCouple = `childTime: ${systems.makeLoveDuration(nationContent(), VIKING)} > ${SLOW_COUPLE_TICKS} worse`;
-    expect({
-      viking: of(VIKING),
-      frank: of(FRANK),
-      byzantine: of(BYZANTINE),
-      saracen: of(SARACEN),
-      egypt: of(EGYPTIAN),
-    }).toEqual({
+  it('have a row for every trait the schema knows, each by itself', () => {
+    const rowsOf = (content: ContentSet) => nationDifferences(createKnowledgeBase(content)).length;
+    const without = rowsOf(withTraits(() => ({ nation: undefined, soldier: undefined })));
+    const nationKeys = Object.keys(NationTraits.shape) as (keyof NationTraits)[];
+    const soldierKeys = Object.keys(SoldierTraits.shape) as (keyof SoldierTraits)[];
+    const untold = [
+      ...nationKeys.filter((key) => {
+        const only = withTraits(({ nation }) => ({
+          nation: NationTraits.parse({ [key]: nation?.[key] }),
+          soldier: undefined,
+        }));
+        return rowsOf(only) <= without;
+      }),
+      ...soldierKeys.filter((key) => {
+        const only = withTraits(({ soldier }) => ({
+          nation: undefined,
+          soldier: SoldierTraits.parse({ [key]: soldier?.[key] }),
+        }));
+        return rowsOf(only) <= without;
+      }),
+    ];
+    expect(untold, 'a trait with no row, or one the fixture gives no nation').toEqual([]);
+  });
+
+  it('tell the pace of a trade, goods of one pace in one row', () => {
+    expect(departures('workPace')).toEqual({
       viking: [
-        'workPace: 22 100 > 125 better',
-        'workPace: collector wood 100 > 125 better and more',
-        'experience: fight 100 > 200 better',
-      ],
-      frank: [
-        'damageTaken: Bez pancerza Tunika armor_leather 100 > 92 better',
-        'damageTaken: armor_chain armor_plate 100 > 92 better',
-        'arrowBlock: 0 > 10 better',
-        'marchPace: 100 > 86 worse',
-        'fullExperience: workshops smith 100 > 125 better',
-        'huntYield: 100 > 150 better',
-        'slaughterYield: 16 100 > 60 worse',
-        slowCouple,
-        `fightFatigue: ${hunger} 1.08 > 5.4 worse`,
-        `fightFatigue: ${sleep} 0 > 5.4 worse`,
-      ],
-      byzantine: [
-        'experience: fight 100 > 50 worse',
-        `drillLimit: ${COIN_DRILL_LIMIT} > 100 better`,
-        `practice: 38 1 > ${PRACTISED_LEARNING_TIMES} better`,
-        'experience: drill 25 > 35 better',
-      ],
-      // The thin content has no scout trade, so job 27 sees as far as any civilian without the trait.
-      saracen: [
-        'damageTaken: armor_chain armor_plate 100 > 110 worse',
-        'marchPace: 100 > 120 better',
-        `sight: 27 ${CIVILIAN_VISION_NODES} > 31 better`,
-        'ground: work_well_00 0 > 1 better',
-        'mixedHerd: 16 0 > 1 better',
+        `workPace: ${JOB_FISHER} 100 > 140 better`,
+        'workPace: collector wood 100 > 160 better and more',
       ],
       egypt: [
-        'workPace: collector stone iron gold 100 > 150 better and more',
-        'workPace: 7 100 > 125 better',
-        'carryUnits: 7 1 > 2 better',
+        'workPace: collector stone iron gold 100 > 180 better and more',
+        `workPace: ${JOB_BUILDER} 100 > 130 better`,
+      ],
+    });
+  });
+
+  it('tell how a nation gains experience and how far', () => {
+    expect(departures('experience', 'fullExperience', 'drillLimit', 'practice')).toEqual({
+      viking: ['experience: fight 100 > 300 better'],
+      frank: ['fullExperience: workshops smith 100 > 140 better'],
+      byzantine: [
+        'experience: fight 100 > 40 worse',
+        `drillLimit: ${systems.COIN_DRILL_LIMIT} > 80 better`,
+        `practice: ${HOUSE.school} 1 > ${PRACTISED_LEARNING_TIMES} better`,
+        `experience: drill ${COMMON_DRILL_POINTS} > ${BYZANTINE_DRILL_POINTS} better`,
+      ],
+    });
+  });
+
+  it('tell the damage a soldier takes by what he wears, and the arrows he blocks', () => {
+    expect(departures('damageTaken', 'arrowBlock')).toEqual({
+      frank: [
+        'damageTaken: Bez pancerza Tunika armor_leather 100 > 70 better',
+        'damageTaken: armor_chain armor_plate 100 > 70 better',
+        'arrowBlock: 0 > 30 better',
+      ],
+      saracen: ['damageTaken: armor_chain armor_plate 100 > 130 worse'],
+    });
+  });
+
+  it('tell which soldiers march slower than the others and which faster', () => {
+    expect(departures('marchPace')).toEqual({
+      frank: [expect.stringMatching(/ worse$/)],
+      saracen: [expect.stringMatching(/ better$/)],
+    });
+  });
+
+  it('tell what a hunt and a slaughter yield', () => {
+    expect(departures('huntYield', 'slaughterYield')).toEqual({
+      frank: ['huntYield: 100 > 170 better', `slaughterYield: ${JOB_BREEDER} 100 > 20 worse`],
+    });
+  });
+
+  it('tell how far a trade sees', () => {
+    // The thin content has no scout trade, so its job sees as far as any civilian without the trait.
+    expect(departures('sight')).toEqual({
+      saracen: [`sight: ${JOB_SCOUT} ${systems.CIVILIAN_VISION_NODES} > 50 better`],
+    });
+  });
+
+  it('tell the units a trade carries', () => {
+    expect(departures('carryUnits')).toEqual({
+      egypt: [`carryUnits: ${JOB_BUILDER} ${components.CARRY_CAPACITY} > ${systems.PAIR_UNITS} better`],
+    });
+  });
+
+  it('tell the species a farm keeps together', () => {
+    expect(departures('mixedHerd')).toEqual({ saracen: [`mixedHerd: ${JOB_BREEDER} 0 > 1 better`] });
+  });
+
+  it("tell what only a nation's own clips set", () => {
+    const { hunger, sleep } = messages().hud;
+    const usual = systems.makeLoveDuration(nationContent(), VIKING);
+    const lighter = VIKING_SWORD_DRAIN_PCT;
+    expect(departures('childTime', 'fightFatigue')).toEqual({
+      frank: [
+        `childTime: ${usual} > ${SLOW_COUPLE_TICKS} worse`,
+        `fightFatigue: ${hunger} ${lighter.hunger} > ${SWORD_DRAIN_PCT} worse`,
+        `fightFatigue: ${sleep} ${lighter.rest} > ${SWORD_DRAIN_PCT} worse`,
       ],
     });
   });
@@ -109,7 +200,7 @@ describe('the nations of the content', () => {
       nationDifferences(createKnowledgeBase(set))
         .filter((row) => row.subjects.some((subject) => subject.entry?.id === 'wood'))
         .map((row) => numbersOf(row, VIKING));
-    expect(collecting(content)).toEqual(['workPace: collector wood 100 > 125 better and more']);
+    expect(collecting(content)).toEqual(['workPace: collector wood 100 > 160 better and more']);
     expect(collecting(usualPace)).toEqual(['loadPenalty: collector wood 0.08 > 0 better']);
     const anyGood = withPace([{ jobType: JOB_COLLECTOR, pct: 125, goodTypes: [] }]);
     expect(collecting(anyGood)).toEqual(['loadPenalty: collector wood 0.08 > 0 better']);

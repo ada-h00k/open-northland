@@ -47,7 +47,7 @@ describe('the nation pages', () => {
     const [viking, own, ...more] = smithRow(renderNation(context, frank));
     expect(more).toEqual([]);
     expect(viking?.classList.contains('kn-nation-same')).toBe(true);
-    expect(own?.textContent).toContain('125%');
+    expect(own?.textContent).toContain('140%');
     expect(own?.classList.contains('kn-nation-better')).toBe(true);
     expect(own?.querySelector('.on-sr')?.textContent).not.toBe('');
   });

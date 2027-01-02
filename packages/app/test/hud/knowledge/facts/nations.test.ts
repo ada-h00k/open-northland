@@ -1,69 +1,116 @@
+import { formatNumber } from '@open-northland/i18n';
+import { systems } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
 import { knowledgeContent } from '../../../../../content/test/support/knowledge-content.js';
 import { createKnowledgeBase } from '../../../../src/hud/knowledge/base.js';
 import { FACTS, factText } from '../../../../src/hud/knowledge/facts/index.js';
-import { CARRY_STEP_EXTRA_SECONDS } from '../../../../src/hud/knowledge/facts/work.js';
-import { BYZANTINE_DRILL_POINTS, nationContent } from '../../../support/nation-content.js';
+import {
+  BYZANTINE_DRILL_POINTS,
+  nationContent,
+  VIKING_SWORD_DRAIN_PCT,
+} from '../../../support/nation-content.js';
 
 const OPTIONAL_FACT_NAMES = Object.keys(FACTS).filter((name) => FACTS[name]?.optional === true);
 
+/** What each named fact reads in the fixture's content. */
+function facts<Name extends string>(...names: readonly Name[]): Record<Name, string | undefined> {
+  const base = createKnowledgeBase(nationContent());
+  return Object.fromEntries(names.map((name) => [name, factText(`nation.${name}`, base)])) as Record<
+    Name,
+    string | undefined
+  >;
+}
+
 describe('nation facts', () => {
-  it('read every bonus the nations carry', () => {
-    const base = createKnowledgeBase(nationContent());
-    const read = (name: string) => factText(name, base);
-    expect({
-      fish: read('nation.viking.fishPacePct'),
-      wood: read('nation.viking.woodPacePct'),
-      woodCarry: read('nation.viking.woodCarrySaved'),
-      vikingFight: read('nation.viking.fightXpFactor'),
-      vikingCombat: read('nation.viking.combatPct'),
-      vikingCombatStamina: read('nation.viking.combatStaminaPct'),
-      cadaver: read('nation.frank.cadaverPct'),
-      slaughterLoss: read('nation.frank.slaughterLossPct'),
-      workshopMax: read('nation.frank.workshopMaxPct'),
-      workshopMaxBonus: read('nation.frank.workshopMaxBonusUnits'),
-      drillLimit: read('nation.byzantine.drillLimit'),
-      coinPoints: read('nation.byzantine.coinPoints'),
-      byzantineFight: read('nation.byzantine.fightXpFactor'),
-      rites: [
-        'careTime',
-        'carePct',
-        'ageTime',
-        'agePct',
-        'graceCoin',
-        'graceMax',
-        'careCost100',
-        'ageCost300',
-      ].map((name) => read(`nation.byzantine.${name}`)),
-      scout: read('nation.saracen.scoutSight'),
-      saracenWell: read('nation.saracen.wellAnyGround') !== undefined,
-      egyptWell: read('nation.egypt.wellAnyGround') !== undefined,
-      build: read('nation.egypt.buildPacePct'),
-      builderPair: read('nation.egypt.builderPair'),
-      gold: read('nation.egypt.goldPacePct'),
-    }).toEqual({
-      fish: '25',
-      wood: '25',
-      woodCarry: factText('step.carryExtra', base),
-      vikingFight: '2',
-      vikingCombat: '14',
-      vikingCombatStamina: '10',
-      cadaver: '50',
-      slaughterLoss: '40',
-      workshopMax: '125',
-      workshopMaxBonus: '1,8',
-      drillLimit: '100',
-      coinPoints: String(BYZANTINE_DRILL_POINTS),
-      byzantineFight: '0,5',
-      rites: [expect.any(String), '10', expect.any(String), '50', '50', '2500', '400', '1220'],
-      scout: '31',
-      saracenWell: true,
-      egyptWell: false,
-      build: '25',
-      builderPair: '2',
-      gold: '50',
+  it('read how much faster a nation works, on the goods its line names', () => {
+    expect(
+      facts('viking.fishPacePct', 'viking.woodPacePct', 'egypt.buildPacePct', 'egypt.goldPacePct'),
+    ).toEqual({
+      'viking.fishPacePct': '40',
+      'viking.woodPacePct': '60',
+      'egypt.buildPacePct': '30',
+      'egypt.goldPacePct': '80',
     });
-    expect(CARRY_STEP_EXTRA_SECONDS).toBeGreaterThan(0);
+  });
+
+  it('read what a free load saves a step, and the pair a builder takes', () => {
+    const saved = factText('step.carryExtra', createKnowledgeBase(nationContent()));
+    expect(saved).toBeDefined();
+    expect(facts('viking.woodCarrySaved', 'egypt.stoneCarrySaved', 'egypt.builderPair')).toEqual({
+      'viking.woodCarrySaved': saved,
+      'egypt.stoneCarrySaved': saved,
+      'egypt.builderPair': String(systems.PAIR_UNITS),
+    });
+  });
+
+  it('read how a nation gains experience and how far', () => {
+    expect(
+      facts(
+        'viking.fightXpFactor',
+        'byzantine.fightXpFactor',
+        'byzantine.drillLimit',
+        'byzantine.coinPoints',
+        'frank.workshopMaxPct',
+        'frank.workshopLessonPct',
+        'frank.workshopMaxBonusUnits',
+      ),
+    ).toEqual({
+      'viking.fightXpFactor': '3',
+      'byzantine.fightXpFactor': '0,4',
+      'byzantine.drillLimit': '80',
+      'byzantine.coinPoints': String(BYZANTINE_DRILL_POINTS),
+      'frank.workshopMaxPct': '140',
+      'frank.workshopLessonPct': '40',
+      'frank.workshopMaxBonusUnits': formatNumber(1.4 * (systems.MASTERY_BONUS_TENTHS / 10), 1),
+    });
+  });
+
+  it('read what a hunt adds and a slaughter loses', () => {
+    expect(facts('frank.cadaverPct', 'frank.slaughterLossPct')).toEqual({
+      'frank.cadaverPct': '70',
+      'frank.slaughterLossPct': '80',
+    });
+  });
+
+  it('read how far a scout sees, unpractised and practised', () => {
+    expect(facts('saracen.scoutSight', 'saracen.scoutSightFull')).toEqual({
+      'saracen.scoutSight': '50',
+      'saracen.scoutSightFull': String(50 + systems.SCOUT_SIGHT_AT_FULL_NODES),
+    });
+  });
+
+  it('read what a minute of a lighter fight takes of each bar, the passing time included', () => {
+    const { hunger, fatigue } = systems.NEED_DRAIN_PCT_PER_MINUTE;
+    expect(facts('viking.combatPct', 'viking.combatStaminaPct')).toEqual({
+      'viking.combatPct': String(VIKING_SWORD_DRAIN_PCT.hunger + hunger),
+      'viking.combatStaminaPct': String(VIKING_SWORD_DRAIN_PCT.rest + fatigue),
+    });
+  });
+
+  it('read the rites off their record, each at its own cost', () => {
+    expect(
+      facts(
+        'byzantine.carePct',
+        'byzantine.agePct',
+        'byzantine.graceCoin',
+        'byzantine.graceMax',
+        'byzantine.careCost100',
+        'byzantine.ageCost300',
+      ),
+    ).toEqual({
+      'byzantine.carePct': '20',
+      'byzantine.agePct': '30',
+      'byzantine.graceCoin': '40',
+      'byzantine.graceMax': '3000',
+      'byzantine.careCost100': String(systems.riteCost(50, 3000, 100)),
+      'byzantine.ageCost300': String(systems.riteCost(80, 3000, 300)),
+    });
+  });
+
+  it('read the well off grass only for the nation that may place it there', () => {
+    const wells = facts('saracen.wellAnyGround', 'egypt.wellAnyGround');
+    expect(wells['saracen.wellAnyGround']).toBeDefined();
+    expect(wells['egypt.wellAnyGround']).toBeUndefined();
   });
 
   it('read nothing for nations without traits, so their article blocks hide', () => {

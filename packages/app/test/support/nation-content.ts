@@ -11,7 +11,7 @@ import {
   JOB_SOLDIER_SWORD,
 } from '@open-northland/content/catalog/jobs';
 import { type ContentSet, GoodType } from '@open-northland/data';
-import { systems } from '@open-northland/sim';
+import { systems, TICKS_PER_SECOND } from '@open-northland/sim';
 import { FRANK, HOUSE, knowledgeContent, VIKING } from '../../../content/test/support/knowledge-content.js';
 
 const GOOD = {
@@ -32,13 +32,14 @@ const GOOD = {
 
 const GET_TRAINING_EVENT = 29;
 const CHANGE_GOLD_EVENT = 30;
-const COMMON_DRILL_POINTS = 25;
-export const BYZANTINE_DRILL_POINTS = 35;
-const SWORD_DRAIN_UNITS = 30;
-/** 5% of Energy and 3% of Stamina a minute over {@link CLIP_TICKS}, rounded as in the data pack. */
-const VIKING_SWORD_HUNGER_UNITS = 28;
-const VIKING_SWORD_REST_UNITS = 17;
-const CLIP_TICKS = 40;
+export const COMMON_DRILL_POINTS = 20;
+export const BYZANTINE_DRILL_POINTS = 45;
+/** What a minute of swinging the sword takes of each bar on top of the time, in percent. */
+export const SWORD_DRAIN_PCT = 6;
+export const VIKING_SWORD_DRAIN_PCT = { hunger: 3, rest: 1 } as const;
+const CLIPS_PER_MINUTE = 10;
+const CLIP_TICKS = (60 * TICKS_PER_SECOND) / CLIPS_PER_MINUTE;
+const PERCENT = 100;
 const MAKE_LOVE_ATOMIC = 78;
 /** Longer than the time of a tribe that binds no clip of its own. */
 export const SLOW_COUPLE_TICKS = 480;
@@ -52,13 +53,20 @@ const clip = (name: string, events: readonly { type: number; value: number }[]) 
   events: events.map((event) => ({ at: 1, extended: false, ...event })),
 });
 
+/** The event of a clip that takes `pct` of the bar of `channel` a minute. */
+const drain = (channel: number, pct: number) => ({
+  type: channel,
+  value: -(pct * systems.NEED_RESERVE_UNITS) / (PERCENT * CLIPS_PER_MINUTE),
+});
+
 const drillClip = (name: string, points: number) =>
   clip(name, [
     { type: CHANGE_GOLD_EVENT, value: -1 },
     { type: GET_TRAINING_EVENT, value: points },
   ]);
 
-/** The thin Knowledge content with the five nations' bonus lines and the clips two of them live in. */
+/** The thin Knowledge content with the five nations' bonus lines and the clips two of them live in. The
+ *  numbers are invented, round and far from the data pack's: no balance pass moves them. */
 export function nationContent(): ContentSet {
   const content = knowledgeContent();
   const { HUNGER: hunger, REST: rest } = systems.ATOMIC_EVENT_CHANNEL;
@@ -91,13 +99,13 @@ export function nationContent(): ContentSet {
         ],
         nation: {
           workPacePct: [
-            { jobType: JOB_FISHER, pct: 125, goodTypes: [] },
-            { jobType: JOB_COLLECTOR, pct: 125, goodTypes: [GOOD.wood] },
+            { jobType: JOB_FISHER, pct: 140, goodTypes: [] },
+            { jobType: JOB_COLLECTOR, pct: 160, goodTypes: [GOOD.wood] },
           ],
           carryFreeGoods: { [JOB_COLLECTOR]: [GOOD.wood] },
           carryPairs: [],
           experienceMaxPct: {},
-          fightExperiencePct: 200,
+          fightExperiencePct: 300,
           jobSightNodes: {},
           houseAnyGround: [],
         },
@@ -112,15 +120,15 @@ export function nationContent(): ContentSet {
           workPacePct: [],
           carryFreeGoods: {},
           carryPairs: [],
-          experienceMaxPct: { [JOB_SMITH]: 125 },
-          huntCadaverPct: 150,
-          slaughterYieldPct: 60,
+          experienceMaxPct: { [JOB_SMITH]: 140 },
+          huntCadaverPct: 170,
+          slaughterYieldPct: 20,
           jobSightNodes: {},
           houseAnyGround: [],
         },
         soldier: {
-          damageTakenPct: { '0': 92, '1': 92, '2': 92, '3': 92, '4': 92 },
-          arrowBlock: { chancePct: 10, soundType: ARROW_IN_ARMOUR_SOUND },
+          damageTakenPct: { '0': 70, '1': 70, '2': 70, '3': 70, '4': 70 },
+          arrowBlock: { chancePct: 30, soundType: ARROW_IN_ARMOUR_SOUND },
           stepTicks: 1,
         },
       },
@@ -131,10 +139,10 @@ export function nationContent(): ContentSet {
         practiceHouses: [HOUSE.school],
         templeRites: {
           goodType: GOOD.coin,
-          gracePerUnit: 50,
-          graceMax: 2500,
-          divineCare: { seconds: 120, leftPct: 10, graceAtTen: 70 },
-          goldenAge: { seconds: 240, bonusTenths: 5, graceAtTen: 95 },
+          gracePerUnit: 40,
+          graceMax: 3000,
+          divineCare: { seconds: 60, leftPct: 20, graceAtTen: 50 },
+          goldenAge: { seconds: 180, bonusTenths: 3, graceAtTen: 80 },
         },
         atomicBindings: [binding(JOB_SOLDIER, systems.COIN_DRILL_ATOMIC_ID, 'byzantine_soldier_train')],
         nation: {
@@ -142,8 +150,8 @@ export function nationContent(): ContentSet {
           carryFreeGoods: {},
           carryPairs: [],
           experienceMaxPct: {},
-          soldierDrillLimit: 100,
-          fightExperiencePct: 50,
+          soldierDrillLimit: 80,
+          fightExperiencePct: 40,
           jobSightNodes: {},
           houseAnyGround: [],
         },
@@ -152,14 +160,14 @@ export function nationContent(): ContentSet {
         ...frank,
         typeId: SARACEN,
         id: 'saracen',
-        mixedHerd: { alongPct: [100, 40, 15], limit: 22 },
-        soldier: { damageTakenPct: { '3': 110, '4': 110 }, stepTicks: -1 },
+        mixedHerd: { alongPct: [90, 50, 10], limit: 30 },
+        soldier: { damageTakenPct: { '3': 130, '4': 130 }, stepTicks: -1 },
         nation: {
           workPacePct: [],
           carryFreeGoods: {},
           carryPairs: [],
           experienceMaxPct: {},
-          jobSightNodes: { [JOB_SCOUT]: 31 },
+          jobSightNodes: { [JOB_SCOUT]: 50 },
           houseAnyGround: [HOUSE.well],
         },
       },
@@ -169,8 +177,8 @@ export function nationContent(): ContentSet {
         id: 'egypt',
         nation: {
           workPacePct: [
-            { jobType: JOB_BUILDER, pct: 125, goodTypes: [] },
-            { jobType: JOB_COLLECTOR, pct: 150, goodTypes: [GOOD.stone, GOOD.iron, GOOD.gold] },
+            { jobType: JOB_BUILDER, pct: 130, goodTypes: [] },
+            { jobType: JOB_COLLECTOR, pct: 180, goodTypes: [GOOD.stone, GOOD.iron, GOOD.gold] },
           ],
           carryFreeGoods: { [JOB_COLLECTOR]: [GOOD.stone, GOOD.iron, GOOD.gold] },
           carryPairs: [JOB_BUILDER],
@@ -183,14 +191,11 @@ export function nationContent(): ContentSet {
     atomicAnimations: [
       ...content.atomicAnimations,
       clip('viking_sword_attack', [
-        { type: hunger, value: -VIKING_SWORD_HUNGER_UNITS },
-        { type: rest, value: -VIKING_SWORD_REST_UNITS },
+        drain(hunger, VIKING_SWORD_DRAIN_PCT.hunger),
+        drain(rest, VIKING_SWORD_DRAIN_PCT.rest),
       ]),
       { ...clip('frank_civilist_make_love', []), length: SLOW_COUPLE_TICKS },
-      clip('frank_sword_attack', [
-        { type: hunger, value: -SWORD_DRAIN_UNITS },
-        { type: rest, value: -SWORD_DRAIN_UNITS },
-      ]),
+      clip('frank_sword_attack', [drain(hunger, SWORD_DRAIN_PCT), drain(rest, SWORD_DRAIN_PCT)]),
       drillClip('viking_soldier_train', COMMON_DRILL_POINTS),
       drillClip('byzantine_soldier_train', BYZANTINE_DRILL_POINTS),
     ],
