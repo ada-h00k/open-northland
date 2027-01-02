@@ -1599,7 +1599,7 @@ export const deGame = {
       marketSpoilsMinute: '/Min',
       marketSpoilsGame: '/Spiel',
       marketSpoilsTooltip:
-        'Handelswert für getötete Feinde und zerstörte Gebäude: in der letzten Minute und im ganzen Spiel. Sie zählen nur, solange ein fertiger Basar steht.\nJetzt: Soldat {soldier}, Siedler {civilian}, Gebäude {building} je {hitpoints} Haltbarkeit.\nJede Beute senkt den Satz der nächsten. In ruhigen Zeiten steigt er wieder auf 100 %.',
+        'Handelswert für getötete Feinde und zerstörte Gebäude: in der letzten Minute und im ganzen Spiel. Sie zählen nur, solange ein fertiger Basar steht.\nJetzt: Soldat {soldier}, Siedler {civilian}, Gebäude {building} je {hitpoints} Gesundheit.\nJede Beute senkt den Satz der nächsten. In ruhigen Zeiten steigt er wieder auf 100 %.',
       marketGood: 'Ware',
       marketStock: 'Vorrat',
       marketSell: 'Verkauf',
