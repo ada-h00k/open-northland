@@ -2,7 +2,12 @@ import { messages } from '@open-northland/i18n';
 import type { ContestStanding } from '@open-northland/sim';
 import { TICKS_PER_SECOND } from '@open-northland/sim';
 import { describe, expect, it } from 'vitest';
-import { type ContestNaming, contestNoticesOf, contestRow } from '../../../src/view/script/contest.js';
+import {
+  type ContestNaming,
+  contestNoticesOf,
+  contestRow,
+  createContestRows,
+} from '../../../src/view/script/contest.js';
 
 const NOW = 1000 * TICKS_PER_SECOND;
 const HELD_SECONDS = 135;
@@ -45,6 +50,25 @@ describe('contestRow', () => {
         { relation: null, score: '0 percent' },
         { relation: null, score: '30 percent' },
       ],
+    });
+  });
+});
+
+describe('createContestRows', () => {
+  it('keeps its list until the tick or the viewer changes', () => {
+    let self: number | null = 0;
+    const rowsOf = createContestRows({ ...naming(0), self: () => self });
+    const standings = [standing(0, 3, true), standing(1, 1)];
+    const rest = [{ kind: 'text', text: 'Hold out' }] as const;
+    const rows = rowsOf(standings, rest, NOW);
+    expect(rows).toMatchObject([{ kind: 'contest' }, rest[0]]);
+    expect(rowsOf(standings, rest, NOW)).toBe(rows);
+    expect(rowsOf(standings, rest, NOW + TICKS_PER_SECOND)[0]).toMatchObject({
+      seats: [{ held: '02:16' }, {}],
+    });
+    self = null;
+    expect(rowsOf(standings, rest, NOW + TICKS_PER_SECOND)[0]).toMatchObject({
+      seats: [{ relation: null }, { relation: null }],
     });
   });
 });

@@ -16,6 +16,8 @@ export interface SandstormButtonDeps {
   readonly controls: () => Pick<UnitControls, 'armSandstorm' | 'sandstormArmed' | 'cancelPick'> | null;
 }
 
+type StormCopy = ReturnType<typeof messages>['hud']['sandstorm'];
+
 const NO_BUTTONS: readonly OwnButton[] = [];
 
 /** The button that calls the sandstorm of the seat's house: greyed with its charge while it fills, it arms
@@ -23,22 +25,15 @@ const NO_BUTTONS: readonly OwnButton[] = [];
 export function sandstormButton(deps: SandstormButtonDeps): () => readonly OwnButton[] {
   const types = deps.content.buildings.filter((type) => type.sandstorm !== undefined);
   if (types.length === 0) return () => NO_BUTTONS;
-  let seat: number | null = null;
-  let seatVersion = 0;
-  const stormOf = memoBySnapshot(
-    (snapshot) => (seat === null ? null : seatStormOf(deps.content, types, snapshot, seat)),
-    () => seatVersion,
-  );
-  return () => {
-    if (deps.seat() !== seat) {
-      seat = deps.seat();
-      seatVersion++;
-    }
-    const storm = stormOf(deps.snapshot());
+  const buttonsFor = (
+    snapshot: WorldSnapshot,
+    seat: number | null,
+    armed: boolean,
+    copy: StormCopy,
+  ): readonly OwnButton[] => {
+    const storm = seat === null ? null : seatStormOf(deps.content, types, snapshot, seat);
     if (storm === null) return NO_BUTTONS;
-    const copy = messages().hud.sandstorm;
     const { charge, building } = storm;
-    const armed = deps.controls()?.sandstormArmed() === true;
     const state = charge.ready
       ? copy.ready
       : `${charge.label}. ${formatMessage(copy.charging, { pct: charge.pct })}`;
@@ -63,5 +58,25 @@ export function sandstormButton(deps: SandstormButtonDeps): () => readonly OwnBu
         },
       },
     ];
+  };
+  let seat: number | null = null;
+  let armed = false;
+  let copy = messages().hud.sandstorm;
+  let version = 0;
+  const buttonsOf = memoBySnapshot(
+    (snapshot) => buttonsFor(snapshot, seat, armed, copy),
+    () => version,
+  );
+  return () => {
+    const seatNow = deps.seat();
+    const armedNow = deps.controls()?.sandstormArmed() === true;
+    const copyNow = messages().hud.sandstorm;
+    if (seatNow !== seat || armedNow !== armed || copyNow !== copy) {
+      seat = seatNow;
+      armed = armedNow;
+      copy = copyNow;
+      version++;
+    }
+    return buttonsOf(deps.snapshot());
   };
 }

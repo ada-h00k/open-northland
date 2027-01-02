@@ -28,7 +28,7 @@ export interface ScriptButtonsDeps {
   readonly submit: (command: PlayerCommand) => void;
   readonly bindings: KeyBindings;
   readonly cue: (cue: UiCue) => void;
-  /** The buttons the seat's own houses give it. */
+  /** The buttons the seat's own houses give it, read every frame: the same list while none changed. */
   readonly own: () => readonly OwnButton[];
 }
 
@@ -123,6 +123,7 @@ export function mountScriptButtons(deps: ScriptButtonsDeps): ScriptButtons {
   const joinOwn = (seatChanged: boolean): void => {
     const before = own;
     own = deps.own();
+    if (own === before && joinedOf === rows) return;
     const given = own.some(({ row }) => !before.some((each) => each.row.button === row.button));
     if (given && !seatChanged && !firstFrame) panel.reveal();
     const key = JSON.stringify(own.map((each) => each.row));

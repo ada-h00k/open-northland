@@ -28,7 +28,7 @@ import type { GameToolPanelHandle } from '../game-tool-panel.js';
 import { entityAnchor } from '../projections/entity-anchor.js';
 import type { UnitControls } from '../unit-controls/index.js';
 import { createScriptCamera } from './camera.js';
-import { type ContestNaming, contestRow } from './contest.js';
+import { type ContestNaming, createContestRows } from './contest.js';
 import type { CameraJitter, ScriptEffects } from './effects.js';
 import type { GroundMarkers } from './ground-markers.js';
 import { createScriptHighlights } from './highlights.js';
@@ -138,6 +138,7 @@ export function createScriptPresentation(deps: ScriptPresentationDeps): ScriptPr
   let linesSeat: number | null = null;
   const lineAnswers = createLastAnswerCache<InfoLineAnswer>({ tick: () => host.tick });
   const infoRows = createInfoRows(deps.mapText);
+  const contestRows = createContestRows(deps.contest);
   let disposed = false;
   const scriptCamera = createScriptCamera(deps);
   const highlights = createScriptHighlights({ ...deps, overlay: deps.highlights });
@@ -337,8 +338,9 @@ export function createScriptPresentation(deps: ScriptPresentationDeps): ScriptPr
       // A countdown line counts its time left on the frame's tick, between the answers.
       const lines = answer === null ? NO_LINES : infoRows(answer.lines, answer.progress, snapshot.tick);
       // Pushed every frame; the book keeps an unchanged list as it is.
-      const contest = answer === null ? null : contestRow(answer.standings, deps.contest, snapshot.tick);
-      toolPanel.controller.setInfoLines(contest === null ? lines : [contest, ...lines]);
+      toolPanel.controller.setInfoLines(
+        answer === null ? lines : contestRows(answer.standings, lines, snapshot.tick),
+      );
       const screen = deps.screen();
       markers.update(camera, screen, nowMs, (entity) => highlights.seenAnchor(snapshot, entity));
       if (seat !== musicSeat) playMusic();

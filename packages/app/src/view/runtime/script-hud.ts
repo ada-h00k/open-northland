@@ -3,7 +3,7 @@ import { teamSwatchHex } from '@open-northland/client-shell/accessibility/team-c
 import type { PlayerCommand, SimEvent } from '@open-northland/sim';
 import type { KeyBindings } from '@open-northland/ui/keybindings';
 import type { SessionHost } from '@open-northland/world/session/index';
-import { mountScriptButtons } from '../script/buttons.js';
+import { mountScriptButtons, type OwnButton } from '../script/buttons.js';
 import type { ContestNaming } from '../script/contest.js';
 import { mountScriptNotices } from '../script/notices.js';
 import { mountScriptQuestions } from '../script/questions.js';
@@ -68,6 +68,20 @@ export function mountScriptHud(deps: {
     seat: asked,
     submit,
   });
+  let own: readonly OwnButton[] = [];
+  let stormOwn = own;
+  let templeOwn = own;
+  /** The same list while neither house's buttons changed. */
+  const ownButtons = (): readonly OwnButton[] => {
+    const storm = stormButton();
+    const temple = templeButtons();
+    if (storm !== stormOwn || temple !== templeOwn) {
+      stormOwn = storm;
+      templeOwn = temple;
+      own = [...storm, ...temple];
+    }
+    return own;
+  };
   const contest: ContestNaming = {
     self: () => (seat.watching() || deps.replayPlayback ? null : viewer.seat()),
     seatName,
@@ -94,7 +108,7 @@ export function mountScriptHud(deps: {
     submit,
     bindings: deps.bindings,
     cue,
-    own: () => [...stormButton(), ...templeButtons()],
+    own: ownButtons,
   });
   const questions = mountScriptQuestions({
     plane,

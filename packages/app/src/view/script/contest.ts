@@ -1,3 +1,4 @@
+import { teamColourVersion } from '@open-northland/client-shell/accessibility/team-colour';
 import { formatMessage, messages } from '@open-northland/i18n';
 import type { ContestStanding, SimEvent } from '@open-northland/sim';
 import {
@@ -52,6 +53,43 @@ export function contestRow(
     })
     .sort((a, b) => order.indexOf(a.relation) - order.indexOf(b.relation));
   return { kind: 'contest', label: contestScore(naming.mapText(first.stringId), first).label, seats };
+}
+
+/** `rest`, the goal panel's other rows, under the contest's: the same array while the answer, the tick, the
+ *  viewer and the colours stand, so the panel keeps its list. */
+export function createContestRows(
+  naming: ContestNaming,
+): (
+  standings: readonly ContestStanding[],
+  rest: readonly MissionInfoRow[],
+  tick: number,
+) => readonly MissionInfoRow[] {
+  let lastStandings: readonly ContestStanding[] | null = null;
+  let lastRest: readonly MissionInfoRow[] | null = null;
+  let lastTick = Number.NaN;
+  let lastSelf: number | null = null;
+  let lastColours = 0;
+  let rows: readonly MissionInfoRow[] = [];
+  return (standings, rest, tick) => {
+    const self = naming.self();
+    const colours = teamColourVersion();
+    if (
+      standings !== lastStandings ||
+      rest !== lastRest ||
+      tick !== lastTick ||
+      self !== lastSelf ||
+      colours !== lastColours
+    ) {
+      lastStandings = standings;
+      lastRest = rest;
+      lastTick = tick;
+      lastSelf = self;
+      lastColours = colours;
+      const contest = contestRow(standings, naming, tick);
+      rows = contest === null ? rest : [contest, ...rest];
+    }
+    return rows;
+  };
 }
 
 /** The centre-screen words of the points a batch of events gave, one notice for all who gained together:
