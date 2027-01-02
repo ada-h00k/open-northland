@@ -279,7 +279,7 @@ export const plContent = {
     'mission-map': {
       title: 'Test skryptu mapy fabularnej',
       summary:
-        'Mapa Wielkie Sprzatanie 2.0 z pełnym skryptem, mgłą i zapisywanym rejestrem wykonanych misji. Wymaga lokalnie zdekodowanej zawartości. Akceptacja kampanii i zgodności z oryginałem pozostaje otwarta.',
+        'Mapa Wielkie Sprzatanie 2.0 z pełnym skryptem, mgłą i rejestrem wykonanych misji. Wymaga danych gry.',
     },
     sandbox: {
       title: 'Otwarty sandbox',
@@ -612,12 +612,12 @@ export const plContent = {
     diplomacy: {
       title: 'Dyplomacja',
       summary:
-        'Pierwszy kontakt pod mgłą: sojusznik obok jest znany od razu, jednostronny agresor zdradza się własnym ciosem i zmienia Twój stosunek na wrogi, a nacja, której nikt nie widział, nie trafia do okna dyplomacji.',
+        'Pierwszy kontakt we mgle. Sojusznika obok znasz od razu. Nacja, która jest ci wroga, zdradza się pierwszym ciosem i zmienia twój stosunek na wrogi. Nacja, której nikt nie widział, nie trafia do okna dyplomacji.',
     },
     'allied-vision': {
       title: 'Wspólna mapa sojuszników',
       summary:
-        'Jedna mgła wojny dla wzajemnych przyjaciół: wojownik sojusznika daleko na wschodzie trzyma swoją polanę w Twoim polu widzenia, a jego sąsiada w Twoim oknie dyplomacji, podczas gdy pustelnik poza zasięgiem wszystkich oczu pozostaje nieznany. Zmień w oknie dyplomacji stosunek do sojusznika na neutralny albo wrogi, a polana wróci do szarości.',
+        'Sojusznicy mają wspólną mapę: żołnierz sojusznika daleko na wschodzie odsłania ci swoją okolicę i nację, którą tam widzi. Pustelnik, którego nikt nie widzi, pozostaje nieznany. Zmień w oknie dyplomacji stosunek do sojusznika na neutralny albo wrogi, a okolica znów zszarzeje.',
     },
     trade: {
       title: 'Szlak handlowy',
@@ -754,7 +754,7 @@ export const plContent = {
     'vehicle-ship-voyage': {
       title: 'Daleki rejs statku',
       summary:
-        'Obsadzony statek na północnym krańcu długiego kanału dostaje rozkaz przybicia do brzegu na jego południowym końcu, dwa razy dalej niż dawny zasięg wehikułów. Opływa wyspę, która zagradza prostą drogę, przepływa cały kanał i cumuje przy wskazanym brzegu.',
+        'Statek z załogą płynie przez cały długi kanał, z północy na południe. Omija wyspę, która zagradza prostą drogę, i cumuje przy wskazanym brzegu.',
     },
     'vehicle-dock-fleet': {
       title: 'Flota przy postrzępionym brzegu',
@@ -854,7 +854,7 @@ export const plContent = {
     'vehicle-catapult-targets': {
       title: 'W co katapulta strzela najpierw',
       summary:
-        'Obsadzona katapulta w postawie ataku ma w zasięgu łucznika, a tuż za zasięgiem wrogą wieżę, podczas gdy dwaj miecznicy podbiegają i biją w jej kadłub. Najpierw strzela w łucznika w zasięgu, potem podjeżdża kilka kroków do wieży i ją burzy. Miecznicy przy jej boku są za blisko na kamień; przed dwoma nie próbuje odjechać, a gdy nic już nie ma w zasięgu, po prostu stoi.',
+        'Katapulta w postawie ataku strzela najpierw w łucznika w zasięgu, a potem podjeżdża do wieży i ją burzy. Dwaj miecznicy biją w jej kadłub, ale są za blisko, by mogła do nich strzelić.',
     },
     'vehicle-catapult-archers': {
       title: 'Katapulta przeciw łucznikom',
@@ -940,7 +940,7 @@ export const plContent = {
     'furnished-home': {
       title: 'Meble mieszczą dodatkowe rodziny',
       summary:
-        'Trzy domy dla jednej rodziny. W zachodnim są dwie sztuki mebli, więc mieszka w nim druga rodzina. Do środkowego wracają dwie zmęczone kobiety, a mebel tej, która wprowadziła się ostatnia, starczy tylko do jej najbliższego snu: gdy się położy, mebla już nie ma, więc się wyprowadza, a asystent przenosi ją do pustego domu na wschodzie.',
+        'Trzy domy dla jednej rodziny. W zachodnim są meble, więc mieszka w nim druga rodzina. W środkowym mebel się zużywa i jedna z kobiet musi się wyprowadzić. Asystent przenosi ją do pustego domu na wschodzie.',
     },
     'gatherer-flag-follow': {
       title: 'Flagi idą za surowcami',
@@ -1061,7 +1061,7 @@ export const plContent = {
     victory: {
       title: 'Zwycięstwo i porażka',
       summary:
-        'Potyczka do ostatniego mężczyzny: Twoja drużyna wycina wrogą osadę, symulacja uznaje ją za martwą przy najbliższej kontroli i przyznaje Ci wygraną, z oknem werdyktu i jinglem.',
+        'Twoja drużyna zabija ostatniego mężczyznę wrogiej osady. Chwilę później wygrywasz i pojawia się okno zwycięstwa.',
     },
     'goods-catalog': {
       title: 'Katalog towarów',
@@ -1093,7 +1093,7 @@ export const plContent = {
     'mead-drink': {
       title: 'Picie miodu pitnego',
       summary:
-        'Czterech osadników idzie na wschód i po kilku krokach ich Energia spada do poziomu, przy którym pije się miód pitny. Cywil, żołnierz i żołnierz z zakazaną regeneracją zatrzymują się na drodze, piją łyk miodu z animacją jedzenia i idą dalej, a ich Energia i Wytrzymałość spadają wolniej. Drugi żołnierz z zakazaną regeneracją mija wrogiego żołnierza, nie otwiera miodu i maszeruje dalej.',
+        'Trzech osadników zatrzymuje się w drodze na łyk miodu pitnego, po którym Energia i Wytrzymałość spadają im wolniej. Czwarty, żołnierz z zakazaną regeneracją, mija właśnie wroga, więc nie pije i maszeruje dalej.',
     },
     'spice-meal': {
       title: 'Posiłek z przyprawami',
@@ -1362,7 +1362,7 @@ export const plContent = {
     hunting: {
       title: 'Myśliwy przy pracy',
       summary:
-        'Myśliwy przypisany do chorągiewki poluje na zające w jej pobliżu - strzały potrafią chybić, trafienie płoszy stado w obrębie jego terenu, a każde truchło obiera i znosi do obozu w całości zanim ruszy po następne; po owcach, trzymanych do hodowli, sięga tylko w ostateczności.',
+        'Myśliwy przypisany do chorągiewki poluje w jej pobliżu na zające. Strzały czasem chybiają, a trafienie płoszy stado. Każdą zdobycz oprawia i odnosi do obozu, zanim ruszy po następną. Po owce do hodowli sięga tylko w ostateczności.',
     },
     'livestock-yard': {
       title: 'Stado bez siedziby',
@@ -1442,7 +1442,7 @@ export const plContent = {
     'equipment-effects': {
       title: 'Efekty ekwipunku',
       summary:
-        'Dwaj zbieracze maszerują do lasu - ten w butach wyraźnie szybciej, a buty zużywają się w drodze; młynarz z żelaznym narzędziem miele 5 pszenicy z premią do produkcji, a osadnicy sami piją mikstury, gdy dopada ich głód lub zmęczenie, i zatrzymują się na łyk miodu, gdy jeden z pasków spadnie do poziomu picia miodu, co spowalnia jedno i drugie.',
+        'Dwaj zbieracze maszerują do lasu: ten w butach idzie szybciej, a buty się zużywają. Młynarz z żelaznym narzędziem robi z tej samej pszenicy więcej mąki. Osadnicy sami piją mikstury, gdy dopada ich głód lub zmęczenie, a miód pitny wcześniej, żeby wolniej tracić Energię i Wytrzymałość.',
     },
     'novices-and-masters': {
       title: 'Nowicjusze i mistrzowie',
@@ -1509,12 +1509,12 @@ export const plContent = {
     'coin-drill': {
       title: 'Musztra za monety',
       summary:
-        'Miecznik, włócznik i łucznik ćwiczą w koszarach, w których leży sześć monet. Każda moneta to jedna musztra w środku, a na jej koniec punkty doświadczenia w walce. Miecznik i łucznik ćwiczą aż do limitu, włócznikowi, który jest już blisko niego, wystarczy jedna moneta. Szósta moneta zostaje, bo nikt poniżej limitu już na nią nie czeka.',
+        'Miecznik, włócznik i łucznik ćwiczą w koszarach za monety. Każda moneta daje jedną musztrę i punkty doświadczenia w walce. Jedna moneta zostaje, bo wszyscy dochodzą do limitu.',
     },
     armor: {
       title: 'Parada zbroi',
       summary:
-        'Parada mieczników: po kolumnie na każdy stan zbroi (bez zbroi, tunika, skórzana zbroja, kolczuga, zbroja płytowa) i po niebieskim i czerwonym wierszu na każdą nację (wikingowie, Frankowie, Bizantyjczycy, Saraceni, Egipcjanie), wszyscy w trybie ignorowania, więc wrodzy gracze nie walczą. Do oceny przebarwień zbroi u każdej nacji na tle kolorów drużyn.',
+        'Parada mieczników: kolumna na każdą zbroję, a na każdą nację wiersz niebieski i czerwony. Porównaj kolory zbroi. Nikt tu nie walczy.',
     },
     'ai-defence': {
       title: 'Obrona AI',
@@ -1544,7 +1544,7 @@ export const plContent = {
     'defence-wall': {
       title: 'Mury obronne przed wieżą',
       summary:
-        'Gracz stawia dwa mury obronne między swoją obsadzoną wieżą a wrogiem, z przejściem pośrodku. Mury stoją bliżej wroga niż wieża, ale wrogi oddział w postawie Atak nie zatrzymuje się przy nich: mur, tak jak palisada, nie jest celem wybieranym na widok. Oddział przechodzi przez lukę i tłucze wieżę, która do niego strzela, a oba mury zostają nietknięte.',
+        'Dwa mury obronne stoją między twoją wieżą a wrogiem, z przejściem pośrodku. Wrogi oddział w postawie Atak nie zaczepia murów, tylko przechodzi między nimi i bije w wieżę.',
     },
     'tower-garrison': {
       title: 'Załoga wieży',

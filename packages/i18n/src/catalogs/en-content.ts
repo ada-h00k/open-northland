@@ -285,7 +285,7 @@ export const enContent = {
     'mission-map': {
       title: 'Story map script acceptance',
       summary:
-        'The owned Wielkie Sprzatanie 2.0 map with its complete script, fog and a saved mission execution log. Requires locally decoded content. Campaign and original-game fidelity acceptance remain pending.',
+        'The map Wielkie Sprzatanie 2.0 with its full script, fog and a log of the missions carried out. Needs the game data.',
     },
     sandbox: {
       title: 'Open sandbox',
@@ -759,7 +759,7 @@ export const enContent = {
     'vehicle-ship-voyage': {
       title: 'A long voyage',
       summary:
-        'A crewed ship at the north end of a long channel is ordered to dock at the shore at its south end, twice as far as the old vehicle range. It rounds an island that blocks the straight way, sails the whole channel and moors at the chosen shore.',
+        'A crewed ship sails the whole of a long channel, from north to south. It rounds an island that blocks the straight way and moors at the chosen shore.',
     },
     'vehicle-dock-fleet': {
       title: 'A fleet off a ragged coast',
@@ -859,7 +859,7 @@ export const enContent = {
     'vehicle-catapult-targets': {
       title: 'What a catapult shoots first',
       summary:
-        'A crewed catapult in its attack stance has an archer in reach and an enemy tower just past it, while two swordsmen run in and batter its hull. It shoots the archer in reach first, then rolls a few steps up to the tower and razes it. The swordsmen at its side are too close for a stone; with two of them there it does not try to drive away, and once nothing is left in reach it simply stands.',
+        'A catapult in the attack stance first shoots at the archer in its range, then drives up to the tower and razes it. Two swordsmen strike its hull, but they are too near for it to shoot at them.',
     },
     'vehicle-catapult-archers': {
       title: 'A catapult against archers',
@@ -945,7 +945,7 @@ export const enContent = {
     'furnished-home': {
       title: 'Furniture houses extra families',
       summary:
-        'Three dwellings for one family each. The west one holds two pieces of furniture and houses a second family. Two tired women walk home to the middle one, where the piece of the woman who moved in last lasts only until her next sleep: once she lies down it is gone, she moves out, and the assistant moves her into the empty dwelling in the east.',
+        'Three homes for one family each. The west one has furniture, so a second family lives in it. In the middle one the furniture wears out and one of the women has to move. The assistant takes her to the empty home in the east.',
     },
     'gatherer-flag-follow': {
       title: 'Flags follow the resources',
@@ -1067,7 +1067,7 @@ export const enContent = {
     victory: {
       title: 'Victory and defeat',
       summary:
-        'A skirmish to the last man: your warband cuts down the rival settlement, the simulation declares it dead at the next check and hands you the win, with the verdict window and jingle.',
+        'Your warband kills the last man of the rival settlement. A moment later you win and the victory window opens.',
     },
     'goods-catalog': {
       title: 'Goods catalog',
@@ -1099,7 +1099,7 @@ export const enContent = {
     'mead-drink': {
       title: 'Drinking mead',
       summary:
-        'Four settlers walk east and reach the Energy level mead is drunk at a few steps out. A civilian, a soldier and a soldier whose regeneration is prohibited stop on the road, drink a sip of mead with the eating animation and walk on, their Energy and Stamina dropping slower. A second soldier with regeneration prohibited walks past an enemy soldier, keeps his mead corked and marches on.',
+        'Three settlers stop on the road for a sip of mead, after which their Energy and Stamina drop slower. The fourth, a soldier with regeneration prohibited, is passing an enemy, so he does not drink and marches on.',
     },
     'spice-meal': {
       title: 'Spiced meal',
@@ -1516,12 +1516,12 @@ export const enContent = {
     'coin-drill': {
       title: 'Coin drill',
       summary:
-        'A sword fighter, a spearman and an archer drill in a barracks holding six coins. Each coin buys one term of drill inside and, at its end, combat experience points. The sword fighter and the archer drill up to the limit, the spearman, who starts close to it, needs one coin. The sixth coin stays, as nobody below the limit is left to take it.',
+        'A swordsman, a spearman and an archer drill in the barracks for coins. Each coin gives one drill and points of combat experience. One coin is left, because everyone reaches the limit.',
     },
     armor: {
       title: 'Armour parade',
       summary:
-        'A parade grid of sword soldiers: one column per armour state (bare, tunic, leather armour, chain mail, plate armour) and a blue and a red row for each nation (viking, frankish, byzantine, saracen, egyptian), every unit standing down so rival owners never fight. For judging the per-armour recolours across tribes and team colours.',
+        'A parade of swordsmen: a column for each armour, and a blue and a red row for each nation. Compare the colours of the armour. Nobody fights here.',
     },
     'ai-defence': {
       title: 'AI defence',
@@ -1551,7 +1551,7 @@ export const enContent = {
     'defence-wall': {
       title: 'Defence walls before a tower',
       summary:
-        'The player stands two defence walls between a manned tower and the enemy, with a gap in the middle. The walls are nearer the enemy than the tower, but the enemy party in the Attack stance does not stop at them: a defence wall, like a palisade, is never a target picked on sight. The party walks through the gap and batters the tower that shoots at it, and both walls stay untouched.',
+        'Two defence walls stand between your tower and the enemy, with a gap in the middle. The enemy party in the Attack stance leaves the walls alone, walks between them and batters the tower.',
     },
     'tower-garrison': {
       title: 'Tower garrison',

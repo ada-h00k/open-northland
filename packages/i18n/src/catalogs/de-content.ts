@@ -282,7 +282,7 @@ export const deContent = {
     'mission-map': {
       title: 'Test des Missionsskripts',
       summary:
-        'Die Karte Wielkie Sprzatanie 2.0 aus dem eigenen Spielbestand mit vollständigem Skript, Kriegsnebel und gespeichertem Missionsausführungsprotokoll. Erfordert lokal dekodierte Inhalte. Die Abnahme der Kampagne und der Übereinstimmung mit dem Originalspiel steht noch aus.',
+        'Die Karte Wielkie Sprzatanie 2.0 mit vollständigem Skript, Nebel und einem Protokoll der ausgeführten Missionen. Benötigt die Spieldaten.',
     },
     sandbox: {
       title: 'Freie Sandbox',
@@ -725,7 +725,7 @@ export const deContent = {
     'cart-drivers': {
       title: 'Karrenlenker',
       summary:
-        'Ein Händler mit Handkarren und ein Träger mit Ochsenkarren jedes Volkes fahren nach Osten; jeder Lenker trägt den Kopf seiner eigenen Zivilisation.',
+        'Ein Händler mit Handkarren und ein Träger mit Ochsenkarren jedes Volkes fahren nach Osten; jeder Lenker trägt den Kopf seines eigenen Volkes.',
     },
     'vehicle-damage': {
       title: 'Beschädigte und zerstörte Fahrzeuge',
@@ -760,7 +760,7 @@ export const deContent = {
     'vehicle-ship-voyage': {
       title: 'Eine lange Seereise',
       summary:
-        'Ein bemanntes Schiff am Nordende eines langen Kanals erhält den Befehl, am Ufer des Südendes anzulegen – doppelt so weit wie die frühere Fahrzeugreichweite. Es umfährt eine Insel, die den direkten Weg versperrt, durchquert den gesamten Kanal und legt am gewählten Ufer an.',
+        'Ein bemanntes Schiff fährt durch einen langen Kanal, von Norden nach Süden. Es umfährt eine Insel, die den geraden Weg versperrt, und legt am gewählten Ufer an.',
     },
     'vehicle-dock-fleet': {
       title: 'Eine Flotte vor zerklüfteter Küste',
@@ -860,7 +860,7 @@ export const deContent = {
     'vehicle-catapult-targets': {
       title: 'Worauf ein Katapult zuerst schießt',
       summary:
-        'Ein bemanntes Katapult in Angriffshaltung hat einen Bogenschützen in Reichweite und einen feindlichen Turm knapp dahinter, während zwei Schwertkämpfer heranlaufen und auf sein Gestell einschlagen. Zuerst schießt es auf den Bogenschützen in Reichweite, dann rollt es ein paar Schritte an den Turm heran und zerstört ihn. Die Schwertkämpfer an seiner Seite sind für einen Stein zu nah; vor zweien versucht es nicht wegzufahren, und ist nichts mehr in Reichweite, steht es einfach.',
+        'Ein Katapult in der Angriffshaltung schießt zuerst auf den Bogenschützen in Reichweite, fährt dann an den Turm heran und zerstört ihn. Zwei Schwertkämpfer schlagen auf seinen Rumpf ein, sind aber zu nah für einen Schuss.',
     },
     'vehicle-catapult-archers': {
       title: 'Ein Katapult gegen Bogenschützen',
@@ -946,7 +946,7 @@ export const deContent = {
     'furnished-home': {
       title: 'Möbel bieten Platz für weitere Familien',
       summary:
-        'Drei Wohnhäuser für je eine Familie. Im westlichen stehen zwei Stück Möbel, darum wohnt dort eine zweite Familie. Zwei müde Frauen gehen heim ins mittlere, wo das Möbelstück der zuletzt eingezogenen Frau nur bis zu ihrem nächsten Schlaf reicht: Sobald sie sich hinlegt, ist es verbraucht, sie zieht aus, und der Assistent bringt sie ins leere Wohnhaus im Osten.',
+        'Drei Häuser für je eine Familie. Im westlichen stehen Möbel, darum wohnt dort eine zweite Familie. Im mittleren nutzt sich das Möbelstück ab, und eine der Frauen muss ausziehen. Der Assistent bringt sie im leeren Haus im Osten unter.',
     },
     'gatherer-flag-follow': {
       title: 'Fahnen folgen den Rohstoffen',
@@ -1069,7 +1069,7 @@ export const deContent = {
     victory: {
       title: 'Sieg und Niederlage',
       summary:
-        'Ein Gefecht bis zum letzten Mann: Deine Kriegerschar vernichtet die gegnerische Siedlung. Bei der nächsten Prüfung erklärt die Simulation sie für ausgelöscht und spricht dir den Sieg zu, mit Ergebnisfenster und kurzem Musiksignal.',
+        'Dein Trupp tötet den letzten Mann der gegnerischen Siedlung. Kurz darauf gewinnst du, und das Siegesfenster öffnet sich.',
     },
     'goods-catalog': {
       title: 'Warenkatalog',
@@ -1102,7 +1102,7 @@ export const deContent = {
     'mead-drink': {
       title: 'Met trinken',
       summary:
-        'Vier Siedler gehen nach Osten, und nach ein paar Schritten sinkt ihre Energie auf die Stufe, bei der Met getrunken wird. Ein Zivilist, ein Soldat und ein Soldat, dem Regeneration verboten ist, halten auf dem Weg an, trinken einen Schluck Met wie beim Essen und gehen weiter, Energie und Kondition sinken nun langsamer. Ein zweiter Soldat mit verbotener Regeneration geht an einem feindlichen Soldaten vorbei, lässt seinen Met zu und marschiert weiter.',
+        'Drei Siedler halten unterwegs für einen Schluck Met an, danach sinken ihre Energie und Kondition langsamer. Der vierte, ein Soldat mit verbotener Regeneration, geht gerade an einem Feind vorbei, darum trinkt er nicht und marschiert weiter.',
     },
     'spice-meal': {
       title: 'Gewürzte Mahlzeit',
@@ -1522,12 +1522,12 @@ export const deContent = {
     'coin-drill': {
       title: 'Exerzieren für Münzen',
       summary:
-        'Ein Schwertkämpfer, ein Speerträger und ein Bogenschütze exerzieren in einer Kaserne mit sechs Münzen. Jede Münze kauft einen Durchgang Exerzieren drinnen und an dessen Ende Kampferfahrung. Schwertkämpfer und Bogenschütze exerzieren bis zur Grenze, der Speerträger, der schon nah daran ist, braucht eine Münze. Die sechste Münze bleibt liegen, weil niemand unter der Grenze mehr übrig ist.',
+        'Ein Schwertkämpfer, ein Speerkämpfer und ein Bogenschütze exerzieren in der Kaserne für Münzen. Jede Münze bringt einen Durchgang und Punkte an Kampferfahrung. Eine Münze bleibt übrig, weil alle die Grenze erreichen.',
     },
     armor: {
       title: 'Rüstungsparade',
       summary:
-        'Eine Paradeaufstellung von Schwertkämpfern im Raster: eine Spalte je Rüstungszustand (ohne, Waffenrock, Lederrüstung, Kettenhemd, Plattenrüstung) und je Volk (Wikinger, Franken, Byzantiner, Sarazenen, Ägypter) eine blaue und eine rote Zeile. Keine Einheit greift an, damit es zwischen verfeindeten Besitzern nicht zum Kampf kommt. So lassen sich die Einfärbungen jeder Rüstung über Völker und Teamfarben hinweg beurteilen.',
+        'Eine Parade von Schwertkämpfern: eine Spalte je Rüstung und für jedes Volk eine blaue und eine rote Reihe. Vergleiche die Farben der Rüstungen. Hier kämpft niemand.',
     },
     'ai-defence': {
       title: 'KI-Verteidigung',
@@ -1557,7 +1557,7 @@ export const deContent = {
     'defence-wall': {
       title: 'Verteidigungsmauern vor einem Turm',
       summary:
-        'Der Spieler stellt zwei Verteidigungsmauern zwischen seinen besetzten Turm und den Feind, mit einer Lücke in der Mitte. Die Mauern stehen näher am Feind als der Turm, doch die feindliche Gruppe in der Haltung Angriff bleibt nicht an ihnen hängen: Eine Verteidigungsmauer wird wie eine Palisade nie auf Sicht als Ziel gewählt. Die Gruppe geht durch die Lücke und greift den Turm an, der auf sie schießt, und beide Mauern bleiben unberührt.',
+        'Zwei Wehrmauern stehen zwischen deinem Turm und dem Feind, mit einer Lücke in der Mitte. Der feindliche Trupp in der Haltung Angriff lässt die Mauern in Ruhe, geht zwischen ihnen hindurch und schlägt auf den Turm ein.',
     },
     'tower-garrison': {
       title: 'Turmbesatzung',

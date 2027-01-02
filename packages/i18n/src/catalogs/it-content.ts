@@ -281,7 +281,7 @@ export const itContent = {
     'mission-map': {
       title: 'Collaudo dello script della mappa narrativa',
       summary:
-        'La mappa Wielkie Sprzatanie 2.0 della propria copia del gioco con lo script completo, la nebbia e un registro salvato delle missioni eseguite. Richiede contenuti decodificati in locale. Il collaudo della campagna e della fedeltà al gioco originale è ancora in sospeso.',
+        'La mappa Wielkie Sprzatanie 2.0 con lo script completo, la nebbia e un registro delle missioni eseguite. Richiede i dati del gioco.',
     },
     sandbox: {
       title: 'Sandbox libera',
@@ -759,7 +759,7 @@ export const itContent = {
     'vehicle-ship-voyage': {
       title: 'Una lunga traversata',
       summary:
-        "Una nave con equipaggio all'estremità nord di un lungo canale riceve l'ordine di attraccare alla riva all'estremità sud, al doppio della vecchia portata dei veicoli. Aggira un'isola che sbarra la via diretta, percorre tutto il canale e attracca alla riva scelta.",
+        "Una nave con equipaggio percorre tutto un lungo canale, da nord a sud. Aggira un'isola che sbarra la via diretta e attracca alla riva scelta.",
     },
     'vehicle-dock-fleet': {
       title: 'Una flotta davanti a una costa frastagliata',
@@ -859,7 +859,7 @@ export const itContent = {
     'vehicle-catapult-targets': {
       title: 'Cosa colpisce per prima una catapulta',
       summary:
-        "Una catapulta con equipaggio nell'atteggiamento d'attacco ha a portata un arciere e, appena oltre, una torre nemica, mentre due spadaccini accorrono e ne colpiscono lo scafo. Tira prima all'arciere a portata, poi avanza di qualche passo verso la torre e la rade al suolo. Gli spadaccini al suo fianco sono troppo vicini per una pietra; con due di loro accanto non prova ad allontanarsi, e quando non resta più nulla a portata si ferma.",
+        "Una catapulta nell'atteggiamento d'attacco tira prima all'arciere a portata, poi si avvicina alla torre e la abbatte. Due spadaccini colpiscono il suo scafo, ma sono troppo vicini perché possa tirare loro.",
     },
     'vehicle-catapult-archers': {
       title: 'Una catapulta contro gli arcieri',
@@ -945,7 +945,7 @@ export const itContent = {
     'furnished-home': {
       title: 'Il mobilio ospita famiglie in più',
       summary:
-        "Tre abitazioni da una famiglia ciascuna. Quella a ovest contiene due pezzi di mobilio e ospita una seconda famiglia. Due donne stanche tornano a casa in quella di mezzo, dove il pezzo della donna arrivata per ultima basta solo fino al suo prossimo sonno: quando si corica è finito, lei trasloca e l'assistente la trasferisce nell'abitazione vuota a est.",
+        "Tre case per una famiglia ciascuna. In quella a ovest ci sono mobili, così ci abita una seconda famiglia. In quella centrale il mobile si consuma e una delle donne deve andarsene. L'assistente la trasferisce nella casa vuota a est.",
     },
     'gatherer-flag-follow': {
       title: 'Le bandierine seguono le risorse',
@@ -1068,7 +1068,7 @@ export const itContent = {
     victory: {
       title: 'Vittoria e sconfitta',
       summary:
-        "Una schermaglia fino all'ultimo uomo: la tua banda abbatte l'insediamento rivale, la simulazione lo dichiara morto al controllo successivo e ti assegna la vittoria, con la finestra del verdetto e il jingle.",
+        "La tua banda uccide l'ultimo uomo dell'insediamento rivale. Poco dopo vinci e si apre la finestra della vittoria.",
     },
     'goods-catalog': {
       title: 'Catalogo delle merci',
@@ -1102,7 +1102,7 @@ export const itContent = {
     'mead-drink': {
       title: 'Bere idromele',
       summary:
-        "Quattro coloni camminano verso est e dopo pochi passi la loro energia scende al livello a cui si beve l'idromele. Un civile, un soldato e un soldato a cui è vietata la rigenerazione si fermano lungo la strada, bevono un sorso di idromele come quando mangiano e ripartono, con energia e resistenza che calano più lentamente. Un secondo soldato con la rigenerazione vietata passa accanto a un soldato nemico, lascia chiuso l'idromele e prosegue.",
+        'Tre coloni si fermano per strada a bere un sorso di idromele, dopo il quale Energia e Resistenza calano più lentamente. Il quarto, un soldato con la rigenerazione vietata, sta passando accanto a un nemico, perciò non beve e prosegue.',
     },
     'spice-meal': {
       title: 'Pasto speziato',
@@ -1523,12 +1523,12 @@ export const itContent = {
     'coin-drill': {
       title: 'Esercitazione a monete',
       summary:
-        "Uno spadaccino, un lanciere e un arciere si esercitano in una caserma con sei monete. Ogni moneta compra un turno di esercitazione dentro e, alla sua fine, punti di esperienza in combattimento. Spadaccino e arciere si esercitano fino al limite, il lanciere, che parte già vicino, ha bisogno di una moneta. La sesta moneta resta, perché non c'è più nessuno sotto il limite.",
+        'Uno spadaccino, un lanciere e un arciere si esercitano in caserma in cambio di monete. Ogni moneta dà un turno e punti di esperienza in combattimento. Una moneta avanza, perché tutti arrivano al limite.',
     },
     armor: {
       title: 'Parata delle armature',
       summary:
-        "Una griglia di spadaccini in parata: una colonna per ogni stato dell'armatura (nessuna, tunica, armatura di cuoio, cotta di maglia, armatura di piastre) e una fila blu e una rossa per ogni popolo (Vichinghi, Franchi, Bizantini, Saraceni, Egizi), ogni unità a riposo così che proprietari rivali non combattano mai. Serve a valutare i colori delle armature tra le tribù e i colori delle squadre.",
+        'Una parata di spadaccini: una colonna per ogni armatura e, per ogni popolo, una fila blu e una rossa. Confronta i colori delle armature. Qui nessuno combatte.',
     },
     'ai-defence': {
       title: "Difesa dell'IA",
@@ -1558,7 +1558,7 @@ export const itContent = {
     'defence-wall': {
       title: 'Muri difensivi davanti a una torre',
       summary:
-        'Il giocatore erige due muri difensivi tra una torre presidiata e il nemico, con un varco nel mezzo. I muri sono più vicini al nemico della torre, ma il gruppo nemico in atteggiamento Attacco non si ferma davanti a essi: un muro difensivo, come una palizzata, non è mai un bersaglio scelto a vista. Il gruppo passa per il varco e bersaglia la torre che gli tira addosso, ed entrambi i muri restano intatti.',
+        "Due mura difensive stanno tra la tua torre e il nemico, con un passaggio in mezzo. Il gruppo nemico nell'atteggiamento Attacco ignora le mura, passa in mezzo e colpisce la torre.",
     },
     'tower-garrison': {
       title: 'Guarnigione della torre',
