@@ -19,7 +19,6 @@ import { farmWorkGood } from '../../../economy/fields.js';
 import { finishedHouseGame, hunterHouseOf } from '../../../economy/house-game.js';
 import { clearNavState } from '../../../movement/nav-state.js';
 import { atomicDuration } from '../../../readviews/animations.js';
-import { isTempleFuel } from '../../../readviews/buildings.js';
 import { nearestRankedCell } from '../../../spatial/walk-rank.js';
 import { haulingCartHoldGood } from '../../../vehicles/hauling-cart.js';
 import { dropCarryAtOwnTile } from '../../atomics/effects/goods/index.js';
@@ -238,20 +237,16 @@ function deliverTo(
   });
 }
 
-/** A supply errand remains committed on its delivery leg to a site, the carrier's own workplace or a
- *  temple's fuel shelf, with no source stock held anymore. */
+/** A supply errand remains committed on its delivery leg to a site or the carrier's own workplace, with no
+ *  source stock held anymore. */
 export function stampDeliveryErrand(
   plan: PlannerContext,
   store: Entity,
   goodType: number,
   amount: number,
 ): void {
-  const { world, ctx, entity, supply } = plan;
-  if (
-    world.has(store, UnderConstruction) ||
-    world.tryGet(entity, JobAssignment)?.workplace === store ||
-    isTempleFuel(world, ctx, store, goodType)
-  ) {
+  const { world, entity, supply } = plan;
+  if (world.has(store, UnderConstruction) || world.tryGet(entity, JobAssignment)?.workplace === store) {
     supply.stampSupplyRun(entity, { site: store, goodType, amount });
   }
 }
