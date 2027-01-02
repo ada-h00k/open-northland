@@ -15,8 +15,8 @@ const QUARTER_TURN = BEARINGS_PER_TURN / 4;
 /** A step's reach over the water a hull is drawn on, in screen pixels across: half a node column is 17 px,
  *  and a node row, 19 px down the screen, is foreshortened to half its reach. Observation of the ship
  *  frames: a diagonal hull lies along the 2:1 pixel diagonal. */
-const HALF_COLUMN_REACH = 17;
-const ROW_REACH = 38;
+export const HALF_COLUMN_REACH = 17;
+export const ROW_REACH = 38;
 
 /** `atan(z) = pi/4 z + 0.273 z (1 - z)`, within a quarter degree over 0..1, in bearings: an eighth of a
  *  turn and the bulge over it, both in tenths. */

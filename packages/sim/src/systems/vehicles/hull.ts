@@ -1,13 +1,15 @@
-import { bearingOfPoint, doubledColumn, pointOfBearing } from '../../nav/compass.js';
+import {
+  bearingOfPoint,
+  doubledColumn,
+  HALF_COLUMN_REACH,
+  pointOfBearing,
+  ROW_REACH,
+} from '../../nav/compass.js';
 import type { HalfCellNode } from '../../nav/halfcell.js';
 
 // The outline of a ship on the water: a bar along its heading with rounded ends, in the pixels a hull is
 // drawn in, the rows stretched to the reach they stand for. Every ship has one outline, since the drawn
 // hulls differ by less than a node. Integer arithmetic, since it steers the sim.
-
-/** The water a half column and a node row span (`nav/compass.ts`). */
-const HALF_COLUMN_REACH = 17;
-const ROW_REACH = 38;
 
 /** Half a hull's length and beam, a little free water at its sides counted in. Observation of the ship
  *  frames: 290 to 350 px long seen from the side. */
