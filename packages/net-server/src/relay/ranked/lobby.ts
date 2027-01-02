@@ -166,8 +166,9 @@ export class RankedLobby {
     return this.players.get(member)?.standing ?? this.observers.get(member) ?? null;
   }
 
-  /** `entrant` was checked at the relay's desk; the room shows itself to the newcomer. A player plays any nation
-   *  in a random colour and strikes no map until it chooses; an observer changes nothing for the players, who knew of the slot. */
+  /** `entrant` was checked at the relay's desk; the room shows itself to the newcomer. A player plays any
+   *  nation in a random colour and strikes no map until it chooses; an observer changes nothing for the
+   *  players, who knew of the slot. */
   join(member: Member, entrant: RankedEntrant): void {
     if (entrant.as === 'observer') {
       this.observers.set(member, entrant.account);

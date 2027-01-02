@@ -13,7 +13,7 @@ export const VEHICLE_TYPE_CODES = {
   VEHICLE_TYPE_CART_NO_OX: 6,
 } as const satisfies Readonly<Record<string, number>>;
 
-/** Owner balance: the original's 3000 raised by a fifth, so the catapult lasts longer under fire. */
+/** Our balance: the original's 3000 raised by a fifth, so the catapult lasts longer under fire. */
 const CATAPULT_HITPOINTS = 3600;
 
 /**
@@ -27,7 +27,7 @@ export const VEHICLE_HITPOINTS_BY_TYPE: ReadonlyMap<number, number> = new Map([
   [VEHICLE_TYPE_CODES.VEHICLE_TYPE_CATAPULT, CATAPULT_HITPOINTS],
 ]);
 
-/** Owner balance: a catapult with both its men aboard drives at this percent of its speed. */
+/** Our balance: a catapult with both its men aboard drives at this percent of its speed. */
 const CATAPULT_FULL_CREW_SPEED_PCT = 115;
 
 /** `VehicleType.fullCrewSpeedPct` by vehicle type; a type not named drives no faster with a full crew. */

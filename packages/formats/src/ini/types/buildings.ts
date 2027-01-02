@@ -40,8 +40,7 @@ const PRAYER_SITE_BY_LOGIC_TYPE: Readonly<Record<number, PrayerSite>> = {
   1: PRAYER_SITE.headquarters,
 };
 
-/** Owner's design, not original data: the extra families each home tier takes while furnished, by
- *  building id. */
+/** Our balance: the extra families each home tier takes while furnished, by building id. */
 const FURNISHED_FAMILIES_BY_HOME_ID: Readonly<Record<string, number>> = {
   home_level_00: 1,
   home_level_01: 1,
@@ -89,7 +88,8 @@ const MARKET_FIELDS = 8;
 const MARKET_GOOD_FIELDS = 4;
 const MARKET_SPOILS_FIELDS = 4;
 
-/** `logicmarketspoils <soldier> <civilian> <building per 10000 hit points> <depth>`; undefined for a market without the line. */
+/** `logicmarketspoils <soldier> <civilian> <building per 10000 hit points> <depth>`; undefined for a market
+ *  without the line. */
 function marketSpoilsOf(sec: RuleSection, src: SourceRef): MarketSpoils | undefined {
   const [soldier, civilian, building, depth, ...rest] = getIntValues(sec, 'logicmarketspoils');
   if (soldier === undefined) return undefined;
@@ -99,8 +99,8 @@ function marketSpoilsOf(sec: RuleSection, src: SourceRef): MarketSpoils | undefi
 }
 
 /** `logicmarket <purse> <pursePerPerson> <buyPct> <sellFloorPct> <buyCeilingPct> <recoverySeconds>
- *  <talkValue> <dealSeconds>` with one `logicmarketgood <good> <value> <depth> <sellable 0|1>` a traded good and at most one
- *  {@link marketSpoilsOf} line; undefined for a house with no market. */
+ *  <talkValue> <dealSeconds>` with one `logicmarketgood <good> <value> <depth> <sellable 0|1>` a traded good
+ *  and at most one {@link marketSpoilsOf} line; undefined for a house with no market. */
 function marketOf(sec: RuleSection, src: SourceRef): Market | undefined {
   const [
     purse,
