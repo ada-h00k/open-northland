@@ -865,7 +865,7 @@ export const SETTLERS: ArticleGroup = {
             'Żywność, Miód Pitny i [[good:spice|Przyprawy]] w ekwipunku żołnierza to jego [[good:provisions|Prowiant]]: razem zajmują jedno miejsce, a nawet jedna z tych rzeczy jest już widoczna jako Prowiant. Mieści on {{draught.provisionsMeals}} sztuki żywności, jeden Miód Pitny i jedne Przyprawy. Żołnierz nosi najwyżej jeden Prowiant; co się w nim nie zmieści, zajmuje zwykłe miejsca.',
             'Każda rzecz w Prowiancie działa i zużywa się osobno, tak samo jak noszona luzem. To, co się skończyło, żołnierz dobiera nawet przy pełnym ekwipunku. Prowiant znika dopiero, gdy nic w nim nie zostało. Najedź na niego w panelu żołnierza, aby zobaczyć, ile czego zostało. Gdy przytrzymasz Alt, karta nie znika i możesz najechać na każdą rzecz.',
             'Głodny żołnierz oszczędza żywność z ekwipunku, gdy nie dalej niż {{draught.cakeWalk}} hexów od niego leży [[good:candy|Ciastko]]: idzie je zjeść, a żywność zostaje na wyprawę. Załoga wieży i żołnierz, który ma wroga w pobliżu, jedzą z ekwipunku.',
-            'Żywność i Prowiant noszą tylko żołnierze. Gdy żołnierz odkłada Prowiant z kilku rzeczy, zmienia zawód albo ginie, każda z nich leży na ziemi osobno. Jedyną rzecz, którą odkłada, odnosi do magazynu. Napoczęte pozostają napoczęte, a prawie puste przepadają.',
+            'Żywność i Prowiant noszą tylko żołnierze. Gdy żołnierz odkłada Prowiant z kilku rzeczy albo ginie, każda z nich leży na ziemi osobno. Jedyną rzecz, którą odkłada, odnosi do magazynu. Gdy zmienia zawód, zostawia żywność na ziemi, a Miód Pitny i Przyprawy zatrzymuje, o ile ma na nie miejsce. Napoczęte pozostają napoczęte, a prawie puste przepadają.',
           ],
         },
         {

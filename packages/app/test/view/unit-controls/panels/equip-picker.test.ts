@@ -9,24 +9,33 @@ import {
 } from '../../../../src/view/unit-controls/panels/equip-picker.js';
 
 const HUMAN_SEAT = 0;
+const MEAD = 43;
+const POTION = 48;
+const PROVISIONS = 91;
 /** Enough for both fetches from the headquarters' shelf and the walks back. */
 const TWO_ERRANDS_TICKS = 1500;
 
 describe('equipSlotFor', () => {
   it('replaces fixed slots and fills the first free misc slot before replacing slot zero', () => {
-    expect(equipSlotFor({}, 'weapon')).toBe(0);
-    expect(equipSlotFor({ Equipment: { misc: [{}, null, {}, null] } }, 'misc')).toBe(1);
-    expect(equipSlotFor({ Equipment: { misc: [{}, {}, {}, {}] } }, 'misc')).toBe(0);
+    expect(equipSlotFor({}, 'weapon', POTION)).toBe(0);
+    expect(equipSlotFor({ Equipment: { misc: [{}, null, {}, null] } }, 'misc', POTION)).toBe(1);
+    expect(equipSlotFor({ Equipment: { misc: [{}, {}, {}, {}] } }, 'misc', POTION)).toBe(0);
+    // A full bag's part-used potion is the one to fill up or swap, not the whole one before it.
+    const unit = (goodType: number, degreeOfUse: number) => ({ goodType, degreeOfUse });
+    const potions = [unit(POTION, 0), unit(MEAD, 1), unit(POTION, 1), unit(POTION, 1)];
+    expect(equipSlotFor({ Equipment: { misc: potions } }, 'misc', POTION)).toBe(2);
+    const packed = [unit(POTION, 0), { ...unit(PROVISIONS, 0), holds: [unit(MEAD, 1)] }, {}, {}];
+    expect(equipSlotFor({ Equipment: { misc: packed } }, 'misc', MEAD)).toBe(1);
   });
 
   it('aims a second misc pick past the slots a player errand is already filling, so it queues', () => {
     const empty = { misc: [null, null, null, null] };
     const fetching = { issuer: 'player', group: 'misc', slot: 0, queued: [{ group: 'misc', slot: 1 }] };
-    expect(equipSlotFor({ Equipment: empty, EquipOrder: fetching }, 'misc')).toBe(2);
+    expect(equipSlotFor({ Equipment: empty, EquipOrder: fetching }, 'misc', POTION)).toBe(2);
     const full = { misc: [{}, {}, {}, {}] };
-    expect(equipSlotFor({ Equipment: full, EquipOrder: fetching }, 'misc')).toBe(2);
+    expect(equipSlotFor({ Equipment: full, EquipOrder: fetching }, 'misc', POTION)).toBe(2);
     const everySlot = { ...fetching, queued: [1, 2, 3].map((slot) => ({ group: 'misc', slot })) };
-    expect(equipSlotFor({ Equipment: full, EquipOrder: everySlot }, 'misc')).toBe(0);
+    expect(equipSlotFor({ Equipment: full, EquipOrder: everySlot }, 'misc', POTION)).toBe(0);
   });
 });
 

@@ -22,6 +22,7 @@ import {
   SettlerProgress,
   Stance,
   Stockpile,
+  unitsAt,
 } from '../../../src/components/index.js';
 import type { Entity } from '../../../src/ecs/world.js';
 import { fx, nodeOfPosition, ONE, Simulation } from '../../../src/index.js';
@@ -500,8 +501,10 @@ describe('the tower garrison - fetching gear', () => {
 
     run(sim, GEAR_ERRAND_TICKS);
 
-    const carried = sim.world.get(soldier, Equipment).misc.flatMap((held) => held?.goodType ?? []);
-    expect(carried).toEqual([MEAD_GOOD]);
+    const carried = sim.world
+      .get(soldier, Equipment)
+      .misc.flatMap((held) => (held === null ? [] : unitsAt(held)));
+    expect(carried.map((unit) => unit.goodType)).toEqual([MEAD_GOOD]);
     expect(sim.world.tryGet(soldier, Garrison)?.post).toBe(tower);
   });
 

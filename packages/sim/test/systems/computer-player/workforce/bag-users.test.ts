@@ -4,6 +4,7 @@ import { Equipment, ensureEquipment, Settler } from '../../../../src/components/
 import type { Entity } from '../../../../src/ecs/world.js';
 import { fx } from '../../../../src/index.js';
 import { bagUseOf } from '../../../../src/systems/computer-player/workforce/bag-users.js';
+import { packBag } from '../../../../src/systems/equipment/index.js';
 import {
   aiSim,
   armedContent,
@@ -95,12 +96,13 @@ describe("the seat's men a bag good serves", () => {
         const goodType = goods[i % goods.length] ?? null;
         return goodType === null ? null : { goodType, degreeOfUse: fx.fromInt(0) };
       });
+      packBag(sim.world, ctx, e);
     };
     fill(spearmen[0], [HEALING, null]);
     // A full bag has no place for one, so its bearer waits for none.
     fill(spearmen[1], [OTHER]);
     expect(use(HEALING)).toEqual({ users: 4, carrying: 1 });
-    // A full bag holding what the good is packed with has room for it.
+    // A full bag with a bundle that has room for the good takes it.
     const before = use(SIP).users;
     fill(spearmen[2], [OTHER]);
     expect(use(SIP).users).toBe(before - 1);

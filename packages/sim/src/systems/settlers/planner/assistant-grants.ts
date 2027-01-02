@@ -22,6 +22,7 @@ import {
   Rider,
   Settler,
   SiteAssignment,
+  unitsAt,
   unitsCarried,
 } from '../../../components/index.js';
 import { CIVILIST_JOB } from '../../../core/content-index/jobs.js';
@@ -594,6 +595,11 @@ function drinkEffects(equip: EquipClass): ReadonlySet<string> | null {
   return effects.size === 0 ? null : effects;
 }
 
+/** Whether a bag place holds one of `goods`, loose or in a bundle. */
+export function holdsAnyOf(slot: EquipmentSlot, goods: ReadonlySet<number> | null | undefined): boolean {
+  return goods != null && unitsAt(slot).some((unit) => goods.has(unit.goodType));
+}
+
 /** The drink effects a good that holds hunger and fatigue still makes pointless. */
 const BODY_NEED_EFFECTS: ReadonlySet<string> = new Set(['drainRelief', 'fatigue', 'hunger', 'mealBonus']);
 
@@ -640,7 +646,7 @@ function freeSlotFor(
   for (let i = 0; i < eq.misc.length; i++) {
     const held = eq.misc[i];
     if (held == null) free ??= i;
-    else if (spec.equivalents?.has(held.goodType) === true) return null; // what a bundle holds is no stand-in
+    else if (holdsAnyOf(held, spec.equivalents)) return null;
   }
   if (free !== null) return free;
   const packs = packingPlaceIn(content, eq.misc, spec.goodType, soldier);

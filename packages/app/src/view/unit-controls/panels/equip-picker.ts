@@ -15,6 +15,7 @@ import {
   type WorldSnapshot,
 } from '@open-northland/sim';
 import type { GoodIconPainter } from '@open-northland/ui/parts/good-slot';
+import { bagUnitsAt } from '@open-northland/world/game/snapshot/index';
 import type { CameraGestures } from '@open-northland/world-view/camera/camera-gestures';
 import { actionLabel } from '../../../hud/action-ring/labels.js';
 import { type EquipSlotRef, remainingPct } from '../../../hud/details-panel/index.js';
@@ -74,20 +75,31 @@ function pendingMiscSlots(components: Readonly<Record<string, unknown>>): Set<nu
   return slots;
 }
 
-/** Fixed groups replace their only slot. Misc fills the first gap no pending errand fills, then replaces
- *  the first worn good no errand is replacing, and slot zero once every slot is spoken for. */
-export function equipSlotFor(components: Readonly<Record<string, unknown>>, group: EquipCategory): number {
+/** Whether a bag place holds a part-used unit of `goodType`, loose or in a bundle. */
+const holdsOpened = (slot: unknown, goodType: number): boolean =>
+  bagUnitsAt(slot).some((unit) => unit.goodType === goodType && (unit.degreeOfUse ?? 0) > 0);
+
+/** Fixed groups replace their only slot. Misc fills the first gap no pending errand fills, then replaces or
+ *  fills up a part-used unit of `goodType`, then replaces the first worn good no errand is replacing, and slot
+ *  zero once every slot is spoken for. */
+export function equipSlotFor(
+  components: Readonly<Record<string, unknown>>,
+  group: EquipCategory,
+  goodType: number,
+): number {
   if (group !== 'misc') return 0;
   const equipment = components.Equipment as { readonly misc?: unknown } | undefined;
   const misc: readonly unknown[] = Array.isArray(equipment?.misc) ? equipment.misc : [];
   const pending = pendingMiscSlots(components);
   let replaceable: number | undefined;
+  let opened: number | undefined;
   for (let slot = 0; slot < MISC_EQUIP_SLOTS; slot++) {
     if (pending.has(slot)) continue;
     if (misc[slot] == null) return slot;
     replaceable ??= slot;
+    if (holdsOpened(misc[slot], goodType)) opened ??= slot;
   }
-  return replaceable ?? 0;
+  return opened ?? replaceable ?? 0;
 }
 
 /** One selected good becomes one order per still-live selected settler. `skipReturn` skips the walk
@@ -106,7 +118,7 @@ export function selectionEquipCommands(
       kind: 'equipGood',
       entity: settlerId as Entity,
       group: pick.group,
-      slot: equipSlotFor(entity.components, pick.group),
+      slot: equipSlotFor(entity.components, pick.group, pick.goodType),
       goodType: pick.goodType,
       ...(skipReturn ? { skipReturn } : {}),
       ...(queued ? { queued } : {}),

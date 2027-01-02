@@ -313,7 +313,7 @@ describe('carried food and provisions', () => {
     expect(carried(sim, recruit)).toEqual([PROVISIONS, null, null, null]);
   });
 
-  it('a soldier taking another trade sets all his provisions hold down, and keeps his loose mead', () => {
+  it('a soldier taking another trade sets his food down, and keeps the mead and spices he has places for', () => {
     const sim = freshSim();
     const soldier = manAt(sim, 4, 2, SOLDIER);
     const full = provisions(fresh(FOOD), fresh(FOOD), opened(MEAD), fresh(SPICE));
@@ -322,12 +322,18 @@ describe('carried food and provisions', () => {
     const feet = nodeOfPosition(pos.x, pos.y);
 
     applyTradeChange(sim.world, ctxOf(sim), soldier, WOODCUTTER);
-    expect(carried(sim, soldier)).toEqual([null, MEAD, null, null]);
+    expect(sim.world.get(soldier, Equipment).misc).toEqual([opened(MEAD), fresh(MEAD), fresh(SPICE), null]);
     const dropped = piles(sim);
     expect(dropped[0]?.node).toEqual(feet);
-    expect(dropped.flatMap((pile) => pile.goods).sort(([a], [b]) => a - b)).toEqual([
+    expect(dropped.flatMap((pile) => pile.goods)).toEqual([[FOOD, 3]]);
+
+    const crowded = manAt(sim, 8, 2, SOLDIER);
+    const amulets = [fresh(FOOD_AMULET), fresh(STAMINA_AMULET), fresh(STRENGTH_AMULET)];
+    carry(sim, crowded, [...amulets, provisions(fresh(MEAD), fresh(SPICE))]);
+    applyTradeChange(sim.world, ctxOf(sim), crowded, WOODCUTTER);
+    expect(sim.world.get(crowded, Equipment).misc).toEqual([...amulets, fresh(MEAD)]);
+    expect(piles(sim).flatMap((pile) => pile.goods)).toEqual([
       [FOOD, 3],
-      [MEAD, 1],
       [SPICE, 1],
     ]);
   });

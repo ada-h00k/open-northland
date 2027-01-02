@@ -15,6 +15,7 @@ import { heldJobOf, isSoldier, mayChangeEquipment } from '../../readviews/index.
 import {
   assistantGrantGroupOf,
   drinkEquivalents,
+  holdsAnyOf,
   learnsAtWork,
 } from '../../settlers/planner/assistant-grants.js';
 
@@ -53,7 +54,7 @@ export function bagUseOf(world: World, ctx: SystemContext, player: number, good:
     const bag = world.tryGet(e, Equipment)?.misc;
     const held =
       bag !== undefined &&
-      (unitsCarried(bag, good) > 0 || bag.some((slot) => slot !== null && same?.has(slot.goodType) === true));
+      (unitsCarried(bag, good) > 0 || bag.some((slot) => slot !== null && holdsAnyOf(slot, same)));
     if (held) carrying++;
     else if (
       bag !== undefined &&
