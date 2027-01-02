@@ -2020,7 +2020,7 @@ export const enGame = {
         },
         giveCriticalHitAmulet: {
           label: 'Amulet of Precision',
-          tip: "Some of its bearer's blows land twice as hard.",
+          tip: "Some of its bearer's blows land harder and may stun.",
         },
         giveSpeedAmulet: {
           label: 'Wind Amulet',

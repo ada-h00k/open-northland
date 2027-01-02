@@ -2151,7 +2151,7 @@ export const deGame = {
         },
         giveCriticalHitAmulet: {
           label: 'Trefferamulett',
-          tip: 'Manche Schläge seines Trägers treffen doppelt so hart.',
+          tip: 'Manche Schläge seines Trägers treffen härter und können betäuben.',
         },
         giveSpeedAmulet: {
           label: 'Windamulett',

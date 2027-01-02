@@ -2049,7 +2049,7 @@ export const itGame = {
         },
         giveCriticalHitAmulet: {
           label: 'Amuleto della precisione',
-          tip: 'Alcuni colpi di chi lo porta vanno a segno con forza doppia.',
+          tip: 'Alcuni colpi di chi lo porta sono più forti e possono stordire.',
         },
         giveSpeedAmulet: {
           label: 'Amuleto del vento',

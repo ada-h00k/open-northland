@@ -1930,7 +1930,7 @@ export const chtGame = {
         },
         giveCriticalHitAmulet: {
           label: '精準護符',
-          tip: '配戴者的部分攻擊會造成雙倍傷害。',
+          tip: '配戴者的部分攻擊傷害更高，還可能使目標暈眩。',
         },
         giveSpeedAmulet: {
           label: '疾風護符',

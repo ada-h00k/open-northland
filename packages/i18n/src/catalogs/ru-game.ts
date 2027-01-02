@@ -2131,7 +2131,7 @@ export const ruGame = {
         },
         giveCriticalHitAmulet: {
           label: 'Амулет точности',
-          tip: 'Часть ударов носителя бьёт вдвое сильнее.',
+          tip: 'Часть ударов носителя бьёт сильнее и может оглушить.',
         },
         giveSpeedAmulet: {
           label: 'Амулет ветра',

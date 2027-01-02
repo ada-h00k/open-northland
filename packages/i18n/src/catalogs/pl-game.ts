@@ -2004,7 +2004,7 @@ export const plGame = {
         },
         giveCriticalHitAmulet: {
           label: 'Amulet Precyzji',
-          tip: 'Część ciosów noszącego trafia dwa razy mocniej.',
+          tip: 'Część ciosów noszącego trafia mocniej i może ogłuszyć.',
         },
         giveSpeedAmulet: {
           label: 'Amulet Wiatru',

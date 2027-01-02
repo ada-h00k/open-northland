@@ -1929,7 +1929,7 @@ export const chsGame = {
         },
         giveCriticalHitAmulet: {
           label: '精准护符',
-          tip: '佩戴者的部分攻击会造成双倍伤害。',
+          tip: '佩戴者的部分攻击伤害更高，还可能使目标眩晕。',
         },
         giveSpeedAmulet: {
           label: '疾风护符',
