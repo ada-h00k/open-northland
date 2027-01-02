@@ -1,5 +1,6 @@
 import type { MapAiSeat } from '@open-northland/data';
 import { defineComponent, type Entity, type World } from '../../ecs/world.js';
+import { playerCarrier } from '../players/carrier.js';
 
 /**
  * The seats' `[AIData]` rows: the immutable program each scripted handler runs, handed to the
@@ -132,13 +133,7 @@ export const MAP_AI_REBUILD_LIST_LIMIT = 100;
 
 export const MapAiState = defineComponent<MapAiStateData>('MapAiState', 'players', { simOnly: true });
 
-/** The program carrier for `player`, or null before its first turn. The lowest-id carrier wins should
- *  more than one ever exist. */
+/** The program carrier for `player`, or null before its first turn. */
 export function mapAiEntity(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(MapAiState)) {
-    if (world.get(e, MapAiState).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
+  return playerCarrier(world, MapAiState, player);
 }

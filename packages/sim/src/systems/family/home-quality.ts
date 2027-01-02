@@ -12,6 +12,7 @@ import {
   HouseholdGoodPolicy,
   Lodgings,
   ownerOf,
+  playerCarrier,
   recordGoods,
   Settler,
 } from '../../components/index.js';
@@ -91,17 +92,8 @@ export function homeQualityAllowed(world: World, home: Entity, effect: HomeQuali
 
 /** Whether `player`'s settlement-wide policy currently allows `effect`. */
 export function householdGoodAllowed(world: World, player: number, effect: HomeQualityEffect): boolean {
-  const carrier = householdGoodPolicyEntity(world, player);
+  const carrier = playerCarrier(world, HouseholdGoodPolicy, player);
   return (carrier === null ? DEFAULT_HOUSEHOLD_GOOD_POLICY : world.get(carrier, HouseholdGoodPolicy))[effect];
-}
-
-function householdGoodPolicyEntity(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(HouseholdGoodPolicy)) {
-    if (world.get(e, HouseholdGoodPolicy).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
 }
 
 /** Whether `home`, finished, burns the holy oil it stores. The household policy pauses the use of stored
@@ -285,7 +277,7 @@ export function setHouseholdGoodUse(
   const policy = homeQualityUseFor(ctx, command.effect);
   if (policy === undefined) return;
 
-  const carrier = householdGoodPolicyEntity(world, command.player);
+  const carrier = playerCarrier(world, HouseholdGoodPolicy, command.player);
   const current = carrier === null ? DEFAULT_HOUSEHOLD_GOOD_POLICY : world.get(carrier, HouseholdGoodPolicy);
   if (current[command.effect] === command.allowed) return;
   const next = {

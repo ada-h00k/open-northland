@@ -1,5 +1,6 @@
-import { defineComponent, type Entity, type World } from '../../ecs/world.js';
+import { defineComponent, type World } from '../../ecs/world.js';
 import { papersEnabled } from '../rules.js';
+import { playerCarrier } from './carrier.js';
 import { isValidPlayer } from './ownership.js';
 
 /**
@@ -45,22 +46,11 @@ export const Papers = defineComponent<{
   slots: (Paper | null)[];
 }>('Papers', 'players');
 
-/** The {@link Papers} carrier for `player`, or null when it holds none. The lowest-id carrier wins
- *  should more than one ever exist. */
-function papersEntity(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(Papers)) {
-    if (world.get(e, Papers).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
-}
-
 const NO_PAPERS: readonly (Paper | null)[] = [];
 
 /** `player`'s paper slots in slot order, holes included; empty when the player holds none. */
 export function playerPaperSlots(world: World, player: number): readonly (Paper | null)[] {
-  const carrier = papersEntity(world, player);
+  const carrier = playerCarrier(world, Papers, player);
   return carrier === null ? NO_PAPERS : world.get(carrier, Papers).slots;
 }
 
@@ -72,7 +62,7 @@ function samePaper(a: Paper, b: Paper): boolean {
  *  {@link PAPER_SLOTS} are taken or while the world's `PaperRules` hold papers off. */
 export function addPaper(world: World, player: number, paper: Paper): boolean {
   if (!isValidPlayer(player) || !papersEnabled(world)) return false;
-  const carrier = papersEntity(world, player);
+  const carrier = playerCarrier(world, Papers, player);
   if (carrier === null) {
     const e = world.create();
     world.add(e, Papers, { player, slots: [{ ...paper }] });
@@ -89,7 +79,7 @@ export function addPaper(world: World, player: number, paper: Paper): boolean {
 
 /** Spend the first slot holding `paper`. False when `player` holds no such paper. */
 export function takePaper(world: World, player: number, paper: Paper): boolean {
-  const carrier = papersEntity(world, player);
+  const carrier = playerCarrier(world, Papers, player);
   if (carrier === null) return false;
   const index = world.get(carrier, Papers).slots.findIndex((s) => s !== null && samePaper(s, paper));
   if (index === -1) return false;

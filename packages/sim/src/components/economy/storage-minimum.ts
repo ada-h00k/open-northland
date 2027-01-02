@@ -1,4 +1,5 @@
 import { defineComponent, type Entity, type World } from '../../ecs/world.js';
+import { playerCarrier } from '../players/carrier.js';
 
 /** The highest minimum a player may set for one good; a command beyond it is clamped. */
 export const STORAGE_MINIMUM_MAX = 999;
@@ -18,15 +19,9 @@ export const StorageMinimums = defineComponent<{
   minimums: Map<number, number>;
 }>('StorageMinimums', 'players');
 
-/** `player`'s minimum carrier, or null while it keeps no minimum. The lowest-id carrier wins should more
- *  than one ever exist. */
+/** `player`'s minimum carrier, or null while it keeps no minimum. */
 export function storageMinimumsEntity(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(StorageMinimums)) {
-    if (world.get(e, StorageMinimums).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
+  return playerCarrier(world, StorageMinimums, player);
 }
 
 /** Player -> that player's minimums and their goods ascending, rebuilt only after a carrier is added,

@@ -1,4 +1,5 @@
 import { type Component, defineComponent, type Entity, type World } from '../ecs/world.js';
+import { playerCarrier } from './players/carrier.js';
 import { PlayerPlacementRules, SeatTribeUnlocks } from './players/placement.js';
 import { ScriptUnlocks } from './players/unlocks.js';
 
@@ -101,22 +102,11 @@ export const ASSISTANT_WITHHELD_GRANTS: Readonly<Record<AssistantGrantGroup, Pla
   soldiers: AssistantWithheldFromSoldiers,
 };
 
-/** `list`'s carrier for `player`, or null when the list is empty. The lowest-id carrier wins should more
- *  than one ever exist. */
-export function playerGoodListEntity(world: World, list: PlayerGoodList, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(list)) {
-    if (world.get(e, list).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
-}
-
 const NO_GOODS: readonly number[] = [];
 
 /** `player`'s goods on `list`, ascending; empty when the list is. */
 export function playerGoodList(world: World, list: PlayerGoodList, player: number): readonly number[] {
-  const carrier = playerGoodListEntity(world, list, player);
+  const carrier = playerCarrier(world, list, player);
   return carrier === null ? NO_GOODS : world.get(carrier, list).goods;
 }
 
@@ -156,15 +146,9 @@ export const AssistantExperienceLimit = defineComponent<{
   percent: number;
 }>('AssistantExperienceLimit', 'players');
 
-/** `player`'s {@link AssistantExperienceLimit} carrier, or null at the default. The lowest-id carrier wins
- *  should more than one ever exist. */
+/** `player`'s {@link AssistantExperienceLimit} carrier, or null at the default. */
 export function assistantExperienceLimitEntity(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(AssistantExperienceLimit)) {
-    if (world.get(e, AssistantExperienceLimit).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
+  return playerCarrier(world, AssistantExperienceLimit, player);
 }
 
 /** The experience percent from which `player`'s assistant hands a man no more experience raises. */
@@ -212,12 +196,7 @@ export const AssistantArmorOrders = defineComponent<{
 
 /** `player`'s {@link AssistantArmorOrders} carrier, or null while every class keeps the default. */
 export function assistantArmorOrdersEntity(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(AssistantArmorOrders)) {
-    if (world.get(e, AssistantArmorOrders).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
+  return playerCarrier(world, AssistantArmorOrders, player);
 }
 
 /** `player`'s own armor choice for `intent`, or undefined while that class keeps the default. */
@@ -245,12 +224,7 @@ export const AssistantWeaponOrders = defineComponent<{
 
 /** `player`'s {@link AssistantWeaponOrders} carrier, or null while every class keeps the default. */
 export function assistantWeaponOrdersEntity(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(AssistantWeaponOrders)) {
-    if (world.get(e, AssistantWeaponOrders).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
+  return playerCarrier(world, AssistantWeaponOrders, player);
 }
 
 /** `player`'s own weapon order for `intent`, or undefined while that class keeps the default. */
@@ -282,12 +256,7 @@ export const AssistantDraughtOrders = defineComponent<{
 
 /** `player`'s {@link AssistantDraughtOrders} carrier, or null while every good keeps the default. */
 export function assistantDraughtOrdersEntity(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(AssistantDraughtOrders)) {
-    if (world.get(e, AssistantDraughtOrders).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
+  return playerCarrier(world, AssistantDraughtOrders, player);
 }
 
 /** `player`'s own weapon line for `goodType`, or undefined while it keeps the default. */
@@ -332,15 +301,9 @@ export function assistantCountersAtDefault(counters: AssistantCounterValues): bo
   });
 }
 
-/** The {@link AssistantCounters} carrier for `player`, or null when every counter is default. The
- *  lowest-id carrier wins should more than one ever exist. */
+/** The {@link AssistantCounters} carrier for `player`, or null when every counter is default. */
 export function assistantCountersEntity(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(AssistantCounters)) {
-    if (world.get(e, AssistantCounters).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
+  return playerCarrier(world, AssistantCounters, player);
 }
 
 /**
@@ -447,40 +410,29 @@ export const AssistantPractisesTrades = defineComponent<{
 /** An on/off assistant switch: the per-player carrier exists while the switch is on. */
 export type AssistantSwitch = Component<{ player: number }>;
 
-/** `player`'s carrier of `toggle`, or null while the switch is off. The lowest-id carrier wins should more
- *  than one ever exist. */
-export function assistantSwitchEntity(world: World, toggle: AssistantSwitch, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(toggle)) {
-    if (world.get(e, toggle).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
-}
-
 /** The {@link AssistantPostsGraduates} carrier for `player`, or null while the switch is off. */
 export function assistantPostsGraduatesEntity(world: World, player: number): Entity | null {
-  return assistantSwitchEntity(world, AssistantPostsGraduates, player);
+  return playerCarrier(world, AssistantPostsGraduates, player);
 }
 
 /** Whether `player`'s gatherers move their own flags ({@link AssistantMovesFlags}). */
 export function assistantMovesFlags(world: World, player: number): boolean {
-  return assistantSwitchEntity(world, AssistantMovesFlags, player) !== null;
+  return playerCarrier(world, AssistantMovesFlags, player) !== null;
 }
 
 /** Whether `player`'s workers swap their tools for better granted ones ({@link AssistantUpgradesTools}). */
 export function assistantUpgradesTools(world: World, player: number): boolean {
-  return assistantSwitchEntity(world, AssistantUpgradesTools, player) !== null;
+  return playerCarrier(world, AssistantUpgradesTools, player) !== null;
 }
 
 /** Whether `player`'s assistant houses and weds its women ({@link AssistantFoundsFamilies}). */
 export function assistantFoundsFamilies(world: World, player: number): boolean {
-  return assistantSwitchEntity(world, AssistantFoundsFamilies, player) !== null;
+  return playerCarrier(world, AssistantFoundsFamilies, player) !== null;
 }
 
 /** Whether `player`'s assistant sends workers to practise ({@link AssistantPractisesTrades}). */
 export function assistantPractisesTrades(world: World, player: number): boolean {
-  return assistantSwitchEntity(world, AssistantPractisesTrades, player) !== null;
+  return playerCarrier(world, AssistantPractisesTrades, player) !== null;
 }
 
 /** Every per-player carrier the assistant views read: its lists, orders, counters and switches. */

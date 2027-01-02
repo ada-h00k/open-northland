@@ -1,5 +1,6 @@
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from '../../core/loop.js';
 import { defineComponent, type Entity, type World } from '../../ecs/world.js';
+import { playerCarrier } from '../players/carrier.js';
 
 /** What a market's merchants do with a good they trade: sell the owner's units or buy new ones. */
 export type MarketDeal = 'sell' | 'buy';
@@ -63,14 +64,9 @@ export const MarketGluts = defineComponent<{
   spoils: number;
 }>('MarketGluts', 'players');
 
-/** `player`'s glut carrier, the lowest id should more than one ever exist, or null while its prices rest. */
+/** `player`'s glut carrier, or null while its prices rest. */
 export function marketGlutsEntity(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(MarketGluts)) {
-    if (world.get(e, MarketGluts).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
+  return playerCarrier(world, MarketGluts, player);
 }
 
 export function marketGlutOf(world: World, player: number | undefined, goodType: number): number {

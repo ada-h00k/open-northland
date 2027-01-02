@@ -1,4 +1,5 @@
 import { defineComponent, type Entity, type World } from '../../ecs/world.js';
+import { playerCarrier } from './carrier.js';
 
 /**
  * The ground a player closed to his own people: nobody but a fighter goes there, or through it, unless he is
@@ -23,13 +24,7 @@ export const FORBIDDEN_ZONE_BRUSH_MAX = 24;
 /** The most brush stamps one stroke command carries; a longer stroke is sent in parts. Authored. */
 export const FORBIDDEN_ZONE_STROKE_MAX = 256;
 
-/** `player`'s zone carrier, or null while he has painted nothing. The lowest-id carrier wins should more
- *  than one ever exist. */
+/** `player`'s zone carrier, or null while he has painted nothing. */
 export function forbiddenZoneEntity(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(ForbiddenZone)) {
-    if (world.get(e, ForbiddenZone).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
+  return playerCarrier(world, ForbiddenZone, player);
 }

@@ -1,4 +1,5 @@
 import { type DeepReadonly, defineComponent, type Entity, type World } from '../../../ecs/world.js';
+import { playerCarrier } from '../carrier.js';
 import { isValidPlayer } from '../ownership.js';
 
 /**
@@ -92,14 +93,9 @@ function emptyLedger(): PlayerLedger {
 
 const NO_LEDGER: PlayerLedgerView = Object.freeze(emptyLedger());
 
-/** The lowest-id carrier of `player`'s ledger, or null when nothing of the player was counted yet. */
+/** The carrier of `player`'s ledger, or null when nothing of the player was counted yet. */
 export function ledgerCarrier(world: World, player: number): Entity | null {
-  let best: Entity | null = null;
-  for (const e of world.query(PlayerLedgers)) {
-    if (world.get(e, PlayerLedgers).player !== player) continue;
-    if (best === null || e < best) best = e;
-  }
-  return best;
+  return playerCarrier(world, PlayerLedgers, player);
 }
 
 /** `player`'s ledger; a player nothing was counted for, or an invalid slot, reads zeroes. */

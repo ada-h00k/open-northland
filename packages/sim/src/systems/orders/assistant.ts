@@ -26,14 +26,13 @@ import {
   assistantCountersEntity,
   assistantDraughtOrdersEntity,
   assistantExperienceLimitEntity,
-  assistantSwitchEntity,
   assistantWeaponOrdersEntity,
   DEFAULT_ASSISTANT_EXPERIENCE_LIMIT,
   defaultAssistantCounters,
   INFINITE_COUNTER_KINDS,
   PAIR_GRANT_UNITS,
   type PlayerGoodList,
-  playerGoodListEntity,
+  playerCarrier,
 } from '../../components/index.js';
 import type { Command } from '../../core/commands/index.js';
 import { contentIndex } from '../../core/content-index.js';
@@ -161,7 +160,7 @@ export function setAssistantSwitch(
   player: number,
   enabled: boolean,
 ): void {
-  const carrier = assistantSwitchEntity(world, toggle, player);
+  const carrier = playerCarrier(world, toggle, player);
   if (enabled && carrier === null) world.add(world.create(), toggle, { player });
   else if (!enabled && carrier !== null) world.destroy(carrier);
 }
@@ -269,14 +268,14 @@ function isPermutationOf(order: readonly number[], goods: readonly number[]): bo
 
 /** Lift every recruit weapon veto of `player`: the list is back to the default, nothing vetoed. */
 export function clearAssistantWeaponVetoes(world: World, player: number): void {
-  const carrier = playerGoodListEntity(world, AssistantWeaponVetoes, player);
+  const carrier = playerCarrier(world, AssistantWeaponVetoes, player);
   if (carrier !== null) world.destroy(carrier);
 }
 
 /** Put `good` on or off `player`'s `list`: the carrier is created with the first good and destroyed with
  *  the last, and the goods stay ascending. */
 function setListed(world: World, list: PlayerGoodList, player: number, good: number, listed: boolean): void {
-  const carrier = playerGoodListEntity(world, list, player);
+  const carrier = playerCarrier(world, list, player);
   const current = carrier === null ? [] : world.get(carrier, list).goods;
   if (listed === current.includes(good)) return; // already in the wanted state
   if (!listed) {
