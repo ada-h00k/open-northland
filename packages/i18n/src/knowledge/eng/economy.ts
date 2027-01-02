@@ -146,14 +146,20 @@ export const ECONOMY: ArticleGroup = {
             'Workers and residents move out during the upgrade and return to their places afterwards.',
             'On completion the building has the full health of the new level.',
             'If you cancel the upgrade, the building gets its stock back, but delivered material is lost.',
-            'A building normally keeps the ground of its later levels free. With "Keep no room for upgrades" switched on while you place it, it takes only the ground of its own level and may stand on room other buildings keep for upgrades. A building with something in the way cannot be upgraded until that ground is free.',
+            'A building normally keeps the ground of its later levels free. With "Keep no room for upgrades" switched on while you place it, it takes only the ground of its own level and may stand on room other buildings keep for upgrades.',
+            'A building with something in the way cannot be upgraded until that ground is free.',
           ],
         },
         {
           h: 'Repairs',
         },
         {
-          p: 'A Builder restores {{repair.minPerSwing}}-{{repair.maxPerSwing}} health to a building per stroke, and at most {{repair.crew}} Builders repair one building at once. Repairs cost no material. Stockades and gates are repaired differently, and experience and tools change nothing there: [[article:walls|Stockades and Gates]]. He mends your damaged ship the same way while it lies moored: [[article:vehicles|Vehicles and Ships]].',
+          list: [
+            'A Builder restores {{repair.minPerSwing}}-{{repair.maxPerSwing}} health to a building per stroke, and at most {{repair.crew}} Builders repair one building at once.',
+            'Repairs cost no material.',
+            'Stockades and gates are repaired differently, and experience and tools change nothing there: [[article:walls|Stockades and Gates]].',
+            'He mends your damaged ship the same way while it lies moored: [[article:vehicles|Vehicles and Ships]].',
+          ],
         },
         {
           p: "A Builder won't repair on his own for {{repair.calmSeconds}} s after the last hit, or while a fight is on within {{alert.standTo}} hexes. On your order he goes right away.",
@@ -219,7 +225,11 @@ export const ECONOMY: ArticleGroup = {
           h: 'What happens to counters',
         },
         {
-          p: 'Each worker has his own counters, so 2 men in one workshop can make 2 different products. The counters are gone when a worker changes profession, is released or goes to a different kind of workshop, including when the building is demolished. A move straight to a workshop of the same kind, at any level, and an upgrade leave them alone, and products he could not make before start at 0.',
+          list: [
+            'Each worker has his own counters, so 2 men in one workshop can make 2 different products.',
+            'The counters are gone when a worker changes profession, is released or goes to a different kind of workshop, including when the building is demolished.',
+            'A move straight to a workshop of the same kind, at any level, and an upgrade leave them alone, and products he could not make before start at 0.',
+          ],
         },
         {
           h: 'Several products at once',
@@ -393,7 +403,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: "Each watering raises that field and 6 neighbouring ones by 1 stage, so one field needs at most {{field.waterings}} waterings. Without water a field grows by itself too, only slowly: 1 stage every {{field.stageSeconds}} s. After the harvest 1 piece of crop is left, or 2 when the worker's experience or a Farmer's tool brings a double harvest ([[article:exp-work|Work Experience]]), and the spot can be sown again.",
+          list: [
+            'Each watering raises that field and 6 neighbouring ones by 1 stage, so one field needs at most {{field.waterings}} waterings.',
+            'Without water a field grows by itself too, only slowly: 1 stage every {{field.stageSeconds}} s.',
+            "After the harvest 1 piece of crop is left, or 2 when the worker's experience or a Farmer's tool brings a double harvest ([[article:exp-work|Work Experience]]), and the spot can be sown again.",
+          ],
         },
         {
           p: 'Sowing and watering cost nothing, not even Water.',
@@ -410,7 +424,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: "You can't sow a field on sand or on a road. Wild fields from the map and fields left by a demolished or destroyed building count toward the plot's limit if they lie within its radius and can be reached. A building's own field that nobody can reach from its door for {{field.reclaimSeconds}} s disappears and frees a place in the limit.",
+          list: [
+            "You can't sow a field on sand or on a road.",
+            "Wild fields from the map and fields left by a demolished or destroyed building count toward the plot's limit if they lie within its radius and can be reached.",
+            "A building's own field that nobody can reach from its door for {{field.reclaimSeconds}} s disappears and frees a place in the limit.",
+          ],
         },
         {
           h: 'What grows back',
@@ -437,16 +455,17 @@ export const ECONOMY: ArticleGroup = {
               ['Shoal', '+1 fish every {{fish.regrowSeconds}} s', '{{fish.swarmMax}} fish'],
               [
                 'Tree',
-                'A felled tree, {{regrow.inTen}} times in 10, seeds a sapling nearby after {{regrow.minMinutes}}-{{regrow.maxMinutes}} min, on a free spot with at least {{regrow.forestTrees}} trees around it and no road within {{regrow.roadHexes}} hexes. The sapling grows a stage every {{tree.growMinutes}} min',
+                'A felled tree, {{regrow.inTen}} times in 10, seeds a sapling nearby after {{regrow.minMinutes}}-{{regrow.maxMinutes}} min. The sapling grows a stage every {{tree.growMinutes}} min',
                 '1 sapling per felled tree, fellable only full-grown',
               ],
               [
                 'Mushroom',
-                'A picked mushroom, {{regrow.inTen}} times in 10, grows back nearby after {{regrow.mushroomMinMinutes}}-{{regrow.mushroomMaxMinutes}} min, on a free spot with at least {{regrow.forestTrees}} trees around it and no road within {{regrow.roadHexes}} hexes',
-                '1 mushroom per picked one, only in a forest',
+                'A picked mushroom, {{regrow.inTen}} times in 10, grows back nearby after {{regrow.mushroomMinMinutes}}-{{regrow.mushroomMaxMinutes}} min',
+                '1 mushroom per picked one',
               ],
               ['Rock, deposit', 'Never grow back', '-'],
             ],
+            foot: 'Trees and mushrooms grow back only in a forest: on a free spot with at least {{regrow.forestTrees}} trees around it and no road within {{regrow.roadHexes}} hexes.',
           },
         },
       ],
@@ -470,7 +489,11 @@ export const ECONOMY: ArticleGroup = {
           h: 'Where a settler gets a tool',
         },
         {
-          p: 'Tools are handed out by the [[article:assistant|Assistant]] once you switch its tool rows on, or by your own order. A settler with no tool then goes to a store for one by himself and takes an Iron one, or a Wooden one if there is no Iron. The Assistant swaps a Wooden one for an Iron one when its "Iron tools" and "Replace wooden ones" switches are on and a store has a spare Iron one. The Wooden tool goes back to the store with its wear, unless it is nearly used up.',
+          list: [
+            'Tools are handed out by the [[article:assistant|Assistant]] once you switch its tool rows on, or by your own order. A settler with no tool then goes to a store for one by himself and takes an Iron one, or a Wooden one if there is no Iron.',
+            'The Assistant swaps a Wooden one for an Iron one when its "Iron tools" and "Replace wooden ones" switches are on and a store has a spare Iron one.',
+            'The Wooden tool goes back to the store with its wear, unless it is nearly used up.',
+          ],
         },
         {
           h: 'Who benefits',
@@ -489,9 +512,10 @@ export const ECONOMY: ArticleGroup = {
                 'Fewer strokes per piece of material: [[article:construction|Building]]',
               ],
               [
-                '[[job:hunter|Hunter]], [[job:carrier|Carrier]]',
-                "Nothing, but at the [[building:work_hunter_hut|Hunter's Hut]] the Hunter makes more per cycle",
+                '[[job:hunter|Hunter]]',
+                "More pieces per cycle in the [[building:work_hunter_hut|Hunter's Hut]], nothing outside it",
               ],
+              ['[[job:carrier|Carrier]]', 'Nothing'],
               ['Soldiers, heroes', 'Carry no tools'],
             ],
           },
@@ -569,7 +593,14 @@ export const ECONOMY: ArticleGroup = {
           h: 'Sharing with allies',
         },
         {
-          p: "In a warehouse's panel you can open it to a player you are friendly with both ways: [[article:diplomacy|Diplomacy]]. Their people then take goods from it and bring goods to it as to a warehouse of their own, and their Merchant can put it on a route like one of their own. The goods stay yours, and your storage minimum and the warehouse's capacity still hold. Sharing ends when either of you stops being friendly or the warehouse is upgraded, and does not come back by itself. A computer player takes goods from it but never brings its own. Headquarters and a warehouse with trade offers cannot be shared.",
+          list: [
+            "In a warehouse's panel you can open it to a player you are friendly with both ways: [[article:diplomacy|Diplomacy]].",
+            'Their people then take goods from it and bring goods to it as to a warehouse of their own, and their Merchant can put it on a route like one of their own.',
+            "The goods stay yours, and your storage minimum and the warehouse's capacity still hold.",
+            'Sharing ends when either of you stops being friendly or the warehouse is upgraded, and does not come back by itself.',
+            'A computer player takes goods from it but never brings its own.',
+            'Headquarters and a warehouse with trade offers cannot be shared.',
+          ],
         },
         {
           h: 'Cart',
@@ -589,13 +620,21 @@ export const ECONOMY: ArticleGroup = {
           h: 'Piles on the ground',
         },
         {
-          p: 'A pile on the ground belongs to nobody, and anyone can take it. Your people leave a pile lying within the shot of a bowman standing on an enemy tower, {{shortBow.towerMax}} hexes from the nearest wall of the tower with a short bow and {{longBow.towerMax}} with a long bow, so nobody walks under his fire for it. An enemy tower with no bowman on it keeps nobody away. Your own order to put on a piece of gear still sends a man there, and so does a work flag you plant for a Carrier. Where a Carrier picks up piles: [[article:work-flag|Work flag]].',
+          list: [
+            'A pile on the ground belongs to nobody, and anyone can take it. Where a Carrier picks up piles: [[article:work-flag|Work flag]].',
+            'Your people leave a pile that an archer on an enemy tower can hit: {{shortBow.towerMax}} hexes from its nearest wall with a Short Bow and {{longBow.towerMax}} with a Longbow. A tower with no archer on it keeps nobody away.',
+            "Somebody goes there only when you order him to put on an item lying there, or plant a Carrier's work flag nearby.",
+          ],
         },
         {
           h: 'Experienced Carrier',
         },
         {
-          p: 'An experienced [[job:carrier|Carrier]] carries {{haul.pair}} pieces of one good at once, never two different goods. His experience tells on how many trips: at 50% on every other one, at 100% on each. He picks them up one by one, from one store or pile, or the second from a pile at most {{haul.pairReach}} hexes away, and only when the destination has room for it. If there is no second piece, his right to it waits for the next trip. He puts both down at once. He loads and unloads a cart the same way, and helps so on a cart or ship. With full hands he walks as fast as with one piece.',
+          list: [
+            'An experienced [[job:carrier|Carrier]] carries {{haul.pair}} pieces of one good at once: at 50% experience on every other trip, at 100% on each.',
+            'He takes the second piece from the same place or from a pile at most {{haul.pairReach}} hexes away, and only when the destination has room for it. If he finds none, he takes two on the next trip.',
+            'He loads and unloads a cart or ship the same way. Two pieces slow him no more than one.',
+          ],
         },
       ],
       see: [
@@ -895,7 +934,7 @@ export const ECONOMY: ArticleGroup = {
               ['Frankish soldier', '+{{nation.frankStepExtra}} s'],
               ['Saracen soldier', '-{{nation.saracenStepSaved}} s'],
             ],
-            foot: 'A step never takes less than {{step.shortest}} s. A penalty is anything over a step in shoes on a road: rougher ground, bare feet and the additions in this table. The Wind Amulet counts their sum at {{step.amuletPenaltyPct}}%, rounded up. Weight does not slow heroes. How much a cart slows: [[article:vehicles|Vehicles and Ships]].',
+            foot: 'A step never takes less than {{step.shortest}} s. A penalty is anything over a step in shoes on a road: rougher ground, bare feet and the additions in this table. Weight does not slow heroes. How much a cart slows: [[article:vehicles|Vehicles and Ships]].',
           },
         },
         {
@@ -927,7 +966,7 @@ export const ECONOMY: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: 'The same for all tribes. Add the weapon weight to the armour weight from the Armour table: [[article:damage|Damage calculator]].',
+            foot: 'The same for all nations. Add the weapon weight to the armour weight from the Armour table: [[article:damage|Damage calculator]].',
           },
         },
         {
@@ -1039,11 +1078,14 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           list: [
-            'You can post up to {{trade.offerMaxOpen}} offers at each of your finished storehouses. Each offer gives {{trade.offerMaxAmount}} or fewer pieces of one good for {{trade.offerMaxAmount}} or fewer of another; the storehouse must be able to store both goods and must not be shared with allies.',
-            'Set how many exchanges the offer accepts, up to {{trade.offerMaxCount}}, or choose unlimited. Your friends see the offer in the diplomacy window and can pick it on a trade route; posting it sends them a message.',
-            'An exchange happens all at once: the Merchant must carry the whole amount of both goods, and the storehouse must hold the goods it gives. If either is missing, the Merchant waits; there is no partial exchange.',
-            'Each completed exchange lowers a limited count by one and removes the offer at zero; an unlimited offer stays. The goods taken count toward the trade record. The Merchant learns from the way, not from the exchange.',
-            'You can withdraw an offer at any time. Goods already on their way back return to the storehouse. An offer ends when the storehouse is destroyed, changes owner, loses its storage or stops being a storehouse; an upgrade pauses it until finished.',
+            'You can post up to {{trade.offerMaxOpen}} offers at each of your finished warehouses. In one offer you give at most {{trade.offerMaxAmount}} pieces of one good for at most {{trade.offerMaxAmount}} of another.',
+            'The warehouse must be able to store both goods and must not be shared with allies.',
+            'You set how many exchanges the offer accepts, up to {{trade.offerMaxCount}} or without a limit. After the last one the offer disappears.',
+            'Your friends get a message about a new offer. They see it in the Diplomacy window and can add it to a trade route.',
+            'The Merchant must be able to carry the whole amount of each good at once, and the warehouse must hold the goods it gives. If something is missing, the Merchant waits.',
+            'An exchange counts toward "Goods traded" in the Diplomacy window. The Merchant gains experience from the way, not from the exchange.',
+            'You can withdraw an offer at any time. Goods already on their way back return to the warehouse.',
+            'An offer ends when the warehouse is destroyed or changes owner. It pauses during an upgrade.',
           ],
         },
         {

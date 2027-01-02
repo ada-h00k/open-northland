@@ -146,14 +146,20 @@ export const ECONOMY: ArticleGroup = {
             'Arbeiter und Bewohner gehen während des Ausbaus hinaus und kehren danach auf ihre Plätze zurück.',
             'Nach dem Ausbau hat das Gebäude die volle Gesundheit der neuen Stufe.',
             'Brichst du den Ausbau ab, bekommt das Gebäude seine Vorräte zurück, aber geliefertes Material geht verloren.',
-            'Ein Gebäude hält sonst den Platz für seine späteren Stufen frei. Schaltest du beim Platzieren „Keinen Platz für den Ausbau freihalten“ ein, nimmt es nur den Platz seiner eigenen Stufe ein und darf auf dem Ausbauplatz anderer stehen. Steht einem Gebäude etwas im Weg, lässt es sich erst ausbauen, wenn der Platz wieder frei ist.',
+            'Ein Gebäude hält sonst den Platz für seine späteren Stufen frei. Schaltest du beim Platzieren „Keinen Platz für den Ausbau freihalten“ ein, nimmt es nur den Platz seiner eigenen Stufe ein und darf auf dem Ausbauplatz anderer stehen.',
+            'Steht einem Gebäude etwas im Weg, lässt es sich erst ausbauen, wenn der Platz wieder frei ist.',
           ],
         },
         {
           h: 'Reparatur',
         },
         {
-          p: 'Ein Bauarbeiter gibt einem Gebäude {{repair.minPerSwing}}-{{repair.maxPerSwing}} Gesundheit je Arbeitsschlag zurück, an einem Gebäude reparieren höchstens {{repair.crew}} Bauarbeiter zugleich. Reparatur kostet kein Material. Palisade und Tor werden anders repariert, Erfahrung und Werkzeug ändern dort nichts: [[article:walls|Palisaden und Tore]]. Ebenso repariert er dein beschädigtes Schiff, solange es angedockt ist: [[article:vehicles|Fahrzeuge und Schiffe]].',
+          list: [
+            'Ein Bauarbeiter gibt einem Gebäude {{repair.minPerSwing}}-{{repair.maxPerSwing}} Gesundheit je Arbeitsschlag zurück, an einem Gebäude reparieren höchstens {{repair.crew}} Bauarbeiter zugleich.',
+            'Reparatur kostet kein Material.',
+            'Palisade und Tor werden anders repariert, Erfahrung und Werkzeug ändern dort nichts: [[article:walls|Palisaden und Tore]].',
+            'Ebenso repariert er dein beschädigtes Schiff, solange es angedockt ist: [[article:vehicles|Fahrzeuge und Schiffe]].',
+          ],
         },
         {
           p: 'Von selbst repariert ein Bauarbeiter {{repair.calmSeconds}} s lang nach dem letzten Treffer nicht, und auch nicht, solange im Umkreis von {{alert.standTo}} Hexfeldern gekämpft wird. Auf deinen Befehl geht er sofort.',
@@ -219,7 +225,11 @@ export const ECONOMY: ArticleGroup = {
           h: 'Was mit den Zählern passiert',
         },
         {
-          p: 'Jeder Arbeiter hat eigene Zähler, also können 2 Leute in einer Werkstatt 2 verschiedene Produkte herstellen. Die Zähler verfallen, wenn ein Arbeiter den Beruf wechselt, entlassen wird oder in eine Werkstatt anderer Art geht, auch nach dem Abriss des Gebäudes. Ein direkter Wechsel in eine Werkstatt gleicher Art, auf jeder Stufe, und ein Ausbau lassen sie stehen, Produkte, die er vorher nicht hatte, beginnen bei 0.',
+          list: [
+            'Jeder Arbeiter hat eigene Zähler, also können 2 Leute in einer Werkstatt 2 verschiedene Produkte herstellen.',
+            'Die Zähler verfallen, wenn ein Arbeiter den Beruf wechselt, entlassen wird oder in eine Werkstatt anderer Art geht, auch nach dem Abriss des Gebäudes.',
+            'Ein direkter Wechsel in eine Werkstatt gleicher Art, auf jeder Stufe, und ein Ausbau lassen sie stehen. Produkte, die er vorher nicht hatte, beginnen bei 0.',
+          ],
         },
         {
           h: 'Mehrere Produkte zugleich',
@@ -393,7 +403,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Jedes Gießen hebt dieses Feld und 6 Nachbarfelder um 1 Stufe, ein Feld braucht also höchstens {{field.waterings}} Mal Gießen. Ohne Wasser wächst ein Feld auch von allein, nur langsam: 1 Stufe alle {{field.stageSeconds}} s. Nach der Ernte bleibt 1 Stück liegen, oder 2, wenn die Erfahrung des Arbeiters oder das Werkzeug des Farmers eine doppelte Ernte bringt ([[article:exp-work|Arbeitserfahrung]]), und auf dem Platz kann wieder gesät werden.',
+          list: [
+            'Jedes Gießen hebt dieses Feld und 6 Nachbarfelder um 1 Stufe, ein Feld braucht also höchstens {{field.waterings}} Mal Gießen.',
+            'Ohne Wasser wächst ein Feld auch von allein, nur langsam: 1 Stufe alle {{field.stageSeconds}} s.',
+            'Nach der Ernte bleibt 1 Stück liegen, oder 2, wenn die Erfahrung des Arbeiters oder das Werkzeug des Farmers eine doppelte Ernte bringt ([[article:exp-work|Arbeitserfahrung]]), und auf dem Platz kann wieder gesät werden.',
+          ],
         },
         {
           p: 'Säen und Gießen kosten nichts, nicht einmal Wasser.',
@@ -410,7 +424,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Auf Sand und auf der Straße kannst du nicht säen. Wilde Felder der Karte und Felder eines abgerissenen oder zerstörten Gebäudes zählen zur Grenze des Feldstücks, wenn sie in seinem Radius liegen und erreichbar sind. Ein eigenes Feld des Gebäudes, das {{field.reclaimSeconds}} s lang von dessen Tür aus nicht erreichbar ist, verschwindet und gibt seinen Platz in der Grenze frei.',
+          list: [
+            'Auf Sand und auf der Straße kannst du nicht säen.',
+            'Wilde Felder der Karte und Felder eines abgerissenen oder zerstörten Gebäudes zählen zur Grenze des Feldstücks, wenn sie in seinem Radius liegen und erreichbar sind.',
+            'Ein eigenes Feld des Gebäudes, das {{field.reclaimSeconds}} s lang von dessen Tür aus nicht erreichbar ist, verschwindet und gibt seinen Platz in der Grenze frei.',
+          ],
         },
         {
           h: 'Was nachwächst',
@@ -437,16 +455,17 @@ export const ECONOMY: ArticleGroup = {
               ['Fischschwarm', '+1 Fisch alle {{fish.regrowSeconds}} s', '{{fish.swarmMax}} Fische'],
               [
                 'Baum',
-                'Ein gefällter Baum sät in {{regrow.inTen}} von 10 Fällen nach {{regrow.minMinutes}}-{{regrow.maxMinutes}} Min. einen Setzling in der Nähe, auf einem freien Platz mit mindestens {{regrow.forestTrees}} Bäumen ringsum und keiner Straße im Umkreis von {{regrow.roadHexes}} Hexfeldern. Der Setzling wächst alle {{tree.growMinutes}} Min. eine Stufe',
+                'Ein gefällter Baum sät in {{regrow.inTen}} von 10 Fällen nach {{regrow.minMinutes}}-{{regrow.maxMinutes}} Min. einen Setzling in der Nähe. Der Setzling wächst alle {{tree.growMinutes}} Min. eine Stufe',
                 '1 Setzling je gefälltem Baum, fällbar erst ausgewachsen',
               ],
               [
                 'Pilz',
-                'Ein gesammelter Pilz wächst in {{regrow.inTen}} von 10 Fällen nach {{regrow.mushroomMinMinutes}}-{{regrow.mushroomMaxMinutes}} Min. in der Nähe nach, auf einem freien Platz mit mindestens {{regrow.forestTrees}} Bäumen ringsum und keiner Straße im Umkreis von {{regrow.roadHexes}} Hexfeldern',
-                '1 Pilz je gesammeltem, nur im Wald',
+                'Ein gesammelter Pilz wächst in {{regrow.inTen}} von 10 Fällen nach {{regrow.mushroomMinMinutes}}-{{regrow.mushroomMaxMinutes}} Min. in der Nähe nach',
+                '1 Pilz je gesammeltem',
               ],
               ['Fels, Lagerstätte', 'Wachsen nicht nach', '-'],
             ],
+            foot: 'Bäume und Pilze wachsen nur im Wald nach: auf einem freien Platz mit mindestens {{regrow.forestTrees}} Bäumen ringsum und keiner Straße im Umkreis von {{regrow.roadHexes}} Hexfeldern.',
           },
         },
       ],
@@ -470,7 +489,11 @@ export const ECONOMY: ArticleGroup = {
           h: 'Woher ein Siedler Werkzeug bekommt',
         },
         {
-          p: 'Werkzeug verteilt der [[article:assistant|Assistent]], sobald du dort das Werkzeug einschaltest, oder du per Befehl. Ein Siedler ohne Werkzeug holt sich dann selbst eines aus dem Lager und nimmt Eisenwerkzeug oder, wenn keins da ist, Holzwerkzeug. Holzwerkzeug gegen Eisenwerkzeug tauscht der Assistent, wenn seine Schalter „Eisenwerkzeug“ und „Holzwerkzeug ersetzen“ an sind und ein Lager freies Eisenwerkzeug hat. Das Holzwerkzeug kommt mit seiner Abnutzung zurück ins Lager, außer es ist fast aufgebraucht.',
+          list: [
+            'Werkzeug verteilt der [[article:assistant|Assistent]], sobald du dort das Werkzeug einschaltest, oder du per Befehl. Ein Siedler ohne Werkzeug holt sich dann selbst eines aus dem Lager und nimmt Eisenwerkzeug oder, wenn keins da ist, Holzwerkzeug.',
+            'Holzwerkzeug gegen Eisenwerkzeug tauscht der Assistent, wenn seine Schalter „Eisenwerkzeug“ und „Holzwerkzeug ersetzen“ an sind und ein Lager freies Eisenwerkzeug hat.',
+            'Das Holzwerkzeug kommt mit seiner Abnutzung zurück ins Lager, außer es ist fast aufgebraucht.',
+          ],
         },
         {
           h: 'Wer es nutzt',
@@ -489,9 +512,10 @@ export const ECONOMY: ArticleGroup = {
                 'Weniger Arbeitsschläge je Stück Baustoff: [[article:construction|Bau]]',
               ],
               [
-                '[[job:hunter|Jäger]], [[job:carrier|Träger]]',
-                'Nichts, doch in der [[building:work_hunter_hut|Jagdhütte]] macht der Jäger mehr je Zyklus',
+                '[[job:hunter|Jäger]]',
+                'Mehr Stück je Zyklus in der [[building:work_hunter_hut|Jagdhütte]], sonst nichts',
               ],
+              ['[[job:carrier|Träger]]', 'Nichts'],
               ['Soldaten, Helden', 'Tragen kein Werkzeug'],
             ],
           },
@@ -569,7 +593,14 @@ export const ECONOMY: ArticleGroup = {
           h: 'Mit Verbündeten teilen',
         },
         {
-          p: 'Im Fenster eines Lagers kannst du es für einen Spieler öffnen, mit dem ihr gegenseitig freundlich seid: [[article:diplomacy|Diplomatie]]. Seine Leute holen dann Waren daraus und bringen Waren hinein wie in ein eigenes Lager, und sein Händler kann es wie ein eigenes auf eine Route setzen. Die Waren bleiben deine, dein Minimum und die Kapazität des Lagers gelten weiter. Das Teilen endet, sobald einer von euch nicht mehr freundlich ist oder das Lager ausgebaut wird, und kehrt nicht von selbst zurück. Ein Computerspieler nimmt Waren daraus, bringt aber nie eigene hinein. Das Hauptquartier und ein Lager mit Handelsangeboten lassen sich nicht teilen.',
+          list: [
+            'Im Fenster eines Lagers kannst du es für einen Spieler öffnen, mit dem ihr gegenseitig freundlich seid: [[article:diplomacy|Diplomatie]].',
+            'Seine Leute holen dann Waren daraus und bringen Waren hinein wie in ein eigenes Lager, und sein Händler kann es wie ein eigenes auf eine Route setzen.',
+            'Die Waren bleiben deine, dein Minimum und die Kapazität des Lagers gelten weiter.',
+            'Das Teilen endet, sobald einer von euch nicht mehr freundlich ist oder das Lager ausgebaut wird, und kehrt nicht von selbst zurück.',
+            'Ein Computerspieler nimmt Waren daraus, bringt aber nie eigene hinein.',
+            'Das Hauptquartier und ein Lager mit Handelsangeboten lassen sich nicht teilen.',
+          ],
         },
         {
           h: 'Karren',
@@ -589,13 +620,21 @@ export const ECONOMY: ArticleGroup = {
           h: 'Haufen am Boden',
         },
         {
-          p: 'Ein Haufen am Boden gehört niemandem, jeder darf ihn nehmen. Deine Leute lassen einen Haufen liegen, den ein Bogenschütze auf einem feindlichen Turm beschießen kann, {{shortBow.towerMax}} Hexfelder von der nächsten Turmwand mit einem Kurzbogen und {{longBow.towerMax}} mit einem Langbogen, damit niemand dafür in seinen Beschuss läuft. Ein feindlicher Turm ohne Bogenschützen hält niemanden fern. Dein eigener Befehl, ein Ausrüstungsstück anzulegen, schickt trotzdem einen Mann dorthin, ebenso eine Arbeitsfahne, die du einem Träger setzt. Wo ein Träger Haufen aufsammelt: [[article:work-flag|Arbeitsfahne]].',
+          list: [
+            'Ein Haufen am Boden gehört niemandem, jeder darf ihn nehmen. Wo ein Träger Haufen aufsammelt: [[article:work-flag|Arbeitsfahne]].',
+            'Deine Leute lassen einen Haufen liegen, den ein Bogenschütze auf einem feindlichen Turm beschießen kann: {{shortBow.towerMax}} Hexfelder von der nächsten Turmwand mit einem Kurzbogen und {{longBow.towerMax}} mit einem Langbogen. Ein Turm ohne Bogenschützen hält niemanden fern.',
+            'Nur dein Befehl, einen dort liegenden Gegenstand anzulegen, oder die Arbeitsfahne eines Trägers in der Nähe schickt jemanden dorthin.',
+          ],
         },
         {
           h: 'Erfahrener Träger',
         },
         {
-          p: 'Ein erfahrener [[job:carrier|Träger]] trägt {{haul.pair}} Stück einer Ware auf einmal, nie zwei verschiedene. Seine Erfahrung sagt, bei wie vielen Gängen: bei 50% bei jedem zweiten, bei 100% bei jedem. Er hebt sie einzeln auf, aus einem Lager oder Haufen oder das zweite von einem Haufen höchstens {{haul.pairReach}} Hexfelder entfernt, und nur, wenn das Ziel dafür Platz hat. Gibt es kein zweites Stück, wartet das Recht darauf auf den nächsten Gang. Beide legt er auf einmal ab. Ebenso belädt und entlädt er einen Karren und hilft auf einem Karren oder Schiff. Mit vollen Händen geht er so schnell wie mit einem Stück.',
+          list: [
+            'Ein erfahrener [[job:carrier|Träger]] trägt {{haul.pair}} Stück einer Ware auf einmal: bei 50% Erfahrung bei jedem zweiten Gang, bei 100% bei jedem.',
+            'Das zweite Stück nimmt er vom selben Ort oder von einem Haufen höchstens {{haul.pairReach}} Hexfelder weiter, und nur, wenn das Ziel dafür Platz hat. Findet er keines, nimmt er beim nächsten Gang zwei.',
+            'Ebenso belädt und entlädt er einen Karren oder ein Schiff. Zwei Stück bremsen ihn nicht stärker als eines.',
+          ],
         },
       ],
       see: [
@@ -895,7 +934,7 @@ export const ECONOMY: ArticleGroup = {
               ['Soldat der Franken', '+{{nation.frankStepExtra}} s'],
               ['Soldat der Sarazenen', '-{{nation.saracenStepSaved}} s'],
             ],
-            foot: 'Ein Schritt dauert nie weniger als {{step.shortest}} s. Aufschlag ist alles über einem Schritt mit Schuhen auf der Straße: schwereres Gelände, nackte Füße und die Zuschläge dieser Tabelle. Das Windamulett zählt ihre Summe zu {{step.amuletPenaltyPct}}%, aufgerundet. Helden bremst das Gewicht nicht. Wie stark ein Karren bremst: [[article:vehicles|Fahrzeuge und Schiffe]].',
+            foot: 'Ein Schritt dauert nie weniger als {{step.shortest}} s. Aufschlag ist alles über einem Schritt mit Schuhen auf der Straße: schwereres Gelände, nackte Füße und die Zuschläge dieser Tabelle. Helden bremst das Gewicht nicht. Wie stark ein Karren bremst: [[article:vehicles|Fahrzeuge und Schiffe]].',
           },
         },
         {
@@ -927,7 +966,7 @@ export const ECONOMY: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: 'Bei allen Stämmen gleich. Rechne das Waffengewicht zum Rüstungsgewicht aus der Tabelle Rüstungen hinzu: [[article:damage|Schadensrechner]].',
+            foot: 'Bei allen Völkern gleich. Rechne das Waffengewicht zum Rüstungsgewicht aus der Tabelle Rüstungen hinzu: [[article:damage|Schadensrechner]].',
           },
         },
         {
@@ -1039,11 +1078,14 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           list: [
-            'In jedem deiner fertigen Lagerhäuser kannst du bis zu {{trade.offerMaxOpen}} Angebote einstellen. Jedes Angebot gibt höchstens {{trade.offerMaxAmount}} Stück einer Ware für höchstens {{trade.offerMaxAmount}} Stück einer anderen; das Lagerhaus muss beide Waren lagern können und darf nicht mit Verbündeten geteilt sein.',
-            'Lege fest, wie viele Tauschvorgänge das Angebot annimmt, bis zu {{trade.offerMaxCount}}, oder wähle unbegrenzt. Deine Freunde sehen das Angebot im Diplomatiefenster und können es auf einer Handelsroute wählen; beim Einstellen erhalten sie eine Nachricht.',
-            'Ein Tausch geschieht auf einmal: Der Händler muss die ganze Menge beider Waren tragen, und das Lagerhaus muss die abgegebene Ware haben. Fehlt etwas, wartet der Händler; einen Teil-Tausch gibt es nicht.',
-            'Jeder abgeschlossene Tausch senkt eine begrenzte Zahl um eins und entfernt das Angebot bei null; ein unbegrenztes Angebot bleibt. Die genommene Ware zählt für den Handelsnachweis. Den Händler lehrt der Weg, nicht der Tausch.',
-            'Du kannst ein Angebot jederzeit zurückziehen. Ware, die schon unterwegs zurück ist, kehrt ins Lagerhaus zurück. Ein Angebot endet, wenn das Lagerhaus zerstört wird, den Besitzer wechselt, die Lagerung verliert oder kein Lagerhaus mehr ist; ein Ausbau pausiert es bis zum Ende.',
+            'In jedem deiner fertigen Lagerhäuser kannst du bis zu {{trade.offerMaxOpen}} Angebote einstellen. In einem Angebot gibst du höchstens {{trade.offerMaxAmount}} Stück einer Ware für höchstens {{trade.offerMaxAmount}} Stück einer anderen.',
+            'Das Lagerhaus muss beide Waren lagern können und darf nicht mit Verbündeten geteilt sein.',
+            'Du legst fest, wie viele Tauschvorgänge das Angebot annimmt, bis zu {{trade.offerMaxCount}} oder unbegrenzt. Nach dem letzten verschwindet es.',
+            'Deine Freunde erhalten eine Nachricht über ein neues Angebot. Sie sehen es im Fenster Diplomatie und können es in eine Handelsroute aufnehmen.',
+            'Der Händler muss die ganze Menge jeder Ware auf einmal tragen können, und das Lagerhaus muss die abgegebene Ware haben. Fehlt etwas, wartet der Händler.',
+            'Ein Tausch zählt im Fenster Diplomatie zu den gehandelten Waren. Erfahrung bringt dem Händler der Weg, nicht der Tausch.',
+            'Du kannst ein Angebot jederzeit zurückziehen. Ware, die schon auf dem Rückweg ist, kehrt ins Lagerhaus zurück.',
+            'Ein Angebot endet, wenn das Lagerhaus zerstört wird oder den Besitzer wechselt. Während eines Ausbaus ruht es.',
           ],
         },
         {

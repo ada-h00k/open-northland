@@ -143,14 +143,20 @@ export const ECONOMY: ArticleGroup = {
             'Pracownicy i mieszkańcy wychodzą na czas rozbudowy, a potem wracają na swoje miejsca.',
             'Po ukończeniu budynek ma pełne zdrowie nowego poziomu.',
             'Gdy anulujesz rozbudowę, budynek odzyskuje swoje zapasy, ale dostarczony materiał przepada.',
-            'Budynek zwykle trzyma wolne miejsce na swoje dalsze poziomy. Gdy przy stawianiu włączysz „Nie rezerwuj miejsca na rozbudowę”, zajmie tylko miejsce swojego poziomu i może stać na miejscu pod rozbudowę innych. Budynku, któremu coś stoi na drodze, nie rozbudujesz, póki to miejsce się nie zwolni.',
+            'Budynek zwykle trzyma wolne miejsce na swoje dalsze poziomy. Gdy przy stawianiu włączysz „Nie rezerwuj miejsca na rozbudowę”, zajmie tylko miejsce swojego poziomu i może stać na miejscu pod rozbudowę innych.',
+            'Gdy coś stoi na miejscu potrzebnym na wyższy poziom, budynku nie rozbudujesz, póki się nie zwolni.',
           ],
         },
         {
           h: 'Naprawa',
         },
         {
-          p: 'Budowniczy przywraca budynkowi {{repair.minPerSwing}}-{{repair.maxPerSwing}} zdrowia na uderzenie, a jeden budynek naprawia naraz najwyżej {{repair.crew}} Budowniczych. Naprawa nie kosztuje materiału. Palisadę i bramę naprawia się inaczej, doświadczenie i narzędzie nic tam nie zmieniają: [[article:walls|Palisady i bramy]]. Tak samo naprawia twój uszkodzony statek, gdy stoi przy brzegu: [[article:vehicles|Pojazdy i statki]].',
+          list: [
+            'Budowniczy przywraca budynkowi {{repair.minPerSwing}}-{{repair.maxPerSwing}} zdrowia na uderzenie. Jeden budynek naprawia naraz najwyżej {{repair.crew}} Budowniczych.',
+            'Naprawa nie kosztuje materiału.',
+            'Przy palisadzie i bramie doświadczenie i narzędzie nic nie zmieniają: [[article:walls|Palisady i bramy]].',
+            'Budowniczy naprawia też twój uszkodzony statek, gdy stoi przy brzegu: [[article:vehicles|Pojazdy i statki]].',
+          ],
         },
         {
           p: 'Budowniczy sam nie naprawia przez {{repair.calmSeconds}} s od ostatniego trafienia ani wtedy, gdy w promieniu {{alert.standTo}} hexów trwa walka. Na twój rozkaz pójdzie od razu.',
@@ -216,7 +222,11 @@ export const ECONOMY: ArticleGroup = {
           h: 'Co dzieje się z licznikami',
         },
         {
-          p: 'Każdy pracownik ma własne liczniki, więc 2 ludzi w jednym warsztacie może robić 2 różne produkty. Liczniki znikają, gdy pracownik zmieni zawód, zostanie zwolniony albo pójdzie do warsztatu innego rodzaju, także po zburzeniu budynku. Przejście prosto do warsztatu tego samego rodzaju, na dowolnym poziomie, i rozbudowa ich nie zmieniają, a produkty, których wcześniej nie miał, startują od 0.',
+          list: [
+            'Każdy pracownik ma własne liczniki, więc 2 ludzi w jednym warsztacie może robić 2 różne produkty.',
+            'Liczniki znikają, gdy pracownik zmieni zawód, zostanie zwolniony albo pójdzie do warsztatu innego rodzaju, a także po zburzeniu budynku.',
+            'Liczniki zostają po rozbudowie i po przejściu prosto do warsztatu tego samego rodzaju, na dowolnym poziomie. Produkty, których pracownik wcześniej nie miał, startują od 0.',
+          ],
         },
         {
           h: 'Kilka produktów naraz',
@@ -390,7 +400,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Każde podlanie podnosi o 1 etap to pole i 6 sąsiednich, więc jedno pole potrzebuje najwyżej {{field.waterings}} podlań. Bez wody pole też rośnie samo, tylko powoli: 1 etap co {{field.stageSeconds}} s. Po ścięciu zostaje 1 sztuka plonu albo 2, gdy doświadczenie pracownika albo narzędzie Farmera da podwójny zbiór ([[article:exp-work|Doświadczenie w pracy]]), a w tym miejscu można znowu siać.',
+          list: [
+            'Każde podlanie podnosi o 1 etap to pole i 6 sąsiednich. Jedno pole potrzebuje najwyżej {{field.waterings}} podlań.',
+            'Bez wody pole też rośnie, tylko powoli: 1 etap co {{field.stageSeconds}} s.',
+            'Po ścięciu zostaje 1 sztuka plonu. Zostają 2, gdy doświadczenie pracownika albo narzędzie Farmera da podwójny zbiór: [[article:exp-work|Doświadczenie w pracy]]. W tym miejscu można znowu siać.',
+          ],
         },
         {
           p: 'Sianie i podlewanie nic nie kosztują, nawet Wody.',
@@ -407,7 +421,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Pola nie zasiejesz na piasku ani na drodze. Dzikie pola z mapy i pola po wyburzonym lub zniszczonym budynku liczą się do limitu poletka, jeśli leżą w jego zasięgu i da się do nich dojść. Własne pole budynku, do którego przez {{field.reclaimSeconds}} s nie da się dojść od jego drzwi, znika i zwalnia miejsce w limicie.',
+          list: [
+            'Pola nie zasiejesz na piasku ani na drodze.',
+            'Dzikie pola z mapy i pola po wyburzonym lub zniszczonym budynku liczą się do limitu poletka, jeśli leżą w jego zasięgu i da się do nich dojść.',
+            'Gdy przez {{field.reclaimSeconds}} s nie da się dojść do pola od drzwi jego budynku, pole znika i zwalnia miejsce w limicie.',
+          ],
         },
         {
           h: 'Co odrasta',
@@ -434,16 +452,17 @@ export const ECONOMY: ArticleGroup = {
               ['Ławica', '+1 ryba co {{fish.regrowSeconds}} s', '{{fish.swarmMax}} ryb'],
               [
                 'Drzewo',
-                'Ścięte drzewo w {{regrow.inTen}} na 10 przypadków po {{regrow.minMinutes}}-{{regrow.maxMinutes}} min zasiewa sadzonkę obok, jeśli znajdzie wolne miejsce z co najmniej {{regrow.forestTrees}} drzewami wokół i bez drogi w promieniu {{regrow.roadHexes}} hexów. Sadzonka rośnie o stopień co {{tree.growMinutes}} min',
+                'Ścięte drzewo w {{regrow.inTen}} na 10 przypadków po {{regrow.minMinutes}}-{{regrow.maxMinutes}} min zasiewa obok sadzonkę. Sadzonka rośnie o stopień co {{tree.growMinutes}} min',
                 '1 sadzonka na ścięte drzewo, ścinać można dopiero dorosłe',
               ],
               [
                 'Grzyb',
-                'Zebrany grzyb w {{regrow.inTen}} na 10 przypadków po {{regrow.mushroomMinMinutes}}-{{regrow.mushroomMaxMinutes}} min odrasta obok, jeśli znajdzie wolne miejsce z co najmniej {{regrow.forestTrees}} drzewami wokół i bez drogi w promieniu {{regrow.roadHexes}} hexów',
-                '1 grzyb na zebrany, tylko w lesie',
+                'Zebrany grzyb w {{regrow.inTen}} na 10 przypadków odrasta obok po {{regrow.mushroomMinMinutes}}-{{regrow.mushroomMaxMinutes}} min',
+                '1 grzyb na zebrany',
               ],
               ['Skała, złoże', 'Nie odrastają', '-'],
             ],
+            foot: 'Drzewa i grzyby odrastają tylko w lesie: na wolnym miejscu z co najmniej {{regrow.forestTrees}} drzewami wokół i bez drogi w promieniu {{regrow.roadHexes}} hexów.',
           },
         },
       ],
@@ -467,7 +486,11 @@ export const ECONOMY: ArticleGroup = {
           h: 'Skąd osadnik ma narzędzie',
         },
         {
-          p: 'Narzędzia rozdaje [[article:assistant|Asystent]], gdy włączysz w nim narzędzia, albo ty swoim rozkazem. Osadnik bez narzędzia sam idzie wtedy po nie do magazynu i bierze Żelazne, a jeśli ich nie ma, Drewniane. Drewniane na Żelazne wymienia Asystent, gdy włączone są przełączniki "Żelazne Narzędzia" i "Wymieniaj drewniane", a w magazynie leżą wolne Żelazne. Drewniane wraca do magazynu ze swoim zużyciem, chyba że jest prawie całkiem zużyte.',
+          list: [
+            'Narzędzia rozdaje [[article:assistant|Asystent]], gdy je w nim włączysz, albo ty swoim rozkazem. Osadnik sam idzie wtedy do magazynu po Żelazne, a gdy ich nie ma, po Drewniane.',
+            'Asystent wymienia Drewniane na Żelazne, gdy włączysz "Żelazne Narzędzia" i "Wymieniaj drewniane", a w magazynie leżą wolne Żelazne.',
+            'Wymienione Drewniane wraca do magazynu ze swoim zużyciem, chyba że jest prawie całkiem zużyte.',
+          ],
         },
         {
           h: 'Kto korzysta',
@@ -486,9 +509,10 @@ export const ECONOMY: ArticleGroup = {
                 'Mniej uderzeń na sztukę materiału: [[article:construction|Budowa]]',
               ],
               [
-                '[[job:hunter|Myśliwy]], [[job:carrier|Tragarz]]',
-                'Nic, a w [[building:work_hunter_hut|Chacie myśliwego]] Myśliwy: więcej sztuk z cyklu',
+                '[[job:hunter|Myśliwy]]',
+                'Więcej sztuk z cyklu w [[building:work_hunter_hut|Chacie myśliwego]], poza nią nic',
               ],
+              ['[[job:carrier|Tragarz]]', 'Nic'],
               ['Żołnierze, bohaterowie', 'Nie noszą narzędzi'],
             ],
           },
@@ -551,7 +575,7 @@ export const ECONOMY: ArticleGroup = {
           h: 'Priorytet',
         },
         {
-          p: 'Priorytet ustawiasz w magazynie, Kwaterze głównej, Koszarach lub wieży. Tragarze tego budynku zwożą wtedy dany towar z innych magazynów, warsztatów, bizantyjskich domów i stosów, dopóki jest na niego miejsce. Nowo zbudowane Koszary mają od razu priorytet na [[good:coin|Monety]]; gdy zdejmiesz go w którychkolwiek swoich Koszarach, kolejne Koszary do końca meczu startują bez niego.',
+          p: 'Priorytet ustawiasz w magazynie, Kwaterze głównej, Koszarach lub wieży. Tragarze tego budynku zwożą wtedy dany towar z innych magazynów, warsztatów, bizantyjskich domów i stosów, dopóki jest na niego miejsce. Nowo zbudowane Koszary mają od razu priorytet na [[good:coin|Monety]]. Gdy zdejmiesz go choć w jednych, następne do końca meczu startują bez niego.',
         },
         {
           h: 'Minimum',
@@ -566,7 +590,14 @@ export const ECONOMY: ArticleGroup = {
           h: 'Udostępnianie sojusznikom',
         },
         {
-          p: 'W panelu magazynu możesz udostępnić go graczowi, z którym jesteście wobec siebie przyjaźni: [[article:diplomacy|Dyplomacja]]. Jego ludzie biorą wtedy z niego towary i odkładają je do niego jak do własnego magazynu, a jego Handlarz może dodać go do trasy jak własny. Towary pozostają twoje, a twoje minimum i pojemność magazynu nadal obowiązują. Udostępnienie kończy się, gdy któryś z was przestaje być przyjazny albo magazyn jest rozbudowywany, i samo nie wraca. Gracz komputerowy bierze z niego towary, ale swoich do niego nie odkłada. Kwatery głównej ani magazynu z ofertami handlowymi nie da się udostępnić.',
+          list: [
+            'W panelu magazynu możesz udostępnić go graczowi, z którym jesteście wobec siebie przyjaźni: [[article:diplomacy|Dyplomacja]].',
+            'Jego ludzie biorą z niego i odkładają do niego towary jak we własnym magazynie, a jego Kupiec może dodać go do trasy.',
+            'Towary pozostają twoje. Twoje minimum i pojemność magazynu nadal obowiązują.',
+            'Udostępnienie kończy się, gdy któryś z was przestaje być przyjazny albo magazyn jest rozbudowywany. Samo nie wraca.',
+            'Gracz komputerowy bierze z niego towary, ale swoich nie odkłada.',
+            'Nie udostępnisz Kwatery głównej ani magazynu z ofertami handlowymi.',
+          ],
         },
         {
           h: 'Wóz',
@@ -586,13 +617,21 @@ export const ECONOMY: ArticleGroup = {
           h: 'Stosy na ziemi',
         },
         {
-          p: 'Stos na ziemi jest niczyj, może go wziąć każdy. Twoi ludzie omijają stos leżący w zasięgu łucznika stojącego na wrogiej wieży, {{shortBow.towerMax}} hexów od najbliższej ściany wieży z krótkim łukiem i {{longBow.towerMax}} z długim, żeby nikt nie szedł po niego pod jego ostrzał. Wroga wieża bez łucznika nikogo nie odstrasza. Tam posyła człowieka nadal Twój własny rozkaz założenia przedmiotu, a także flaga robocza, którą postawisz Tragarzowi. Skąd Tragarz zbiera stosy: [[article:work-flag|Flaga robocza]].',
+          list: [
+            'Stos na ziemi jest niczyj, może go wziąć każdy. Skąd zbiera je Tragarz: [[article:work-flag|Flaga robocza]].',
+            'Twoi ludzie omijają stos, do którego dostrzeli łucznik na wrogiej wieży: {{shortBow.towerMax}} hexów od jej najbliższej ściany z Krótkim Łukiem i {{longBow.towerMax}} z Długim. Wieża bez łucznika nikogo nie odstrasza.',
+            'Ktoś pójdzie tam tylko wtedy, gdy każesz mu założyć leżący tam przedmiot albo postawisz w pobliżu flagę roboczą Tragarza.',
+          ],
         },
         {
           h: 'Doświadczony Tragarz',
         },
         {
-          p: 'Doświadczony [[job:carrier|Tragarz]] niesie naraz {{haul.pair}} sztuki jednego towaru, nigdy dwóch różnych. Jego doświadczenie mówi, w ilu kursach: przy 50% w co drugim, przy 100% w każdym. Podnosi je po jednej, z jednego magazynu lub stosu albo drugą ze stosu leżącego najwyżej {{haul.pairReach}} hexów dalej, i tylko gdy cel ma na nią miejsce. Gdy drugiej sztuki nie ma, prawo do niej czeka na następny kurs. Odkłada obie naraz. Tak samo ładuje i rozładowuje wóz i tak samo pomaga na wozie lub statku. Z pełnymi rękami idzie tak samo szybko jak z jedną sztuką.',
+          list: [
+            'Doświadczony [[job:carrier|Tragarz]] niesie naraz {{haul.pair}} sztuki jednego towaru: przy 50% doświadczenia w co drugim kursie, przy 100% w każdym.',
+            'Drugą sztukę bierze z tego samego miejsca albo ze stosu najwyżej {{haul.pairReach}} hexów dalej, i tylko gdy cel ma na nią miejsce. Gdy jej nie znajdzie, weźmie dwie sztuki w następnym kursie.',
+            'Tak samo nosi przy załadunku i rozładunku wozu lub statku. Dwie sztuki nie spowalniają go bardziej niż jedna.',
+          ],
         },
       ],
       see: [
@@ -887,12 +926,12 @@ export const ECONOMY: ArticleGroup = {
               ],
               [
                 '[[good:amulet_speed|Amulet Wiatru]]',
-                '-{{step.amuletSaved}} s, kary tylko w {{step.amuletPenaltyPct}}%',
+                '-{{step.amuletSaved}} s, a spowolnienia liczą się tylko w {{step.amuletPenaltyPct}}%',
               ],
               ['Żołnierz Franków', '+{{nation.frankStepExtra}} s'],
               ['Żołnierz Saracenów', '-{{nation.saracenStepSaved}} s'],
             ],
-            foot: 'Krok nigdy nie trwa krócej niż {{step.shortest}} s. Karą jest wszystko ponad krok w butach po drodze: trudniejszy teren, bose stopy i dodatki z tej tabeli. Amulet Wiatru liczy ich sumę w {{step.amuletPenaltyPct}}%, w górę. Bohaterów ciężar nie spowalnia. Ile zwalnia wóz: [[article:vehicles|Pojazdy i statki]].',
+            foot: 'Krok nigdy nie trwa krócej niż {{step.shortest}} s. Spowolnieniem jest wszystko ponad krok w butach po drodze: trudniejszy teren, bose stopy i dodatki z tej tabeli. Bohaterów ciężar nie spowalnia. Ile zwalnia wóz: [[article:vehicles|Pojazdy i statki]].',
           },
         },
         {
@@ -924,7 +963,7 @@ export const ECONOMY: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: 'Tak samo u wszystkich plemion. Dodaj ciężar broni do ciężaru pancerza z tabeli Pancerze: [[article:damage|Kalkulator obrażeń]].',
+            foot: 'We wszystkich nacjach tak samo. Dodaj ciężar broni do ciężaru pancerza z tabeli Pancerze: [[article:damage|Kalkulator obrażeń]].',
           },
         },
         {
@@ -972,7 +1011,7 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: 'Z wozem każda sztuka jest podnoszona przy wozie przez czas z tabeli i noszona między wozem a drzwiami budynku. Oddanie albo odebranie jej w środku trwa tyle, co rękami. Doświadczony Kupiec nosi tam {{haul.pair}} sztuki naraz, przy 50% doświadczenia co drugi raz. W handlu z cudzym budynkiem zawsze nosi po jednej.',
+          p: 'Kupiec z wozem podnosi przy nim każdą sztukę przez czas z tabeli i nosi ją między wozem a drzwiami budynku. Oddaje ją i odbiera w środku tak samo długo jak bez wozu. Doświadczony Kupiec nosi tam {{haul.pair}} sztuki naraz, przy 50% doświadczenia co drugi raz. W handlu z cudzym budynkiem zawsze nosi po jednej.',
         },
         {
           p: 'Gdy wóz jedzie pełny w jedną stronę i pusty z powrotem, oba wozy przewożą tyle samo na trasie około {{trade.cartParLand}} hexów po lądzie albo {{trade.cartParRoad}} hexów drogą. Na krótszej trasie lepszy jest Wózek Ręczny, na dłuższej Zaprzęg.',
@@ -1028,7 +1067,7 @@ export const ECONOMY: ArticleGroup = {
             'Żeby dodać budynek do trasy, obie strony muszą być wobec siebie przyjazne. Później wystarczy, że przyjazne jest plemię Kupca: [[article:diplomacy|Dyplomacja]].',
             'Oferta to N sztuk jednego towaru za M sztuk innego, a liczby ustala mapa. Trasa obsługuje jedną ofertę naraz.',
             'Komputer płaci z oferty, nie z zapasów budynku, więc Kupiec nie czeka na towar.',
-            '"zostaw N" zostawia w twoim budynku N sztuk towaru na sprzedaż. Limit powrotu N kończy handel, gdy twój budynek ma już N sztuk zapłaty.',
+            '"zostaw N" zostawia w twoim budynku N sztuk towaru na sprzedaż. "do N" kończy handel, gdy twój budynek ma już N sztuk zapłaty.',
           ],
         },
         {
@@ -1036,11 +1075,14 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           list: [
-            'W każdym swoim ukończonym magazynie możesz wystawić do {{trade.offerMaxOpen}} ofert. Każda oferta daje najwyżej {{trade.offerMaxAmount}} sztuk jednego towaru za najwyżej {{trade.offerMaxAmount}} sztuk innego; magazyn musi móc przechowywać oba towary i nie może być udostępniony sojusznikom.',
-            'Ustaw, ile wymian przyjmuje oferta, do {{trade.offerMaxCount}}, albo wybierz bez limitu. Przyjaciele widzą ofertę w oknie dyplomacji i mogą wybrać ją na trasie handlowej; wystawienie wysyła im wiadomość.',
-            'Wymiana odbywa się naraz: Kupiec musi udźwignąć całą ilość każdego z towarów, a magazyn musi mieć towar, który oddaje. Jeśli czegoś brakuje, Kupiec czeka; nie ma częściowej wymiany.',
-            'Każda ukończona wymiana zmniejsza ograniczoną liczbę o jeden i usuwa ofertę przy zerze; oferta bez limitu zostaje. Zabrany towar liczy się do wymienionych towarów. Kupca uczy droga, nie sama wymiana.',
-            'Ofertę możesz wycofać w każdej chwili. Towar już w drodze powrotnej wraca do magazynu. Oferta kończy się, gdy magazyn zostanie zniszczony, zmieni właściciela, straci przechowywanie lub przestanie być magazynem; ulepszenie ją wstrzymuje do końca.',
+            'W każdym swoim ukończonym magazynie możesz wystawić do {{trade.offerMaxOpen}} ofert. W jednej ofercie dajesz najwyżej {{trade.offerMaxAmount}} sztuk jednego towaru za najwyżej {{trade.offerMaxAmount}} sztuk innego.',
+            'Magazyn musi przyjmować oba towary i nie może być udostępniony sojusznikom.',
+            'Ustalasz, ile wymian przyjmie oferta, do {{trade.offerMaxCount}} albo bez limitu. Po ostatniej wymianie oferta znika.',
+            'Przyjaciele dostają wiadomość o nowej ofercie. Widzą ją w oknie Dyplomacja i mogą dodać do trasy handlowej.',
+            'Kupiec musi udźwignąć naraz całą ilość każdego z towarów, a magazyn musi mieć towar, który oddaje. Gdy czegoś brakuje, Kupiec czeka.',
+            'Wymiana liczy się do "Wymienionych towarów" w oknie Dyplomacja. Doświadczenie daje Kupcowi droga, nie sama wymiana.',
+            'Ofertę możesz wycofać w każdej chwili. Towar, który jest już w drodze powrotnej, wraca do magazynu.',
+            'Oferta kończy się, gdy magazyn zostanie zniszczony albo zmieni właściciela. Na czas rozbudowy jest wstrzymana.',
           ],
         },
         {

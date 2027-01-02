@@ -149,14 +149,20 @@ export const ECONOMY: ArticleGroup = {
             'Lavoratori e residenti escono durante il miglioramento e poi tornano ai loro posti.',
             "Alla fine l'edificio ha la salute piena del nuovo livello.",
             "Se annulli il miglioramento, l'edificio recupera le sue scorte, ma il materiale consegnato è perso.",
-            'Di solito un edificio tiene libero lo spazio per i suoi livelli successivi. Se mentre lo piazzi attivi "Non riservare spazio per i miglioramenti", occupa solo lo spazio del suo livello e può stare sullo spazio che altri tengono per i miglioramenti. Un edificio con qualcosa in mezzo non si migliora finché quello spazio non si libera.',
+            'Di solito un edificio tiene libero lo spazio per i suoi livelli successivi. Se mentre lo piazzi attivi "Non riservare spazio per i miglioramenti", occupa solo lo spazio del suo livello e può stare sullo spazio che altri tengono per i miglioramenti.',
+            'Un edificio con qualcosa in mezzo non si migliora finché quello spazio non si libera.',
           ],
         },
         {
           h: 'Riparazioni',
         },
         {
-          p: 'Un costruttore restituisce a un edificio {{repair.minPerSwing}}-{{repair.maxPerSwing}} punti di salute per colpo, e al massimo {{repair.crew}} costruttori riparano lo stesso edificio contemporaneamente. Le riparazioni non costano materiale. Palizzate e cancelli si riparano in un altro modo, e lì esperienza e attrezzi non cambiano nulla: [[article:walls|Palizzate e cancelli]]. Allo stesso modo ripara una tua nave danneggiata mentre è attraccata: [[article:vehicles|Veicoli e navi]].',
+          list: [
+            'Un costruttore restituisce a un edificio {{repair.minPerSwing}}-{{repair.maxPerSwing}} punti di salute per colpo, e al massimo {{repair.crew}} costruttori riparano lo stesso edificio contemporaneamente.',
+            'Le riparazioni non costano materiale.',
+            'Palizzate e cancelli si riparano in un altro modo, e lì esperienza e attrezzi non cambiano nulla: [[article:walls|Palizzate e cancelli]].',
+            'Allo stesso modo ripara una tua nave danneggiata mentre è attraccata: [[article:vehicles|Veicoli e navi]].',
+          ],
         },
         {
           p: "Un costruttore non ripara di sua iniziativa per {{repair.calmSeconds}} s dopo l'ultimo colpo subito, né mentre c'è un combattimento entro {{alert.standTo}} esagoni. Su tuo ordine va subito.",
@@ -229,7 +235,11 @@ export const ECONOMY: ArticleGroup = {
           h: 'Cosa succede ai contatori',
         },
         {
-          p: "Ogni lavoratore ha i suoi contatori, così 2 uomini nella stessa bottega possono fare 2 prodotti diversi. I contatori spariscono quando un lavoratore cambia professione, viene licenziato o va in una bottega di altro tipo, anche quando l'edificio viene demolito. Il passaggio diretto a una bottega dello stesso tipo, di qualsiasi livello, e un miglioramento non li toccano, e i prodotti che prima non aveva partono da 0.",
+          list: [
+            'Ogni lavoratore ha i suoi contatori, così 2 uomini nella stessa bottega possono fare 2 prodotti diversi.',
+            "I contatori spariscono quando un lavoratore cambia professione, viene licenziato o va in una bottega di altro tipo, anche quando l'edificio viene demolito.",
+            'Il passaggio diretto a una bottega dello stesso tipo, di qualsiasi livello, e un miglioramento non li toccano, e i prodotti che prima non aveva partono da 0.',
+          ],
         },
         {
           h: 'Più prodotti insieme',
@@ -403,7 +413,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: "Ogni annaffiatura fa salire di 1 stadio quel campo e i 6 campi vicini, quindi un campo ha bisogno al massimo di {{field.waterings}} annaffiature. Senza acqua un campo cresce anche da solo, ma lentamente: 1 stadio ogni {{field.stageSeconds}} s. Dopo la mietitura resta 1 pezzo di raccolto, o 2 quando l'esperienza del lavoratore o l'attrezzo del contadino porta un raccolto doppio ([[article:exp-work|Esperienza di lavoro]]), e il punto si può seminare di nuovo.",
+          list: [
+            'Ogni annaffiatura fa salire di 1 stadio quel campo e i 6 campi vicini, quindi un campo ha bisogno al massimo di {{field.waterings}} annaffiature.',
+            'Senza acqua un campo cresce anche da solo, ma lentamente: 1 stadio ogni {{field.stageSeconds}} s.',
+            "Dopo la mietitura resta 1 pezzo di raccolto, o 2 quando l'esperienza del lavoratore o l'attrezzo del contadino porta un raccolto doppio ([[article:exp-work|Esperienza di lavoro]]), e il punto si può seminare di nuovo.",
+          ],
         },
         {
           p: "Semina e annaffiatura non costano niente, nemmeno l'acqua.",
@@ -420,7 +434,11 @@ export const ECONOMY: ArticleGroup = {
           },
         },
         {
-          p: "Non puoi seminare un campo sulla sabbia o su una strada. I campi selvatici della mappa e quelli lasciati da un edificio demolito o distrutto contano nel limite dell'appezzamento se si trovano nel suo raggio e si possono raggiungere. Un campo dell'edificio stesso che nessuno può raggiungere dalla sua porta per {{field.reclaimSeconds}} s sparisce e libera un posto nel limite.",
+          list: [
+            'Non puoi seminare un campo sulla sabbia o su una strada.',
+            "I campi selvatici della mappa e quelli lasciati da un edificio demolito o distrutto contano nel limite dell'appezzamento se si trovano nel suo raggio e si possono raggiungere.",
+            "Un campo dell'edificio stesso che nessuno può raggiungere dalla sua porta per {{field.reclaimSeconds}} s sparisce e libera un posto nel limite.",
+          ],
         },
         {
           h: 'Cosa ricresce',
@@ -447,16 +465,17 @@ export const ECONOMY: ArticleGroup = {
               ['Banco di pesci', '+1 pesce ogni {{fish.regrowSeconds}} s', '{{fish.swarmMax}} pesci'],
               [
                 'Albero',
-                "Un albero abbattuto, {{regrow.inTen}} volte su 10, fa nascere un alberello lì vicino dopo {{regrow.minMinutes}}-{{regrow.maxMinutes}} min, in un punto libero con almeno {{regrow.forestTrees}} alberi intorno e nessuna strada entro {{regrow.roadHexes}} esagoni. L'alberello cresce di uno stadio ogni {{tree.growMinutes}} min",
+                "Un albero abbattuto, {{regrow.inTen}} volte su 10, fa nascere un alberello lì vicino dopo {{regrow.minMinutes}}-{{regrow.maxMinutes}} min. L'alberello cresce di uno stadio ogni {{tree.growMinutes}} min",
                 '1 alberello per albero abbattuto, si può abbattere solo da adulto',
               ],
               [
                 'Fungo',
-                'Un fungo raccolto, {{regrow.inTen}} volte su 10, ricresce lì vicino dopo {{regrow.mushroomMinMinutes}}-{{regrow.mushroomMaxMinutes}} min, in un punto libero con almeno {{regrow.forestTrees}} alberi intorno e nessuna strada entro {{regrow.roadHexes}} esagoni',
-                '1 fungo per ogni fungo raccolto, solo in un bosco',
+                'Un fungo raccolto, {{regrow.inTen}} volte su 10, ricresce lì vicino dopo {{regrow.mushroomMinMinutes}}-{{regrow.mushroomMaxMinutes}} min',
+                '1 fungo per ogni fungo raccolto',
               ],
               ['Roccia, giacimento', 'Non ricrescono mai', '-'],
             ],
+            foot: 'Alberi e funghi ricrescono solo in un bosco: in un punto libero con almeno {{regrow.forestTrees}} alberi intorno e nessuna strada entro {{regrow.roadHexes}} esagoni.',
           },
         },
       ],
@@ -480,7 +499,11 @@ export const ECONOMY: ArticleGroup = {
           h: 'Dove un colono prende un attrezzo',
         },
         {
-          p: "Gli attrezzi vengono distribuiti dall'[[article:assistant|Assistente]] quando attivi le sue righe degli attrezzi, oppure su tuo ordine. Un colono senza attrezzo va allora da solo a prenderne uno in un magazzino e sceglie quello di ferro, o quello di legno se non ce n'è di ferro. L'Assistente sostituisce un attrezzo di legno con uno di ferro quando le opzioni «Attrezzi di ferro» e «Sostituisci quelli di legno» sono attive e un magazzino ha un attrezzo di ferro libero. L'attrezzo di legno torna in magazzino con la sua usura, a meno che non sia quasi consumato.",
+          list: [
+            "Gli attrezzi vengono distribuiti dall'[[article:assistant|Assistente]] quando attivi le sue righe degli attrezzi, oppure su tuo ordine. Un colono senza attrezzo va allora da solo a prenderne uno in un magazzino e sceglie quello di ferro, o quello di legno se non ce n'è di ferro.",
+            "L'Assistente sostituisce un attrezzo di legno con uno di ferro quando le opzioni «Attrezzi di ferro» e «Sostituisci quelli di legno» sono attive e un magazzino ha un attrezzo di ferro libero.",
+            "L'attrezzo di legno torna in magazzino con la sua usura, a meno che non sia quasi consumato.",
+          ],
         },
         {
           h: 'Chi ne trae vantaggio',
@@ -499,9 +522,10 @@ export const ECONOMY: ArticleGroup = {
                 'Meno colpi per pezzo di materiale: [[article:construction|Costruzione]]',
               ],
               [
-                '[[job:hunter|Cacciatore]], [[job:carrier|trasportatore]]',
-                'Niente, ma nella [[building:work_hunter_hut|Capanna del cacciatore]] il cacciatore produce di più a ogni ciclo',
+                '[[job:hunter|Cacciatore]]',
+                'Più pezzi a ogni ciclo nella [[building:work_hunter_hut|Capanna del cacciatore]], fuori niente',
               ],
+              ['[[job:carrier|Trasportatore]]', 'Niente'],
               ['Soldati, eroi', 'Non portano attrezzi'],
             ],
           },
@@ -579,7 +603,14 @@ export const ECONOMY: ArticleGroup = {
           h: 'Condivisione con gli alleati',
         },
         {
-          p: 'Nel pannello di un magazzino puoi aprirlo a un giocatore con cui siete amichevoli a vicenda: [[article:diplomacy|Diplomazia]]. La sua gente allora vi prende merci e ve ne porta come in un magazzino proprio, e il suo mercante può metterlo su una rotta come uno dei suoi. Le merci restano tue, e valgono ancora la tua scorta minima e la capacità del magazzino. La condivisione finisce quando uno di voi smette di essere amichevole o il magazzino viene ampliato, e non torna da sola. Un giocatore del computer ne prende le merci ma non vi porta mai le proprie. Il Quartier generale e un magazzino con offerte di commercio non si possono condividere.',
+          list: [
+            'Nel pannello di un magazzino puoi aprirlo a un giocatore con cui siete amichevoli a vicenda: [[article:diplomacy|Diplomazia]].',
+            'La sua gente allora vi prende merci e ve ne porta come in un magazzino proprio, e il suo mercante può metterlo su una rotta come uno dei suoi.',
+            'Le merci restano tue, e valgono ancora la tua scorta minima e la capacità del magazzino.',
+            'La condivisione finisce quando uno di voi smette di essere amichevole o il magazzino viene ampliato, e non torna da sola.',
+            'Un giocatore del computer ne prende le merci ma non vi porta mai le proprie.',
+            'Il Quartier generale e un magazzino con offerte di commercio non si possono condividere.',
+          ],
         },
         {
           h: 'Carretto',
@@ -599,13 +630,21 @@ export const ECONOMY: ArticleGroup = {
           h: 'Mucchi a terra',
         },
         {
-          p: 'Un mucchio a terra non è di nessuno, e chiunque può prenderlo. La tua gente lascia stare un mucchio che giace a portata di un arciere in piedi su una torre nemica, {{shortBow.towerMax}} esagoni dal muro più vicino della torre con un arco corto e {{longBow.towerMax}} con un arco lungo, così nessuno va a prenderlo sotto il suo tiro. Una torre nemica senza arciere non tiene lontano nessuno. Un tuo ordine di indossare un equipaggiamento manda comunque un uomo lì, e così una bandierina di lavoro che pianti per un trasportatore. Dove un trasportatore raccoglie i mucchi: [[article:work-flag|Bandierina di lavoro]].',
+          list: [
+            'Un mucchio a terra non è di nessuno, e chiunque può prenderlo. Dove un trasportatore raccoglie i mucchi: [[article:work-flag|Bandierina di lavoro]].',
+            'La tua gente lascia stare un mucchio che un arciere su una torre nemica può colpire: {{shortBow.towerMax}} esagoni dal muro più vicino della torre con un Arco corto e {{longBow.towerMax}} con un Arco lungo. Una torre senza arciere non tiene lontano nessuno.',
+            'Qualcuno ci va solo se gli ordini di indossare un oggetto che si trova lì, o se pianti lì vicino la bandierina di lavoro di un trasportatore.',
+          ],
         },
         {
           h: 'Trasportatore esperto',
         },
         {
-          p: "Un [[job:carrier|trasportatore]] esperto porta {{haul.pair}} pezzi dello stesso bene alla volta, mai due beni diversi. La sua esperienza dice in quanti viaggi: al 50% uno su due, al 100% in tutti. Li raccoglie uno alla volta, da un magazzino o da un mucchio, oppure il secondo da un mucchio a non più di {{haul.pairReach}} esagoni, e solo se la destinazione ha posto. Se un secondo pezzo non c'è, il diritto resta per il viaggio successivo. Li posa entrambi insieme. Allo stesso modo carica e scarica un carretto e aiuta su un carretto o una nave. A mani piene cammina veloce come con un pezzo solo.",
+          list: [
+            'Un [[job:carrier|trasportatore]] esperto porta {{haul.pair}} pezzi dello stesso bene alla volta: al 50% di esperienza un viaggio su due, al 100% in tutti.',
+            'Il secondo pezzo lo prende dallo stesso posto o da un mucchio a non più di {{haul.pairReach}} esagoni, e solo se la destinazione ha posto. Se non lo trova, ne prende due al viaggio successivo.',
+            'Allo stesso modo carica e scarica un carretto o una nave. Due pezzi non lo rallentano più di uno.',
+          ],
         },
       ],
       see: [
@@ -928,7 +967,7 @@ export const ECONOMY: ArticleGroup = {
               ['Soldato dei Franchi', '+{{nation.frankStepExtra}} s'],
               ['Soldato dei Saraceni', '-{{nation.saracenStepSaved}} s'],
             ],
-            foot: "Un passo non dura mai meno di {{step.shortest}} s. Penalità è tutto ciò che supera un passo con le scarpe su strada: terreno più difficile, piedi nudi e le aggiunte di questa tabella. L'Amuleto del vento ne conta la somma al {{step.amuletPenaltyPct}}%, arrotondata per eccesso. Il peso non rallenta gli eroi. Quanto rallenta un carretto: [[article:vehicles|Veicoli e navi]].",
+            foot: 'Un passo non dura mai meno di {{step.shortest}} s. Penalità è tutto ciò che supera un passo con le scarpe su strada: terreno più difficile, piedi nudi e le aggiunte di questa tabella. Il peso non rallenta gli eroi. Quanto rallenta un carretto: [[article:vehicles|Veicoli e navi]].',
           },
         },
         {
@@ -960,7 +999,7 @@ export const ECONOMY: ArticleGroup = {
               ],
             ],
             num: [1],
-            foot: "Uguale per tutte le tribù. Somma il peso dell'arma a quello dell'armatura dalla tabella Armature: [[article:damage|Calcolatore dei danni]].",
+            foot: "Uguale per tutti i popoli. Somma il peso dell'arma a quello dell'armatura dalla tabella Armature: [[article:damage|Calcolatore dei danni]].",
           },
         },
         {
@@ -1076,11 +1115,14 @@ export const ECONOMY: ArticleGroup = {
         },
         {
           list: [
-            "In ciascuno dei tuoi magazzini finiti puoi pubblicare fino a {{trade.offerMaxOpen}} offerte. Ogni offerta dà al massimo {{trade.offerMaxAmount}} pezzi di una merce per al massimo {{trade.offerMaxAmount}} di un'altra; il magazzino deve poter custodire entrambe le merci e non essere condiviso con gli alleati.",
-            "Scegli quanti scambi l'offerta accetta, fino a {{trade.offerMaxCount}}, oppure illimitato. I tuoi amici vedono l'offerta nella finestra di diplomazia e possono sceglierla su una rotta commerciale; pubblicandola ricevono un messaggio.",
-            "Lo scambio avviene tutto insieme: il mercante deve portare l'intera quantità di entrambe le merci e il magazzino deve avere la merce ceduta. Se manca qualcosa, il mercante aspetta; non c'è scambio parziale.",
-            "Ogni scambio completato riduce di uno un conteggio limitato e rimuove l'offerta a zero; un'offerta illimitata resta. La merce presa entra nel registro commerciale. Al mercante insegna la strada, non lo scambio.",
-            "Puoi ritirare un'offerta in qualsiasi momento. La merce già in viaggio di ritorno torna al magazzino. Un'offerta finisce se il magazzino viene distrutto, cambia proprietario, perde il deposito o non è più un magazzino; un potenziamento la sospende fino alla fine.",
+            "In ciascuno dei tuoi magazzini finiti puoi pubblicare fino a {{trade.offerMaxOpen}} offerte. In un'offerta dai al massimo {{trade.offerMaxAmount}} pezzi di una merce per al massimo {{trade.offerMaxAmount}} di un'altra.",
+            'Il magazzino deve poter custodire entrambe le merci e non essere condiviso con gli alleati.',
+            "Scegli quanti scambi l'offerta accetta, fino a {{trade.offerMaxCount}} o senza limite. Dopo l'ultimo l'offerta sparisce.",
+            'I tuoi amici ricevono un messaggio su una nuova offerta. La vedono nella finestra Diplomazia e possono aggiungerla a una rotta commerciale.',
+            "Il mercante deve poter portare in una volta l'intera quantità di ciascuna merce, e il magazzino deve avere la merce ceduta. Se manca qualcosa, il mercante aspetta.",
+            "Uno scambio conta tra le merci scambiate nella finestra Diplomazia. L'esperienza al mercante la dà la strada, non lo scambio.",
+            "Puoi ritirare un'offerta in qualsiasi momento. La merce già in viaggio di ritorno torna al magazzino.",
+            "Un'offerta finisce se il magazzino viene distrutto o cambia proprietario. Durante un ampliamento è sospesa.",
           ],
         },
         {
