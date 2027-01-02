@@ -262,11 +262,13 @@ function towerScan(
   return { circles, reach, ways, wish, targets };
 }
 
-/** One seat's defence circles, build reach, ways in and attacked spots, kept while the world and the list
- *  they were read from stand: a decision asks once per tower entry of its order. Derived read-state, never
+/** One seat's defence circles, build reach, ways in and attacked spots, kept while the world, the tick and
+ *  the list they were read from stand: a decision asks once per tower entry of its order. Derived read-state, never
  *  hashed. */
 interface ScanGround {
   readonly version: number;
+  /** The wish and the attacked spots age with the clock. */
+  readonly tick: number;
   readonly owned: readonly Entity[];
   readonly content: SystemContext['content'];
   /** The ring's tower, and the radius and garrison of its circle, 0 with none. */
@@ -302,6 +304,7 @@ function scanGround(
   if (
     held !== undefined &&
     held.version === world.mutationVersion &&
+    held.tick === ctx.tick &&
     held.owned === owned &&
     held.content === ctx.content &&
     held.building === building
@@ -325,6 +328,7 @@ function scanGround(
   const wish = towerWish(world, ctx, player, ways?.entries ?? [], near);
   const ground: ScanGround = {
     version: world.mutationVersion,
+    tick: ctx.tick,
     owned,
     content: ctx.content,
     building,
