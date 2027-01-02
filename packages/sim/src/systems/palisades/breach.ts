@@ -27,13 +27,13 @@ import { type BreachableWalls, breachWalls, standingWallAt, wallCellsOf } from '
 
 /** Who a breach opens the way for: the player's order, which returns to `resume` once the wall falls, or the
  *  march when that is null; or a fighter's own chase after `enemy`, which its stance keeps governing. */
-export type BreachOpener =
+type BreachOpener =
   | { readonly kind: 'order'; readonly resume: Entity | null }
   | { readonly kind: 'own'; readonly enemy: Entity };
 
 /** A refused route. `sealed` says the block overlay was already proved to refuse it, so it is not searched
  *  again. */
-export interface BarredRoute {
+interface BarredRoute {
   readonly start: NodeId;
   readonly goal: NodeId;
   readonly sealed?: boolean;

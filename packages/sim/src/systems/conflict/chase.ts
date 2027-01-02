@@ -81,7 +81,7 @@ import type { ArmedWith } from './weapons.js';
 /** The chase's pre-resolved target: the entity, the combat node the reach check measured (its own node for
  *  a unit, its nearest body node for a building or a wall), and that structure's whole body (`null` for a
  *  unit). */
-export interface ChaseTarget {
+interface ChaseTarget {
   readonly entity: Entity;
   readonly node: NodeId;
   readonly body: readonly NodeId[] | null;
@@ -90,7 +90,7 @@ export interface ChaseTarget {
 type DefendPost = EngageSpec['defend'];
 
 /** The band a chaser closes into, and whether it takes a melee contact slot there. */
-export interface ApproachBand extends WeaponBand {
+interface ApproachBand extends WeaponBand {
   readonly contact: boolean;
 }
 
