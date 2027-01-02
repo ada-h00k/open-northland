@@ -11,6 +11,7 @@ import {
   spawnSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
+import { staffRow } from '../setting.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
@@ -41,7 +42,7 @@ const WORKS_DONE = 40;
 /** Long enough for the first cloaks to be sewn and worn. */
 const RUN_TICKS = 2400;
 
-const { Equipment, setStockAmount, SettlerProgress } = components;
+const { Equipment, setStockAmount, Settler, SettlerProgress } = components;
 
 interface Cast {
   readonly bowmen: readonly Entity[];
@@ -71,20 +72,12 @@ function build(sim: Simulation): void {
     const building = placeBuiltSandboxBuilding(sim, type, WORKSHOP_AT.x, WORKSHOP_AT.y, HUMAN_PLAYER, {
       tribe: SARACEN,
     });
-    CREW.forEach((job, i) => {
-      const entity = spawnSettlerDirect(
-        sim,
-        job,
-        WORKSHOP_AT.x + i,
-        WORKSHOP_AT.y + CREW_BELOW,
-        HUMAN_PLAYER,
-        SARACEN,
-      );
-      if (job === JOB_TAILOR) teach(sim, entity, job);
-      sim.enqueueSetup({ kind: 'assignWorker', entity, building, jobPriority: [job] });
-      if (job === JOB_TAILOR)
-        sim.enqueue(playerCommand(HUMAN_PLAYER, { kind: 'setProductionGoods', entity, goods: [cloak] }));
-    });
+    const crewAt = { x: WORKSHOP_AT.x, y: WORKSHOP_AT.y + CREW_BELOW };
+    for (const entity of staffRow(sim, building, CREW, crewAt, SARACEN)) {
+      if (sim.world.get(entity, Settler).jobType !== JOB_TAILOR) continue;
+      teach(sim, entity, JOB_TAILOR);
+      sim.enqueue(playerCommand(HUMAN_PLAYER, { kind: 'setProductionGoods', entity, goods: [cloak] }));
+    }
   }
   const spawn =
     (soldier: SoldierSpawn) =>

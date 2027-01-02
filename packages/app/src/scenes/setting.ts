@@ -13,6 +13,7 @@ import {
   assignmentPriority,
   buildingDef,
   PALISADE_WALL_GFX_INDEX,
+  spawnSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
 
 /** The setting several scenes share: their water, their standing walls, their first posts and where the
@@ -67,4 +68,20 @@ export function standPalisade(
 export function hire(sim: Simulation, settler: Entity, building: Entity, buildingType: number): void {
   const jobPriority = assignmentPriority(buildingDef(sim, buildingType));
   sim.enqueueSetup({ kind: 'assignWorker', entity: settler, building, jobPriority });
+}
+
+/** Spawn a row of the player's workers eastward from a cell, one of each of `jobs`, and hire each into
+ *  `building` for his own trade from the first tick. */
+export function staffRow(
+  sim: Simulation,
+  building: Entity,
+  jobs: readonly number[],
+  from: { readonly x: number; readonly y: number },
+  tribe: number,
+): Entity[] {
+  return jobs.map((job, i) => {
+    const entity = spawnSettlerDirect(sim, job, from.x + i, from.y, HUMAN_PLAYER, tribe);
+    sim.enqueueSetup({ kind: 'assignWorker', entity, building, jobPriority: [job] });
+    return entity;
+  });
 }

@@ -10,6 +10,7 @@ import { components, type Simulation } from '@open-northland/sim';
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { placeBuiltSandboxBuilding, spawnSettlerDirect } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
+import { staffRow } from '../setting.js';
 import type { SceneDefinition } from '../types.js';
 import { marketTypeOf, standBazaar, unitsHoused } from './bazaar.js';
 
@@ -28,6 +29,8 @@ const WORKSHOPS = [
   { type: BUILDING_POTTERY_01, x: 17, y: 22, crew: [JOB_POTTER, JOB_POTTER, JOB_CARRIER] },
   { type: BUILDING_JOINERY_01, x: 30, y: 23, crew: [JOB_JOINER, JOB_JOINER, JOB_CARRIER] },
 ] as const;
+/** Cells below a workshop's anchor its crew starts on. */
+const CREW_BELOW = 3;
 const IDLERS_AT = [
   [21, 19],
   [24, 21],
@@ -58,10 +61,7 @@ function build(sim: Simulation): void {
   for (const [slug, units] of STORED) setStockAmount(sim.world, store, goodBySlug(sim, slug), units);
   for (const { type, x, y, crew } of WORKSHOPS) {
     const building = placeBuiltSandboxBuilding(sim, type, x, y, HUMAN_PLAYER, seat);
-    crew.forEach((job, i) => {
-      const entity = spawnSettlerDirect(sim, job, x + i, y + 3, HUMAN_PLAYER, SARACEN);
-      sim.enqueueSetup({ kind: 'assignWorker', entity, building, jobPriority: [job] });
-    });
+    staffRow(sim, building, crew, { x, y: y + CREW_BELOW }, SARACEN);
   }
   for (const [x, y] of IDLERS_AT) spawnSettlerDirect(sim, JOB_CIVILIST, x, y, HUMAN_PLAYER, SARACEN);
   const type = marketTypeOf(sim);

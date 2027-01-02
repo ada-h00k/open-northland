@@ -18,10 +18,10 @@ import {
   ARMED,
   placeBuiltSandboxBuilding,
   spawnSettlerAtNode,
-  spawnSettlerDirect,
 } from '@open-northland/world/game/sandbox/index';
 import { placedPositionOf, positionOf } from '@open-northland/world/game/snapshot/index';
 import { goodBySlug } from '../sandbox-queries.js';
+import { staffRow } from '../setting.js';
 import { toughen } from '../staging.js';
 import type { SceneDefinition, StageOrder } from '../types.js';
 
@@ -58,7 +58,7 @@ const FULL_TICKS = 45 * TICKS_PER_SECOND;
 const PYRAMID_AT = { x: 64, y: 58 } as const;
 /** The middle of its picture, which rises north of its door. */
 const PYRAMID_VIEW = { x: 65, y: 53 } as const;
-const PRIESTS = 3;
+const CREW = [JOB_PRIEST, JOB_PRIEST, JOB_PRIEST, JOB_CARRIER] as const;
 /** A store beside it with the oil and the coins of several more charges. */
 const STORE_AT = { x: 52, y: 58 } as const;
 const STORED_OFFERINGS = 40;
@@ -80,7 +80,7 @@ const MARCH = {
 const VIEW = { focus: { x: 35, y: 33 }, zoom: 0.6 } as const;
 const MARCH_VIEW = { x: (MARCH.fromX + MARCH.toX) / 2, y: 28 } as const;
 
-const { Health, SandBlown, Sandstorm, SettlerProgress, setStockAmount, Stance } = components;
+const { Health, SandBlown, Sandstorm, Settler, SettlerProgress, setStockAmount, Stance } = components;
 
 interface Cast {
   readonly stormed: readonly Entity[];
@@ -169,20 +169,10 @@ function standPyramid(sim: Simulation): void {
   });
   for (const offering of ['holy_oil', 'coin'])
     setStockAmount(sim.world, store, goodBySlug(sim, offering), STORED_OFFERINGS);
-  for (let i = 0; i <= PRIESTS; i++) {
-    const job = i < PRIESTS ? JOB_PRIEST : JOB_CARRIER;
-    const person = spawnSettlerDirect(
-      sim,
-      job,
-      PYRAMID_AT.x + i,
-      PYRAMID_AT.y + CREW_ROW,
-      HUMAN_PLAYER,
-      EGYPTIAN,
-    );
-    if (job === JOB_PRIEST)
+  const crewAt = { x: PYRAMID_AT.x, y: PYRAMID_AT.y + CREW_ROW };
+  for (const person of staffRow(sim, pyramid, CREW, crewAt, EGYPTIAN))
+    if (sim.world.get(person, Settler).jobType === JOB_PRIEST)
       sim.world.mut(person, SettlerProgress).learned = { job: [JOB_PRIEST], good: [chargeGood] };
-    sim.enqueueSetup({ kind: 'assignWorker', entity: person, building: pyramid, jobPriority: [job] });
-  }
 }
 
 function build(sim: Simulation): void {

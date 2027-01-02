@@ -6,6 +6,7 @@ import { components, type Entity, playerCommand, type Simulation } from '@open-n
 import { HUMAN_PLAYER } from '@open-northland/world/game/rules';
 import { placeBuiltSandboxBuilding, spawnSettlerDirect } from '@open-northland/world/game/sandbox/index';
 import { goodBySlug } from '../sandbox-queries.js';
+import { staffRow } from '../setting.js';
 import type { SceneDefinition } from '../types.js';
 
 /**
@@ -68,10 +69,7 @@ export function standBazaar(
   const bazaar = placeBuiltSandboxBuilding(sim, type, at.x, at.y, HUMAN_PLAYER, {
     tribe: SARACEN,
   });
-  CREW.forEach((job, i) => {
-    const entity = spawnSettlerDirect(sim, job, at.x + i, at.y + CREW_BELOW, HUMAN_PLAYER, SARACEN);
-    sim.enqueueSetup({ kind: 'assignWorker', entity, building: bazaar, jobPriority: [job] });
-  });
+  staffRow(sim, bazaar, CREW, { x: at.x, y: at.y + CREW_BELOW }, SARACEN);
   const order = (slug: string, deal: 'sell' | 'buy'): void =>
     sim.enqueue(
       playerCommand(HUMAN_PLAYER, {
