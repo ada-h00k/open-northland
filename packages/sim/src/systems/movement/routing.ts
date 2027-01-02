@@ -32,12 +32,11 @@ import { isValidNodeId } from '../spatial/nodes.js';
 import { type ChaseAsk, chasedUnitNode } from './chase-route.js';
 import type { LiveRoutes } from './group-routes.js';
 import { liveRoutesKey, liveRoutesOf } from './live-routes.js';
-import { MarchingMates } from './march/mates.js';
-import { layMarches } from './march/parties.js';
+import { layMarches, type MarchWay } from './march/parties.js';
 import { MARCH_MIN_NODES } from './march/plan.js';
 import { dropPath, restartLeg } from './nav-state.js';
 import { NO_PLAYER, type PathDrain, pathDrainOf } from './path-drain.js';
-import { freePlace, type RouteAsk, routeAskOf } from './route-ask.js';
+import { freePlace, type PendingRoute, type RouteAsk, routeAskOf } from './route-ask.js';
 import { grindStartCell, routeStartCell } from './route-start.js';
 import { settlerTraversal } from './traversal.js';
 import { beginWalkTurn } from './turning.js';
@@ -88,7 +87,6 @@ export function drainPathRequests(
   // The marches' own searches stay out of the budget: a guide that used it up, on a march that dealt nobody a
   // way, would hold every request back and be searched for again next tick.
   const laid = spent.explored;
-  let mates: MarchingMates | undefined;
   for (let i = 0; i < requests.length; i++) {
     const e = requests[i] as Entity;
     // A player order must not trickle into motion in entity-id order: whoever has no lane of a march still
@@ -109,107 +107,19 @@ export function drainPathRequests(
     drain.mask?.catchUp();
 
     const ask = routeAskOf(world, ctx, terrain, drain, e, req);
-    const { traversal, player, attackMoves, structures, bodies, searched, start, chases } = ask;
     // A man of a band may have been dealt the place of another. A chase leaves the march's own goal alone: he
     // walks on there once the wall or the enemy on the way has fallen.
-    if (planned !== undefined && !chases) orderTo(world, e, planned.asked);
-    const asked = planned?.asked ?? req.goal;
-    let goal =
-      planned?.goal ?? (chases ? req.goal : freePlace(world, ctx, terrain, drain, ask, claimedStandIns));
-    let standIn = goal !== asked;
-    // Only a player's order moves a group; economy walks keep their own exact routes.
-    const group =
-      traversal === 'land' && playerOrdered && isValidNodeId(terrain, start) && isValidNodeId(terrain, goal);
-    if (group) drain.refreshGroup();
-    // The labels read the structures alone: an attack-move's walls and a hostile body are not in them.
-    const labelled =
-      traversal === 'land' && !attackMoves && isValidNodeId(terrain, start) && isValidNodeId(terrain, goal);
-    const sealed = labelled && drain.sealedApart(start, goal);
-    const goalOpen =
-      labelled && !sealed && (searched === null || searched.posts === 0) && drain.goalOutgrowsProbe(goal);
-    // A member ordered after the others left takes up a route one of them still walks. A chase keeps its
-    // own search, its goal being a contact node a few steps off, and so does a reroute, which asks for
-    // another way than the one it walks.
-    const joinsLiveRoutes =
-      group && player !== undefined && !req.grind && !req.retainRoute && !world.has(e, Engagement);
-    const liveRoutes: LiveRoutes | undefined = joinsLiveRoutes
-      ? {
-          key: liveRoutesKey(player, attackMoves, bodies !== null),
-          read: () =>
-            liveRoutesOf(world, ctx.content, terrain, player, attackMoves, bodies !== null, ask.blocked),
-        }
-      : undefined;
-    let path: readonly NodeId[] | null = sealed
-      ? null
-      : (lane ??
-        drain.routeUnder(
-          searched ?? structures,
-          start,
-          goal,
-          group,
-          player ?? NO_PLAYER,
-          attackMoves,
-          traversal,
-          goalOpen,
-          liveRoutes,
-        ));
-    const zone = path === null || traversal !== 'land' ? null : walkZone(world, ctx.content, terrain, e);
-    let zoned = false;
-    if (path !== null && zone !== null) {
-      const kept = keptOutside(world, terrain, drain, req, zone, ask, path, goal);
-      zoned = kept === null;
-      path = kept;
-    }
-    // A soldier who sets out after his mates walks beside them, not in their line.
-    if (
-      joinsLiveRoutes &&
-      lane === null &&
-      bodies !== null &&
-      path !== null &&
-      path.length >= MARCH_MIN_NODES
-    ) {
-      mates ??= new MarchingMates(world, ctx.content, requests);
-      const beside = mates.near(e, player);
-      path = drain.marchPlanner().besideMates(bodies, drain.occupied(structures), path, beside) ?? path;
-    }
-    if (chases) {
-      const chase: ChaseAsk = {
-        asker: e,
-        player: player ?? NO_PLAYER,
-        toward: chasedUnitNode(world, terrain, e) ?? goal,
-        ownNode: standsOn(world, terrain, e, start) && !drain.standsAnother(start) ? start : undefined,
-        structures,
-        bodies: ask.blocked,
-        occupied: drain.occupied(structures),
-      };
-      path = drain.chaseStands(requests).route(chase, path, spent);
-      const end = path?.at(-1);
-      if (end !== undefined && end !== goal) {
-        goal = end;
-        standIn = true;
-      }
-    }
-    // An attack-move goes for what seals its goal off: the bodies it fights shape its route, never refuse it.
-    if (
-      !chases &&
-      path === null &&
-      bodies !== null &&
-      world.tryGet(e, PlayerOrder)?.attackMove !== undefined
-    ) {
-      const through = drain.besideTargetsFor(player ?? NO_PLAYER, structures, attackMoves);
-      if (through.posts < bodies.posts) {
-        path = drain.routeUnder(
-          through,
-          start,
-          goal,
-          group,
-          player ?? NO_PLAYER,
-          attackMoves,
-          traversal,
-          false,
-        );
-      }
-    }
+    if (planned !== undefined && !ask.chases) orderTo(world, e, planned.asked);
+    const { path, asked, goal, standIn, zoned } = routeFor(
+      world,
+      ctx,
+      terrain,
+      drain,
+      requests,
+      req,
+      ask,
+      planned,
+    );
     if (path !== null) {
       if (standIn) claimedStandIns.add(goal);
       noteStandIn(world, e, asked, standIn ? goal : null);
@@ -239,6 +149,132 @@ export function drainPathRequests(
     takeUpRoute(world, ctx, terrain, e, req, nodes, ask.stepEnd, ask.blocked);
   }
   drain.reset();
+}
+
+/** The answer to one {@link RouteAsk}. */
+interface FoundRoute {
+  /** The way, null when none leads there. */
+  readonly path: readonly NodeId[] | null;
+  /** The node the walker was sent to. */
+  readonly asked: NodeId;
+  /** The node the way ends on, or the search was for. */
+  readonly goal: NodeId;
+  /** Whether {@link goal} stands in for {@link asked}. */
+  readonly standIn: boolean;
+  /** Whether the search found a way that the player's forbidden zone then refused. */
+  readonly zoned: boolean;
+}
+
+/**
+ * The way `ask`'s walker takes: the `planned` one its march dealt it, else its own search, then bent round
+ * its player's forbidden zone, beside the mates already marching, or to a chase's place by its target. Each
+ * step starts from the answer of the one before, so their order decides the route.
+ */
+function routeFor(
+  world: World,
+  ctx: SystemContext,
+  terrain: TerrainGraph,
+  drain: PathDrain,
+  requests: readonly Entity[],
+  req: PendingRoute,
+  ask: RouteAsk,
+  planned: MarchWay | undefined,
+): FoundRoute {
+  const { e, traversal, player, attackMoves, structures, bodies, searched, start, chases } = ask;
+  const playerOrdered = world.has(e, PlayerOrder);
+  const lane = planned?.path ?? null;
+  const asked = planned?.asked ?? req.goal;
+  let goal =
+    planned?.goal ?? (chases ? req.goal : freePlace(world, ctx, terrain, drain, ask, drain.claimedStandIns));
+  let standIn = goal !== asked;
+  // Only a player's order moves a group; economy walks keep their own exact routes.
+  const group =
+    traversal === 'land' && playerOrdered && isValidNodeId(terrain, start) && isValidNodeId(terrain, goal);
+  if (group) drain.refreshGroup();
+  // The labels read the structures alone: an attack-move's walls and a hostile body are not in them.
+  const labelled =
+    traversal === 'land' && !attackMoves && isValidNodeId(terrain, start) && isValidNodeId(terrain, goal);
+  const sealed = labelled && drain.sealedApart(start, goal);
+  const goalOpen =
+    labelled && !sealed && (searched === null || searched.posts === 0) && drain.goalOutgrowsProbe(goal);
+  // A member ordered after the others left takes up a route one of them still walks. A chase keeps its
+  // own search, its goal being a contact node a few steps off, and so does a reroute, which asks for
+  // another way than the one it walks.
+  const joinsLiveRoutes =
+    group && player !== undefined && !req.grind && !req.retainRoute && !world.has(e, Engagement);
+  const liveRoutes: LiveRoutes | undefined = joinsLiveRoutes
+    ? {
+        key: liveRoutesKey(player, attackMoves, bodies !== null),
+        read: () =>
+          liveRoutesOf(world, ctx.content, terrain, player, attackMoves, bodies !== null, ask.blocked),
+      }
+    : undefined;
+  let path: readonly NodeId[] | null = sealed
+    ? null
+    : (lane ??
+      drain.routeUnder(
+        searched ?? structures,
+        start,
+        goal,
+        group,
+        player ?? NO_PLAYER,
+        attackMoves,
+        traversal,
+        goalOpen,
+        liveRoutes,
+      ));
+  const zone = path === null || traversal !== 'land' ? null : walkZone(world, ctx.content, terrain, e);
+  let zoned = false;
+  if (path !== null && zone !== null) {
+    const kept = keptOutside(world, terrain, drain, req, zone, ask, path, goal);
+    zoned = kept === null;
+    path = kept;
+  }
+  // A soldier who sets out after his mates walks beside them, not in their line.
+  if (
+    joinsLiveRoutes &&
+    lane === null &&
+    bodies !== null &&
+    path !== null &&
+    path.length >= MARCH_MIN_NODES
+  ) {
+    const beside = drain.marchingMates(requests).near(e, player);
+    path = drain.marchPlanner().besideMates(bodies, drain.occupied(structures), path, beside) ?? path;
+  }
+  if (chases) {
+    const chase: ChaseAsk = {
+      asker: e,
+      player: player ?? NO_PLAYER,
+      toward: chasedUnitNode(world, terrain, e) ?? goal,
+      ownNode: standsOn(world, terrain, e, start) && !drain.standsAnother(start) ? start : undefined,
+      structures,
+      bodies: ask.blocked,
+      occupied: drain.occupied(structures),
+    };
+    path = drain.chaseStands(requests).route(chase, path, drain.spent);
+    const end = path?.at(-1);
+    if (end !== undefined && end !== goal) {
+      goal = end;
+      standIn = true;
+    }
+  }
+  // An attack-move goes for what seals its goal off: the bodies it fights shape its route, never refuse it.
+  if (!chases && path === null && bodies !== null && world.tryGet(e, PlayerOrder)?.attackMove !== undefined) {
+    const through = drain.besideTargetsFor(player ?? NO_PLAYER, structures, attackMoves);
+    if (through.posts < bodies.posts) {
+      path = drain.routeUnder(
+        through,
+        start,
+        goal,
+        group,
+        player ?? NO_PLAYER,
+        attackMoves,
+        traversal,
+        false,
+      );
+    }
+  }
+  return { path, asked, goal, standIn, zoned };
 }
 
 /**

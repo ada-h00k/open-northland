@@ -26,6 +26,7 @@ import { ChaseStands } from './chase-route.js';
 import { ColliderWalkBlocks, type UnitWalkBlocks, unitWalkBlocks } from './collision/index.js';
 import { GroupReachability } from './group-reachability.js';
 import { GroupRoutes, type LiveRoutes, SHARED_ROUTE_MIN_NODES } from './group-routes.js';
+import { MarchingMates } from './march/mates.js';
 import { MarchPlanner } from './march/plan.js';
 
 /** An unowned walker's place among the players' views. */
@@ -92,6 +93,7 @@ export class PathDrain {
   /** Whether {@link chases} was begun for this drain. */
   private chasesBegun = false;
   private marches: MarchPlanner | undefined;
+  private mates: MarchingMates | undefined;
 
   constructor(
     private readonly world: World,
@@ -139,6 +141,7 @@ export class PathDrain {
     if (this.attackMoveBesideTargetsByPlayer.size > 0) this.attackMoveBesideTargetsByPlayer.clear();
     if (this.claimedStandIns.size > 0) this.claimedStandIns.clear();
     this.chasesBegun = false;
+    this.mates = undefined;
     this.groupRoutes = undefined;
     this.groupReachability = undefined;
   }
@@ -239,6 +242,12 @@ export class PathDrain {
       });
     }
     return this.chases;
+  }
+
+  /** The soldiers already on the march, for the men of `requests` who set out after them. */
+  marchingMates(requests: readonly Entity[]): MarchingMates {
+    this.mates ??= new MarchingMates(this.world, this.ctx.content, requests);
+    return this.mates;
   }
 
   /** Lays out the ways of men who march together, held across drains for its lanes over the terrain. */
