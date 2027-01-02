@@ -6,7 +6,7 @@ import type { SystemContext } from '../../context.js';
 import { isEdibleFoodIn } from '../../readviews/index.js';
 import { bagUseOf } from './bag-users.js';
 import { enabledProducts, recipeAt } from './craft-goods.js';
-import { shelvesTaking } from './supply.js';
+import { shelvesTaking } from './shelf-units.js';
 
 /** The minutes a good's stock is read over (authored): past the dip between two harvests or two rounds of a
  *  porter. */

@@ -20,6 +20,7 @@ import { FOOD_GROWS_FROM_TICKS, type GamePhase, gamePhase, HOARD_UNITS_BY_PHASE 
 import { homeStockOf } from '../home-stock.js';
 import { seatBillsOf } from '../seat-bills.js';
 import { COLLECTED_GOOD_IDS } from './collectors/index.js';
+import { shelvesTaking } from './shelf-units.js';
 import { plannedOperators } from './staffing-rows.js';
 
 /** A managed good's stock lines, in units of the seat's stock beyond what its sites still lack. */
@@ -162,24 +163,6 @@ function byConsumers(
     });
   }
   return lifted;
-}
-
-/** The units of `good` the shelves of the standing houses of `owned` that work it up hold. */
-export function shelvesTaking(
-  world: World,
-  ctx: SystemContext,
-  owned: readonly Entity[],
-  good: number,
-): number {
-  const { stockSlotCapacityByBuilding } = contentIndex(ctx.content);
-  let units = 0;
-  for (let i = 0; i < owned.length; i++) {
-    const e = owned[i] as Entity;
-    if (!isBuilt(world, e)) continue;
-    if (!wantedInputsOf(world, ctx, e).some((input) => input.goodType === good)) continue;
-    units += stockSlotCapacityByBuilding.get(world.get(e, Building).buildingType)?.get(good) ?? 0;
-  }
-  return units;
 }
 
 function addKnown(set: Set<number>, typeId: number | undefined): void {

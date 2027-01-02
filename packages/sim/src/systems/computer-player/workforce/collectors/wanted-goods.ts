@@ -16,14 +16,12 @@ import type { HalfCellNode } from '../../../../nav/halfcell.js';
 import { goodTypeByContentId } from '../../../ai-shared/content-lookup.js';
 import { homeBuildings, homeSettlers } from '../../../ai-shared/home-roster.js';
 import { anchorNodeOf } from '../../../ai-shared/node-geometry.js';
-import { isBuilt } from '../../../ai-shared/seat-roster.js';
 import type { SystemContext } from '../../../context.js';
 import { heldGatherGood } from '../../../economy/gather-goods.js';
 import { jobCanHarvestGood, liveWorkFlag } from '../../../economy/work-flag.js';
 import { needSubjectOf, settlerMeetsNeed } from '../../../progression/index.js';
 import { ownedRoadSites } from '../../../roads/site-index.js';
 import { roadConstructionBill, roadPavingGood } from '../../../roads/sites.js';
-import { wantedInputsOf } from '../../../stores/index.js';
 import type { BuildOrder, LineStatuses } from '../../build-order/order/entries.js';
 import { sitePace } from '../../build-order/order/limits.js';
 import { collectorGoodStocked, collectorGoodsWanted } from '../../build-order/steps/status.js';
@@ -38,6 +36,7 @@ import {
 } from '../../game-phase.js';
 import { MAX_PENDING_ROAD_SITES, ROADS_PAST_SETTLERS } from '../../road-build.js';
 import { seatHasSide } from '../../seat-side.js';
+import { shelvesTaking } from '../shelf-units.js';
 import type { SeatSupply } from '../supply.js';
 
 /** The goods the gatherers collect from game start, by stable content id (authored). An id absent from
@@ -112,7 +111,7 @@ function seatDigging(world: World, player: number): DiggingShare | null {
  * wood up on magiczny_las, mushrooms and clay elsewhere): dropped at the good's glut line and taken back
  * under its comfort line, `held` telling whether its men work them now. A good without supply lines keeps
  * them. The consuming workshops' posts and, unless the seat digs whatever the stock, the schedule's read it.
- * The surplus leaves out the `shelved` units ({@link consumerShelfUnits}).
+ * The surplus leaves out the `shelved` units ({@link shelvesTaking}).
  */
 function keptExtraPosts(
   supply: SeatSupply,
@@ -288,24 +287,6 @@ export function fedAhead(world: World, player: number, goodId: string): boolean 
   return false;
 }
 
-/**
- * The units of `goodType` the input shelves of the seat's built workshops consuming it hold when full. The
- * seat's stock counts what lies on those shelves, so for a {@link FED_AHEAD_GOOD_IDS_BY_SIDE} good they are
- * left out of the surplus its posts read: full shelves with empty stores would otherwise read as a glut and
- * drop the consumers' gatherer posts.
- */
-function consumerShelfUnits(world: World, ctx: SystemContext, player: number, goodType: number): number {
-  const index = contentIndex(ctx.content);
-  let units = 0;
-  for (const e of homeBuildings(world, ctx, player)) {
-    if (!isBuilt(world, e)) continue;
-    if (!wantedInputsOf(world, ctx, e).some((input) => input.goodType === goodType)) continue;
-    const typeId = world.get(e, Building).buildingType;
-    units += index.stockSlotCapacityByBuilding.get(typeId)?.get(goodType) ?? 0;
-  }
-  return units;
-}
-
 /** A wanted collector good with its resolved gatherer trade, harvest atomic, and staffing target. */
 export interface WantedGood {
   readonly good: ContentSet['goods'][number];
@@ -455,7 +436,9 @@ export function wantedCollectorGoods(
       collectorGoodStocked(world, ctx, player, order, goodId, good.typeId, holdersOf(good.typeId));
     const base = fixed ?? (stocked ? 0 : Math.max(DEFAULT_COLLECTOR_TARGET, entryCount));
     const fed = fixed === undefined && fedAhead(world, player, goodId);
-    const shelved = fed ? consumerShelfUnits(world, ctx, player, good.typeId) : 0;
+    // The stock counts what lies on the consumers' shelves, so a good fed ahead leaves them out: full shelves
+    // over empty stores would read as a glut and drop its posts.
+    const shelved = fed ? shelvesTaking(world, ctx, homeBuildings(world, ctx, player), good.typeId) : 0;
     let consumerPosts = fixed === undefined ? Math.floor(consumers / OPERATORS_PER_EXTRA_GATHERER) : 0;
     let scheduled = extraGatherers(goodId, ctx.tick, digging);
     if (consumerPosts + scheduled > 0) {
@@ -507,7 +490,7 @@ export function wantedCollectorGoods(
  * opening, then comfort and glut from the mid game, when the seat hoards its building goods. From the
  * growth clock a building good's posts are filled ahead of the builder reserve, since a settlement with
  * no stone to build with has no use for builders; before it they wait behind the reserve like any extra.
- * The surplus leaves out the `shelved` units ({@link consumerShelfUnits}).
+ * The surplus leaves out the `shelved` units ({@link shelvesTaking}).
  */
 function shortageGatherers(
   supply: SeatSupply,
