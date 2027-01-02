@@ -84,6 +84,10 @@ export function groupPanelActions(
     selectOnly: view(host.selectEntity),
     select: view(host.selectGroup),
     centre: view(host.centre),
+    centreInGroup: view((id: number, ids: readonly number[]) => {
+      host.selectGroup(ids);
+      host.centre(id);
+    }),
     clearSelection: view(() => host.selectGroup([])),
     openOrders: host.openOrders,
     closeOrders: host.closeOrders,

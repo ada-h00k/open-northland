@@ -73,6 +73,20 @@ describe('member roster on the page', () => {
     expect(document.activeElement).toBe(focused);
   });
 
+  it('hands on a press in the same task, without waiting for a second one', () => {
+    const presses: string[] = [];
+    const roster = createMemberRoster(
+      (member, press) => presses.push(`${press} ${member.id}`),
+      () => {},
+    );
+    document.body.append(roster.element);
+    roster.update([settler(1)], [settler(1)]);
+    roster.element
+      .querySelector('.on-roster__well')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(presses).toEqual(['only 1']);
+  });
+
   it("badges each good of a member's bag, names it in the tooltip, and repaints only a changed bag", () => {
     const painted: string[] = [];
     const roster = createMemberRoster(

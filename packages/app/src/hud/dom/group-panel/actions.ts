@@ -17,6 +17,8 @@ export interface GroupPanelActions {
   /** Replace the selection: narrow it to a kind, or drop members from it. */
   readonly select: (ids: readonly number[]) => void;
   readonly centre: (id: number) => void;
+  /** Select the group `ids` and bring its member `id` into view, as one press. */
+  readonly centreInGroup: (id: number, ids: readonly number[]) => void;
   readonly clearSelection: () => void;
   /** Open the action ring for the group around the press. */
   readonly openOrders: (press: OrdersPress) => void;

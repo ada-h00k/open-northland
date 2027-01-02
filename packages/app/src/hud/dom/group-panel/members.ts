@@ -155,11 +155,6 @@ function layChildren(parent: Element, nodes: readonly Element[]): void {
   }
 }
 
-/** Ms a press waits for a second one before it selects the member alone, so a double press can bring the
- *  member into view without the panel giving way under the cursor first. Shorter than the platforms'
- *  double-click default, which would make every single press feel late. */
-export const SELECT_ONLY_DELAY_MS = 300;
-
 /** What a press on a member's well does. */
 export type MemberPress = 'only' | 'centre' | 'drop' | 'kind';
 
@@ -222,7 +217,10 @@ export interface MemberRoster {
   invalidate(): void;
   /** The member under the cursor, whose ring the map lights; null while the cursor is elsewhere. */
   hovered(): number | null;
-  /** The panel hid: a press still waiting to select its member is dropped, and nothing is hovered. */
+  /** How far the grid is scrolled, and a scroll back there once it shows the same group again. */
+  scrollTop(): number;
+  scrollTo(top: number): void;
+  /** The panel hid: nothing is hovered, and the next showing starts from the top. */
   reset(): void;
 }
 
@@ -266,32 +264,9 @@ export function createMemberRoster(
   let figuresStale = true;
   /** The wells laid in the grid, in grid order. */
   let attachedWells: readonly FigureWell[] = [];
-  let pending: { readonly id: number; readonly timer: ReturnType<typeof setTimeout> } | null = null;
   let hovered: number | null = null;
   let groupRows = 0;
   let shownCopy: ReturnType<typeof messages>['hud'] | null = null;
-
-  const settle = (): void => {
-    if (pending === null) return;
-    clearTimeout(pending.timer);
-    pending = null;
-  };
-  const press = (entry: RosterWell, event: MouseEvent): void => {
-    const kind = memberPress(event);
-    settle();
-    if (kind !== 'only') {
-      onMember(entry.member, kind);
-      return;
-    }
-    const id = entry.member.id;
-    pending = {
-      id,
-      timer: setTimeout(() => {
-        pending = null;
-        onMember(entry.member, 'only');
-      }, SELECT_ONLY_DELAY_MS),
-    };
-  };
 
   const paintBag = (entry: RosterWell, goods: readonly GroupBagGood[]): void => {
     const px = size.badgePx;
@@ -356,7 +331,7 @@ export function createMemberRoster(
       bag,
     );
     const entry: RosterWell = { well, bag, member, shown: null };
-    onPress(well.node, (event) => press(entry, event));
+    onPress(well.node, (event) => onMember(entry.member, memberPress(event)));
     well.node.addEventListener('mouseenter', () => {
       hovered = entry.member.id;
     });
@@ -464,7 +439,6 @@ export function createMemberRoster(
         root.classList.replace(size.className, nextSize.className);
         size = nextSize;
         pitch = null;
-        settle();
         hovered = null;
         for (const entry of wells.values()) entry.well.node.remove();
         wells.clear();
@@ -483,7 +457,6 @@ export function createMemberRoster(
         const live = new Set(members.map((member) => member.id));
         for (const [id, entry] of wells) {
           if (live.has(id)) continue;
-          if (pending?.id === id) settle();
           if (hovered === id) hovered = null;
           entry.well.node.remove();
           wells.delete(id);
@@ -551,8 +524,11 @@ export function createMemberRoster(
       updateMore();
     },
     hovered: () => hovered,
+    scrollTop: () => scrollTop,
+    scrollTo(top): void {
+      root.scrollTop = top;
+    },
     reset(): void {
-      settle();
       hovered = null;
       // A hidden roster loses its scroll, so the next showing lays the list again from the box's own.
       shownKey = '';

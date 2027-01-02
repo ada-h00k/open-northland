@@ -15,6 +15,7 @@ import { createGroupFleetSection } from './fleet.js';
 import { createMemberRoster, type MemberPress } from './members.js';
 import { createGroupMilitarySection } from './military.js';
 import { createOverviewSection } from './overview.js';
+import { awaitSecondPress } from './second-press.js';
 import { createScopeTabs, type ScopePress } from './tabs.js';
 
 /** Several units selected at once on the DOM plane. */
@@ -132,12 +133,27 @@ export function createGroupPanel(deps: GroupPanelDeps): GroupPanel {
     open = key;
     paint(model, false);
   };
+  let stopWaiting = (): void => {};
+  /** The press selects at once, so a single one never waits to be told from a double one; a second press
+   *  brings back the group as it was shown and the member into view. */
+  const selectOnly = (id: number, group: readonly GroupMemberModel[]): void => {
+    const ids = group.map((m) => m.id);
+    const tab = open;
+    const scrollTop = roster.scrollTop();
+    actions.selectOnly(id);
+    stopWaiting();
+    stopWaiting = awaitSecondPress(() => {
+      open = tab;
+      actions.centreInGroup(id, ids);
+      roster.scrollTo(scrollTop);
+    });
+  };
   const onMember = (member: GroupMemberModel, press: MemberPress): void => {
     const model = shown;
     if (model === null) return;
     switch (press) {
       case 'only':
-        actions.selectOnly(member.id);
+        selectOnly(member.id, model.members);
         return;
       case 'centre':
         actions.centre(member.id);
@@ -270,6 +286,7 @@ export function createGroupPanel(deps: GroupPanelDeps): GroupPanel {
       shown = null;
     },
     dispose(): void {
+      stopWaiting();
       roster.reset();
       resizes.disconnect();
       unmarkOrders();
