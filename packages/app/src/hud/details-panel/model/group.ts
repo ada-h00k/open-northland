@@ -241,11 +241,14 @@ function armorGood(ctx: UnitPanelModelContext, ent: SnapshotEntity, worn: number
   return ctx.armor?.find((a) => a.typeId === armorClass)?.goodType ?? null;
 }
 
+/** The bag's goods that wear, once each: a bundle first, as in the settler panel, the rest by good type. */
 function bagGoods(ctx: UnitPanelModelContext, misc: MemberFacts['misc']): GroupBagGood[] {
   const slots = new Map<number, number>();
   for (const { goodType } of misc) slots.set(goodType, (slots.get(goodType) ?? 0) + 1);
+  const afterBundle = (goodType: number): number =>
+    Number(goodDef(ctx, goodType)?.equip?.bundle === undefined);
   return [...slots]
-    .sort(([a], [b]) => a - b)
+    .sort(([a], [b]) => afterBundle(a) - afterBundle(b) || a - b)
     .flatMap(([goodType, count]) => {
       const def = goodDef(ctx, goodType);
       return def?.equip?.wears === true ? [{ goodId: def.id, label: goodLabel(ctx, goodType), count }] : [];

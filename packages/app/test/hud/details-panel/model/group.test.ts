@@ -47,7 +47,7 @@ function scope(model: GroupPanelModel, label: string): GroupScopeModel {
 describe('group panel model', () => {
   const model = company();
 
-  it('lists the goods a soldier or a civilian carries to use up once each, without the amulets', () => {
+  it('lists the goods a soldier or a civilian carries to use up once each, provisions first, without the amulets', () => {
     const { members } = company(() => true, groupBagsScene);
     const bagsOf = (kindLabel: string, count: number) =>
       members
@@ -56,9 +56,9 @@ describe('group panel model', () => {
         .map((m) => m.bag.map((good) => [good.goodId, good.count]));
     expect(bagsOf('Miecznik (długi miecz)', 2)).toEqual([[['provisions', 1]], [['provisions', 1]]]);
     expect(bagsOf('Włócznik', 3)[2]).toEqual([
+      ['provisions', 1],
       ['food_simple', 1],
       ['potion_heal_big', 1],
-      ['provisions', 1],
     ]);
     expect(bagsOf('Cywil', 3)).toEqual([
       [['spice', 1]],
